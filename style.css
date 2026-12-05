@@ -6340,7 +6340,424 @@ select {
     }
 
     .pwa-install-banner {
-        margin: 0.5rem 0.75rem 0;
-        padding: 0.8rem 1rem;
+        margin: 0.4rem 0.6rem 0;
+        padding: 0.65rem 0.85rem;
+    }
+}
+
+/* ==========================================================================
+   MOBILE-FIRST APP PRO — OPTIMIZACIÓN TOTAL PARA MÓVIL (<= 768px)
+   Todo compacto, proporcionado, sin desbordamientos y visible de un vistazo
+   ========================================================================== */
+@media (max-width: 768px) {
+    html {
+        font-size: 14px !important;
+    }
+
+    body:not(.admin-page) {
+        padding-top: 0 !important;
+        padding-bottom: 78px !important;
+        overflow-x: hidden !important;
+    }
+
+    /* 1. Cabecera compacta estilo App Nativa */
+    .main-header {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.45rem !important;
+        padding: 0.55rem 0.75rem !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 900 !important;
+        height: auto !important;
+    }
+
+    .header-brand {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        gap: 0.6rem !important;
+        width: 100% !important;
+    }
+
+    .header-brand .logo-event {
+        width: 36px !important;
+        height: 36px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .brand-details {
+        display: flex !important;
+        align-items: baseline !important;
+        gap: 0.45rem !important;
+        flex-wrap: wrap !important;
+    }
+
+    .brand-title {
+        font-size: 1.15rem !important;
+        line-height: 1.1 !important;
+        margin: 0 !important;
+    }
+
+    .brand-subtitle {
+        font-size: 0.72rem !important;
+        margin: 0 !important;
+    }
+
+    /* 2. Estadísticas del header en 1 sola fila fija de 4 bloques (sin scroll) */
+    .header-stats {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0.35rem !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    .header-stats .stat-card {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 0.32rem 0.2rem !important;
+        border-radius: 10px !important;
+        height: auto !important;
+        min-width: 0 !important;
+        gap: 1px !important;
+    }
+
+    .header-stats .stat-icon,
+    .header-stats .online-dot-ring,
+    .header-stats .user-location-feed {
+        display: none !important;
+    }
+
+    .header-stats .stat-value {
+        font-size: 0.98rem !important;
+        line-height: 1.1 !important;
+        font-weight: 900 !important;
+    }
+
+    .header-stats .stat-label {
+        font-size: 0.62rem !important;
+        line-height: 1.05 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 100% !important;
+    }
+
+    /* Colocar indicador ONLINE discretamente en la esquina superior derecha */
+    #cloud-status-indicator {
+        position: absolute !important;
+        top: 0.65rem !important;
+        right: 0.75rem !important;
+        font-size: 0.65rem !important;
+        padding: 3px 8px !important;
+    }
+
+    /* 3. Contenedor principal sin márgenes desperdiciados */
+    .dashboard-container {
+        padding: 0.55rem 0.65rem !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
+
+    /* 4. Banner "Mi Pareja" compacto */
+    .my-team-banner-wrapper {
+        margin-bottom: 0.55rem !important;
+    }
+
+    .my-team-selector-bar {
+        padding: 0.6rem 0.75rem !important;
+        gap: 0.45rem !important;
+        border-radius: 12px !important;
+    }
+
+    .mts-left {
+        font-size: 0.78rem !important;
+        line-height: 1.25 !important;
+    }
+
+    .my-team-select {
+        padding: 0.45rem 0.65rem !important;
+        font-size: 0.85rem !important;
+        border-radius: 8px !important;
+    }
+
+    .my-team-active-card {
+        padding: 0.65rem 0.75rem !important;
+        gap: 0.5rem !important;
+        border-radius: 12px !important;
+    }
+
+    .mta-badge {
+        font-size: 0.68rem !important;
+    }
+
+    .mta-name {
+        font-size: 0.95rem !important;
+    }
+
+    .mta-stats {
+        gap: 0.35rem !important;
+    }
+
+    .mta-stat-box {
+        padding: 0.25rem 0.45rem !important;
+        min-width: 44px !important;
+    }
+
+    .mta-stat-box .v {
+        font-size: 0.9rem !important;
+    }
+
+    /* 5. Buscador y pestañas de categoría en 1 sola línea deslizable */
+    .search-filter-controls {
+        margin-bottom: 0.5rem !important;
+    }
+
+    .search-input-wrapper input {
+        padding: 0.55rem 0.85rem 0.55rem 2.3rem !important;
+        font-size: 0.9rem !important;
+        border-radius: 10px !important;
+    }
+
+    .sub-nav {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        gap: 0.4rem !important;
+        padding: 0.2rem 0 0.45rem !important;
+        margin-bottom: 0.55rem !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .sub-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sub-nav-btn {
+        flex-shrink: 0 !important;
+        font-size: 0.78rem !important;
+        padding: 0.42rem 0.8rem !important;
+        border-radius: 999px !important;
+        white-space: nowrap !important;
+    }
+
+    /* 6. Tablas de Clasificación: 100% visibles DE UNA MIRADA sin scroll horizontal */
+    .group-section {
+        margin-bottom: 0.85rem !important;
+    }
+
+    .group-card-container {
+        padding: 0.65rem 0.6rem !important;
+        border-radius: 12px !important;
+    }
+
+    .group-card-container .category-header {
+        font-size: 0.98rem !important;
+        margin-bottom: 0.55rem !important;
+        padding-bottom: 0.35rem !important;
+    }
+
+    .table-container {
+        overflow-x: hidden !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+    }
+
+    .premium-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+
+    /* Ocultar PJ (col 3) y PP (col 5) en móvil para que Equipo | PTS | PG | DIF | PLAYOFF quepan perfectos */
+    .premium-table th:nth-child(3),
+    .premium-table td:nth-child(3),
+    .premium-table th:nth-child(5),
+    .premium-table td:nth-child(5) {
+        display: none !important;
+    }
+
+    .premium-table th:nth-child(1),
+    .premium-table td:nth-child(1) {
+        width: 47% !important;
+        min-width: 0 !important;
+        text-align: left !important;
+        padding: 0.5rem 0.35rem !important;
+        font-size: 0.78rem !important;
+        line-height: 1.2 !important;
+    }
+
+    .premium-table th:nth-child(2),
+    .premium-table td:nth-child(2) { width: 12% !important; }
+    .premium-table th:nth-child(4),
+    .premium-table td:nth-child(4) { width: 11% !important; }
+    .premium-table th:nth-child(6),
+    .premium-table td:nth-child(6) { width: 13% !important; }
+    .premium-table th:nth-child(7),
+    .premium-table td:nth-child(7) { width: 17% !important; }
+
+    .premium-table th {
+        font-size: 0.66rem !important;
+        padding: 0.45rem 0.2rem !important;
+        text-align: center !important;
+        letter-spacing: 0 !important;
+    }
+
+    .premium-table td {
+        font-size: 0.78rem !important;
+        padding: 0.5rem 0.2rem !important;
+        text-align: center !important;
+    }
+
+    .prob-pill {
+        font-size: 0.68rem !important;
+        padding: 2px 5px !important;
+    }
+
+    .table-legend-footer {
+        font-size: 0.68rem !important;
+        padding-top: 0.45rem !important;
+        gap: 0.35rem !important;
+    }
+
+    /* 7. Tarjetas de Partidos más compactas y nítidas */
+    .matches-grid {
+        gap: 0.6rem !important;
+    }
+
+    .match-card {
+        border-radius: 12px !important;
+    }
+
+    .match-card .card-header {
+        padding: 0.45rem 0.75rem !important;
+        font-size: 0.72rem !important;
+    }
+
+    .match-card .court-badge {
+        font-size: 0.7rem !important;
+        padding: 2px 7px !important;
+    }
+
+    .match-card .card-body {
+        padding: 0.55rem 0.75rem !important;
+        gap: 0.4rem !important;
+    }
+
+    .match-card .team-name {
+        font-size: 0.85rem !important;
+        line-height: 1.2 !important;
+    }
+
+    .match-card .team-score {
+        font-size: 1.08rem !important;
+        min-width: 28px !important;
+    }
+
+    .match-card .card-footer {
+        padding: 0.4rem 0.75rem !important;
+    }
+
+    .status-pill {
+        font-size: 0.68rem !important;
+        padding: 3px 8px !important;
+    }
+
+    /* 8. Liberar la parte inferior en móvil: ocultar ticker redundante para que no tape la pantalla */
+    .results-ticker {
+        display: none !important;
+    }
+
+    .mobile-bottom-nav {
+        height: 58px !important;
+    }
+
+    .mbn-item {
+        font-size: 0.64rem !important;
+        gap: 2px !important;
+        padding: 4px 1px !important;
+    }
+
+    .mbn-item i {
+        font-size: 1.05rem !important;
+    }
+
+    /* Mascota más discreta sobre la barra inferior */
+    #padel-bot-trigger {
+        bottom: 68px !important;
+        right: 12px !important;
+        width: 48px !important;
+        height: 48px !important;
+    }
+
+    #padel-bot-window {
+        bottom: 124px !important;
+        right: 10px !important;
+        left: 10px !important;
+        width: auto !important;
+        max-height: 62vh !important;
+    }
+
+    /* Banner PWA compacto */
+    .pwa-banner-info img {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .pwa-banner-info strong {
+        font-size: 0.85rem !important;
+    }
+
+    .pwa-banner-info span {
+        font-size: 0.72rem !important;
+    }
+
+    .pwa-btn-primary {
+        padding: 0.4rem 0.75rem !important;
+        font-size: 0.78rem !important;
+    }
+
+    /* Footer compacto */
+    .pro-footer {
+        padding: 0.9rem 0.75rem !important;
+        margin-top: 1rem !important;
+    }
+
+    .pro-footer-brand {
+        font-size: 0.78rem !important;
+    }
+
+    .pro-footer-link {
+        font-size: 0.75rem !important;
+        padding: 0.35rem 0.65rem !important;
+    }
+
+    /* Normativa y Estadísticas compactas */
+    .rule-card-premium {
+        padding: 1rem !important;
+    }
+
+    .rcp-content h3 {
+        font-size: 1rem !important;
+    }
+
+    .rcp-list p {
+        font-size: 0.84rem !important;
+    }
+
+    .kpi-card {
+        padding: 0.85rem !important;
     }
 }
