@@ -1860,7 +1860,10 @@ function renderAdminCourtsView() {
                     </div>
                 </div>
                 <div class="amc-footer">
-                    <button class="btn-reopen btn-icon-edit" onclick="adminEditMatch(${activeMatch.id})" title="Editar partido"><i class="fas fa-pen"></i> Editar</button>
+                    <div style="display:flex; gap:0.4rem;">
+                        <button class="btn-reopen btn-icon-edit" onclick="adminEditMatch(${activeMatch.id})" title="Editar partido"><i class="fas fa-pen"></i> Editar</button>
+                        <button class="btn-reopen" onclick="delayCourtMatches('${safeHtml(court)}', 10)" title="Retrasar 10 min los partidos pendientes de esta pista">+10m</button>
+                    </div>
                     <button class="btn-reopen ${activeMatch.status === 'pending' ? 'btn-action-start' : (isLive ? 'btn-action-finish' : 'btn-action-reopen')}" onclick="toggleMatchStatus(${activeMatch.id})">
                         ${activeMatch.status === 'pending' ? '▶ INICIAR' : (isLive ? '✔ FINALIZAR' : '↺ REABRIR')}
                     </button>
@@ -1975,9 +1978,20 @@ function renderMyTeamBanner() {
     let nextHtml = `<span class="mt-done"><i class="fas fa-check-circle"></i> Todos los partidos de fase completados</span>`;
     if (nextMatch) {
         const rival = nextMatch.teamA === fav ? nextMatch.teamB : nextMatch.teamA;
+        let countdownTxt = '';
+        if (nextMatch.status === 'pending' && nextMatch.time && nextMatch.time.includes(':')) {
+            const [nh, nm] = nextMatch.time.split(':').map(Number);
+            const now = new Date();
+            const diffMins = (nh * 60 + nm) - (now.getHours() * 60 + now.getMinutes());
+            if (diffMins > 0 && diffMins <= 180) {
+                countdownTxt = ` · En ${diffMins} min`;
+            } else if (diffMins <= 0 && diffMins >= -20) {
+                countdownTxt = ' · ¡A pista ya!';
+            }
+        }
         const badge = nextMatch.status === 'live'
             ? `<span class="mt-live-pill">🔴 EN JUEGO (${nextMatch.scoreA ?? 0}-${nextMatch.scoreB ?? 0})</span>`
-            : `<span class="mt-time-pill"><i class="fas fa-clock"></i> ${safeHtml(nextMatch.time)} · ${safeHtml(nextMatch.court)}</span>`;
+            : `<span class="mt-time-pill"><i class="fas fa-clock"></i> ${safeHtml(nextMatch.time)} · ${safeHtml(nextMatch.court)}${countdownTxt}</span>`;
         nextHtml = `
             <div class="mt-next-match" onclick="navigateToMatch(${nextMatch.id})" title="Ver partido">
                 ${badge}
@@ -2844,6 +2858,13 @@ function createBracketNode(match) {
                 <span class="node-score-box">${sB ?? 0}</span>
             </div>
         </div>
+        ${match.stage === 'final' && isFinished ? `
+            <div style="padding:0.5rem 0.75rem 0.65rem; border-top:1px solid rgba(255,255,255,0.08); text-align:center;">
+                <button class="share-match-btn" style="width:100%; justify-content:center;" onclick="shareChampionCard('${safeHtml(match.category)}')">
+                    <i class="fas fa-trophy"></i> Tarjeta Campeones (Stories)
+                </button>
+            </div>
+        ` : ''}
     `;
     return node;
 }
@@ -3316,43 +3337,112 @@ function initPwaInstallPrompt() {
     }
 }
 
+function loadCanvasImage(src) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+}
+
+async function drawSponsorsFooterOnCanvas(ctx, width, yTop) {
+    const sponsorFiles = ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png'];
+    const imgs = (await Promise.all(sponsorFiles.map(loadCanvasImage))).filter(Boolean);
+    if (!imgs.length) return;
+
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    ctx.beginPath();
+    ctx.roundRect(60, yTop, width - 120, 150, 24);
+    ctx.fill();
+
+    const slotW = (width - 160) / imgs.length;
+    imgs.forEach((img, idx) => {
+        const maxW = slotW - 20;
+        const maxH = 95;
+        const ratio = Math.min(maxW / img.width, maxH / img.height);
+        const drawW = img.width * ratio;
+        const drawH = img.height * ratio;
+        const x = 80 + idx * slotW + (slotW - drawW) / 2;
+        const y = yTop + (150 - drawH) / 2;
+        ctx.drawImage(img, x, y, drawW, drawH);
+    });
+}
+
+async function shareOrDownloadCanvas(canvas, filename, title, text, toastMsg) {
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    const file = new File([blob], filename, { type: 'image/png' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title, text, files: [file] });
+    } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(toastMsg, 'success');
+    }
+}
+
 async function shareMatchCard(matchId) {
     const match = (tournamentData?.matches || []).find(m => m.id === matchId);
     if (!match) return;
 
     try {
+        // Formato Vertical 9:16 (1080x1920) listo para Instagram Stories y WhatsApp Status
         const canvas = document.createElement('canvas');
         canvas.width = 1080;
-        canvas.height = 1080;
+        canvas.height = 1920;
         const ctx = canvas.getContext('2d');
 
-        const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+        const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
         grad.addColorStop(0, '#09090b');
         grad.addColorStop(0.55, '#111827');
         grad.addColorStop(1, '#052e16');
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1080, 1080);
+        ctx.fillRect(0, 0, 1080, 1920);
 
         ctx.fillStyle = '#ccff00';
-        ctx.fillRect(0, 0, 1080, 18);
+        ctx.fillRect(0, 0, 1080, 22);
+
+        // Logo oficial
+        const logo = await loadCanvasImage('logo-somospadel-bcn.png');
+        if (logo) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(540, 190, 92, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(logo, 448, 98, 184, 184);
+            ctx.restore();
+            ctx.strokeStyle = '#ccff00';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(540, 190, 92, 0, Math.PI * 2);
+            ctx.stroke();
+        }
 
         ctx.fillStyle = '#ccff00';
-        ctx.font = '900 44px Outfit, sans-serif';
+        ctx.font = '900 54px Outfit, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('SOMOSPADEL BARCELONA', 540, 120);
+        ctx.fillText('SOMOSPADEL BARCELONA', 540, 360);
 
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 30px Outfit, sans-serif';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 36px Outfit, sans-serif';
         const stageTxt = match.stage && match.stage !== 'group'
             ? (match.matchName || match.stage.toUpperCase())
             : `GRUPO ${match.group || ''}`;
-        ctx.fillText(`${match.category.toUpperCase()}  ·  ${stageTxt}`, 540, 175);
+        ctx.fillText(`${match.category.toUpperCase()}  ·  ${stageTxt}`, 540, 425);
 
+        // Tarjeta central del marcador
         ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.strokeStyle = 'rgba(204,255,0,0.45)';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(204,255,0,0.55)';
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.roundRect(80, 250, 920, 560, 32);
+        ctx.roundRect(70, 520, 940, 680, 38);
         ctx.fill();
         ctx.stroke();
 
@@ -3361,60 +3451,60 @@ async function shareMatchCard(matchId) {
         const winA = sA > sB;
         const winB = sB > sA;
 
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 28px Outfit, sans-serif';
+        ctx.fillText('RESULTADO OFICIAL', 540, 595);
+
         ctx.textAlign = 'left';
         ctx.fillStyle = winA ? '#ccff00' : '#ffffff';
         ctx.font = '800 46px Outfit, sans-serif';
-        ctx.fillText((winA ? '🏆 ' : '') + match.teamA.slice(0, 30), 130, 415);
+        ctx.fillText((winA ? '🏆 ' : '') + match.teamA.slice(0, 26), 120, 760);
 
         ctx.textAlign = 'right';
-        ctx.font = '900 110px Outfit, sans-serif';
+        ctx.font = '900 130px Outfit, sans-serif';
         ctx.fillStyle = winA ? '#ccff00' : '#94a3b8';
-        ctx.fillText(String(sA), 940, 435);
+        ctx.fillText(String(sA), 955, 785);
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(130, 530);
-        ctx.lineTo(950, 530);
+        ctx.moveTo(120, 880);
+        ctx.lineTo(960, 880);
         ctx.stroke();
 
         ctx.textAlign = 'left';
         ctx.fillStyle = winB ? '#ccff00' : '#ffffff';
         ctx.font = '800 46px Outfit, sans-serif';
-        ctx.fillText((winB ? '🏆 ' : '') + match.teamB.slice(0, 30), 130, 675);
+        ctx.fillText((winB ? '🏆 ' : '') + match.teamB.slice(0, 26), 120, 1045);
 
         ctx.textAlign = 'right';
-        ctx.font = '900 110px Outfit, sans-serif';
+        ctx.font = '900 130px Outfit, sans-serif';
         ctx.fillStyle = winB ? '#ccff00' : '#94a3b8';
-        ctx.fillText(String(sB), 940, 695);
+        ctx.fillText(String(sB), 955, 1070);
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 30px Outfit, sans-serif';
-        ctx.fillText(`📍 ${match.court || 'Pista'}   ·   🕒 ${match.time || ''}`, 540, 915);
+        ctx.font = '700 36px Outfit, sans-serif';
+        ctx.fillText(`📍 ${match.court || 'Pista'}   ·   🕒 ${match.time || ''}`, 540, 1315);
 
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 28px Outfit, sans-serif';
+        ctx.fillText('@somospadelbarcelona  ·  #SomosPadelBCN', 540, 1410);
+
+        // Franja de patrocinadores en la parte inferior
         ctx.fillStyle = '#64748b';
-        ctx.font = '600 24px Outfit, sans-serif';
-        ctx.fillText('RESULTADO OFICIAL EN VIVO · SOMOSPADEL BCN', 540, 985);
+        ctx.font = '700 22px Outfit, sans-serif';
+        ctx.fillText('PATROCINADORES OFICIALES', 540, 1595);
+        await drawSponsorsFooterOnCanvas(ctx, 1080, 1625);
 
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        const file = new File([blob], `somospadel_resultado_${match.id}.png`, { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-                title: `Resultado SomosPadel BCN - ${match.category}`,
-                text: `${match.teamA} ${sA} - ${sB} ${match.teamB} (${match.category})`,
-                files: [file]
-            });
-        } else {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = file.name;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Tarjeta de resultado descargada (lista para WhatsApp / Stories)', 'success');
-        }
+        await shareOrDownloadCanvas(
+            canvas,
+            `somospadel_story_${match.id}.png`,
+            `Resultado SomosPadel BCN - ${match.category}`,
+            `${match.teamA} ${sA} - ${sB} ${match.teamB} (${match.category})`,
+            'Tarjeta Stories 9:16 descargada (lista para Instagram / WhatsApp)'
+        );
     } catch (err) {
         if (err && err.name !== 'AbortError') {
             console.error('Error compartiendo tarjeta:', err);
@@ -3423,9 +3513,282 @@ async function shareMatchCard(matchId) {
     }
 }
 
+async function shareChampionCard(category) {
+    const finalMatch = (tournamentData?.matches || []).find(
+        m => m.category === category && m.stage === 'final' && m.status === 'finished'
+    );
+    if (!finalMatch) {
+        showToast('La Gran Final de esta categoría aún no ha terminado.', 'warning');
+        return;
+    }
+
+    const sA = parseInt(finalMatch.scoreA) || 0;
+    const sB = parseInt(finalMatch.scoreB) || 0;
+    const champion = sA >= sB ? finalMatch.teamA : finalMatch.teamB;
+    const runnerUp = sA >= sB ? finalMatch.teamB : finalMatch.teamA;
+    const scoreText = `${Math.max(sA, sB)} - ${Math.min(sA, sB)}`;
+
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+        grad.addColorStop(0, '#09090b');
+        grad.addColorStop(0.5, '#1c1917');
+        grad.addColorStop(1, '#422006');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 1920);
+
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 0, 1080, 26);
+
+        const logo = await loadCanvasImage('logo-somospadel-bcn.png');
+        if (logo) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(540, 190, 90, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(logo, 450, 100, 180, 180);
+            ctx.restore();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(540, 190, 90, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 44px Outfit, sans-serif';
+        ctx.fillText('TORNEO OFICIAL · SOMOSPADEL BCN', 540, 355);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 120px Outfit, sans-serif';
+        ctx.fillText('🏆', 540, 510);
+
+        ctx.fillStyle = '#ccff00';
+        ctx.font = '900 76px Outfit, sans-serif';
+        ctx.fillText('¡CAMPEONES!', 540, 625);
+
+        ctx.fillStyle = '#e5e7eb';
+        ctx.font = '800 42px Outfit, sans-serif';
+        ctx.fillText(category.toUpperCase(), 540, 695);
+
+        // Caja Campeones
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(70, 770, 940, 260, 34);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '800 28px Outfit, sans-serif';
+        ctx.fillText('PAREJA CAMPEONA', 540, 845);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 54px Outfit, sans-serif';
+        ctx.fillText(champion.slice(0, 28), 540, 940);
+
+        // Marcador Final
+        ctx.fillStyle = '#ccff00';
+        ctx.font = '900 84px Outfit, sans-serif';
+        ctx.fillText(scoreText, 540, 1165);
+
+        // Subcampeones
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(120, 1230, 840, 175, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 26px Outfit, sans-serif';
+        ctx.fillText('SUBCAMPEONES', 540, 1290);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '800 40px Outfit, sans-serif';
+        ctx.fillText(runnerUp.slice(0, 30), 540, 1360);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 28px Outfit, sans-serif';
+        ctx.fillText('@somospadelbarcelona  ·  #SomosPadelBCN', 540, 1500);
+
+        await drawSponsorsFooterOnCanvas(ctx, 1080, 1620);
+
+        await shareOrDownloadCanvas(
+            canvas,
+            `somospadel_campeones_${category.replace(/\s+/g, '_')}.png`,
+            `¡Campeones ${category} - SomosPadel BCN!`,
+            `🏆 Campeones ${category}: ${champion} (${scoreText} vs ${runnerUp})`,
+            'Tarjeta de Campeones 9:16 descargada'
+        );
+    } catch (err) {
+        if (err && err.name !== 'AbortError') {
+            console.error('Error generando tarjeta campeones:', err);
+            showToast('No se pudo generar la tarjeta de campeones', 'error');
+        }
+    }
+}
+
+// --- CONTROL DE EVENTO EN DIRECTO (Cronómetro TV, Avisos Pista, WhatsApp, +10m) ---
+let adminTimerState = null;
+
+function pushEventTimer(state) {
+    adminTimerState = state;
+    renderAdminTimerDisplay();
+    if (window.isFirebaseActive && window.db) {
+        window.db.ref('tournament_event/timer').set(state).catch(err => {
+            console.error('Error sincronizando cronómetro TV:', err);
+        });
+    }
+}
+
+function startEventTimer(minutes) {
+    const durationMs = (minutes || 25) * 60 * 1000;
+    pushEventTimer({
+        status: 'running',
+        durationMs,
+        endAt: Date.now() + durationMs,
+        remainingMs: durationMs
+    });
+    showToast(`Cronómetro de ${minutes} min iniciado en TV`, 'success', 2500);
+}
+
+function togglePauseEventTimer() {
+    if (!adminTimerState || adminTimerState.status === 'stopped') {
+        showToast('Inicia primero un turno de 25m o 30m', 'info', 2000);
+        return;
+    }
+    if (adminTimerState.status === 'running') {
+        const rem = Math.max(0, (adminTimerState.endAt || Date.now()) - Date.now());
+        pushEventTimer({ ...adminTimerState, status: 'paused', remainingMs: rem });
+        showToast('Cronómetro pausado', 'warning', 2000);
+    } else {
+        const rem = adminTimerState.remainingMs || 0;
+        pushEventTimer({ ...adminTimerState, status: 'running', endAt: Date.now() + rem });
+        showToast('Cronómetro reanudado', 'success', 2000);
+    }
+}
+
+function stopEventTimer() {
+    pushEventTimer({ status: 'stopped', remainingMs: 0, endAt: 0 });
+    showToast('Cronómetro detenido y ocultado en TV', 'info', 2000);
+}
+
+function renderAdminTimerDisplay() {
+    const el = document.getElementById('admin-timer-display');
+    if (!el) return;
+    if (!adminTimerState || adminTimerState.status === 'stopped') {
+        el.textContent = '25:00';
+        return;
+    }
+    let remSec = 0;
+    if (adminTimerState.status === 'running') {
+        remSec = Math.max(0, Math.ceil((adminTimerState.endAt - Date.now()) / 1000));
+    } else {
+        remSec = Math.max(0, Math.ceil((adminTimerState.remainingMs || 0) / 1000));
+    }
+    const m = Math.floor(remSec / 60).toString().padStart(2, '0');
+    const s = (remSec % 60).toString().padStart(2, '0');
+    el.textContent = remSec === 0 && adminTimerState.status === 'running' ? 'FIN' : `${m}:${s}`;
+}
+setInterval(renderAdminTimerDisplay, 500);
+
+function sendTvAnnouncement() {
+    const text = prompt('Escribe el aviso para mostrar en grande en la TV de la Carpa Central:\nEj: ATENCIÓN PISTA 5 — Yoana/Andrea vs Berta/Gemma');
+    if (!text || !text.trim()) return;
+    if (window.isFirebaseActive && window.db) {
+        window.db.ref('tournament_event/announcement').set({
+            text: text.trim(),
+            ts: Date.now()
+        }).then(() => showToast('Aviso publicado en la TV', 'success', 2500))
+          .catch(() => showToast('Error publicando aviso en TV', 'error'));
+    } else {
+        showToast('Firebase no conectado para enviar aviso TV', 'warning');
+    }
+}
+
+function clearTvAnnouncement() {
+    if (window.isFirebaseActive && window.db) {
+        window.db.ref('tournament_event/announcement').remove()
+            .then(() => showToast('Aviso retirado de la TV', 'info', 2000));
+    }
+}
+
+function copyNextTurnWhatsApp() {
+    const pending = (tournamentData?.matches || [])
+        .filter(m => m.status === 'pending' && m.time && m.time !== 'TBD')
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+    if (!pending.length) {
+        showToast('No quedan partidos pendientes para anunciar.', 'info');
+        return;
+    }
+
+    const nextTime = pending[0].time;
+    const turnMatches = pending
+        .filter(m => m.time === nextTime)
+        .sort((a, b) => (parseInt((a.court || '').replace(/\D/g, '')) || 99) - (parseInt((b.court || '').replace(/\D/g, '')) || 99));
+
+    const lines = [
+        `🎾 *SOMOSPADEL BCN — PRÓXIMO TURNO (${nextTime})*`,
+        `Por favor, id acercándoos a vuestra pista 👇`,
+        ``
+    ];
+    turnMatches.forEach(m => {
+        const tag = m.stage && m.stage !== 'group' ? (m.matchName || m.stage.toUpperCase()) : `G.${m.group}`;
+        lines.push(`📍 *${m.court}* (${m.category} · ${tag})`);
+        lines.push(`   ${m.teamA} *vs* ${m.teamB}`);
+    });
+    lines.push(``);
+    lines.push(`📲 Resultados en directo: https://somospadelbarcelona.github.io/somospadelbarcelona/`);
+
+    const msg = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg)
+            .then(() => showToast(`Turno ${nextTime} (${turnMatches.length} partidos) copiado para WhatsApp`, 'success', 3500))
+            .catch(() => prompt('Copia este mensaje para WhatsApp:', msg));
+    } else {
+        prompt('Copia este mensaje para WhatsApp:', msg);
+    }
+}
+
+function delayCourtMatches(courtName, mins) {
+    const pending = (tournamentData?.matches || []).filter(
+        m => m.court === courtName && m.status === 'pending' && m.time && m.time.includes(':')
+    );
+    if (!pending.length) {
+        showToast(`No hay partidos pendientes en ${courtName}`, 'info', 2200);
+        return;
+    }
+    if (!confirm(`¿Retrasar +${mins} min los ${pending.length} partidos pendientes de ${courtName}?`)) return;
+    pending.forEach(m => {
+        m.time = addTime(m.time, mins);
+    });
+    saveState().then(() => {
+        showToast(`${courtName} desplazada +${mins} min (${pending.length} partidos)`, 'success', 3000);
+        refreshAdminView();
+    });
+}
+
 window.toggleTickerCollapse = toggleTickerCollapse;
 window.shareMatchCard = shareMatchCard;
+window.shareChampionCard = shareChampionCard;
 window.switchDashboardTab = switchDashboardTab;
+window.startEventTimer = startEventTimer;
+window.togglePauseEventTimer = togglePauseEventTimer;
+window.stopEventTimer = stopEventTimer;
+window.sendTvAnnouncement = sendTvAnnouncement;
+window.clearTvAnnouncement = clearTvAnnouncement;
+window.copyNextTurnWhatsApp = copyNextTurnWhatsApp;
+window.delayCourtMatches = delayCourtMatches;
 
 window.addEventListener('DOMContentLoaded', () => {
     if (localStorage.getItem('somospadel_ticker_collapsed') === '1') {
@@ -3433,5 +3796,11 @@ window.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById('ticker-toggle-btn');
         if (ticker) ticker.classList.add('ticker-collapsed');
         if (btn) btn.innerHTML = '<i class="fas fa-chevron-up"></i>';
+    }
+    if (window.location.pathname.includes('admin.html') && window.isFirebaseActive && window.db) {
+        window.db.ref('tournament_event/timer').on('value', snap => {
+            adminTimerState = snap.val();
+            renderAdminTimerDisplay();
+        });
     }
 });

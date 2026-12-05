@@ -246,14 +246,140 @@
         }
 
         .tv-footer {
-            padding: 0.8rem 2.5rem;
+            padding: 0.7rem 2rem;
             border-top: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.92);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1.25rem;
             font-size: 0.9rem;
-            color: #888;
+            color: #aaa;
+        }
+
+        .tv-sponsors-strip {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            overflow: hidden;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .tv-sponsors-strip img {
+            height: 36px;
+            max-width: 110px;
+            object-fit: contain;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .tv-qr-box {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: rgba(204, 255, 0, 0.1);
+            border: 1px solid rgba(204, 255, 0, 0.45);
+            padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .tv-qr-box img {
+            width: 54px;
+            height: 54px;
+            border-radius: 6px;
+            background: #fff;
+            padding: 3px;
+        }
+
+        .tv-qr-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+            font-size: 0.78rem;
+            color: #fff;
+        }
+
+        .tv-qr-text strong {
+            color: var(--volt);
+            font-size: 0.85rem;
+            letter-spacing: 0.4px;
+        }
+
+        /* Cronómetro de Turno Sincronizado */
+        .tv-turn-timer {
+            display: none;
+            align-items: center;
+            gap: 0.55rem;
+            background: rgba(204, 255, 0, 0.14);
+            border: 2px solid var(--volt);
+            color: var(--volt);
+            padding: 0.35rem 1rem;
+            border-radius: 12px;
+            font-size: clamp(1.2rem, 2vw, 1.9rem);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-turn-timer.warning {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: #f59e0b;
+            color: #fbbf24;
+        }
+
+        .tv-turn-timer.ended {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+            color: #fca5a5;
+            animation: tvPulse 1s infinite;
+        }
+
+        /* Banner de Llamada a Pista */
+        .tv-announcement-banner {
+            display: none;
+            background: linear-gradient(90deg, #ccff00 0%, #84cc16 100%);
+            color: #000;
+            padding: 0.9rem 2rem;
+            font-size: clamp(1.1rem, 2vw, 1.7rem);
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 8px 30px rgba(204, 255, 0, 0.35);
+            animation: tvPulse 2s infinite;
+        }
+
+        /* Slide de Patrocinadores Oficiales */
+        .tv-sponsors-slide {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+
+        .tv-sponsor-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 1.5rem;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .tv-sponsor-card img {
+            max-width: 100%;
+            max-height: 110px;
+            object-fit: contain;
+        }
+
+        @keyframes tvPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.72; }
         }
     </style>
 </head>
@@ -266,6 +392,10 @@
         </div>
         <div id="tv-slide-title" class="tv-slide-badge">CARGANDO...</div>
         <div class="tv-right">
+            <div id="tv-turn-timer" class="tv-turn-timer">
+                <i class="fas fa-stopwatch"></i>
+                <span id="tv-turn-timer-val">25:00</span>
+            </div>
             <div id="tv-clock" class="tv-clock">--:--</div>
             <div class="tv-controls">
                 <button onclick="toggleTvPause()" id="tv-pause-btn" title="Pausar/Reanudar"><i class="fas fa-pause"></i></button>
@@ -274,6 +404,7 @@
         </div>
     </header>
 
+    <div id="tv-announcement-banner" class="tv-announcement-banner"></div>
     <div class="tv-progress"><div id="tv-progress-bar" class="tv-progress-bar"></div></div>
 
     <main id="tv-content" class="tv-main">
@@ -281,15 +412,33 @@
     </main>
 
     <footer class="tv-footer">
-        <div><i class="fas fa-broadcast-tower" style="color: var(--volt);"></i> RESULTADOS EN TIEMPO REAL · SOMOSPADEL BARCELONA</div>
-        <div id="tv-stats-summary">--</div>
+        <div style="flex-shrink:0;">
+            <div><i class="fas fa-broadcast-tower" style="color: var(--volt);"></i> EN TIEMPO REAL · SOMOSPADEL BCN</div>
+            <div id="tv-stats-summary" style="font-size:0.8rem; color:#666; margin-top:2px;">--</div>
+        </div>
+        <div class="tv-sponsors-strip" aria-label="Patrocinadores">
+            <img src="sponsor_0.png" alt="Sponsor">
+            <img src="sponsor_1.png" alt="Sponsor">
+            <img src="sponsor_2.png" alt="Sponsor">
+            <img src="sponsor_3.png" alt="Sponsor">
+            <img src="sponsor_4.png" alt="Sponsor">
+            <img src="sponsor_5.png" alt="Sponsor">
+            <img src="sponsor_6.png" alt="Sponsor">
+        </div>
+        <div class="tv-qr-box">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App SomosPadel">
+            <div class="tv-qr-text">
+                <strong>SIGUE TUS PARTIDOS</strong>
+                <span>Escanea el QR en tu móvil</span>
+            </div>
+        </div>
     </footer>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=400"></script>
-    <script src="firebase-config.js?v=400"></script>
-    <script src="app.js?v=401"></script>
+    <script src="security.js?v=402"></script>
+    <script src="firebase-config.js?v=402"></script>
+    <script src="app.js?v=402"></script>
 
     <script>
         const SLIDE_DURATION_MS = 12000;
@@ -323,6 +472,9 @@
             (window.tournamentData.categories || []).forEach(cat => {
                 slides.push({ type: 'standings', title: `🏆 CLASIFICACIÓN · ${cat}`, category: cat });
             });
+
+            // Slide dedicada a Patrocinadores Oficiales del torneo
+            slides.push({ type: 'sponsors', title: '🤝 PATROCINADORES OFICIALES' });
 
             return slides;
         }
@@ -397,6 +549,16 @@
                         </div>
                     `;
                 }).join('')}</div>`;
+            } else if (slide.type === 'sponsors') {
+                const sponsorFiles = ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png', 'sponsor_6.png', 'sponsor_dormilona.png'];
+                container.innerHTML = `
+                    <div style="text-align:center; margin-bottom:1.2rem; color:#cbd5e1; font-size:1.15rem; font-weight:700;">
+                        GRACIAS A LAS MARCAS QUE HACEN POSIBLE EL TORNEO SOMOSPADEL BARCELONA
+                    </div>
+                    <div class="tv-sponsors-slide">
+                        ${sponsorFiles.map(img => `<div class="tv-sponsor-card"><img src="${img}" alt="Patrocinador Oficial"></div>`).join('')}
+                    </div>
+                `;
             }
         }
 
@@ -423,6 +585,72 @@
             }
         }, 250);
 
+        // --- CRONÓMETRO DE TURNO Y AVISOS EN DIRECTO (Sincronizados desde Admin) ---
+        let tvTimerState = null;
+        let tvHornPlayedForEnd = 0;
+
+        function playTvBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.value = 660;
+                gain.gain.value = 0.25;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 900);
+            } catch (_) {}
+        }
+
+        function renderTvTimer() {
+            const box = document.getElementById('tv-turn-timer');
+            const val = document.getElementById('tv-turn-timer-val');
+            if (!box || !val) return;
+            if (!tvTimerState || tvTimerState.status === 'stopped') {
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'inline-flex';
+            let remainingSec = 0;
+            if (tvTimerState.status === 'running' && tvTimerState.endAt) {
+                remainingSec = Math.max(0, Math.ceil((tvTimerState.endAt - Date.now()) / 1000));
+            } else if (tvTimerState.status === 'paused') {
+                remainingSec = Math.max(0, Math.ceil((tvTimerState.remainingMs || 0) / 1000));
+            }
+
+            box.classList.remove('warning', 'ended');
+            if (remainingSec === 0 && tvTimerState.status === 'running') {
+                val.textContent = '¡FIN DE TIEMPO!';
+                box.classList.add('ended');
+                if (tvTimerState.endAt && tvHornPlayedForEnd !== tvTimerState.endAt) {
+                    tvHornPlayedForEnd = tvTimerState.endAt;
+                    playTvBeep();
+                }
+            } else {
+                const m = Math.floor(remainingSec / 60).toString().padStart(2, '0');
+                const s = (remainingSec % 60).toString().padStart(2, '0');
+                val.textContent = (tvTimerState.status === 'paused' ? '⏸ ' : '') + `${m}:${s}`;
+                if (remainingSec <= 120) box.classList.add('warning');
+            }
+        }
+        setInterval(renderTvTimer, 500);
+
+        function renderTvAnnouncement(ann) {
+            const banner = document.getElementById('tv-announcement-banner');
+            if (!banner) return;
+            if (!ann || !ann.text) {
+                banner.style.display = 'none';
+                banner.textContent = '';
+                return;
+            }
+            banner.innerHTML = `<i class="fas fa-bullhorn"></i> ${window.escapeHtml(ann.text)}`;
+            banner.style.display = 'block';
+        }
+
         // Escuchar actualizaciones en tiempo real de Firebase
         document.addEventListener('DOMContentLoaded', () => {
             setTimeout(renderTvSlide, 600);
@@ -432,6 +660,13 @@
                         window.tournamentData = snap.val();
                         renderTvSlide();
                     }
+                });
+                window.db.ref('tournament_event/timer').on('value', (snap) => {
+                    tvTimerState = snap.val();
+                    renderTvTimer();
+                });
+                window.db.ref('tournament_event/announcement').on('value', (snap) => {
+                    renderTvAnnouncement(snap.val());
                 });
             }
         });

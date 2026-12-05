@@ -7,10 +7,10 @@
     <title>Admin - SOMOSPADEL BCN</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=401"></script>
+    <script src="security.js?v=402"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=401">
+    <link rel="stylesheet" href="style.css?v=402">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1300,6 +1300,76 @@
             background: #fee2e2;
         }
 
+        /* Barra de Control de Evento (Tema Claro) */
+        .event-ops-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.55rem;
+            max-width: 1752px;
+            width: calc(100% - 3rem);
+            margin: 0 auto 0.9rem;
+            padding: 0.7rem 1rem;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .event-timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: #111111;
+            color: #ccff00;
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ops-btn {
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #111111;
+            padding: 0.48rem 0.85rem;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.15s;
+        }
+
+        .ops-btn:hover { background: #f3f4f6; }
+        .ops-btn-green { background: #16a34a; border-color: #15803d; color: #ffffff; }
+        .ops-btn-green:hover { background: #15803d; }
+        .ops-btn-wa { background: #25d366; border-color: #16a34a; color: #ffffff; }
+        .ops-btn-wa:hover { background: #16a34a; }
+        .ops-btn-tv { background: #f97316; border-color: #ea580c; color: #ffffff; }
+        .ops-btn-tv:hover { background: #ea580c; }
+
+        .btn-wo-quick {
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #111111;
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
+
         /* Toasts legibles en tema claro */
         body.admin-page .toast-item {
             background: #ffffff !important;
@@ -1431,6 +1501,36 @@
         </button>
     </div>
 
+    <!-- Barra de Control de Evento en Directo (Cronómetro TV, Aviso Pista y WhatsApp) -->
+    <div class="event-ops-bar">
+        <div class="event-timer-pill" title="Cronómetro sincronizado en tiempo real con Modo TV">
+            <i class="fas fa-stopwatch"></i>
+            <span id="admin-timer-display">25:00</span>
+        </div>
+        <button type="button" onclick="startEventTimer(25)" class="ops-btn ops-btn-green">
+            <i class="fas fa-play"></i> Turno 25m
+        </button>
+        <button type="button" onclick="startEventTimer(30)" class="ops-btn ops-btn-green">
+            <i class="fas fa-play"></i> 30m
+        </button>
+        <button type="button" onclick="togglePauseEventTimer()" class="ops-btn" title="Pausar / Reanudar cronómetro">
+            <i class="fas fa-pause"></i>
+        </button>
+        <button type="button" onclick="stopEventTimer()" class="ops-btn" title="Parar y ocultar cronómetro en TV">
+            <i class="fas fa-stop"></i>
+        </button>
+
+        <button type="button" onclick="sendTvAnnouncement()" class="ops-btn ops-btn-tv">
+            <i class="fas fa-bullhorn"></i> Aviso TV / Pista
+        </button>
+        <button type="button" onclick="clearTvAnnouncement()" class="ops-btn" title="Quitar aviso de la pantalla TV">
+            <i class="fas fa-eye-slash"></i> Quitar Aviso
+        </button>
+        <button type="button" onclick="copyNextTurnWhatsApp()" class="ops-btn ops-btn-wa">
+            <i class="fab fa-whatsapp"></i> Copiar Turno WA
+        </button>
+    </div>
+
     <!-- Categorías -->
     <div id="admin-categories" class="sub-nav admin-sub-nav"></div>
 
@@ -1524,6 +1624,15 @@
                     </div>
                 </div>
 
+                <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
+                    <button type="button" class="btn-wo-quick" onclick="applyQuickWO('A')" title="Victoria 6-0 por Walkover para Equipo A">
+                        <i class="fas fa-flag"></i> W.O. Gana A (6-0)
+                    </button>
+                    <button type="button" class="btn-wo-quick" onclick="applyQuickWO('B')" title="Victoria 6-0 por Walkover para Equipo B">
+                        <i class="fas fa-flag"></i> W.O. Gana B (0-6)
+                    </button>
+                </div>
+
                 <div class="modal-actions">
                     <button type="button" id="mm-delete-btn" class="btn-modal-danger" onclick="deleteAdminMatchFromModal()">
                         <i class="fas fa-trash"></i> Eliminar
@@ -1547,8 +1656,8 @@
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=401"></script>
-    <script src="app.js?v=401"></script>
+    <script src="firebase-config.js?v=402"></script>
+    <script src="app.js?v=402"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
@@ -1804,6 +1913,13 @@
                     refreshAdminView();
                 });
             }
+        }
+
+        function applyQuickWO(winnerSide) {
+            document.getElementById('mm-scoreA').value = winnerSide === 'A' ? 6 : 0;
+            document.getElementById('mm-scoreB').value = winnerSide === 'B' ? 6 : 0;
+            document.getElementById('mm-status').value = 'finished';
+            showToast(`W.O. preparado (${winnerSide === 'A' ? '6-0' : '0-6'}). Pulsa Guardar para confirmar.`, 'warning', 3000);
         }
 
         function deleteAdminMatchFromModal() {
