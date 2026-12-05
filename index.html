@@ -30,27 +30,22 @@
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
 
-    <!-- Meta original -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Torneo somospadel BCN</title>
-
-    <!-- Twitter Cards (Alternative for some apps) -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Torneo somospadel BCN">
-    <meta name="twitter:image" content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-app.png?v=4">
-
-    <!-- Meta original -->
+    <!-- Meta -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>Torneo somospadel BCN</title>
 
-    <!-- Security Layer (Shield Activated) -->
-    <meta http-equiv="X-Frame-Options" content="DENY">
-    <meta http-equiv="Content-Security-Policy" content="frame-ancestors 'none';">
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Torneo somospadel BCN">
+    <meta name="twitter:image" content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-somospadel-bcn.png">
 
-    <link rel="stylesheet" href="style.css?v=307">
-    <link rel="stylesheet" href="mascot-style.css?v=307">
+    <!-- Security Layer -->
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <script src="security.js?v=400"></script>
+
+    <link rel="stylesheet" href="style.css?v=400">
+    <link rel="stylesheet" href="mascot-style.css?v=400">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -63,7 +58,7 @@
     <!-- Header -->
     <header class="main-header">
         <div class="header-brand">
-            <img src="logo_somospadel.png" alt="Somos Pádel" class="logo-event"
+            <img src="logo-somospadel-bcn.png" alt="Somos Pádel" class="logo-event"
                 onerror="this.src='https://via.placeholder.com/60?text=SP'"
                 style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;">
             <div class="brand-details">
@@ -73,13 +68,12 @@
         </div>
 
         <nav class="main-nav">
-            <button class="nav-btn active" data-tab="standings">Clasificación</button>
-            <button class="nav-btn" data-tab="matches">Partidos</button>
-            <button class="nav-btn" data-tab="schedule">Programación</button>
-            <button class="nav-btn" data-tab="playoffs">Eliminatorias</button>
-            <button class="nav-btn" data-tab="stats">Estadísticas</button>
-            <button class="nav-btn" data-tab="rules">Normativa</button>
-            <a href="admin.html" class="nav-btn" style="text-decoration: none; color: inherit;">Admin</a>
+            <button class="nav-btn active" data-tab="standings"><i class="fas fa-list-ol"></i> Clasificación</button>
+            <button class="nav-btn" data-tab="matches"><i class="fas fa-table-tennis"></i> Partidos</button>
+            <button class="nav-btn" data-tab="schedule"><i class="fas fa-calendar-alt"></i> Programación</button>
+            <button class="nav-btn" data-tab="playoffs"><i class="fas fa-sitemap"></i> Eliminatorias</button>
+            <button class="nav-btn" data-tab="stats"><i class="fas fa-chart-bar"></i> Estadísticas</button>
+            <button class="nav-btn" data-tab="rules"><i class="fas fa-book-open"></i> Normativa</button>
         </nav>
 
         <div class="header-stats">
@@ -128,29 +122,34 @@
 
 
             <div id="cloud-status-indicator"
-                style="font-size: 0.75rem; font-weight: 800; color: #888; display: flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
+                style="font-size: 0.75rem; font-weight: 800; color: #333; display: flex; align-items: center; gap: 5px; background: #f3f4f6; padding: 5px 12px; border-radius: 50px; border: 1px solid rgba(0,0,0,0.12);">
                 <i class="fas fa-cloud-sun"></i> CONNECTING...
             </div>
         </div>
     </header>
 
-    <!-- Live Match Feed Panel -->
-    <div class="live-feed-panel" id="liveFeedPanel" style="display: none;">
-        <div class="live-feed-wrapper">
-            <div class="live-feed-header">
-                <span><i class="fas fa-broadcast-tower"></i> PARTIDOS EN VIVO</span>
-                <button class="close-feed" onclick="toggleLiveFeed()">
-                    <i class="fas fa-times"></i>
-                </button>
+    <!-- Live Match Feed Panel removed -->
+
+    <!-- Banner Instalar App (PWA) -->
+    <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;">
+        <div class="pwa-banner-info">
+            <img src="logo-somospadel-bcn.png" alt="App SomosPadel">
+            <div>
+                <strong>Instala la App Oficial</strong>
+                <span id="pwa-banner-subtitle">Acceso rápido en pantalla completa y resultados al instante</span>
             </div>
-            <div class="live-feed-content" id="liveFeedContent">
-                <!-- Populated by JS -->
-            </div>
+        </div>
+        <div class="pwa-banner-actions">
+            <button id="pwa-install-btn" class="pwa-btn-primary"><i class="fas fa-download"></i> Instalar</button>
+            <button id="pwa-dismiss-btn" class="pwa-btn-close" aria-label="Cerrar"><i class="fas fa-times"></i></button>
         </div>
     </div>
 
     <!-- Main Content -->
     <main class="dashboard-container">
+
+        <!-- Modo Mi Pareja (Banner persistente) -->
+        <div id="my-team-banner" class="my-team-banner-wrapper"></div>
 
         <!-- Standings Tab -->
         <section id="standings-tab" class="tab-content active-tab">
@@ -204,6 +203,7 @@
                         Masc</span>
                 </div>
             </div>
+            <div id="schedule-filter-bar" class="schedule-filter-bar"></div>
             <div id="schedule-grid-container" class="schedule-grid-container">
                 <!-- Grid will be injected via JS -->
                 <div class="schedule-loader">
@@ -220,7 +220,7 @@
             </div>
             <div id="brackets-container">
                 <!-- Brackets injected here -->
-                <p style="color: white; text-align: center; margin-top: 2rem;">Las eliminatorias aparecerán aquí cuando
+                <p style="color: #111111; text-align: center; margin-top: 2rem;">Las eliminatorias aparecerán aquí cuando
                     la fase de grupos finalice.</p>
             </div>
         </section>
@@ -538,7 +538,20 @@
         </div>
     </div>
 
-    <!-- Breaking News Ticker (Footer) -->
+    <footer class="pro-footer">
+        <div class="pro-footer-inner">
+            <div class="pro-footer-brand">
+                <img src="logo-somospadel-bcn.png" alt="SomosPadel BCN">
+                <span><strong>SOMOSPADEL BCN</strong> · Torneo Oficial</span>
+            </div>
+            <div class="pro-footer-links">
+                <a href="tv.html" target="_blank" class="pro-footer-link"><i class="fas fa-tv"></i> Pantalla TV</a>
+                <a href="admin.html" class="pro-footer-link"><i class="fas fa-lock"></i> Acceso Organización</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Breaking News Ticker (Footer Colapsable) -->
     <div id="results-ticker" class="results-ticker">
         <div class="ticker-header">
             <div class="ticker-title">
@@ -552,13 +565,44 @@
                 <!-- Populated by JS -->
             </div>
         </div>
+        <button id="ticker-toggle-btn" class="ticker-toggle-btn" onclick="toggleTickerCollapse()" title="Ocultar / Mostrar barra de resultados" aria-label="Ocultar o mostrar barra de resultados">
+            <i class="fas fa-chevron-down"></i>
+        </button>
     </div>
+
+    <!-- Barra de Navegación Inferior Nativa (Solo Móvil) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
+        <button class="mbn-item active" data-tab="standings">
+            <i class="fas fa-list-ol"></i>
+            <span>Grupos</span>
+        </button>
+        <button class="mbn-item" data-tab="matches">
+            <i class="fas fa-table-tennis"></i>
+            <span>Partidos</span>
+        </button>
+        <button class="mbn-item" data-tab="schedule">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Pistas</span>
+        </button>
+        <button class="mbn-item" data-tab="playoffs">
+            <i class="fas fa-trophy"></i>
+            <span>Cuadro</span>
+        </button>
+        <button class="mbn-item" data-tab="stats">
+            <i class="fas fa-chart-bar"></i>
+            <span>Stats</span>
+        </button>
+        <button class="mbn-item" data-tab="rules">
+            <i class="fas fa-book-open"></i>
+            <span>Reglas</span>
+        </button>
+    </nav>
 
     <style>
         /* ELITE TICKER DESIGN - MATCHING IMAGE */
         .results-ticker {
-            background: rgba(5, 5, 5, 0.98);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.98);
+            border-top: 1px solid rgba(0, 0, 0, 0.12);
             height: 90px;
             display: flex;
             align-items: center;
@@ -569,7 +613,7 @@
             overflow: hidden;
             backdrop-filter: blur(25px);
             z-index: 10001;
-            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.9);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
         }
 
         .ticker-header {
@@ -591,18 +635,18 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 0.7rem;
-            font-weight: 950;
-            letter-spacing: 0.5px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.4px;
             margin-bottom: 2px;
             white-space: nowrap;
         }
 
         .ticker-header .ticker-subtitle {
-            font-size: 0.7rem;
-            font-weight: 950;
-            letter-spacing: 0.5px;
-            opacity: 0.9;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            opacity: 0.95;
             white-space: nowrap;
         }
 
@@ -643,21 +687,21 @@
 
         /* Ticker Card Styles */
         .ticker-card {
-            background: rgba(20, 20, 20, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: #f8fafc;
+            border: 1px solid rgba(0, 0, 0, 0.14);
             border-radius: 10px;
-            min-width: 190px;
-            padding: 10px 14px;
+            min-width: 230px;
+            padding: 8px 14px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
             cursor: pointer;
             transition: all 0.3s ease;
         }
 
         .ticker-card:hover {
-            background: rgba(40, 40, 40, 0.9);
-            border-color: rgba(255, 255, 255, 0.15);
+            background: #f1f5f9;
+            border-color: rgba(0, 0, 0, 0.3);
             transform: translateY(-2px);
         }
 
@@ -665,22 +709,23 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
         }
 
         .ticker-cat-label {
-            font-size: 0.55rem;
-            font-weight: 900;
+            font-size: 0.75rem;
+            font-weight: 800;
             padding: 2px 8px;
             border-radius: 4px;
             text-transform: uppercase;
             color: white;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
 
 
         .ticker-status-live {
-            color: #ff3b30;
-            font-size: 0.6rem;
+            color: #dc2626;
+            font-size: 0.76rem;
             font-weight: 900;
             display: flex;
             align-items: center;
@@ -688,22 +733,22 @@
         }
 
         .ticker-status-live .dot {
-            width: 5px;
-            height: 5px;
-            background: #ff3b30;
+            width: 6px;
+            height: 6px;
+            background: #dc2626;
             border-radius: 50%;
             animation: blink 1s infinite;
         }
 
         .ticker-status-upcoming {
-            color: var(--brand-volt);
-            font-size: 0.65rem;
+            color: #3f6212;
+            font-size: 0.78rem;
             font-weight: 800;
         }
 
         .ticker-status-finished {
-            color: #22c55e;
-            font-size: 0.65rem;
+            color: #15803d;
+            font-size: 0.78rem;
             font-weight: 800;
         }
 
@@ -717,34 +762,34 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
         }
 
         .ticker-team-row .name {
-            font-size: 0.75rem;
+            font-size: 0.86rem;
             font-weight: 600;
-            color: rgba(255, 255, 255, 0.7);
+            color: #1f2937;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 130px;
+            max-width: 185px;
         }
 
         .ticker-team-row .score {
             font-family: var(--font-nums);
             font-weight: 900;
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.98rem;
+            color: #374151;
         }
 
         .ticker-team-row.winner .name {
-            color: white;
+            color: #000000;
             font-weight: 800;
         }
 
         .ticker-team-row.winner .score {
-            color: var(--brand-volt);
-            text-shadow: 0 0 10px rgba(204, 255, 0, 0.3);
+            color: #15803d;
+            text-shadow: none;
         }
 
         /* --- PREMIUM CONFETTI --- */
@@ -786,12 +831,12 @@
 
         /* --- PREMIUM INTERACTIONS --- */
         .nav-btn {
-            background: rgba(255, 255, 255, 0.03);
+            background: #f3f4f6;
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
             padding: 10px 20px;
             border-radius: 12px;
-            color: rgba(255, 255, 255, 0.6);
+            color: #111111;
             font-size: 0.85rem;
             font-weight: 700;
             cursor: pointer;
@@ -816,9 +861,8 @@
     <script src="ai-predictor.js"></script>
     <script src="stats-integration.js"></script>
 
-    <script src="baked_data.js?v=300"></script>
-    <script src="app.js?v=317"></script>
-    <script src="mascot-bot.js?v=317"></script>
+    <script src="app.js?v=400"></script>
+    <script src="mascot-bot.js?v=400"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -826,7 +870,6 @@
             });
         }
     </script>
-    <script src="security-shield.js"></script>
 </body>
 
 </html>

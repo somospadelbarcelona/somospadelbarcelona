@@ -1,6 +1,6 @@
 /**
  * SomosPadel BCN - Tu compañero del torneo
- * Búsqueda Inteligente Blindada y Humana
+ * Búsqueda Inteligente conectada en tiempo real con window.tournamentData
  */
 
 class PadelBot {
@@ -13,17 +13,6 @@ class PadelBot {
             "🔥 Eliminatorias",
             "🍖 Ver Premios"
         ];
-
-        // El conocimiento de la mascota (sin palabras técnicas)
-        this.knowledgeBase = {
-            desempates: [
-                "1º **Puntos**: El equipo con más victorias lidera.",
-                "2º **Diferencia**: Si hay empate, miramos quién ha ganado más juegos netos.",
-                "3º **Enfrentamiento**: Si el empate sigue, el ganador de vuestro partido directo pasa delante.",
-                "4º **Sorteo**: Solo en el caso de que todo lo anterior sea idéntico."
-            ]
-        };
-
         this.init();
     }
 
@@ -33,27 +22,36 @@ class PadelBot {
         this.welcomeMessage();
     }
 
+    escape(str) {
+        if (typeof window.escapeHtml === 'function') return window.escapeHtml(str);
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
     createUI() {
         const botHTML = `
             <div id="padel-bot-trigger" title="¡Hola! Soy tu compañero de SomosPadel">
                 <img src="logo-somospadel-bcn.png" alt="SomosPadel BCN">
             </div>
-            
+
             <div id="padel-bot-window">
                 <div class="bot-header">
-                    <img src="logo-somospadel-bcn.png" class="bot-avatar-mini">
+                    <img src="logo-somospadel-bcn.png" class="bot-avatar-mini" alt="Avatar">
                     <div class="bot-info">
                         <h3>SomosPadel BCN</h3>
                         <span><div class="online-dot"></div> Tu compañero de pistas</span>
                     </div>
                 </div>
-                
+
                 <div id="bot-messages" class="bot-messages"></div>
                 <div class="bot-suggestions" id="bot-suggestions"></div>
-                
+
                 <div class="bot-input-area">
                     <input type="text" id="bot-input" placeholder="Nombre de jugador o pregunta...">
-                    <button id="bot-send" class="bot-send-btn">
+                    <button id="bot-send" class="bot-send-btn" aria-label="Enviar">
                         <i class="fas fa-paper-plane"></i>
                     </button>
                 </div>
@@ -88,18 +86,23 @@ class PadelBot {
         }, 800);
     }
 
-    addMessage(sender, text) {
+    addMessage(sender, text, isRawHtml = false) {
         const container = document.getElementById('bot-messages');
         const msgDiv = document.createElement('div');
         msgDiv.className = `msg msg-${sender}`;
-        msgDiv.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        if (isRawHtml) {
+            msgDiv.innerHTML = text;
+        } else {
+            const safe = this.escape(text);
+            msgDiv.innerHTML = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        }
         container.appendChild(msgDiv);
         container.scrollTop = container.scrollHeight;
     }
 
     renderSuggestions() {
         const container = document.getElementById('bot-suggestions');
-        container.innerHTML = this.suggestions.map(s => `<div class="suggestion-tag">${s}</div>`).join('');
+        container.innerHTML = this.suggestions.map(s => `<div class="suggestion-tag">${this.escape(s)}</div>`).join('');
     }
 
     normalize(text) {
@@ -114,223 +117,245 @@ class PadelBot {
             input.value = '';
             this.addMessage("user", val);
 
-            const response = await this.processAI(val).catch(err => {
+            const result = await this.processAI(val).catch(err => {
                 console.error("AI Error:", err);
-                return "Ups, he tenido un pequeño cruce de cables... 😵 ¿Me lo puedes preguntar de otra forma?";
+                return { text: "Ups, he tenido un pequeño cruce de cables... 😵 ¿Me lo puedes preguntar de otra forma?", html: false };
             });
 
-            setTimeout(() => this.addMessage("bot", response), 500);
+            setTimeout(() => {
+                if (typeof result === 'string') {
+                    this.addMessage("bot", result, false);
+                } else {
+                    this.addMessage("bot", result.text, Boolean(result.html));
+                }
+            }, 350);
         } catch (e) {
             console.error("Chatbot Error:", e);
         }
     }
 
     async processAI(query) {
-        try {
-            const q = this.normalize(query);
-            const data = window.tournamentData || {};
-            const matchesCount = (data.matches || []).length;
+        const q = this.normalize(query);
+        const data = window.tournamentData || {};
+        const matches = Array.isArray(data.matches) ? data.matches : [];
+        const matchesCount = matches.length;
 
-            // --- LIMPIEZA DE QUERY ---
-            const fillerWords = ["proximo", "partido", "cuando", "juego", "mi", "horario", "pista", "donde", "clasificacion", "puntos", "puesto", "posicion", "de", "la", "el", "los", "las", "a", "en", "para", "buscar", "jugador", "hola", "me", "llamo", "soy", "ver", "dime"];
+        const fillerWords = [
+            "proximo", "partido", "cuando", "juego", "mi", "horario", "pista", "donde",
+            "clasificacion", "puntos", "puesto", "posicion", "de", "la", "el", "los",
+            "las", "a", "en", "para", "buscar", "jugador", "hola", "me", "llamo", "soy",
+            "ver", "dime", "total"
+        ];
 
-            // Detectar si intenta decir su nombre (Keywords > 2 letras y no filler)
-            let keywords = q.split(" ").filter(word => !fillerWords.includes(word) && word.length >= 3);
-            const cleanName = keywords.join(" ").trim();
+        const keywords = q.split(/\s+/).filter(word => !fillerWords.includes(word) && word.length >= 3);
+        const cleanName = keywords.join(" ").trim();
 
-            // --- INTENCIONES PRINCIPALES ---
+        // 1. SALUDO
+        if (q === "hola" || q === "buenos dias" || q === "buenas tardes") {
+            return "¡Hola! 👋 Soy tu compañero de pista. Para empezar, dime: ¿Cómo te llamas? (O pulsa uno de los botones de abajo 👇)";
+        }
 
-            // 1. SALUDO O PREGUNTA GENERAL
-            if (q === "hola" || q === "buenos dias" || q === "buenas tardes") {
-                return "¡Hola! 👋 Soy tu compañero de pista. Para empezar, dime: ¿Cómo te llamas? (O pulsa uno de los botones de abajo 👇)";
+        // 2. PRÓXIMO PARTIDO (Si hay pareja favorita guardada, responder directo!)
+        if ((q.includes("proximo") && q.includes("partido")) || q === "proximo partido") {
+            const savedFav = localStorage.getItem('somospadel_my_team');
+            if (cleanName.length < 3 && savedFav) {
+                return this.buildPlayerMatchesResponse(savedFav, matches);
+            }
+            if (cleanName.length < 3) {
+                return "¡Claro! 🎾 Para decirte cuándo juegas, necesito saber quién eres.\n\n👉 **Escribe tu nombre** (o selecciona tu pareja en la barra superior **Mi Pareja**) y te lo busco ahora mismo.";
+            }
+        }
+
+        // 3. CLASIFICACIÓN
+        if (q.includes("clasificacion") || q === "ver clasificacion") {
+            const savedFav = localStorage.getItem('somospadel_my_team');
+            const targetKeywords = cleanName.length >= 3
+                ? keywords
+                : (savedFav ? this.normalize(savedFav).split(/\s+/).filter(w => w.length >= 2) : []);
+
+            if (targetKeywords.length === 0) {
+                return "¡Vamos a ver esos números! 📊\n\n¿De qué pareja o jugador quieres ver la clasificación? **Escribe el nombre** y te digo en qué puesto vais.";
             }
 
-            // 2. PRÓXIMO PARTIDO (INTENCIÓN CLARA)
-            // Si dice solo "proximo partido" sin nombre, le pedimos el nombre.
-            if ((q.includes("proximo") && q.includes("partido")) || q === "proximo partido") {
-                if (cleanName.length < 3) {
-                    return "¡Claro! 🎾 Para decirte cuándo juegas, necesito saber quién eres.\n\n👉 **Escribe tu nombre** (o el de tu pareja) y te lo busco ahora mismo.";
-                }
-                // Si hay nombre, dejamos que fluya a la búsqueda abajo
+            const foundMatches = matches.filter(m => {
+                const tA = this.normalize(m.teamA);
+                const tB = this.normalize(m.teamB);
+                return targetKeywords.every(kw => tA.includes(kw)) || targetKeywords.every(kw => tB.includes(kw));
+            });
+
+            let uniqueTeams = [];
+            foundMatches.forEach(m => {
+                if (m.stage && m.stage !== 'group') return;
+                const tA = this.normalize(m.teamA);
+                if (targetKeywords.every(kw => tA.includes(kw))) uniqueTeams.push({ name: m.teamA, cat: m.category, grp: m.group });
+                const tB = this.normalize(m.teamB);
+                if (targetKeywords.every(kw => tB.includes(kw))) uniqueTeams.push({ name: m.teamB, cat: m.category, grp: m.group });
+            });
+
+            uniqueTeams = uniqueTeams.filter((t, index, self) =>
+                index === self.findIndex(x => x.name === t.name && x.cat === t.cat)
+            );
+
+            if (uniqueTeams.length > 1) {
+                let msg = `🤔 He encontrado varias parejas para **"${cleanName}"**. ¿A cuál te refieres?\n\n`;
+                uniqueTeams.slice(0, 5).forEach((t, i) => {
+                    msg += `${i + 1}. **${t.name}** (${t.cat} - G.${t.grp})\n`;
+                });
+                msg += `\nPor favor, especifica un poco más el nombre.`;
+                return msg;
             }
 
-            // 3. CLASIFICACIÓN (INTENCIÓN CLARA Y ESPECÍFICA)
-            if (q.includes("clasificacion") || q === "ver clasificacion") {
-                if (cleanName.length < 3) {
-                    return "¡Vamos a ver esos números! 📊\n\n¿De qué pareja o jugador quieres ver la clasificación? **Escribe el nombre** y te digo en qué puesto vais.";
-                }
+            const target = uniqueTeams[0];
+            if (target && typeof window.getStandings === 'function') {
+                const leaderboard = window.getStandings(target.cat, target.grp);
+                const pos = leaderboard.findIndex(s => s.name === target.name);
 
-                // Lógica Estricta también para clasificación
-                const foundMatches = (data.matches || []).filter(m => {
-                    const tA = this.normalize(m.teamA);
-                    const tB = this.normalize(m.teamB);
-                    const teamAMatches = keywords.every(kw => tA.includes(kw));
-                    const teamBMatches = keywords.every(kw => tB.includes(kw));
-                    return teamAMatches || teamBMatches;
-                });
+                if (pos !== -1) {
+                    const s = leaderboard[pos];
+                    const isQualifying = (pos + 1) <= 2;
+                    const statusColor = isQualifying ? '#22c55e' : '#ef4444';
+                    const statusIcon = isQualifying ? '✅' : '⚠️';
+                    const rankText = (pos === 0) ? 'LÍDERES DE GRUPO' : `${pos + 1}º CLASIFICADO`;
 
-                // Sacar equipos únicos
-                let uniqueTeams = [];
-                foundMatches.forEach(m => {
-                    const tA = this.normalize(m.teamA);
-                    if (keywords.every(kw => tA.includes(kw))) uniqueTeams.push({ name: m.teamA, cat: m.category, grp: m.group });
-                    const tB = this.normalize(m.teamB);
-                    if (keywords.every(kw => tB.includes(kw))) uniqueTeams.push({ name: m.teamB, cat: m.category, grp: m.group });
-                });
-
-                // Eliminar duplicados exactos
-                uniqueTeams = uniqueTeams.filter((t, index, self) =>
-                    index === self.findIndex((x) => (x.name === t.name && x.cat === t.cat))
-                );
-
-                if (uniqueTeams.length > 1) {
-                    let msg = `🤔 He encontrado varias parejas para **"${cleanName}"**. ¿A cuál te refieres?\n\n`;
-                    uniqueTeams.slice(0, 5).forEach((t, i) => {
-                        msg += `${i + 1}. **${t.name}** (${t.cat} - G.${t.grp})\n`;
-                    });
-                    msg += `\n*Por favor, especifica un poco más el nombre.*`;
-                    return msg;
-                }
-
-                const playerMatch = uniqueTeams[0] ? (data.matches || []).find(m => (m.teamA === uniqueTeams[0].name || m.teamB === uniqueTeams[0].name)) : null;
-
-                if (playerMatch && typeof window.getStandings === 'function') {
-                    const teamName = uniqueTeams[0].name;
-                    const leaderboard = window.getStandings(playerMatch.category, playerMatch.group);
-                    const pos = leaderboard.findIndex(s => s.name === teamName);
-
-                    if (pos !== -1) {
-                        const s = leaderboard[pos];
-                        const isQualifying = (pos + 1) <= 2;
-                        const statusColor = isQualifying ? '#22c55e' : '#ef4444'; // Green or Red
-                        const statusIcon = isQualifying ? '✅' : '⚠️';
-                        const statusText = isQualifying ? 'En Zona de Clasificación' : 'Fuera de zona';
-                        const rankText = (pos === 0) ? 'CAMPEONES DE GRUPO' : (pos + 1) + 'º CLASIFICADO';
-
-                        // Visual Card HTML ONLY
-                        return `
-                        <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; border: 1px solid rgba(255,255,255,0.1); margin-top: 5px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+                    return {
+                        html: true,
+                        text: `
+                        <div style="background: #ffffff; border-radius: 12px; padding: 12px; border: 1px solid #cbd5e1; margin-top: 5px; color: #0f172a;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; gap: 8px;">
                                 <div style="flex: 1;">
-                                    <div style="font-size: 0.75rem; color: #888; text-transform: uppercase;">GRUPO ${playerMatch.group}</div>
-                                    <div style="font-weight: 800; font-size: 1.2rem; color: #fff; line-height: 1.2;">${teamName}</div>
+                                    <div style="font-size: 0.78rem; color: #475569; font-weight: 700; text-transform: uppercase;">${this.escape(target.cat)} · GRUPO ${this.escape(target.grp)}</div>
+                                    <div style="font-weight: 800; font-size: 1.05rem; color: #0f172a; line-height: 1.25;">${this.escape(target.name)}</div>
                                 </div>
                                 <div style="text-align: right;">
-                                    <div style="font-size: 0.7rem; color: ${statusColor}; margin-bottom: 2px;">POSICIÓN</div>
-                                    <div style="font-size: 1.8rem; font-weight: 900; color: ${statusColor}; line-height: 1;">${pos + 1}º</div>
+                                    <div style="font-size: 0.72rem; color: ${statusColor}; font-weight: 800; margin-bottom: 2px;">POSICIÓN</div>
+                                    <div style="font-size: 1.7rem; font-weight: 900; color: ${statusColor}; line-height: 1;">${pos + 1}º</div>
                                 </div>
                             </div>
-                            
-                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 15px;">
-                                <div style="background: rgba(139, 92, 246, 0.2); padding: 6px; border-radius: 6px; text-align: center; border: 1px solid rgba(139, 92, 246, 0.3);">
-                                    <div style="font-size: 0.65rem; color: #ccc;">PTS</div>
-                                    <div style="font-weight: 800; font-size: 1.1rem; color: #fff;">${s.points}</div>
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;">
+                                <div style="background: #f5f3ff; padding: 6px; border-radius: 6px; text-align: center; border: 1px solid #ddd6fe;">
+                                    <div style="font-size: 0.72rem; color: #5b21b6; font-weight: 700;">PTS</div>
+                                    <div style="font-weight: 900; font-size: 1.1rem; color: #1e1b4b;">${s.points}</div>
                                 </div>
-                                <div style="background: rgba(255, 255, 255, 0.05); padding: 6px; border-radius: 6px; text-align: center;">
-                                    <div style="font-size: 0.65rem; color: #888;">JUG</div>
-                                    <div style="font-weight: 700; font-size: 1rem; color: #eee;">${s.played}</div>
+                                <div style="background: #f8fafc; padding: 6px; border-radius: 6px; text-align: center; border: 1px solid #e2e8f0;">
+                                    <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">JUG</div>
+                                    <div style="font-weight: 800; font-size: 1rem; color: #0f172a;">${s.played}</div>
                                 </div>
-                                <div style="background: rgba(34, 197, 94, 0.1); padding: 6px; border-radius: 6px; text-align: center;">
-                                    <div style="font-size: 0.65rem; color: #888;">G</div>
-                                    <div style="font-weight: 700; font-size: 1rem; color: #4ade80;">${s.won}</div>
+                                <div style="background: #f0fdf4; padding: 6px; border-radius: 6px; text-align: center; border: 1px solid #bbf7d0;">
+                                    <div style="font-size: 0.72rem; color: #166534; font-weight: 700;">G</div>
+                                    <div style="font-weight: 800; font-size: 1rem; color: #15803d;">${s.won}</div>
                                 </div>
-                                <div style="background: rgba(239, 68, 68, 0.1); padding: 6px; border-radius: 6px; text-align: center;">
-                                    <div style="font-size: 0.65rem; color: #888;">P</div>
-                                    <div style="font-weight: 700; font-size: 1rem; color: #f87171;">${s.lost}</div>
+                                <div style="background: #f8fafc; padding: 6px; border-radius: 6px; text-align: center; border: 1px solid #e2e8f0;">
+                                    <div style="font-size: 0.72rem; color: #475569; font-weight: 700;">DIF</div>
+                                    <div style="font-weight: 800; font-size: 1rem; color: ${s.diff >= 0 ? '#15803d' : '#dc2626'};">${s.diff >= 0 ? '+' : ''}${s.diff}</div>
                                 </div>
                             </div>
-
-                            <div style="background: ${statusColor}15; color: ${statusColor}; padding: 8px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; text-align: center; border: 1px solid ${statusColor}33; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <div style="background: ${statusColor}18; color: ${statusColor}; padding: 8px; border-radius: 8px; font-size: 0.86rem; font-weight: 800; text-align: center; border: 1px solid ${statusColor}44; display: flex; align-items: center; justify-content: center; gap: 6px;">
                                 <span>${statusIcon}</span>
                                 <span>${rankText}</span>
                             </div>
-                        </div>`;
-                    }
+                        </div>`
+                    };
                 }
             }
-
-            // 4. ELIMINATORIAS (INFO ENRIQUECIDA)
-            if (q.includes("eliminatoria") || q.includes("final") || q.includes("cuadro") || q.includes("cruces")) {
-                return `¡La fase decisiva! 🏆 Aquí tienes el plan de ataque:\n\n🔥 **4ª Fem, 4ª Mix, 3ª Mix:**\n- Cuartos: 16:30 h\n- Semis: 17:30 h\n- Final: 18:30 h\n\n🔥 **3ª Masc:**\n- Semis directas: 17:30 h\n- Final: 18:30 h\n\n🔥 **4ª Masc:**\n- Semis: 17:00 h\n- Final: 17:15 h\n\n👉 Mira el cuadro completo en la pestaña **"Eliminatorias"**.`;
-            }
-
-            // 5. PREMIOS (LISTA DETALLADA)
-            if (q.includes("premio") || q.includes("ganar") || q.includes("jamon") || q.includes("regalo") || q.includes("sorteo")) {
-                return `¡Premios Espectaculares y Sorteo de Lujo! 🎁✨\n\n👇 **SORTEO FINAL (Para todos los asistentes):**\n1. 🍖 **Paletilla de Jamón**\n2. 🏥 Exploración biomecánica\n3. 🧢 2x Gorras Dormilona\n4. 🧥 Sudadera Dormilona\n5. 👕 Camiseta Urban Dormilona\n6. 🧥 Sudadera Shot to Kill\n7. 👕 Camiseta Shot to Kill\n8. 🎽 Prenda Shot to Kill\n9. 🍻 Dos bebidas + Bravas\n10. 🧦 4x Packs de Calcetines Cromos\n\n🏆 **PREMIOS TORNEO:**\n- **Campeones:** Paletilla de Jamón (x2)\n- **Subcampeones:** Pack Cookies Luvidocookies (x2)`;
-            }
-
-            // 6. PROGRAMACIÓN TOTAL (RESUMEN MACRO)
-            if (q.includes("programacion") || q.includes("horario") || q.includes("calendario")) {
-                return `El torneo está on fire 🔥:\n\n🏟️ **${matchesCount} Partidos** programados en 14 Pistas.\n\n🕐 **Fase de Grupos:** 13:30 a 16:30\n🕒 **Fase Final:** 16:30 a 18:30\n\nPara ver qué pista está libre o quién juega dónde, pulsa en la pestaña **"Programación"** y verás el mapa completo.`;
-            }
-
-            // 7. BÚSQUEDA INTELIGENTE DE JUGADOR (PRÓXIMO PARTIDO / PARTIDOS)
-            if (cleanName.length >= 3) {
-                const results = (data.matches || []).filter(m => {
-                    const tA = this.normalize(m.teamA);
-                    const tB = this.normalize(m.teamB);
-                    const teamAMatches = keywords.every(kw => tA.includes(kw));
-                    const teamBMatches = keywords.every(kw => tB.includes(kw));
-                    return teamAMatches || teamBMatches;
-                });
-
-                if (results.length > 0) {
-                    const upcoming = results.filter(m => m.status !== 'finished');
-                    const finished = results.filter(m => m.status === 'finished');
-
-                    const uniqueNames = [...new Set(results.map(m => {
-                        const tA = this.normalize(m.teamA);
-                        return keywords.every(kw => tA.includes(kw)) ? m.teamA : m.teamB;
-                    }))];
-
-                    if (uniqueNames.length > 1) {
-                        let msg = `🤔 Encuentro varios jugadores para **"${cleanName}"**:\n`;
-                        uniqueNames.slice(0, 5).forEach((name, i) => msg += `- ${name}\n`);
-                        msg += `\n*Por favor, especifica el nombre completo.*`;
-                        return msg;
-                    }
-
-                    // SOLO RESULTADOS, SIN CLASIFICACION AL PRINCIPIO
-                    let response = `¡Oído cocina! 🎾 Aquí tienes los partidos de **"${uniqueNames[0]}"**:\n\n`;
-
-                    if (upcoming.length > 0) {
-                        response += `👇 **PRÓXIMOS PARTIDOS:**\n`;
-                        upcoming.forEach(m => {
-                            const isTeamA = keywords.every(kw => this.normalize(m.teamA).includes(kw));
-                            const rival = isTeamA ? m.teamB : m.teamA;
-                            const timeInfo = m.status === 'live' ? "🔴 **EN JUEGO AHORA**" : `🕒 **${m.time}**`;
-                            response += `🎾 vs **${rival}**\n📍 ${m.court} | ${timeInfo}\n\n`;
-                        });
-                    } else if (finished.length > 0) {
-                        response += `✅ **Fase Completada:**\nNo hay partidos pendientes ahora mismo.\n`;
-                    }
-
-                    if (finished.length > 0) {
-                        response += `📊 **Resultados:**\n`;
-                        finished.slice(0, 3).forEach(m => {
-                            const isTeamA = keywords.every(kw => this.normalize(m.teamA).includes(kw));
-                            const me = isTeamA ? m.teamA : m.teamB;
-                            const myScore = isTeamA ? m.scoreA : m.scoreB;
-                            const rivalScore = isTeamA ? m.scoreB : m.scoreA;
-                            const rival = isTeamA ? m.teamB : m.teamA;
-                            const icon = (myScore > rivalScore) ? "🏆" : "❌";
-                            response += `${icon} **${me}** vs ${rival}\nResult: **${myScore}-${rivalScore}**\n\n`;
-                        });
-                    }
-
-                    return response;
-                } else {
-                    return `Mmm... no encuentro a nadie llamado **"${cleanName}"** 🤔.\n\nPrueba a escribir solo el nombre o el apellido, a veces menos es más.`;
-                }
-            }
-
-            // DEFAULT FALLBACK
-            return "No te he entendido del todo... 😅\n\nPrueba a decirme **tu nombre**, preguntar por **premios** o ver la **clasificación**.";
-
-        } catch (err) {
-            console.error("AI Error:", err);
-            return "Lo siento, he tenido un chispazo... ⚡ ¿Me lo repites?";
         }
+
+        // 4. ELIMINATORIAS (Calculado dinámicamente desde tournamentData)
+        if (q.includes("eliminatoria") || q.includes("final") || q.includes("cuadro") || q.includes("cruces")) {
+            const cats = data.categories || [];
+            let lines = ["¡La fase decisiva! 🏆 Horarios oficiales actuales:\n"];
+            cats.forEach(cat => {
+                const qm = matches.find(m => m.category === cat && m.stage === 'quarter');
+                const sm = matches.find(m => m.category === cat && m.stage === 'semi');
+                const fm = matches.find(m => m.category === cat && m.stage === 'final');
+                const parts = [];
+                if (qm) parts.push(`Cuartos: ${qm.time}`);
+                if (sm) parts.push(`Semis: ${sm.time}`);
+                if (fm) parts.push(`Final: ${fm.time}`);
+                if (parts.length > 0) {
+                    lines.push(`🔥 **${cat}:** ${parts.join(' · ')}`);
+                }
+            });
+            lines.push(`\n👉 Mira el cuadro completo en la pestaña **"Eliminatorias"**.`);
+            return lines.join('\n');
+        }
+
+        // 5. PREMIOS
+        if (q.includes("premio") || q.includes("ganar") || q.includes("jamon") || q.includes("regalo") || q.includes("sorteo")) {
+            return `¡Premios Espectaculares y Sorteo de Lujo! 🎁✨\n\n👇 **SORTEO FINAL (Para todos los asistentes):**\n1. 🍖 **Paletilla de Jamón**\n2. 🏥 Exploración biomecánica\n3. 🧢 2x Gorras Dormilona\n4. 🧥 Sudadera Dormilona\n5. 👕 Camiseta Urban Dormilona\n6. 🧥 Sudadera Shot to Kill\n7. 👕 Camiseta Shot to Kill\n8. 🎽 Prenda Shot to Kill\n9. 🍻 Dos bebidas + Bravas\n10. 🧦 4x Packs de Calcetines Cromos\n\n🏆 **PREMIOS TORNEO:**\n- **Campeones:** Paletilla de Jamón (x2)\n- **Subcampeones:** Pack Cookies Luvidocookies (x2)`;
+        }
+
+        // 6. PROGRAMACIÓN TOTAL (Dinámica)
+        if (q.includes("programacion") || q.includes("horario") || q.includes("calendario")) {
+            const courtsSet = new Set(matches.map(m => m.court).filter(Boolean));
+            const groupTimes = matches.filter(m => !m.stage || m.stage === 'group').map(m => m.time).filter(t => t && t !== 'TBD').sort();
+            const playoffTimes = matches.filter(m => m.stage && m.stage !== 'group').map(m => m.time).filter(t => t && t !== 'TBD').sort();
+            const gRange = groupTimes.length ? `${groupTimes[0]} a ${groupTimes[groupTimes.length - 1]}` : 'Por definir';
+            const pRange = playoffTimes.length ? `${playoffTimes[0]} a ${playoffTimes[playoffTimes.length - 1]}` : 'Por definir';
+
+            return `El torneo está on fire 🔥:\n\n🏟️ **${matchesCount} Partidos** programados en **${courtsSet.size} Pistas**.\n\n🕐 **Fase de Grupos:** ${gRange}\n🕒 **Fase Final:** ${pRange}\n\nPulsa en la pestaña **"Programación"** para ver el cuadrante completo.`;
+        }
+
+        // 7. BÚSQUEDA DE JUGADOR
+        if (cleanName.length >= 3) {
+            const results = matches.filter(m => {
+                const tA = this.normalize(m.teamA);
+                const tB = this.normalize(m.teamB);
+                return keywords.every(kw => tA.includes(kw)) || keywords.every(kw => tB.includes(kw));
+            });
+
+            if (results.length > 0) {
+                const uniqueNames = [...new Set(results.map(m => {
+                    const tA = this.normalize(m.teamA);
+                    return keywords.every(kw => tA.includes(kw)) ? m.teamA : m.teamB;
+                }))];
+
+                if (uniqueNames.length > 1) {
+                    let msg = `🤔 Encuentro varias parejas para **"${cleanName}"**:\n`;
+                    uniqueNames.slice(0, 5).forEach(name => { msg += `- ${name}\n`; });
+                    msg += `\nPor favor, especifica un poco más el nombre.`;
+                    return msg;
+                }
+
+                return this.buildPlayerMatchesResponse(uniqueNames[0], matches);
+            }
+            return `Mmm... no encuentro a nadie llamado **"${cleanName}"** 🤔.\n\nPrueba a escribir solo el nombre o el apellido.`;
+        }
+
+        return "No te he entendido del todo... 😅\n\nPrueba a decirme **tu nombre**, preguntar por **premios** o ver la **clasificación**.";
+    }
+
+    buildPlayerMatchesResponse(teamName, matches) {
+        const results = matches.filter(m => m.teamA === teamName || m.teamB === teamName);
+        const upcoming = results.filter(m => m.status !== 'finished');
+        const finished = results.filter(m => m.status === 'finished');
+
+        let response = `¡Oído cocina! 🎾 Aquí tienes los partidos de **"${teamName}"**:\n\n`;
+
+        if (upcoming.length > 0) {
+            response += `👇 **PRÓXIMOS PARTIDOS:**\n`;
+            upcoming.forEach(m => {
+                const isTeamA = m.teamA === teamName;
+                const rival = isTeamA ? m.teamB : m.teamA;
+                const timeInfo = m.status === 'live' ? "🔴 **EN JUEGO AHORA**" : `🕒 **${m.time}**`;
+                response += `🎾 vs **${rival}**\n📍 ${m.court} | ${timeInfo}\n\n`;
+            });
+        } else if (finished.length > 0) {
+            response += `✅ **Fase Completada:**\nNo hay partidos pendientes ahora mismo.\n\n`;
+        }
+
+        if (finished.length > 0) {
+            response += `📊 **Resultados:**\n`;
+            finished.slice(0, 4).forEach(m => {
+                const isTeamA = m.teamA === teamName;
+                const myScore = isTeamA ? m.scoreA : m.scoreB;
+                const rivalScore = isTeamA ? m.scoreB : m.scoreA;
+                const rival = isTeamA ? m.teamB : m.teamA;
+                const icon = (myScore > rivalScore) ? "🏆" : "❌";
+                response += `${icon} vs **${rival}** → **${myScore}-${rivalScore}**\n`;
+            });
+        }
+
+        return response;
     }
 }
 

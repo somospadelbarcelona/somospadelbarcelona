@@ -5,7 +5,7 @@
     "description": "Dashboard oficial de resultados en tiempo real del Torneo SOMOSPADEL",
     "start_url": "./index.html",
     "display": "standalone",
-    "background_color": "#000000",
+    "background_color": "#ffffff",
     "theme_color": "#22c55e",
     "orientation": "portrait",
     "icons": [

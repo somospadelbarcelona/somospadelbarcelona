@@ -102,16 +102,16 @@ img {
 .editable-detail {
     cursor: pointer;
     transition: all 0.2s;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.25);
     display: inline-flex;
     align-items: center;
     gap: 5px;
 }
 
 .editable-detail:hover {
-    color: var(--brand-volt) !important;
-    border-bottom-color: var(--brand-volt);
-    text-shadow: 0 0 10px rgba(204, 255, 0, 0.3);
+    color: var(--brand-volt-text) !important;
+    border-bottom-color: var(--brand-volt-text);
+    text-shadow: none;
 }
 
 .editable-detail::after {
@@ -136,63 +136,64 @@ img {
 :root {
     /* Colors */
     --brand-volt: #ccff00;
+    --brand-volt-text: #15803d;
     --brand-blue: #007bff;
     --brand-red: #ff3b30;
-    --brand-winner: #22c55e;
+    --brand-winner: #16a34a;
     /* Vibrant Green */
-    --brand-loser: #ef4444;
+    --brand-loser: #dc2626;
     /* Subtle Red */
-    --text-white: #ffffff;
+    --text-white: #000000;
 
     /* Category Colors for Schedule Hub */
-    --cat-4fem: #ff00ea;
+    --cat-4fem: #d900c7;
     /* Fucsia/Rosa fuerte */
-    --cat-4mix: #ffea00;
+    --cat-4mix: #eab308;
     /* Amarillo */
-    --cat-4masc: #00f2ff;
-    /* Cian */
-    --cat-3mix: #00ff40;
+    --cat-4masc: #0284c7;
+    /* Cian/Azul legible */
+    --cat-3mix: #16a34a;
     /* Verde */
-    --cat-3masc: #ff0000;
+    --cat-3masc: #dc2626;
     /* Rojo */
 
-    --bg-card-glass: rgba(20, 20, 20, 0.4);
-    --border-glass: 1px solid rgba(255, 255, 255, 0.1);
-    --text-muted: rgba(255, 255, 255, 0.6);
+    --bg-card-glass: rgba(255, 255, 255, 0.96);
+    --border-glass: 1px solid rgba(0, 0, 0, 0.12);
+    --text-muted: #4b5563;
     --brand-telemadrid: #fe0000;
-    --bg-body: #050505;
-    --bg-card: #0a0a0a;
-    --glass-panel: rgba(20, 20, 20, 0.7);
-    --text-primary: #ffffff;
-    --text-secondary: #a3a3a3;
-    --border-subtle: 1px solid rgba(255, 255, 255, 0.1);
-    --glow-winner: 0 0 15px rgba(34, 197, 94, 0.4);
+    --bg-body: #ffffff;
+    --bg-card: #ffffff;
+    --glass-panel: rgba(248, 250, 252, 0.95);
+    --text-primary: #000000;
+    --text-secondary: #4b5563;
+    --border-subtle: 1px solid rgba(0, 0, 0, 0.12);
+    --glow-winner: 0 0 12px rgba(22, 163, 74, 0.25);
     /* Typography */
     --font-main: 'Outfit', sans-serif;
     --font-nums: 'Outfit', sans-serif;
 
-    /* --- SONIC NEON DESIGN TOKENS --- */
+    /* --- SONIC NEON DESIGN TOKENS (LIGHT THEME) --- */
     --brand-volt: #ccff00;
     --brand-volt-rgb: 204, 255, 0;
-    --brand-red: #ff3b30;
+    --brand-red: #ef4444;
     --brand-blue: #007aff;
 
-    /* Glassmorphism */
-    --glass-heavy: rgba(10, 10, 10, 0.85);
-    --glass-light: rgba(255, 255, 255, 0.05);
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-reflection: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 50%);
+    /* Glassmorphism (Light) */
+    --glass-heavy: rgba(255, 255, 255, 0.96);
+    --glass-light: rgba(0, 0, 0, 0.04);
+    --glass-border: rgba(0, 0, 0, 0.12);
+    --glass-reflection: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.4) 50%);
 
     /* Category Colors - Elite Palette */
-    --cat-4fem: #ff00ff;
-    --cat-4mix: #ffd700;
-    --cat-4masc: #00ffff;
-    --cat-3mix: #32cd32;
-    --cat-3masc: #ff4500;
+    --cat-4fem: #d900c7;
+    --cat-4mix: #eab308;
+    --cat-4masc: #0284c7;
+    --cat-3mix: #16a34a;
+    --cat-3masc: #dc2626;
 
     /* Shadows & Glows */
-    --shadow-elite: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 0, 0, 0.5);
-    --glow-volt: 0 0 15px rgba(204, 255, 0, 0.3);
+    --shadow-elite: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    --glow-volt: 0 4px 12px rgba(204, 255, 0, 0.45);
 
     /* Radii */
     --radius-sm: 8px;
@@ -206,35 +207,10 @@ img {
 }
 
 
-/* --- BROADCAST SIGNAL OVERLAYS --- */
-body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background:
-        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
-        linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
-    background-size: 100% 4px, 3px 100%;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.15;
-}
-
+/* --- BROADCAST SIGNAL OVERLAYS (DISABLED FOR CLEAN WHITE THEME) --- */
+body::before,
 body::after {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: url('https://www.transparenttextures.com/patterns/p6.png');
-    /* Subtle grain */
-    z-index: 9998;
-    pointer-events: none;
-    opacity: 0.1;
+    display: none !important;
 }
 
 * {
@@ -244,8 +220,8 @@ body::after {
 }
 
 body {
-    background-color: var(--bg-body);
-    color: var(--text-primary);
+    background-color: #ffffff;
+    color: #000000;
     font-family: var(--font-main);
     margin: 0;
     min-height: 100vh;
@@ -253,11 +229,7 @@ body {
     /* Space for ticker */
     overflow-x: hidden;
     position: relative;
-    background-image:
-        radial-gradient(circle at 10% 20%, rgba(204, 255, 0, 0.03), transparent 40%),
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 100% 100%, 50px 50px, 50px 50px;
+    background-image: none;
 }
 
 /* --- TICKER ELITE CATEGORY COLORS --- */
@@ -4942,13 +4914,1433 @@ tr.search-highlight.rank-2 td:first-child {
     }
 }
 
-opacity: 1;
-text-shadow: 0 0 15px var(--brand-volt);
-transform: scale(1);
+/* ==========================================================================
+   LIGHT THEME OVERRIDES - FONDO BLANCO Y LETRAS NEGRAS
+   ========================================================================== */
+
+html,
+body {
+    background: #ffffff !important;
+    color: #000000 !important;
 }
 
-100% {
-    opacity: 0.7;
-    transform: scale(0.98);
+/* Scrollbar */
+::-webkit-scrollbar-track {
+    background: #f1f5f9 !important;
 }
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+}
+
+/* Header & Brand */
+.main-header {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06) !important;
+}
+
+.brand-title {
+    color: #000000 !important;
+}
+
+.brand-title span {
+    color: #15803d !important;
+}
+
+.brand-subtitle {
+    color: #4b5563 !important;
+}
+
+/* Main Navigation */
+.main-nav {
+    background: #ffffff !important;
+}
+
+.nav-btn {
+    background: #f3f4f6 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    color: #111111 !important;
+}
+
+.nav-btn:hover:not(.active) {
+    background: #e5e7eb !important;
+    color: #000000 !important;
+    border-color: rgba(0, 0, 0, 0.25) !important;
+}
+
+.nav-btn.active {
+    background: var(--brand-volt) !important;
+    color: #000000 !important;
+    border-color: #a3e635 !important;
+    box-shadow: 0 4px 12px rgba(163, 230, 53, 0.4) !important;
+}
+
+/* Sub-Nav (Categories) */
+.sub-nav-btn {
+    background: #f3f4f6 !important;
+    color: #111111 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+.sub-nav-btn:hover {
+    background: #e5e7eb !important;
+    color: #000000 !important;
+}
+
+.sub-nav-btn.active {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: #000000 !important;
+}
+
+.admin-sub-nav {
+    background: #f8fafc !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Header Stats Cards & Live Users */
+.stat-card,
+.live-users-card {
+    background: #f8fafc !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+}
+
+.stat-value,
+.live-users-card .stat-value {
+    color: #000000 !important;
+}
+
+.stat-label {
+    color: #4b5563 !important;
+}
+
+.stat-icon {
+    color: #15803d !important;
+}
+
+.user-location-feed {
+    color: #374151 !important;
+}
+
+#cloud-status-indicator {
+    background: #f3f4f6 !important;
+    color: #111111 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Search & Filters */
+.search-input-wrapper,
+#standings-search,
+.filter-select {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #d1d5db !important;
+}
+
+.search-input-wrapper input {
+    color: #000000 !important;
+}
+
+.search-input-wrapper input::placeholder {
+    color: #6b7280 !important;
+}
+
+.search-input-wrapper:focus-within {
+    background: #ffffff !important;
+    border-color: #16a34a !important;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15) !important;
+}
+
+/* Section Headers & Category Headers */
+.section-header h2,
+.category-header,
+.round-title,
+.sponsors-title {
+    color: #000000 !important;
+}
+
+/* Live Feed Panel */
+.live-feed-panel,
+.live-feed-wrapper {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08) !important;
+}
+
+.live-feed-header {
+    background: #f8fafc !important;
+    color: #000000 !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+.live-feed-header span {
+    color: #000000 !important;
+}
+
+.live-feed-header i {
+    color: #dc2626 !important;
+}
+
+.close-feed {
+    color: #111111 !important;
+}
+
+.live-feed-content {
+    background: #ffffff !important;
+}
+
+.live-match-premium,
+.live-match-card,
+.elite-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    color: #000000 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
+}
+
+.live-match-premium:hover,
+.elite-card:hover {
+    background: #f8fafc !important;
+    border-color: #16a34a !important;
+    color: #000000 !important;
+}
+
+.live-team,
+.elite-player-name,
+.elite-match-time,
+.no-live-matches,
+.live-match-cat {
+    color: #000000 !important;
+}
+
+.live-score,
+.elite-score-led {
+    background: #f3f4f6 !important;
+    color: #000000 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    text-shadow: none !important;
+}
+
+/* Matches Grid & Cards */
+.match-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    color: #000000 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+.team-name {
+    color: #000000 !important;
+}
+
+.team-score {
+    background: #f3f4f6 !important;
+    color: #000000 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+
+.match-time-tag {
+    color: #111111 !important;
+}
+
+.match-court-pill,
+.match-court-tag {
+    background: #f3f4f6 !important;
+    color: #15803d !important;
+    border: 1px solid rgba(21, 128, 61, 0.25) !important;
+}
+
+/* Brackets / Eliminatorias */
+.bracket-node,
+.round-quarters .bracket-node,
+.round-semis .bracket-node,
+.round-final .bracket-node,
+.bracket-node.node-final {
+    background: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+    color: #000000 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+.bracket-node:hover {
+    border-color: #16a34a !important;
+    color: #000000 !important;
+}
+
+.node-header,
+.node-top-bar {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    color: #374151 !important;
+}
+
+.node-time {
+    color: #15803d !important;
+}
+
+.node-team-row,
+.node-team-row .node-name,
+.node-team-row.winner,
+.node-team-row.winner .node-name {
+    color: #000000 !important;
+}
+
+.node-team-row.winner {
+    background: rgba(204, 255, 0, 0.25) !important;
+}
+
+.node-score-box {
+    background: #f3f4f6 !important;
+    color: #000000 !important;
+    border: 1px solid #d1d5db !important;
+}
+
+.tree-round.active .round-title {
+    color: #15803d !important;
+}
+
+/* Schedule Hub */
+.schedule-hub-container,
+.schedule-grid-wrapper,
+.schedule-grid {
+    background: #ffffff !important;
+    color: #000000 !important;
+}
+
+.schedule-header-cell,
+.schedule-time-cell {
+    background: #f8fafc !important;
+    color: #000000 !important;
+    border-color: #e5e7eb !important;
+}
+
+.schedule-slot-cell {
+    background: #ffffff !important;
+    border-color: #e5e7eb !important;
+}
+
+.schedule-loader {
+    color: #111111 !important;
+}
+
+.sm-pill-score {
+    background: rgba(0, 0, 0, 0.12) !important;
+    color: #000000 !important;
+}
+
+.schedule-match-pill.pill-live .sm-pill-score {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+/* Stats, KPIs, Charts & AI Predictions */
+.kpi-card,
+.chart-card,
+.prediction-card {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #000000 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06) !important;
+}
+
+.kpi-card:hover {
+    border-color: #16a34a !important;
+}
+
+.kpi-value,
+.chart-header h3 {
+    color: #000000 !important;
+}
+
+.kpi-label {
+    color: #4b5563 !important;
+}
+
+.kpi-icon,
+.chart-header h3 i,
+.prediction-probability {
+    color: #15803d !important;
+}
+
+.ai-prob-icon {
+    background: #f3f4f6 !important;
+    color: #15803d !important;
+}
+
+.meta-stat {
+    color: #374151 !important;
+}
+
+.meta-stat b {
+    color: #000000 !important;
+}
+
+/* Rules Section */
+.rules-hero,
+.rule-card,
+.rule-card-premium {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #000000 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06) !important;
+}
+
+.rule-card-premium:hover,
+.rule-card:hover {
+    background: #f8fafc !important;
+    border-color: #16a34a !important;
+}
+
+.rule-title,
+.rule-group-title,
+.rcp-content h3,
+.rule-text,
+.rule-text strong,
+.rcp-list p {
+    color: #000000 !important;
+}
+
+.rules-subtitle {
+    color: #4b5563 !important;
+}
+
+.rcp-bg-number {
+    color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.rcp-icon-box {
+    background: #f0fdf4 !important;
+    color: #15803d !important;
+    border: 1px solid rgba(21, 128, 61, 0.2) !important;
+}
+
+.rule-icon {
+    color: #15803d !important;
+}
+
+.rcp-list li {
+    background: #f8fafc !important;
+    border: 1px solid #e5e7eb !important;
+    color: #111111 !important;
+}
+
+.rcp-list .highlight {
+    color: #15803d !important;
+    font-weight: 800;
+}
+
+/* Withdrawals (Bajas) */
+.withdrawal-card {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    color: #991b1b !important;
+}
+
+/* Sponsors Section */
+.sponsors-section {
+    background: #ffffff !important;
+    border-top: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+.sponsors-carousel-container::before {
+    background: linear-gradient(to right, #ffffff, transparent) !important;
+}
+
+.sponsors-carousel-container::after {
+    background: linear-gradient(to left, #ffffff, transparent) !important;
+}
+
+/* News Ticker V1/V3 */
+.news-ticker-bar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-top: 1px solid #e5e7eb !important;
+    color: #000000 !important;
+}
+
+.ticker-content,
+.ticker-team,
+.ticker-item strong {
+    color: #000000 !important;
+}
+
+.ticker-score-box {
+    background: #f3f4f6 !important;
+    color: #000000 !important;
+}
+
+/* Toasts & Notifications */
+.toast-item,
+.device-toast {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #000000 !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+}
+
+.toast-content,
+.toast-content span,
+.toast-close {
+    color: #000000 !important;
+}
+
+.toast-content i {
+    color: #15803d !important;
+}
+
+/* Refresh Button & Premium Buttons */
+.manual-refresh-btn,
+.premium-btn {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #d1d5db !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+.manual-refresh-btn:hover,
+.premium-btn:hover {
+    background: var(--brand-volt) !important;
+    color: #000000 !important;
+    border-color: #a3e635 !important;
+}
+
+/* Live Commentary */
+.live-comment {
+    color: #15803d !important;
+}
+
+/* Legend Items */
+.legend-item {
+    color: #111111 !important;
+}
+
+
+/* =========================================================
+   SOMOSPADEL v4.0 PRO - MI PAREJA, FILTROS Y PROBABILIDADES
+   (Adaptado al Tema Claro + Legibilidad Total PC/Tablet/Móvil)
+   ========================================================= */
+
+/* Banner Modo Mi Pareja */
+.my-team-banner-wrapper {
+    margin-bottom: 1.25rem;
+}
+
+.my-team-selector-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 2px solid #a3e635;
+    border-radius: 14px;
+    padding: 0.95rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.mts-left {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: #111827;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.mts-left i {
+    color: #15803d;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.my-team-select {
+    background: #ffffff;
+    color: #111827;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    min-width: 260px;
+    max-width: 100%;
+    cursor: pointer;
+}
+
+.my-team-select:focus {
+    border-color: #16a34a;
+    outline: none;
+}
+
+.my-team-active-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: #ffffff;
+    border: 2px solid #84cc16;
+    border-radius: 16px;
+    padding: 1.1rem 1.35rem;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.mta-badge {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #15803d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.mta-name {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.mta-next {
+    flex: 1;
+    min-width: 220px;
+}
+
+.mta-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #4b5563;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+
+.mt-next-match {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    cursor: pointer;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.mt-next-match:hover {
+    background: #ecfccb;
+    border-color: #84cc16;
+}
+
+.mt-time-pill {
+    background: #ccff00;
+    color: #000000;
+    font-weight: 900;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.mt-live-pill {
+    background: #dc2626;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.mt-rival {
+    font-size: 0.95rem;
+    color: #111827;
+}
+
+.mt-done {
+    color: #15803d;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.mta-stats {
+    display: flex;
+    gap: 0.55rem;
+}
+
+.mta-stat-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.45rem 0.75rem;
+    text-align: center;
+    min-width: 58px;
+}
+
+.mta-stat-box .v {
+    display: block;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: #15803d;
+}
+
+.mta-stat-box .l {
+    display: block;
+    font-size: 0.72rem;
+    color: #4b5563;
+    font-weight: 800;
+}
+
+.mta-clear-btn {
+    background: #f1f5f9;
+    color: #111827;
+    border: 1px solid #cbd5e1;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.mta-clear-btn:hover {
+    background: var(--brand-volt);
+    color: #000;
+    border-color: #84cc16;
+}
+
+/* Probabilidades de Playoff en Clasificación */
+.prob-pill {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    min-width: 48px;
+    text-align: center;
+}
+
+.prob-high { background: rgba(34, 197, 94, 0.18); color: #15803d; border: 1px solid rgba(34, 197, 94, 0.45); }
+.prob-mid  { background: rgba(245, 158, 11, 0.2); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.45); }
+.prob-low  { background: rgba(239, 68, 68, 0.16); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+/* Filtros y resaltado AHORA en Programación (Tema Claro legible) */
+.schedule-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.schedule-cat-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.sched-filter-btn {
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #cbd5e1;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sched-filter-btn:hover {
+    background: #e2e8f0;
+}
+
+.sched-filter-btn.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+.schedule-search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+}
+
+.schedule-search-box i { color: #475569; font-size: 0.9rem; }
+.schedule-search-box input {
+    background: transparent;
+    border: none;
+    color: #0f172a;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    outline: none;
+    width: 210px;
+}
+
+.schedule-search-box input::placeholder {
+    color: #64748b;
+}
+
+.time-cell-now {
+    background: #ecfccb !important;
+    color: #14532d !important;
+    border-left: 4px solid #65a30d !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-weight: 900 !important;
+}
+
+.now-badge {
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+}
+
+.grid-cell-now {
+    background: rgba(163, 230, 53, 0.14) !important;
+}
+
+/* ==========================================================================
+   AUDITORÍA GLOBAL DE TIPOGRAFÍA Y RESPONSIVE (PC / TABLET / MÓVIL)
+   Garantiza lectura clara y cero textos cortados en todas las pantallas
+   ========================================================================== */
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-size: 1rem;
+    line-height: 1.45;
+    padding-bottom: 115px !important;
+}
+
+/* Títulos fluidos */
+.category-header {
+    font-size: clamp(1.2rem, 2.2vw, 1.75rem) !important;
+    line-height: 1.25;
+}
+
+.brand-title {
+    font-size: clamp(1.25rem, 2vw, 1.75rem) !important;
+}
+
+.brand-subtitle {
+    font-size: 0.85rem !important;
+}
+
+/* Navegación y pestañas de categoría */
+.nav-btn {
+    font-size: 0.92rem !important;
+    padding: 0.65rem 1.1rem !important;
+}
+
+.sub-nav-btn {
+    font-size: 0.9rem !important;
+    padding: 0.55rem 1.05rem !important;
+}
+
+/* Estadísticas del Header */
+.stat-label {
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+}
+
+.stat-value {
+    font-size: 1.2rem !important;
+}
+
+/* Buscadores (1rem mínimo para evitar zoom automático en iPhone/iPad) */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+select {
+    font-size: 1rem;
+}
+
+/* Tablas de Clasificación: siempre legibles */
+.premium-table th {
+    font-size: 0.82rem !important;
+    padding: 0.75rem 0.6rem !important;
+    white-space: nowrap;
+}
+
+.premium-table td {
+    font-size: 0.95rem !important;
+    padding: 0.8rem 0.6rem !important;
+    line-height: 1.3;
+}
+
+.premium-table td:first-child {
+    min-width: 170px;
+    white-space: normal !important;
+    word-break: break-word;
+    font-weight: 700;
+}
+
+/* Tarjetas de Partidos: nombres completos sin cortar */
+.match-card .card-header {
+    font-size: 0.85rem !important;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.match-card .court-badge {
+    font-size: 0.82rem !important;
+}
+
+.match-card .team-name {
+    font-size: 1rem !important;
+    line-height: 1.3;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-word;
+}
+
+.match-card .team-score {
+    font-size: 1.25rem !important;
+    min-width: 36px;
+    flex-shrink: 0;
+}
+
+.status-pill {
+    font-size: 0.8rem !important;
+    padding: 4px 10px !important;
+}
+
+/* Programación (Cuadrante): textos legibles */
+.grid-header-cell,
+.time-cell {
+    font-size: 0.9rem !important;
+}
+
+.schedule-match-pill .sm-pill-cat,
+.schedule-match-pill .sm-pill-group {
+    font-size: 0.78rem !important;
+}
+
+.schedule-match-pill .sm-pill-players {
+    font-size: 0.85rem !important;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.schedule-match-pill .sm-pill-score {
+    font-size: 0.88rem !important;
+    font-weight: 900 !important;
+}
+
+/* Eliminatorias (Brackets) */
+.round-title {
+    font-size: 1rem !important;
+}
+
+.node-top-bar {
+    font-size: 0.8rem !important;
+}
+
+.node-team-row .node-name {
+    font-size: 0.92rem !important;
+    line-height: 1.25;
+    white-space: normal !important;
+    word-break: break-word;
+}
+
+.node-score-box {
+    font-size: 1rem !important;
+    min-width: 32px;
+    flex-shrink: 0;
+}
+
+/* Normativa */
+.rules-subtitle {
+    font-size: 1rem !important;
+}
+
+.rcp-content h3 {
+    font-size: 1.2rem !important;
+}
+
+.rcp-list .highlight {
+    font-size: 0.9rem !important;
+}
+
+.rcp-list p {
+    font-size: 0.95rem !important;
+    line-height: 1.5;
+}
+
+/* Estadísticas y Oráculo */
+.kpi-value {
+    font-size: clamp(1.3rem, 2.2vw, 1.9rem) !important;
+    word-break: break-word;
+}
+
+.kpi-label {
+    font-size: 0.85rem !important;
+}
+
+.chart-header h3 {
+    font-size: 1.05rem !important;
+}
+
+.prediction-team-name {
+    font-size: 0.95rem !important;
+    color: #0f172a !important;
+}
+
+.prediction-meta .meta-stat {
+    font-size: 0.82rem !important;
+}
+
+/* Live Feed */
+.live-match-premium .elite-player-name {
+    font-size: 0.95rem !important;
+    white-space: normal !important;
+    word-break: break-word;
+}
+
+.live-match-premium .cat-badge,
+.live-match-premium .match-court-tag,
+.live-match-premium .match-time-tag {
+    font-size: 0.8rem !important;
+}
+
+/* --- TABLET (769px a 1024px) --- */
+@media (max-width: 1024px) {
+    .dashboard-container {
+        padding: 1rem !important;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .kpi-cards-container {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .my-team-select {
+        min-width: 220px;
+    }
+}
+
+/* --- MÓVIL (<= 768px) --- */
+@media (max-width: 768px) {
+    body {
+        padding-bottom: 105px !important;
+    }
+
+    .dashboard-container {
+        padding: 0.75rem !important;
+    }
+
+    .nav-btn {
+        font-size: 0.88rem !important;
+        padding: 0.55rem 0.95rem !important;
+    }
+
+    .sub-nav-btn {
+        font-size: 0.86rem !important;
+        padding: 0.5rem 0.85rem !important;
+    }
+
+    .stat-card {
+        height: auto !important;
+        padding: 0.45rem 0.75rem !important;
+    }
+
+    .stat-label {
+        font-size: 0.75rem !important;
+    }
+
+    .stat-value {
+        font-size: 1.05rem !important;
+    }
+
+    .my-team-selector-bar,
+    .my-team-active-card {
+        padding: 0.9rem 1rem;
+    }
+
+    .my-team-select,
+    .mts-right {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .mta-name {
+        font-size: 1.05rem;
+    }
+
+    .schedule-search-box,
+    .schedule-search-box input {
+        width: 100%;
+    }
+
+    .table-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 !important;
+        width: 100% !important;
+        padding: 0 !important;
+        border-radius: 10px !important;
+    }
+
+    .premium-table th {
+        font-size: 0.78rem !important;
+        padding: 0.65rem 0.45rem !important;
+    }
+
+    .premium-table td {
+        font-size: 0.88rem !important;
+        padding: 0.65rem 0.45rem !important;
+    }
+
+    .premium-table td:first-child {
+        min-width: 145px;
+        font-size: 0.88rem !important;
+    }
+
+    .stats-grid,
+    .kpi-cards-container {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Ticker móvil: altura suficiente para que no se corte el texto */
+    .results-ticker {
+        height: 76px !important;
+    }
+
+    .toast-container {
+        right: 10px;
+        left: 10px;
+        top: 75px;
+    }
+
+    .toast-item {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+/* --- MÓVIL PEQUEÑO (<= 420px) --- */
+@media (max-width: 420px) {
+    .brand-title {
+        font-size: 1.25rem !important;
+    }
+
+    .nav-btn {
+        font-size: 0.84rem !important;
+        padding: 0.5rem 0.8rem !important;
+    }
+
+    .match-card .team-name {
+        font-size: 0.92rem !important;
+    }
+
+    .premium-table td,
+    .premium-table th {
+        font-size: 0.82rem !important;
+    }
+}
+
+
+/* ==========================================================================
+   EXPERIENCIA APP PROFESIONAL (PWA, BOTTOM NAV, COMPARTIR, FOOTER, TICKER)
+   ========================================================================== */
+
+/* Banner Instalar App (PWA) */
+.pwa-install-banner {
+    max-width: 1400px;
+    margin: 0.75rem auto 0;
+    padding: 0.85rem 1.25rem;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+}
+
+.pwa-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.pwa-banner-info img {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1.5px solid var(--brand-volt);
+    object-fit: cover;
+}
+
+.pwa-banner-info strong {
+    display: block;
+    font-size: 0.98rem;
+    color: #ffffff;
+}
+
+.pwa-banner-info span {
+    display: block;
+    font-size: 0.84rem;
+    color: #cbd5e1;
+}
+
+.pwa-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pwa-btn-primary {
+    background: var(--brand-volt);
+    color: #000000;
+    border: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pwa-btn-close {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* Botón Compartir Resultado en tarjetas de partido */
+.share-match-btn {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: all 0.2s;
+}
+
+.share-match-btn:hover {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+/* Leyenda profesional al pie de tablas de clasificación */
+.table-legend-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.65rem 0.25rem 0;
+    font-size: 0.82rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+/* Footer Oficial Profesional */
+.pro-footer {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.pro-footer-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.pro-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.92rem;
+    color: #1e293b;
+}
+
+.pro-footer-brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+
+.pro-footer-links {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.pro-footer-link {
+    text-decoration: none;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+}
+
+.pro-footer-link:hover {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+}
+
+/* Ticker Colapsable */
+.ticker-toggle-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    height: 100%;
+    padding: 0 14px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    z-index: 25;
+    flex-shrink: 0;
+}
+
+.results-ticker.ticker-collapsed {
+    height: 34px !important;
+}
+
+.results-ticker.ticker-collapsed .ticker-content-wrapper,
+.results-ticker.ticker-collapsed .ticker-subtitle {
+    display: none !important;
+}
+
+.results-ticker.ticker-collapsed .ticker-header {
+    flex: 1;
+    flex-direction: row;
+    justify-content: center;
+}
+
+/* Barra de Navegación Inferior Nativa (Solo Móvil <= 768px) */
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    /* Ocultar nav horizontal superior en móvil para una experiencia app limpia */
+    .main-nav {
+        display: none !important;
+    }
+
+    .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 64px;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+        z-index: 10020;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .mbn-item {
+        background: transparent;
+        border: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        color: #64748b;
+        font-family: var(--font-main);
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 6px 2px;
+        transition: color 0.15s;
+    }
+
+    .mbn-item i {
+        font-size: 1.15rem;
+    }
+
+    .mbn-item.active {
+        color: #15803d;
+        font-weight: 900;
+    }
+
+    /* Situar el ticker justo encima de la barra inferior móvil */
+    .results-ticker {
+        bottom: 64px !important;
+        height: 68px !important;
+    }
+
+    body {
+        padding-bottom: 145px !important;
+    }
+
+    #padel-bot-trigger {
+        bottom: 145px !important;
+    }
+
+    #padel-bot-window {
+        bottom: 145px !important;
+    }
+
+    .pwa-install-banner {
+        margin: 0.5rem 0.75rem 0;
+        padding: 0.8rem 1rem;
+    }
 }

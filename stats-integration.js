@@ -163,11 +163,11 @@ function renderTopTeamsChart(teamStats) {
             scales: {
                 y: {
                     beginAtZero: true,
-                    ticks: { color: '#fff' },
-                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    ticks: { color: '#111111' },
+                    grid: { color: 'rgba(0, 0, 0, 0.1)' }
                 },
                 x: {
-                    ticks: { color: '#fff', maxRotation: 45, minRotation: 45 },
+                    ticks: { color: '#111111', maxRotation: 45, minRotation: 45 },
                     grid: { display: false }
                 }
             }
@@ -208,7 +208,7 @@ function renderDistributionChart() {
                     'rgba(239, 68, 68, 0.8)',
                     'rgba(168, 85, 247, 0.8)'
                 ],
-                borderColor: '#000',
+                borderColor: '#ffffff',
                 borderWidth: 2
             }]
         },
@@ -218,7 +218,7 @@ function renderDistributionChart() {
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: { color: '#fff', padding: 15 }
+                    labels: { color: '#111111', padding: 15 }
                 },
                 tooltip: {
                     backgroundColor: 'rgba(0, 0, 0, 0.8)',
@@ -302,11 +302,11 @@ function renderGameDiffChart(teamStats) {
             },
             scales: {
                 x: {
-                    ticks: { color: '#fff' },
-                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    ticks: { color: '#111111' },
+                    grid: { color: 'rgba(0, 0, 0, 0.1)' }
                 },
                 y: {
-                    ticks: { color: '#fff' },
+                    ticks: { color: '#111111' },
                     grid: { display: false }
                 }
             }
@@ -360,10 +360,10 @@ function renderTimePerformanceChart(teamStats) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    labels: { color: '#fff' }
+                    labels: { color: '#111111' }
                 },
                 tooltip: {
-                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    backgroundColor: 'rgba(0, 0, 0, 0.85)',
                     titleColor: '#ccff00',
                     bodyColor: '#fff'
                 }
@@ -371,11 +371,11 @@ function renderTimePerformanceChart(teamStats) {
             scales: {
                 y: {
                     beginAtZero: true,
-                    ticks: { color: '#fff' },
-                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    ticks: { color: '#111111' },
+                    grid: { color: 'rgba(0, 0, 0, 0.1)' }
                 },
                 x: {
-                    ticks: { color: '#fff' },
+                    ticks: { color: '#111111' },
                     grid: { display: false }
                 }
             }
@@ -435,10 +435,10 @@ function renderTimelineChart() {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    labels: { color: '#fff' }
+                    labels: { color: '#111111' }
                 },
                 tooltip: {
-                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    backgroundColor: 'rgba(0, 0, 0, 0.85)',
                     titleColor: '#ccff00',
                     bodyColor: '#fff'
                 }
@@ -446,11 +446,11 @@ function renderTimelineChart() {
             scales: {
                 y: {
                     beginAtZero: true,
-                    ticks: { color: '#fff' },
-                    grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    ticks: { color: '#111111' },
+                    grid: { color: 'rgba(0, 0, 0, 0.1)' }
                 },
                 x: {
-                    ticks: { color: '#fff' },
+                    ticks: { color: '#111111' },
                     grid: { display: false }
                 }
             }
