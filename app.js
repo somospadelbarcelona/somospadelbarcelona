@@ -994,6 +994,7 @@ function syncWithFirebase() {
 
             // Re-renderizar vistas activas
             if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
+            if (typeof renderPlayerHub === 'function') renderPlayerHub();
             if (typeof renderStandings === 'function') renderStandings();
             if (typeof renderMatches === 'function') renderMatches();
             if (typeof renderSchedule === 'function') renderSchedule(false);
@@ -1441,6 +1442,23 @@ function updatePlayoffCalculations() {
 
 // --- UI INIT ---
 
+function toggleMobileMenu() {
+    const drawer = document.getElementById('mobile-drawer');
+    const backdrop = document.getElementById('mobile-drawer-backdrop');
+    if (!drawer || !backdrop) return;
+    const isOpen = drawer.classList.toggle('open');
+    backdrop.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+
+function closeMobileMenu() {
+    const drawer = document.getElementById('mobile-drawer');
+    const backdrop = document.getElementById('mobile-drawer-backdrop');
+    if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
 function switchDashboardTab(tabName) {
     if (!tabName) return;
     document.querySelectorAll('.nav-btn[data-tab]').forEach(b => {
@@ -1449,11 +1467,21 @@ function switchDashboardTab(tabName) {
     document.querySelectorAll('.mbn-item[data-tab]').forEach(b => {
         b.classList.toggle('active', b.dataset.tab === tabName);
     });
+    document.querySelectorAll('.drawer-item[data-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+    });
     document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
 
     const targetTab = document.getElementById(`${tabName}-tab`);
     if (targetTab) targetTab.style.display = 'block';
 
+    // En la pestaña "Mi Torneo" ocultamos el banner duplicado para no repetir la tarjeta
+    const myTeamBanner = document.getElementById('my-team-banner');
+    if (myTeamBanner) {
+        myTeamBanner.style.display = (tabName === 'hub') ? 'none' : 'block';
+    }
+
+    if (tabName === 'hub') renderPlayerHub();
     if (tabName === 'playoffs') renderBrackets();
     if (tabName === 'matches') renderMatches();
     if (tabName === 'schedule') renderSchedule();
@@ -1526,10 +1554,17 @@ function updateUI() {
     });
 
     renderMyTeamBanner();
+    renderPlayerHub();
     renderStandings();
     renderMatches();
     renderSchedule();
     renderBrackets();
+    // Ocultar banner superior si la pestaña inicial es Mi Torneo (hub)
+    const hubTab = document.getElementById('hub-tab');
+    const myTeamBanner = document.getElementById('my-team-banner');
+    if (hubTab && myTeamBanner && hubTab.style.display !== 'none') {
+        myTeamBanner.style.display = 'none';
+    }
     try {
         if (typeof renderStatsCharts === 'function') renderStatsCharts();
     } catch (e) { console.error("Error rendering initial stats:", e); }
@@ -1931,6 +1966,7 @@ function setMyFavoriteTeam(teamName) {
     if (!teamName) return;
     localStorage.setItem('somospadel_my_team', teamName);
     renderMyTeamBanner();
+    renderPlayerHub();
     renderStandings();
     showToast(`Pareja fijada: ${teamName}`, 'success', 2500);
 }
@@ -1938,7 +1974,254 @@ function setMyFavoriteTeam(teamName) {
 function clearMyFavoriteTeam() {
     localStorage.removeItem('somospadel_my_team');
     renderMyTeamBanner();
+    renderPlayerHub();
     renderStandings();
+}
+
+// --- NUEVA SECCIÓN "MI TORNEO" (Centro de mando del jugador) ---
+function goToMyGroup(category) {
+    if (category) activeStandingsCat = category;
+    switchDashboardTab('standings');
+}
+
+function filterHubTeams(query) {
+    const listEl = document.getElementById('hub-team-results');
+    if (!listEl) return;
+    const allTeams = getAllUniqueTeams();
+    const norm = normalizeText(query || '');
+    const filtered = norm
+        ? allTeams.filter(t => normalizeText(t.name).includes(norm) || normalizeText(t.category).includes(norm))
+        : allTeams.slice(0, 12);
+
+    if (!filtered.length) {
+        listEl.innerHTML = '<div class="hub-empty-msg">No encontramos esa pareja. Prueba solo con tu nombre o apellido.</div>';
+        return;
+    }
+
+    listEl.innerHTML = filtered.slice(0, 14).map(t => `
+        <button type="button" class="hub-team-pick-btn" onclick="setMyFavoriteTeam('${safeHtml(t.name).replace(/'/g, "\\'")}')">
+            <span class="htp-name">${safeHtml(t.name)}</span>
+            <span class="htp-meta">${safeHtml(t.category)} · G.${safeHtml(t.group)}</span>
+        </button>
+    `).join('');
+}
+
+function renderPlayerHub() {
+    const container = document.getElementById('player-hub-container');
+    if (!container || !tournamentData || !Array.isArray(tournamentData.matches)) return;
+
+    const fav = localStorage.getItem('somospadel_my_team');
+    const allTeams = getAllUniqueTeams();
+    const hasFav = fav && allTeams.some(t => t.name === fav);
+
+    const allMatches = tournamentData.matches;
+    const liveMatches = allMatches.filter(m => m.status === 'live');
+    const pendingAll = allMatches
+        .filter(m => m.status === 'pending' && m.time && m.time !== 'TBD')
+        .sort((a, b) => a.time.localeCompare(b.time));
+    const nextTurnTime = pendingAll.length ? pendingAll[0].time : null;
+    const nextTurnMatches = nextTurnTime ? pendingAll.filter(m => m.time === nextTurnTime) : [];
+
+    let personalHtml = '';
+
+    if (!hasFav) {
+        personalHtml = `
+            <div class="hub-card hub-welcome-card">
+                <div class="hub-welcome-badge"><i class="fas fa-star"></i> TU GUÍA EN VIVO DEL TORNEO</div>
+                <h2>¿Cuál es tu pareja?</h2>
+                <p>Busca tu nombre para ver al instante <strong>en qué pista juegas, cuánto falta y cómo vas en tu grupo</strong>.</p>
+                <div class="hub-search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="hub-team-search" placeholder="Escribe tu nombre o apellido..." oninput="filterHubTeams(this.value)">
+                </div>
+                <div id="hub-team-results" class="hub-team-results">
+                    ${allTeams.slice(0, 8).map(t => `
+                        <button type="button" class="hub-team-pick-btn" onclick="setMyFavoriteTeam('${safeHtml(t.name).replace(/'/g, "\\'")}')">
+                            <span class="htp-name">${safeHtml(t.name)}</span>
+                            <span class="htp-meta">${safeHtml(t.category)} · G.${safeHtml(t.group)}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    } else {
+        const teamMeta = allTeams.find(t => t.name === fav);
+        const myMatches = allMatches
+            .filter(m => m.teamA === fav || m.teamB === fav)
+            .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+        const liveMatch = myMatches.find(m => m.status === 'live');
+        const nextMatch = liveMatch || myMatches.find(m => m.status === 'pending');
+
+        const standings = teamMeta ? getStandings(teamMeta.category, teamMeta.group) : [];
+        const posIdx = standings.findIndex(s => s.name === fav);
+        const myStats = posIdx !== -1 ? standings[posIdx] : null;
+        const pos = posIdx + 1;
+
+        const inPlayoffs = myMatches.some(m => m.stage && m.stage !== 'group');
+        let qualBadge = '';
+        if (inPlayoffs) {
+            qualBadge = '<span class="hub-qual-pill qual-ok"><i class="fas fa-trophy"></i> ¡En Eliminatorias!</span>';
+        } else if (pos > 0 && pos <= 2) {
+            qualBadge = '<span class="hub-qual-pill qual-ok"><i class="fas fa-check-circle"></i> En zona de clasificación</span>';
+        } else if (pos === 3 && teamMeta && teamMeta.category === '4ª Femenina') {
+            qualBadge = '<span class="hub-qual-pill qual-mid"><i class="fas fa-fire"></i> Peleando mejor 3º</span>';
+        } else if (myStats) {
+            const secondPts = standings[1] ? standings[1].points : 0;
+            const gap = Math.max(0, secondPts - myStats.points);
+            qualBadge = `<span class="hub-qual-pill qual-warn"><i class="fas fa-bolt"></i> ${gap > 0 ? `A ${gap} pts del 2º` : 'Empatados a puntos con el 2º'}</span>`;
+        }
+
+        let heroNextHtml = `
+            <div class="hub-next-done">
+                <i class="fas fa-flag-checkered"></i>
+                <div>
+                    <strong>Todos tus partidos programados han terminado</strong>
+                    <span>Revisa el cuadro de eliminatorias para ver los cruces finales.</span>
+                </div>
+            </div>
+        `;
+
+        if (nextMatch) {
+            const rival = nextMatch.teamA === fav ? nextMatch.teamB : nextMatch.teamA;
+            const isNowLive = nextMatch.status === 'live';
+            let countdown = '';
+            if (!isNowLive && nextMatch.time && nextMatch.time.includes(':')) {
+                const [nh, nm] = nextMatch.time.split(':').map(Number);
+                const now = new Date();
+                const diff = (nh * 60 + nm) - (now.getHours() * 60 + now.getMinutes());
+                if (diff > 0 && diff <= 180) countdown = `En ${diff} min`;
+                else if (diff <= 0 && diff >= -25) countdown = '¡A pista ya!';
+            }
+            const stageLabel = nextMatch.stage && nextMatch.stage !== 'group'
+                ? (nextMatch.matchName || nextMatch.stage.toUpperCase())
+                : `Grupo ${nextMatch.group}`;
+
+            heroNextHtml = `
+                <div class="hub-next-box ${isNowLive ? 'is-live' : ''}">
+                    <div class="hub-next-top">
+                        <span class="hub-next-tag">${isNowLive ? '🔴 EN JUEGO AHORA' : '🕒 TU PRÓXIMO PARTIDO'} · ${safeHtml(stageLabel)}</span>
+                        ${countdown ? `<span class="hub-countdown-pill">${countdown}</span>` : ''}
+                    </div>
+                    <div class="hub-next-main">
+                        <div class="hub-court-big">
+                            <span class="hcb-court">${safeHtml(nextMatch.court || 'Pista ?')}</span>
+                            <span class="hcb-time">${safeHtml(nextMatch.time || 'TBD')}</span>
+                        </div>
+                        <div class="hub-rival-block">
+                            <span class="hrb-label">${isNowLive ? `MARCADOR: ${nextMatch.scoreA ?? 0} - ${nextMatch.scoreB ?? 0}` : 'RIVALES'}</span>
+                            <strong class="hrb-names">vs ${safeHtml(rival)}</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const timelineHtml = myMatches.map(m => {
+            const rival = m.teamA === fav ? m.teamB : m.teamA;
+            const myScore = m.teamA === fav ? m.scoreA : m.scoreB;
+            const rivalScore = m.teamA === fav ? m.scoreB : m.scoreA;
+            const isFin = m.status === 'finished';
+            const isLive = m.status === 'live';
+            const won = isFin && parseInt(myScore) > parseInt(rivalScore);
+            const stageTxt = m.stage && m.stage !== 'group' ? (m.matchName || m.stage) : `G.${m.group}`;
+
+            return `
+                <div class="hub-tl-item ${isFin ? (won ? 'tl-win' : 'tl-loss') : (isLive ? 'tl-live' : 'tl-pending')}">
+                    <div class="htl-time">
+                        <strong>${safeHtml(m.time || '--:--')}</strong>
+                        <span>${safeHtml(m.court || '')}</span>
+                    </div>
+                    <div class="htl-info">
+                        <div class="htl-stage">${safeHtml(stageTxt)} · ${isFin ? (won ? 'VICTORIA' : 'FINALIZADO') : (isLive ? 'EN JUEGO' : 'PENDIENTE')}</div>
+                        <div class="htl-rival">vs ${safeHtml(rival)}</div>
+                    </div>
+                    <div class="htl-right">
+                        ${isFin || isLive ? `<span class="htl-score">${myScore ?? 0} - ${rivalScore ?? 0}</span>` : `<span class="htl-pending-tag">Próx.</span>`}
+                        ${isFin ? `<button type="button" class="htl-share-btn" onclick="shareMatchCard(${m.id})" title="Compartir Story 9:16"><i class="fas fa-share-alt"></i></button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        personalHtml = `
+            <div class="hub-card hub-personal-card">
+                <div class="hub-personal-header">
+                    <div>
+                        <div class="hub-cat-pill">${safeHtml(teamMeta.category)} · GRUPO ${safeHtml(teamMeta.group)}</div>
+                        <h2 class="hub-my-name"><i class="fas fa-star" style="color:#eab308;"></i> ${safeHtml(fav)}</h2>
+                    </div>
+                    <button type="button" class="hub-change-btn" onclick="clearMyFavoriteTeam()">
+                        <i class="fas fa-exchange-alt"></i> Cambiar
+                    </button>
+                </div>
+
+                ${heroNextHtml}
+
+                ${myStats ? `
+                <div class="hub-status-row">
+                    <div class="hub-mini-stats">
+                        <div class="hms-item"><strong>${pos}º</strong><span>POS</span></div>
+                        <div class="hms-item"><strong>${myStats.points}</strong><span>PTS</span></div>
+                        <div class="hms-item"><strong>${myStats.won}/${myStats.played}</strong><span>PG</span></div>
+                        <div class="hms-item"><strong style="color:${myStats.diff >= 0 ? '#16a34a' : '#dc2626'}">${myStats.diff > 0 ? '+' + myStats.diff : myStats.diff}</strong><span>DIF</span></div>
+                    </div>
+                    <div class="hub-status-actions">
+                        ${qualBadge}
+                        <button type="button" class="hub-link-btn" onclick="goToMyGroup('${safeHtml(teamMeta.category)}')">
+                            Ver mi grupo <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                ` : ''}
+
+                <div class="hub-section-title"><i class="fas fa-route"></i> TU AGENDA DE PARTIDOS</div>
+                <div class="hub-timeline">${timelineHtml || '<div class="hub-empty-msg">Sin partidos asignados todavía.</div>'}</div>
+            </div>
+        `;
+    }
+
+    // Bloque global: En Pistas Ahora + Próximo Turno del Club
+    const liveHtml = liveMatches.length
+        ? liveMatches.map(m => `
+            <div class="hub-live-pill-card" onclick="navigateToMatch(${m.id})">
+                <div class="hlp-top">
+                    <span class="hlp-court">${safeHtml(m.court)}</span>
+                    <span class="hlp-cat">${safeHtml(m.category)}</span>
+                </div>
+                <div class="hlp-row"><span>${safeHtml(m.teamA)}</span><strong>${m.scoreA ?? 0}</strong></div>
+                <div class="hlp-row"><span>${safeHtml(m.teamB)}</span><strong>${m.scoreB ?? 0}</strong></div>
+            </div>
+        `).join('')
+        : '<div class="hub-empty-msg">No hay partidos en juego en este instante.</div>';
+
+    const nextTurnHtml = nextTurnMatches.length
+        ? nextTurnMatches.slice(0, 6).map(m => `
+            <div class="hub-turn-row" onclick="navigateToMatch(${m.id})">
+                <span class="htr-court">${safeHtml(m.court)}</span>
+                <span class="htr-teams">${safeHtml(m.teamA)} <em>vs</em> ${safeHtml(m.teamB)}</span>
+                <span class="htr-cat">${safeHtml(m.category)}</span>
+            </div>
+        `).join('')
+        : '<div class="hub-empty-msg">Todos los turnos programados están completados.</div>';
+
+    container.innerHTML = `
+        <div class="hub-layout">
+            <div class="hub-col-main">${personalHtml}</div>
+            <div class="hub-col-side">
+                <div class="hub-card">
+                    <div class="hub-section-title"><span class="live-dot-inline"></span> EN PISTAS AHORA (${liveMatches.length})</div>
+                    <div class="hub-live-grid">${liveHtml}</div>
+                </div>
+                <div class="hub-card">
+                    <div class="hub-section-title"><i class="fas fa-clock"></i> PRÓXIMO TURNO DEL CLUB ${nextTurnTime ? `(${nextTurnTime})` : ''}</div>
+                    <div class="hub-turn-list">${nextTurnHtml}</div>
+                    <button type="button" class="hub-full-btn" onclick="switchDashboardTab('schedule')">
+                        Ver programación completa <i class="fas fa-calendar-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
 }
 
 function renderMyTeamBanner() {
@@ -3778,6 +4061,41 @@ function delayCourtMatches(courtName, mins) {
     });
 }
 
+// --- CRONÓMETRO Y AVISOS DE CARPA CENTRAL EN EL MÓVIL DEL JUGADOR ---
+let playerTimerState = null;
+
+function renderPlayerTimerBar() {
+    const bar = document.getElementById('player-turn-timer-bar');
+    const val = document.getElementById('player-turn-timer-val');
+    if (!bar || !val) return;
+    if (!playerTimerState || playerTimerState.status === 'stopped') {
+        bar.style.display = 'none';
+        return;
+    }
+    bar.style.display = 'flex';
+    let remSec = 0;
+    if (playerTimerState.status === 'running' && playerTimerState.endAt) {
+        remSec = Math.max(0, Math.ceil((playerTimerState.endAt - Date.now()) / 1000));
+    } else if (playerTimerState.status === 'paused') {
+        remSec = Math.max(0, Math.ceil((playerTimerState.remainingMs || 0) / 1000));
+    }
+    bar.classList.toggle('is-warning', remSec <= 120 && remSec > 0);
+    bar.classList.toggle('is-ended', remSec === 0 && playerTimerState.status === 'running');
+    if (remSec === 0 && playerTimerState.status === 'running') {
+        val.textContent = '¡FIN DE TIEMPO!';
+    } else {
+        const m = Math.floor(remSec / 60).toString().padStart(2, '0');
+        const s = (remSec % 60).toString().padStart(2, '0');
+        val.textContent = (playerTimerState.status === 'paused' ? '⏸ ' : '') + `${m}:${s}`;
+    }
+}
+setInterval(renderPlayerTimerBar, 500);
+
+window.toggleMobileMenu = toggleMobileMenu;
+window.closeMobileMenu = closeMobileMenu;
+window.renderPlayerHub = renderPlayerHub;
+window.filterHubTeams = filterHubTeams;
+window.goToMyGroup = goToMyGroup;
 window.toggleTickerCollapse = toggleTickerCollapse;
 window.shareMatchCard = shareMatchCard;
 window.shareChampionCard = shareChampionCard;
@@ -3797,10 +4115,28 @@ window.addEventListener('DOMContentLoaded', () => {
         if (ticker) ticker.classList.add('ticker-collapsed');
         if (btn) btn.innerHTML = '<i class="fas fa-chevron-up"></i>';
     }
-    if (window.location.pathname.includes('admin.html') && window.isFirebaseActive && window.db) {
-        window.db.ref('tournament_event/timer').on('value', snap => {
-            adminTimerState = snap.val();
-            renderAdminTimerDisplay();
-        });
+    if (window.isFirebaseActive && window.db) {
+        if (window.location.pathname.includes('admin.html')) {
+            window.db.ref('tournament_event/timer').on('value', snap => {
+                adminTimerState = snap.val();
+                renderAdminTimerDisplay();
+            });
+        } else {
+            window.db.ref('tournament_event/timer').on('value', snap => {
+                playerTimerState = snap.val();
+                renderPlayerTimerBar();
+            });
+            window.db.ref('tournament_event/announcement').on('value', snap => {
+                const ann = snap.val();
+                const el = document.getElementById('player-live-announcement');
+                if (!el) return;
+                if (ann && ann.text) {
+                    el.innerHTML = `<i class="fas fa-bullhorn"></i> <span>${safeHtml(ann.text)}</span>`;
+                    el.style.display = 'flex';
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
     }
 });

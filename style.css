@@ -6761,3 +6761,888 @@ select {
         padding: 0.85rem !important;
     }
 }
+
+/* ==========================================================================
+   HEADER 2 FILAS (DESKTOP PRO) + MENÚ HAMBURGUESA MÓVIL + SECCIÓN "MI TORNEO"
+   ========================================================================== */
+
+/* Cabecera Desktop limpia en 2 filas (sin apelotonar ni cortar nada) */
+.main-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 950 !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+.header-top-row {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0.65rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.header-brand {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.7rem !important;
+    flex-shrink: 0;
+}
+
+.header-brand .logo-event {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ccff00;
+}
+
+.header-right-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: nowrap;
+}
+
+.header-stats {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+}
+
+.header-stats .stat-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 0.35rem 0.75rem !important;
+    height: auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    box-shadow: none !important;
+}
+
+.header-stats .stat-icon {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.8rem !important;
+}
+
+.header-stats .stat-value {
+    font-size: 1.05rem !important;
+    font-weight: 900 !important;
+    line-height: 1.05 !important;
+    color: #0f172a !important;
+}
+
+.header-stats .stat-label {
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.cloud-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #15803d;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f0fdf4;
+    padding: 0.42rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Fila 2 en escritorio: navegación centrada y aireada */
+.main-nav {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto !important;
+    padding: 0.5rem 1.5rem !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    flex-wrap: wrap !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+.main-nav .nav-btn {
+    padding: 0.5rem 0.95rem !important;
+    font-size: 0.84rem !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+}
+
+/* Botón Hamburguesa (3 guiones) — Solo Móvil */
+.mobile-menu-btn {
+    display: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 1.15rem;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.mobile-menu-btn:active {
+    background: #e2e8f0;
+}
+
+/* Drawer Desplegable Móvil */
+.mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 10040;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.mobile-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.mobile-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(82vw, 310px);
+    height: 100vh;
+    background: #ffffff;
+    z-index: 10050;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 35px rgba(0, 0, 0, 0.18);
+}
+
+.mobile-drawer.open {
+    transform: translateX(0);
+}
+
+.mobile-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 1.05rem;
+    color: #0f172a;
+}
+
+.mobile-drawer-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.mobile-drawer-list {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.drawer-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.82rem 1rem;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: #1e293b;
+    font-family: var(--font-main);
+    font-size: 0.94rem;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.drawer-item i {
+    width: 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.drawer-item:hover {
+    background: #f1f5f9;
+}
+
+.drawer-item.active {
+    background: #ccff00;
+    color: #000000;
+    font-weight: 900;
+}
+
+.drawer-item.active i {
+    color: #000000;
+}
+
+.drawer-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 0.45rem 0.25rem;
+}
+
+/* Barras de Cronómetro y Avisos de Carpa Central para Jugadores */
+.player-live-bars {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.player-turn-timer-bar {
+    margin-top: 0.6rem;
+    background: #111827;
+    color: #ccff00;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.player-turn-timer-bar strong {
+    font-size: 1.08rem;
+    font-weight: 900;
+}
+
+.player-turn-timer-bar.is-warning {
+    background: #78350f;
+    color: #fde68a;
+}
+
+.player-turn-timer-bar.is-ended {
+    background: #991b1b;
+    color: #ffffff;
+}
+
+.player-live-announcement {
+    margin-top: 0.5rem;
+    background: linear-gradient(90deg, #ccff00 0%, #bef264 100%);
+    color: #000000;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(163, 230, 53, 0.35);
+}
+
+/* --- SECCIÓN "MI TORNEO" (HUB DEL JUGADOR) --- */
+.hub-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.15rem;
+    align-items: start;
+}
+
+.hub-col-main,
+.hub-col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.hub-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.15rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.hub-welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    margin-bottom: 0.6rem;
+}
+
+.hub-welcome-card h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.hub-welcome-card p {
+    margin: 0 0 0.9rem;
+    font-size: 0.9rem;
+    color: #475569;
+    line-height: 1.4;
+}
+
+.hub-search-box {
+    position: relative;
+    margin-bottom: 0.8rem;
+}
+
+.hub-search-box i {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.hub-search-box input {
+    width: 100%;
+    padding: 0.72rem 0.9rem 0.72rem 2.45rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: var(--font-main);
+    color: #0f172a;
+    background: #f8fafc;
+}
+
+.hub-search-box input:focus {
+    outline: none;
+    border-color: #15803d;
+    background: #ffffff;
+}
+
+.hub-team-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.45rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.hub-team-pick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+}
+
+.hub-team-pick-btn:hover {
+    border-color: #15803d;
+    background: #f0fdf4;
+}
+
+.htp-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.htp-meta {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+.hub-personal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.hub-cat-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.3rem;
+}
+
+.hub-my-name {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.hub-change-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    padding: 0.4rem 0.7rem;
+    border-radius: 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.hub-next-box {
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    margin-bottom: 0.9rem;
+    border: 2px solid #ccff00;
+}
+
+.hub-next-box.is-live {
+    border-color: #ef4444;
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.22);
+}
+
+.hub-next-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+    flex-wrap: wrap;
+}
+
+.hub-next-tag {
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #ccff00;
+    letter-spacing: 0.4px;
+}
+
+.hub-countdown-pill {
+    background: #ccff00;
+    color: #000000;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 900;
+}
+
+.hub-next-main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.hub-court-big {
+    background: #ccff00;
+    color: #000000;
+    border-radius: 12px;
+    padding: 0.55rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 92px;
+    flex-shrink: 0;
+}
+
+.hcb-court {
+    font-size: 0.95rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.hcb-time {
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+
+.hub-rival-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.hrb-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+.hrb-names {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+}
+
+.hub-next-done {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 0.9rem;
+}
+
+.hub-next-done i { font-size: 1.4rem; }
+.hub-next-done strong { display: block; font-size: 0.9rem; }
+.hub-next-done span { display: block; font-size: 0.78rem; }
+
+.hub-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.65rem 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.hub-mini-stats {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.hms-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 42px;
+}
+
+.hms-item strong {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.hms-item span {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #64748b;
+}
+
+.hub-status-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.hub-qual-pill {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.hub-qual-pill.qual-ok { background: #dcfce7; color: #166534; }
+.hub-qual-pill.qual-mid { background: #fef3c7; color: #92400e; }
+.hub-qual-pill.qual-warn { background: #fee2e2; color: #991b1b; }
+
+.hub-link-btn {
+    border: none;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.hub-section-title {
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.hub-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.hub-tl-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.hub-tl-item.tl-win { border-left: 4px solid #16a34a; background: #f0fdf4; }
+.hub-tl-item.tl-loss { border-left: 4px solid #94a3b8; }
+.hub-tl-item.tl-live { border-left: 4px solid #ef4444; background: #fef2f2; }
+.hub-tl-item.tl-pending { border-left: 4px solid #3b82f6; }
+
+.htl-time {
+    display: flex;
+    flex-direction: column;
+    min-width: 58px;
+    flex-shrink: 0;
+}
+
+.htl-time strong { font-size: 0.86rem; color: #0f172a; }
+.htl-time span { font-size: 0.7rem; color: #64748b; font-weight: 700; }
+
+.htl-info { flex: 1; min-width: 0; }
+.htl-stage { font-size: 0.66rem; font-weight: 800; color: #64748b; text-transform: uppercase; }
+.htl-rival { font-size: 0.86rem; font-weight: 800; color: #0f172a; }
+
+.htl-right { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+.htl-score { font-size: 0.95rem; font-weight: 900; color: #0f172a; background: #e2e8f0; padding: 0.2rem 0.5rem; border-radius: 6px; }
+.htl-pending-tag { font-size: 0.72rem; font-weight: 800; color: #2563eb; }
+.htl-share-btn { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+
+.hub-live-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.hub-live-pill-card {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+}
+
+.hlp-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-bottom: 0.3rem;
+}
+
+.hlp-court { color: #dc2626; }
+.hlp-cat { color: #475569; }
+
+.hlp-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.hlp-row strong { color: #dc2626; font-weight: 900; }
+
+.hub-turn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+}
+
+.hub-turn-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.65rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.htr-court {
+    background: #0f172a;
+    color: #ccff00;
+    font-weight: 900;
+    font-size: 0.7rem;
+    padding: 0.18rem 0.45rem;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.htr-teams { flex: 1; font-weight: 700; color: #0f172a; min-width: 0; }
+.htr-teams em { font-style: normal; color: #94a3b8; }
+.htr-cat { font-size: 0.68rem; font-weight: 800; color: #64748b; flex-shrink: 0; }
+
+.hub-full-btn {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.hub-empty-msg {
+    font-size: 0.82rem;
+    color: #64748b;
+    text-align: center;
+    padding: 0.8rem 0.5rem;
+}
+
+/* Ajustes Responsive para Móvil <= 768px con el nuevo Header + Menú 3 guiones */
+@media (max-width: 768px) {
+    .header-top-row {
+        padding: 0.5rem 0.75rem !important;
+        border-bottom: none !important;
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+    }
+
+    .header-brand {
+        width: auto !important;
+    }
+
+    .header-brand .logo-event {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .header-right-controls {
+        margin-left: auto;
+        gap: 0.4rem;
+    }
+
+    /* En móvil, el botón hamburguesa visible en la esquina superior derecha */
+    .mobile-menu-btn {
+        display: inline-flex !important;
+    }
+
+    /* Quitar position:absolute antiguo del cloud-pill para que fluya junto al menú 3 guiones */
+    #cloud-status-indicator {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        font-size: 0.65rem !important;
+        padding: 0.3rem 0.55rem !important;
+    }
+
+    /* Mover la tira de 4 stats a la segunda fila dentro del header móvil */
+    .header-right-controls {
+        display: contents !important;
+    }
+
+    .header-stats {
+        order: 3;
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0.3rem !important;
+    }
+
+    #cloud-status-indicator {
+        order: 1;
+        margin-left: auto;
+    }
+
+    .mobile-menu-btn {
+        order: 2;
+    }
+
+    /* Barra inferior con 5 columnas exactas */
+    .mobile-bottom-nav {
+        grid-template-columns: repeat(5, 1fr) !important;
+    }
+
+    /* Mi Torneo en 1 columna en móvil */
+    .hub-layout {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+
+    .hub-card {
+        padding: 0.85rem !important;
+        border-radius: 14px !important;
+    }
+
+    .hub-team-results {
+        grid-template-columns: 1fr !important;
+    }
+
+    .hub-court-big {
+        min-width: 78px !important;
+        padding: 0.45rem 0.65rem !important;
+    }
+
+    .hrb-names {
+        font-size: 0.92rem !important;
+    }
+
+    .player-live-bars {
+        padding: 0 0.65rem;
+    }
+}
