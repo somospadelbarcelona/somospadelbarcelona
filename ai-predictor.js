@@ -186,7 +186,7 @@ function simulatePlayoffProbabilities(tournamentData, eloRatings, iterations = 1
             )];
 
             groups.forEach(group => {
-                const standings = getStandings(category, group, simulatedData);
+                const standings = computeSimStandings(category, group, simulatedData);
 
                 standings.forEach((team, index) => {
                     if (results[team.name]) {
@@ -218,9 +218,9 @@ function simulatePlayoffProbabilities(tournamentData, eloRatings, iterations = 1
 }
 
 /**
- * Función auxiliar para calcular standings en simulación
+ * Función auxiliar para calcular standings en simulación (sin colisionar con getStandings global)
  */
-function getStandings(category, group, tournamentData) {
+function computeSimStandings(category, group, tournamentData) {
     const matches = tournamentData.matches.filter(
         m => m.category === category && m.group === group && m.stage === 'group'
     );
@@ -273,7 +273,9 @@ function getStandings(category, group, tournamentData) {
 
     return Object.values(stats).sort((a, b) => {
         if (b.points !== a.points) return b.points - a.points;
-        return b.diff - a.diff;
+        if (b.diff !== a.diff) return b.diff - a.diff;
+        if (b.gf !== a.gf) return b.gf - a.gf;
+        return a.name.localeCompare(b.name);
     });
 }
 

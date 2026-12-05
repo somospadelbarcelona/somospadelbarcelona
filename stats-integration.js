@@ -550,7 +550,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof saveState === 'function') {
         const originalSaveState = saveState;
         saveState = function () {
-            originalSaveState();
+            const result = originalSaveState.apply(this, arguments);
             invalidateStatsCache();
 
             // Si la pestaña de stats está activa, actualizar
@@ -560,6 +560,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     renderStatsCharts();
                 }
             }
+            return result;
         };
         console.log('✅ Stats Integration hooked into saveState');
     } else {

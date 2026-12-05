@@ -542,11 +542,83 @@ let activeStandingsCat = null;
 let activePlayoffCat = null;
 let activeAdminCat = null;
 let activeAdminPhase = 'group';
-let activeAdminSort = 'id'; // 'id' or 'time'
+let activeAdminSort = 'time'; // 'time' (por defecto más práctico) or 'id'
+let activeAdminStatus = 'all'; // 'all' | 'live' | 'pending' | 'finished'
 
 // Historial de Deshacer (Undo) para Admin
 const adminUndoStack = [];
 const MAX_UNDO_HISTORY = 25;
+
+// --- MOTOR DE SINCRONIZACIÓN ROBUSTO (Cola Offline + Debounce + Merge Seguro) ---
+const PENDING_SYNC_STORAGE_KEY = 'somospadel_pending_sync_matches';
+let pendingMatchSyncs = {};
+try {
+    const savedQueue = localStorage.getItem(PENDING_SYNC_STORAGE_KEY);
+    if (savedQueue) pendingMatchSyncs = JSON.parse(savedQueue) || {};
+} catch (_) {
+    pendingMatchSyncs = {};
+}
+const matchSyncTimers = {};
+const inFlightMatchIds = new Set();
+const recentSyncedMatchIds = new Map();
+let isFirebaseConnected = false;
+let lastLocalWriteTs = 0;
+
+function persistPendingSyncQueue() {
+    try {
+        const keys = Object.keys(pendingMatchSyncs);
+        if (keys.length === 0) {
+            localStorage.removeItem(PENDING_SYNC_STORAGE_KEY);
+        } else {
+            localStorage.setItem(PENDING_SYNC_STORAGE_KEY, JSON.stringify(pendingMatchSyncs));
+        }
+    } catch (_) {}
+}
+
+function updateCloudSyncIndicator(status, details = '') {
+    const indicator = document.getElementById('cloud-status-indicator');
+    if (!indicator) return;
+    const pendingCount = Object.keys(pendingMatchSyncs).length;
+
+    indicator.classList.remove('sync-online', 'sync-saving', 'sync-offline', 'sync-pending', 'sync-connecting');
+
+    if (status === 'saving') {
+        indicator.classList.add('sync-saving');
+        indicator.innerHTML = `<i class="fas fa-sync fa-spin"></i> Guardando...`;
+        indicator.title = 'Guardando cambios en la nube...';
+    } else if (status === 'offline') {
+        indicator.classList.add('sync-offline');
+        const extra = pendingCount > 0 ? ` (${pendingCount} pend.)` : (details ? ` ${details}` : '');
+        indicator.innerHTML = `<i class="fas fa-wifi"></i> Sin conexión${extra}`;
+        indicator.title = 'Sin conexión a internet. Los cambios se guardan localmente y se subirán al reconectar.';
+    } else if (pendingCount > 0 && status !== 'connecting') {
+        indicator.classList.add('sync-pending');
+        indicator.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Pendiente (${pendingCount})`;
+        indicator.title = 'Haz clic para sincronizar los cambios pendientes ahora';
+    } else if (status === 'online') {
+        indicator.classList.add('sync-online');
+        indicator.innerHTML = `<span class="sync-pulse-dot"></span> Sincronizado`;
+        indicator.title = 'Todo sincronizado en tiempo real. Haz clic para forzar sincronización.';
+    } else {
+        indicator.classList.add('sync-connecting');
+        indicator.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${details || 'Conectando...'}`;
+        indicator.title = 'Conectando con Firebase...';
+    }
+}
+window.updateCloudSyncIndicator = updateCloudSyncIndicator;
+
+function normalizeCloudTournamentData(cloudData) {
+    if (!cloudData || typeof cloudData !== 'object') return null;
+    if (cloudData.matches && !Array.isArray(cloudData.matches)) {
+        cloudData.matches = Object.values(cloudData.matches).filter(Boolean);
+    }
+    if (!Array.isArray(cloudData.matches)) cloudData.matches = [];
+    if (cloudData.categories && !Array.isArray(cloudData.categories)) {
+        cloudData.categories = Object.values(cloudData.categories).filter(Boolean);
+    }
+    if (!Array.isArray(cloudData.categories)) cloudData.categories = [];
+    return cloudData;
+}
 
 function pushUndoSnapshot(match, actionLabel) {
     if (!match) return;
@@ -593,16 +665,11 @@ function undoLastAction() {
     updateUndoButtonUI();
 }
 
-// Guardado atómico por partido (evita que dos administradores se sobrescriban entre sí)
-function saveMatchAtomic(matchId) {
-    return new Promise((resolve, reject) => {
-        const playoffBefore = {};
-        tournamentData.matches.forEach((m, idx) => {
-            if (m.stage && m.stage !== 'group') {
-                playoffBefore[idx] = `${m.teamA}||${m.teamB}`;
-            }
-        });
+// Guardado atómico por partido con cola offline, debounce y protección contra sobrescrituras
+function saveMatchAtomic(matchId, options = {}) {
+    const immediate = options.immediate !== false;
 
+    return new Promise((resolve, reject) => {
         if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
 
         const dataStr = JSON.stringify(tournamentData);
@@ -612,49 +679,177 @@ function saveMatchAtomic(matchId) {
         if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
 
         const matchIdx = tournamentData.matches.findIndex(m => m.id === matchId);
-
-        if (window.isFirebaseActive && window.db && matchIdx !== -1) {
-            const updates = {};
-            updates[`tournament_state/matches/${matchIdx}`] = tournamentData.matches[matchIdx];
-
-            // Solo actualizar los nodos de eliminatorias que hayan cambiado sus cruces
-            tournamentData.matches.forEach((m, idx) => {
-                if (m.stage && m.stage !== 'group') {
-                    const afterKey = `${m.teamA}||${m.teamB}`;
-                    if (playoffBefore[idx] !== afterKey) {
-                        updates[`tournament_state/matches/${idx}/teamA`] = m.teamA;
-                        updates[`tournament_state/matches/${idx}/teamB`] = m.teamB;
-                    }
-                }
-            });
-
-            window.db.ref().update(updates)
-                .then(() => {
-                    resolve();
-                })
-                .catch(err => {
-                    console.error("Firebase Atomic Update Error:", err);
-                    if (err.code === 'PERMISSION_DENIED') {
-                        showToast("Sin permisos para escribir en Firebase. Inicia sesión como Admin.", "error", 6000);
-                    } else {
-                        showToast("Error sincronizando partido: " + err.message, "error", 5000);
-                    }
-                    reject(err);
-                });
-        } else {
+        if (matchIdx === -1) {
             resolve();
+            return;
         }
+
+        const nowTs = Date.now();
+        lastLocalWriteTs = nowTs;
+        pendingMatchSyncs[matchId] = {
+            match: JSON.parse(JSON.stringify(tournamentData.matches[matchIdx])),
+            updatedAt: nowTs
+        };
+        persistPendingSyncQueue();
 
         if (typeof renderTicker === 'function') renderTicker();
         if (typeof updateHeaderStats === 'function') updateHeaderStats();
+
+        if (!window.isFirebaseActive || !window.db) {
+            updateCloudSyncIndicator('offline');
+            resolve();
+            return;
+        }
+
+        const executeFlush = () => {
+            delete matchSyncTimers[matchId];
+            flushMatchSync(matchId).then(resolve).catch(reject);
+        };
+
+        if (matchSyncTimers[matchId]) {
+            clearTimeout(matchSyncTimers[matchId]);
+        }
+
+        if (immediate) {
+            executeFlush();
+        } else {
+            updateCloudSyncIndicator('saving');
+            matchSyncTimers[matchId] = setTimeout(executeFlush, 220);
+        }
     });
 }
+
+function flushMatchSync(matchId) {
+    return new Promise((resolve, reject) => {
+        const entry = pendingMatchSyncs[matchId];
+        if (!entry || !window.isFirebaseActive || !window.db) {
+            resolve();
+            return;
+        }
+
+        const sentUpdatedAt = entry.updatedAt;
+        const matchIdx = tournamentData.matches.findIndex(m => m.id === Number(matchId) || m.id === matchId);
+        if (matchIdx === -1) {
+            delete pendingMatchSyncs[matchId];
+            persistPendingSyncQueue();
+            resolve();
+            return;
+        }
+
+        const updates = {};
+        updates[`tournament_state/matches/${matchIdx}`] = tournamentData.matches[matchIdx];
+
+        // Incluir siempre los cruces de eliminatorias actualizados para mantener consistencia total
+        tournamentData.matches.forEach((m, idx) => {
+            if (m.stage && m.stage !== 'group') {
+                updates[`tournament_state/matches/${idx}/teamA`] = m.teamA;
+                updates[`tournament_state/matches/${idx}/teamB`] = m.teamB;
+            }
+        });
+
+        inFlightMatchIds.add(String(matchId));
+        updateCloudSyncIndicator('saving');
+
+        window.db.ref().update(updates)
+            .then(() => {
+                inFlightMatchIds.delete(String(matchId));
+                recentSyncedMatchIds.set(String(matchId), Date.now());
+
+                // Si no hubo otra edición posterior mientras volaba esta escritura, limpiar de la cola
+                const currentEntry = pendingMatchSyncs[matchId];
+                if (!currentEntry || currentEntry.updatedAt <= sentUpdatedAt) {
+                    delete pendingMatchSyncs[matchId];
+                    persistPendingSyncQueue();
+                } else {
+                    // Hubo cambios más nuevos durante el vuelo: reenviar automáticamente
+                    flushMatchSync(matchId).catch(() => {});
+                }
+
+                if (Object.keys(pendingMatchSyncs).length === 0 && inFlightMatchIds.size === 0) {
+                    updateCloudSyncIndicator(isFirebaseConnected ? 'online' : 'offline');
+                } else {
+                    updateCloudSyncIndicator(isFirebaseConnected ? 'saving' : 'offline');
+                }
+                resolve();
+            })
+            .catch(err => {
+                inFlightMatchIds.delete(String(matchId));
+                console.error("Firebase Atomic Update Error:", err);
+                if (err.code === 'PERMISSION_DENIED') {
+                    showToast("Sin permisos para escribir en Firebase. Revisa las reglas de la DB.", "error", 6000);
+                } else {
+                    showToast("Guardado en local. Se sincronizará al recuperar conexión.", "warning", 3500);
+                }
+                updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
+                reject(err);
+            });
+    });
+}
+
+function flushAllPendingSyncs() {
+    const ids = Object.keys(pendingMatchSyncs);
+    if (ids.length === 0 || !window.isFirebaseActive || !window.db) return Promise.resolve();
+
+    updateCloudSyncIndicator('saving');
+    if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+
+    const updates = {};
+    const sentTimestamps = {};
+
+    ids.forEach(id => {
+        const entry = pendingMatchSyncs[id];
+        if (!entry) return;
+        const idx = tournamentData.matches.findIndex(m => String(m.id) === String(id));
+        if (idx !== -1) {
+            tournamentData.matches[idx] = entry.match;
+            updates[`tournament_state/matches/${idx}`] = entry.match;
+            sentTimestamps[id] = entry.updatedAt;
+            inFlightMatchIds.add(String(id));
+        }
+    });
+
+    if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+    tournamentData.matches.forEach((m, idx) => {
+        if (m.stage && m.stage !== 'group') {
+            updates[`tournament_state/matches/${idx}/teamA`] = m.teamA;
+            updates[`tournament_state/matches/${idx}/teamB`] = m.teamB;
+        }
+    });
+
+    if (Object.keys(updates).length === 0) {
+        pendingMatchSyncs = {};
+        persistPendingSyncQueue();
+        updateCloudSyncIndicator('online');
+        return Promise.resolve();
+    }
+
+    return window.db.ref().update(updates)
+        .then(() => {
+            Object.keys(sentTimestamps).forEach(id => {
+                inFlightMatchIds.delete(String(id));
+                recentSyncedMatchIds.set(String(id), Date.now());
+                if (!pendingMatchSyncs[id] || pendingMatchSyncs[id].updatedAt <= sentTimestamps[id]) {
+                    delete pendingMatchSyncs[id];
+                }
+            });
+            persistPendingSyncQueue();
+            updateCloudSyncIndicator('online');
+            showToast('Cambios pendientes sincronizados con la nube', 'success', 2500);
+        })
+        .catch(err => {
+            Object.keys(sentTimestamps).forEach(id => inFlightMatchIds.delete(String(id)));
+            console.error("Error flushing pending syncs:", err);
+            updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
+        });
+}
+window.flushAllPendingSyncs = flushAllPendingSyncs;
 
 // Save function completo (para Reset, Simulación, Importación Excel o Forzar Sincro)
 function saveState() {
     return new Promise((resolve, reject) => {
         if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
 
+        lastLocalWriteTs = Date.now();
         const dataStr = JSON.stringify(tournamentData);
         localStorage.setItem('tournamentData', dataStr);
         localStorage.setItem('dataTimestamp', Date.now().toString());
@@ -663,13 +858,18 @@ function saveState() {
 
         // PUSH TO FIREBASE (Full state sync)
         if (window.isFirebaseActive && window.db) {
+            updateCloudSyncIndicator('saving');
             window.db.ref('tournament_state').set(tournamentData)
                 .then(() => {
+                    pendingMatchSyncs = {};
+                    persistPendingSyncQueue();
+                    updateCloudSyncIndicator('online');
                     console.log("✅ Sincronización completa con Firebase con éxito.");
                     resolve();
                 })
                 .catch(err => {
                     console.error("Firebase Push Error:", err);
+                    updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
                     if (err.code === 'PERMISSION_DENIED') {
                         showToast("Sin permisos para guardar en Firebase. Verifica tu sesión Admin o las reglas de la DB.", "error", 6000);
                     } else {
@@ -719,51 +919,78 @@ function saveMatchResult(matchName, resultado) {
 function syncWithFirebase() {
     if (!window.isFirebaseActive || !window.db) {
         console.warn("⚠️ Firebase no está activo o la DB no está inicializada.");
+        updateCloudSyncIndicator('offline', '(Local)');
         return;
     }
 
-    // Indicador visual de conexión
-    const updateStatus = (status, details = '') => {
-        const indicator = document.getElementById('cloud-status-indicator');
-        if (indicator) {
-            if (status === 'online') {
-                indicator.innerHTML = '<i class="fas fa-cloud" style="color:#22c55e;"></i> ONLINE';
-                indicator.style.borderColor = 'rgba(34, 197, 94, 0.4)';
-            } else if (status === 'offline') {
-                indicator.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> OFFLINE ${details}`;
-                indicator.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-            } else {
-                indicator.innerHTML = `<i class="fas fa-spinner fa-spin" style="color:#f59e0b;"></i> ${details || 'CONNECTING...'}`;
-                indicator.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-            }
-        }
-    };
-
-    updateStatus('connecting', 'BUSCANDO SERVIDOR...');
+    updateCloudSyncIndicator('connecting', 'Conectando...');
     console.log("📡 Iniciando escucha de Firebase...");
 
-    // 1. Detectar si hay conexión a la infraestructura de Firebase
+    // 1. Detectar conexión real con Firebase y reenviar cambios pendientes al reconectar
     window.db.ref('.info/connected').on('value', (snap) => {
         if (snap.val() === true) {
+            isFirebaseConnected = true;
             console.log("🟢 Conexión establecida con el servidor de Firebase.");
-            updateStatus('connecting', 'ESPERANDO DATOS...');
+            if (Object.keys(pendingMatchSyncs).length > 0) {
+                flushAllPendingSyncs();
+            } else {
+                updateCloudSyncIndicator('online');
+            }
         } else {
+            isFirebaseConnected = false;
             console.log("🔴 Conexión perdida con el servidor de Firebase.");
-            updateStatus('offline', '(RED)');
+            updateCloudSyncIndicator('offline');
         }
     });
 
-    // 2. Escuchar cambios en los datos
+    // 2. Escuchar cambios en tiempo real con merge seguro (nunca pisa clics locales en vuelo)
     window.db.ref('tournament_state').on('value', (snapshot) => {
-        const cloudData = snapshot.val();
-        // console.log("📦 Datos recibidos de la nube:", cloudData ? "SÍ" : "VACÍO");
-        updateStatus('online');
+        const rawCloudData = snapshot.val();
+        const cloudData = normalizeCloudTournamentData(rawCloudData);
 
         if (cloudData) {
+            const now = Date.now();
+            const isAdminPage = window.location.pathname.includes('admin.html');
+            let mergedLocalPending = false;
+
+            if (isAdminPage && Array.isArray(cloudData.matches)) {
+                // Preservar partidos que tienen cambios locales pendientes, en vuelo o recién confirmados
+                cloudData.matches = cloudData.matches.map(cloudMatch => {
+                    const key = String(cloudMatch.id);
+                    const pendingEntry = pendingMatchSyncs[cloudMatch.id] || pendingMatchSyncs[key];
+                    if (pendingEntry && pendingEntry.match) {
+                        mergedLocalPending = true;
+                        return pendingEntry.match;
+                    }
+                    const recentTs = recentSyncedMatchIds.get(key);
+                    if (inFlightMatchIds.has(key) || (recentTs && (now - recentTs) < 1200)) {
+                        const localMatch = (tournamentData.matches || []).find(m => String(m.id) === key);
+                        if (localMatch) {
+                            mergedLocalPending = true;
+                            return localMatch;
+                        }
+                    }
+                    return cloudMatch;
+                });
+            }
+
             tournamentData = cloudData;
+            if (mergedLocalPending && typeof updatePlayoffCalculations === 'function') {
+                updatePlayoffCalculations();
+            }
+
             localStorage.setItem('tournamentData', JSON.stringify(tournamentData));
             if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
             if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
+
+            // Actualizar indicador de estado
+            if (inFlightMatchIds.size > 0) {
+                updateCloudSyncIndicator('saving');
+            } else if (Object.keys(pendingMatchSyncs).length > 0) {
+                updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
+            } else {
+                updateCloudSyncIndicator('online');
+            }
 
             // Re-renderizar vistas activas
             if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
@@ -781,29 +1008,29 @@ function syncWithFirebase() {
                 }
             } catch (e) { console.error("Error updating stats:", e); }
 
-            if (typeof refreshAdminView === 'function' && window.location.pathname.includes('admin.html')) {
+            if (typeof refreshAdminView === 'function' && isAdminPage) {
                 refreshAdminView();
             }
 
-            if (window.lastSyncTimestamp && Date.now() - window.lastSyncTimestamp > 2000) {
-                showToast('Datos actualizados en tiempo real', 'success', 2500);
+            // Mostrar notificación solo si el cambio llegó desde otro dispositivo/usuario
+            const isRecentOwnWrite = (now - lastLocalWriteTs) < 2500;
+            if (!isRecentOwnWrite && window.lastSyncTimestamp && (now - window.lastSyncTimestamp) > 2500) {
+                showToast('Resultados actualizados en tiempo real', 'success', 2200);
             }
-            window.lastSyncTimestamp = Date.now();
+            window.lastSyncTimestamp = now;
         } else {
+            updateCloudSyncIndicator('online');
             console.warn("⚠️ La ruta 'tournament_state' está vacía en Firebase.");
-            // Si está vacía, avisamos al admin
             if (window.location.pathname.includes('admin.html')) {
-                console.log("💡 Sugiriendo inicialización al Admin...");
-                // Solo avisamos una vez por sesión
                 if (!sessionStorage.getItem('sync_warning_shown')) {
-                    alert("☁️ LA NUBE ESTÁ VACÍA: Pulsa el botón azul 'Forzar Sincro Nube' para subir los datos del torneo por primera vez.");
+                    showToast("Nube vacía: usa Herramientas → Forzar Sincro Nube para subir el torneo inicial.", "warning", 6000);
                     sessionStorage.setItem('sync_warning_shown', 'true');
                 }
             }
         }
     }, (error) => {
         console.error("❌ Error de sincronización Firebase:", error);
-        updateStatus('offline');
+        updateCloudSyncIndicator('offline');
     });
 }
 
@@ -1042,25 +1269,48 @@ function getStandings(category, group) {
     });
 
     // Orden oficial según normativa:
-    // 1º Puntos -> 2º Diferencia de juegos -> 3º Enfrentamiento directo -> 4º Juegos a favor
-    return Object.values(stats).sort((a, b) => {
+    // 1º Puntos -> 2º Diferencia de juegos -> 3º Enfrentamiento directo (mini-tabla en empates múltiples) -> 4º Juegos a favor
+    const teamList = Object.values(stats);
+
+    // Precalcular grupos de empate (mismos puntos y misma dif. de juegos) para resolver triples empates de forma transitiva
+    const tieGroups = {};
+    teamList.forEach(t => {
+        const key = `${t.points}|${t.diff}`;
+        if (!tieGroups[key]) tieGroups[key] = [];
+        tieGroups[key].push(t.name);
+    });
+
+    const miniTable = {};
+    Object.values(tieGroups).forEach(tiedNames => {
+        if (tiedNames.length < 2) return;
+        const nameSet = new Set(tiedNames);
+        tiedNames.forEach(n => { miniTable[n] = { pts: 0, diff: 0, gf: 0 }; });
+        matches.forEach(m => {
+            if (m.status !== 'finished') return;
+            if (!nameSet.has(m.teamA) || !nameSet.has(m.teamB)) return;
+            const sA = parseInt(m.scoreA) || 0;
+            const sB = parseInt(m.scoreB) || 0;
+            miniTable[m.teamA].gf += sA;
+            miniTable[m.teamA].diff += (sA - sB);
+            miniTable[m.teamB].gf += sB;
+            miniTable[m.teamB].diff += (sB - sA);
+            if (sA > sB) miniTable[m.teamA].pts += 3;
+            else if (sB > sA) miniTable[m.teamB].pts += 3;
+            else { miniTable[m.teamA].pts += 1; miniTable[m.teamB].pts += 1; }
+        });
+    });
+
+    return teamList.sort((a, b) => {
         if (b.points !== a.points) return b.points - a.points;
         if (b.diff !== a.diff) return b.diff - a.diff;
 
-        // 3º Enfrentamiento directo entre las parejas empatadas
-        const directMatches = matches.filter(m =>
-            m.status === 'finished' &&
-            ((m.teamA === a.name && m.teamB === b.name) || (m.teamA === b.name && m.teamB === a.name))
-        );
-        if (directMatches.length > 0) {
-            let h2hDiffA = 0;
-            directMatches.forEach(dm => {
-                const sA = parseInt(dm.scoreA) || 0;
-                const sB = parseInt(dm.scoreB) || 0;
-                if (dm.teamA === a.name) h2hDiffA += (sA - sB);
-                else h2hDiffA += (sB - sA);
-            });
-            if (h2hDiffA !== 0) return h2hDiffA > 0 ? -1 : 1;
+        // 3º Enfrentamiento directo / mini-tabla entre empatados
+        const mA = miniTable[a.name];
+        const mB = miniTable[b.name];
+        if (mA && mB) {
+            if (mB.pts !== mA.pts) return mB.pts - mA.pts;
+            if (mB.diff !== mA.diff) return mB.diff - mA.diff;
+            if (mB.gf !== mA.gf) return mB.gf - mA.gf;
         }
 
         // 4º Juegos a favor (antes de sorteo técnico)
@@ -1078,7 +1328,6 @@ function updatePlayoffCalculations() {
 
         groups.forEach(g => {
             standingsMap[g] = getStandings(cat, g);
-            // Check if any match in this group is finished or has score (started)
             const groupMatches = catMatches.filter(m => m.group === g);
             groupStartedMap[g] = groupMatches.some(m => m.status === 'finished');
         });
@@ -1087,10 +1336,15 @@ function updatePlayoffCalculations() {
         const semis = tournamentData.matches.filter(m => m.category === cat && m.stage === 'semi');
         const final = tournamentData.matches.find(m => m.category === cat && m.stage === 'final');
 
+        // Helper seguro: nunca sobrescribir parejas de una eliminatoria que ya esté EN JUEGO o FINALIZADA
+        const assignIfPending = (matchObj, tA, tB) => {
+            if (!matchObj) return;
+            if (matchObj.status === 'live' || matchObj.status === 'finished') return;
+            matchObj.teamA = tA;
+            matchObj.teamB = tB;
+        };
+
         const getTeam = (group, pos) => {
-            // Only show name if group has started (at least one match finished)
-            // Or better: show name if points > 0? No, 'started' is safer 
-            // for early feedback. But for "Reset", 'finished' count is 0.
             if (!groupStartedMap[group]) return `${pos}º Grupo ${group}`;
 
             if (standingsMap[group] && standingsMap[group][pos - 1]) return standingsMap[group][pos - 1].name;
@@ -1110,10 +1364,10 @@ function updatePlayoffCalculations() {
 
         if (quarters.length === 4) {
             if (groups.length === 4) {
-                quarters[0].teamA = getTeam('A', 1); quarters[0].teamB = getTeam('D', 2);
-                quarters[1].teamA = getTeam('B', 1); quarters[1].teamB = getTeam('C', 2);
-                quarters[2].teamA = getTeam('C', 1); quarters[2].teamB = getTeam('B', 2);
-                quarters[3].teamA = getTeam('D', 1); quarters[3].teamB = getTeam('A', 2);
+                assignIfPending(quarters[0], getTeam('A', 1), getTeam('D', 2));
+                assignIfPending(quarters[1], getTeam('B', 1), getTeam('C', 2));
+                assignIfPending(quarters[2], getTeam('C', 1), getTeam('B', 2));
+                assignIfPending(quarters[3], getTeam('D', 1), getTeam('A', 2));
             } else if (groups.length === 3) {
                 // --- ADVANCED BEST 3RD PLACE LOGIC (Universal SV Edition) ---
                 const thirds = [];
@@ -1125,24 +1379,25 @@ function updatePlayoffCalculations() {
                     }
                 });
 
-                // Sort: Points > Diff > Won
+                // Orden mejores terceros: Puntos > Dif. Juegos > Juegos a favor > Partidos ganados
                 thirds.sort((a, b) => {
                     if (b.points !== a.points) return b.points - a.points;
                     if (b.diff !== a.diff) return b.diff - a.diff;
+                    if (b.gf !== a.gf) return b.gf - a.gf;
                     return b.won - a.won;
                 });
 
                 let b1 = thirds[0];
                 let b2 = thirds[1];
 
+                // Usar el nombre exacto de la pareja (sin sufijos) para no romper "Mi Pareja" ni estadísticas
                 const formatThird = (t, placeholder) => {
                     if (!t) return placeholder;
                     if (!t.hasData) return `3º Grupo ${t.group}`;
-                    return `${t.name} (3º${t.group})`;
+                    return t.name;
                 };
 
                 // SMART CROSSING: Avoid rematches (1A vs 3rd A, 1B vs 3rd B, etc.)
-                // Current Setup: Q1(1A vs b1), Q3(1B vs b2)
                 if (b1 && b2) {
                     const currentConflicts = (b1.group === 'A' ? 1 : 0) + (b2.group === 'B' ? 1 : 0);
                     const swapConflicts = (b2.group === 'A' ? 1 : 0) + (b1.group === 'B' ? 1 : 0);
@@ -1154,31 +1409,31 @@ function updatePlayoffCalculations() {
                 const best3rd_1 = formatThird(b1, "TBD (3º Mejor 1)");
                 const best3rd_2 = formatThird(b2, "TBD (3º Mejor 2)");
 
-                quarters[0].teamA = getTeam('A', 1); quarters[0].teamB = best3rd_1;
-                quarters[1].teamA = getTeam('B', 2); quarters[1].teamB = getTeam('C', 2);
-                quarters[2].teamA = getTeam('B', 1); quarters[2].teamB = best3rd_2;
-                quarters[3].teamA = getTeam('C', 1); quarters[3].teamB = getTeam('A', 2);
+                assignIfPending(quarters[0], getTeam('A', 1), best3rd_1);
+                assignIfPending(quarters[1], getTeam('B', 2), getTeam('C', 2));
+                assignIfPending(quarters[2], getTeam('B', 1), best3rd_2);
+                assignIfPending(quarters[3], getTeam('C', 1), getTeam('A', 2));
             }
         }
 
         if (semis.length === 2) {
             if (quarters.length === 4) {
-                semis[0].teamA = getWinner('Cuartos 1'); semis[0].teamB = getWinner('Cuartos 2');
-                semis[1].teamA = getWinner('Cuartos 3'); semis[1].teamB = getWinner('Cuartos 4');
+                assignIfPending(semis[0], getWinner('Cuartos 1'), getWinner('Cuartos 2'));
+                assignIfPending(semis[1], getWinner('Cuartos 3'), getWinner('Cuartos 4'));
             } else if (groups.length === 2) {
-                semis[0].teamA = getTeam('A', 1); semis[0].teamB = getTeam('B', 2);
-                semis[1].teamA = getTeam('B', 1); semis[1].teamB = getTeam('A', 2);
+                assignIfPending(semis[0], getTeam('A', 1), getTeam('B', 2));
+                assignIfPending(semis[1], getTeam('B', 1), getTeam('A', 2));
             } else if (cat === "3ª Masculina") {
-                semis[0].teamA = getTeam('A', 1); semis[0].teamB = getTeam('A', 4);
-                semis[1].teamA = getTeam('A', 2); semis[1].teamB = getTeam('A', 3);
+                assignIfPending(semis[0], getTeam('A', 1), getTeam('A', 4));
+                assignIfPending(semis[1], getTeam('A', 2), getTeam('A', 3));
             }
         }
 
         if (final) {
             if (semis.length === 2) {
-                final.teamA = getWinner('Semi 1'); final.teamB = getWinner('Semi 2');
+                assignIfPending(final, getWinner('Semi 1'), getWinner('Semi 2'));
             } else if (groups.length === 1 && !semis.length) {
-                final.teamA = getTeam('A', 1); final.teamB = getTeam('A', 2);
+                assignIfPending(final, getTeam('A', 1), getTeam('A', 2));
             }
         }
     });
@@ -1290,7 +1545,8 @@ function renderCategoryTabs(containerId, activeCat, onSelect) {
     container.innerHTML = '';
     tournamentData.categories.forEach(cat => {
         const btn = document.createElement('button');
-        btn.className = `sub-nav-btn ${cat === activeCat ? 'active' : ''}`;
+        const catSlug = typeof getCategoryClass === 'function' ? getCategoryClass(cat) : 'default';
+        btn.className = `sub-nav-btn cat-tab-${catSlug} ${cat === activeCat ? 'active' : ''}`;
         btn.textContent = cat;
         btn.onclick = () => {
             onSelect(cat);
@@ -1554,7 +1810,8 @@ function renderAdminCourtsView() {
         const finishedCount = courtMatches.filter(m => m.status === 'finished').length;
 
         const card = document.createElement('div');
-        card.className = `admin-court-card ${liveMatch ? 'court-is-live' : (!activeMatch || activeMatch.status === 'finished' ? 'court-is-free' : '')}`;
+        const activeCatSlug = activeMatch ? getCategoryClass(activeMatch.category) : 'default';
+        card.className = `admin-court-card ${activeMatch ? 'cat-card-' + activeCatSlug : ''} ${liveMatch ? 'court-is-live' : (!activeMatch || activeMatch.status === 'finished' ? 'court-is-free' : '')}`;
 
         if (!activeMatch) {
             card.innerHTML = `
@@ -1570,36 +1827,41 @@ function renderAdminCourtsView() {
             const badgeClass = isLive ? 'live' : (isFin ? 'free' : 'next');
             const badgeText = isLive ? '🔴 EN JUEGO' : (isFin ? '✅ COMPLETADA' : `🕒 PRÓX: ${activeMatch.time}`);
 
+            const scoreDisabledAttr = isFin ? 'disabled style="opacity:0.35; cursor:not-allowed;" title="Pulsa REABRIR para modificar el marcador"' : '';
+
             card.innerHTML = `
                 <div class="acc-header">
                     <span class="acc-court-name">${safeHtml(court)}</span>
                     <span class="acc-badge ${badgeClass}">${badgeText}</span>
                 </div>
                 <div class="acc-meta">
-                    <span>${safeHtml(activeMatch.category)} ${activeMatch.group ? '· G.' + safeHtml(activeMatch.group) : (activeMatch.matchName ? '· ' + safeHtml(activeMatch.matchName) : '')}</span>
+                    <span style="display:inline-flex; align-items:center; gap:0.4rem;">
+                        <span class="amc-cat">${safeHtml(activeMatch.category)}</span>
+                        <span>${activeMatch.group ? 'G.' + safeHtml(activeMatch.group) : (activeMatch.matchName ? safeHtml(activeMatch.matchName) : '')}</span>
+                    </span>
                     <span>${finishedCount}/${courtMatches.length} jugados</span>
                 </div>
                 <div class="amc-body" style="padding: 1rem 1.1rem;">
                     <div class="amc-team-row">
                         <span class="amc-team-name" title="${safeHtml(activeMatch.teamA)}">${safeHtml(activeMatch.teamA)}</span>
                         <div class="amc-score-control">
-                            <button class="ctrl-btn btn-minus" onclick="updateScore(${activeMatch.id}, 'teamA', -1)">-</button>
+                            <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', -1)">-</button>
                             <span class="score-val">${activeMatch.scoreA ?? 0}</span>
-                            <button class="ctrl-btn btn-plus" onclick="updateScore(${activeMatch.id}, 'teamA', 1)">+</button>
+                            <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', 1)">+</button>
                         </div>
                     </div>
                     <div class="amc-team-row">
                         <span class="amc-team-name" title="${safeHtml(activeMatch.teamB)}">${safeHtml(activeMatch.teamB)}</span>
                         <div class="amc-score-control">
-                            <button class="ctrl-btn btn-minus" onclick="updateScore(${activeMatch.id}, 'teamB', -1)">-</button>
+                            <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', -1)">-</button>
                             <span class="score-val">${activeMatch.scoreB ?? 0}</span>
-                            <button class="ctrl-btn btn-plus" onclick="updateScore(${activeMatch.id}, 'teamB', 1)">+</button>
+                            <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', 1)">+</button>
                         </div>
                     </div>
                 </div>
                 <div class="amc-footer">
-                    <button class="btn-reopen" onclick="adminEditMatch(${activeMatch.id})"><i class="fas fa-pen"></i> Editar</button>
-                    <button class="btn-reopen" style="background: ${isLive ? '#22c55e' : 'var(--brand-volt)'}; color: #000; border: none;" onclick="toggleMatchStatus(${activeMatch.id})">
+                    <button class="btn-reopen btn-icon-edit" onclick="adminEditMatch(${activeMatch.id})" title="Editar partido"><i class="fas fa-pen"></i> Editar</button>
+                    <button class="btn-reopen ${activeMatch.status === 'pending' ? 'btn-action-start' : (isLive ? 'btn-action-finish' : 'btn-action-reopen')}" onclick="toggleMatchStatus(${activeMatch.id})">
                         ${activeMatch.status === 'pending' ? '▶ INICIAR' : (isLive ? '✔ FINALIZAR' : '↺ REABRIR')}
                     </button>
                 </div>
@@ -1612,6 +1874,7 @@ function renderAdminCourtsView() {
 function getCategoryClass(cat) {
     if (!cat) return 'default';
     if (cat.includes('4ª Femenina')) return '4fem';
+    if (cat.includes('3ª Femenina')) return '3fem';
     if (cat.includes('4ª Mixta')) return '4mix';
     if (cat.includes('4ª Masculina')) return '4masc';
     if (cat.includes('3ª Mixta')) return '3mix';
@@ -2008,57 +2271,75 @@ function initAdmin() {
     if (!activeAdminCat && tournamentData.categories.length > 0) activeAdminCat = tournamentData.categories[0];
     if (!activeAdminPhase) activeAdminPhase = 'group';
 
-    // Phase Nav & Search Container
+    // Phase Nav, Status Filter & Search Container (crear una sola vez para no perder foco ni cerrar el teclado en móvil)
     let phaseNav = document.getElementById('admin-phase-nav');
     if (!phaseNav) {
         phaseNav = document.createElement('div');
         phaseNav.id = 'admin-phase-nav';
         phaseNav.className = 'admin-phase-nav';
-        phaseNav.style.display = 'flex';
-        phaseNav.style.justifyContent = 'center';
-        phaseNav.style.alignItems = 'center'; // Align vertical
-        phaseNav.style.gap = '1.5rem';
-        phaseNav.style.marginBottom = '2rem';
         const subNav = document.getElementById('admin-categories');
         if (subNav) subNav.parentNode.insertBefore(phaseNav, subNav);
+
+        const leftGroup = document.createElement('div');
+        leftGroup.className = 'admin-filter-group';
+
+        const phases = [{ id: 'group', label: 'Fase de Grupos' }, { id: 'playoff', label: 'Eliminatorias' }];
+        phases.forEach(p => {
+            const btn = document.createElement('button');
+            btn.dataset.phaseBtn = p.id;
+            btn.className = 'admin-pill-btn';
+            btn.textContent = p.label;
+            btn.onclick = () => setAdminPhase(p.id);
+            leftGroup.appendChild(btn);
+        });
+        phaseNav.appendChild(leftGroup);
+
+        const searchWrapper = document.createElement('div');
+        searchWrapper.className = 'admin-search-container';
+        searchWrapper.innerHTML = `
+            <i class="fas fa-search admin-search-icon"></i>
+            <input type="text" id="adminSearch" class="admin-search"
+                   placeholder="Buscar jugador, pista o grupo..."
+                   oninput="initAdmin()">
+        `;
+        phaseNav.appendChild(searchWrapper);
+
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'admin-filter-group admin-status-filters';
+        const statuses = [
+            { id: 'all', label: 'Todos' },
+            { id: 'live', label: 'En juego' },
+            { id: 'pending', label: 'Pendientes' },
+            { id: 'finished', label: 'Finalizados' }
+        ];
+        statuses.forEach(s => {
+            const btn = document.createElement('button');
+            btn.dataset.statusBtn = s.id;
+            btn.className = 'admin-status-chip';
+            btn.textContent = s.label;
+            btn.onclick = () => setAdminStatusFilter(s.id);
+            rightGroup.appendChild(btn);
+        });
+
+        const sortBtn = document.createElement('button');
+        sortBtn.id = 'btn-sort';
+        sortBtn.className = 'admin-sort-chip';
+        sortBtn.onclick = () => toggleAdminSort();
+        sortBtn.innerHTML = `<i class="fas fa-sort-amount-down"></i> <span id="sort-text">${activeAdminSort === 'time' ? 'Hora' : 'ID'}</span>`;
+        sortBtn.title = 'Cambiar orden de partidos';
+        rightGroup.appendChild(sortBtn);
+
+        phaseNav.appendChild(rightGroup);
     }
 
-    // Preserve search value if re-rendering
-    const existingSearch = document.getElementById('adminSearch');
-    const searchValue = existingSearch ? existingSearch.value : '';
-
-    phaseNav.innerHTML = '';
-
-    // 1. Phase Buttons
-    const phases = [{ id: 'group', label: 'FASE DE GRUPOS' }, { id: 'playoff', label: 'ELIMINATORIAS' }];
-    phases.forEach(p => {
-        const btn = document.createElement('button');
-        btn.className = `action-btn ${activeAdminPhase === p.id ? 'active-orange' : ''}`;
-        btn.textContent = p.label;
-        if (activeAdminPhase === p.id && p.id === 'group') btn.style.background = 'var(--brand-volt)';
-        btn.onclick = () => setAdminPhase(p.id);
-        phaseNav.appendChild(btn);
+    // Actualizar estilos de botones de fase y estado sin destruir el buscador
+    phaseNav.querySelectorAll('button[data-phase-btn]').forEach(btn => {
+        const isActive = btn.dataset.phaseBtn === activeAdminPhase;
+        btn.classList.toggle('is-active', isActive);
     });
 
-    // 2. Search Bar Injection
-    const searchWrapper = document.createElement('div');
-    searchWrapper.className = 'admin-search-container'; // New class for layout
-    searchWrapper.innerHTML = `
-        <input type="text" id="adminSearch" class="admin-search" 
-               placeholder="🔍 Buscar en TODAS las categorías..." 
-               value="${searchValue}"
-               oninput="initAdmin()" autofocus>
-    `;
-    phaseNav.appendChild(searchWrapper);
-
-    // Keep focus (hacky but needed for re-render)
-    setTimeout(() => {
-        const inp = document.getElementById('adminSearch');
-        if (inp && searchValue) {
-            inp.focus();
-            inp.setSelectionRange(inp.value.length, inp.value.length);
-        }
-    }, 0);
+    const existingSearch = document.getElementById('adminSearch');
+    const searchValue = existingSearch ? existingSearch.value : '';
 
     const adminCatContainer = document.getElementById('admin-categories');
     if (adminCatContainer) {
@@ -2074,49 +2355,87 @@ function initAdmin() {
     list.innerHTML = '';
 
     // START FILTERING LOGIC
-    let filtered = tournamentData.matches; // Start with ALL matches
+    let baseList = tournamentData.matches || [];
     const currentSearchTerm = searchValue.toLowerCase().trim();
+    list.dataset.activeCat = currentSearchTerm.length > 0 ? 'all' : getCategoryClass(activeAdminCat);
 
     if (currentSearchTerm.length > 0) {
         // GLOBAL SEARCH MODE
-        filtered = filtered.filter(m =>
-            m.teamA.toLowerCase().includes(currentSearchTerm) ||
-            m.teamB.toLowerCase().includes(currentSearchTerm) ||
+        baseList = baseList.filter(m =>
+            (m.teamA || '').toLowerCase().includes(currentSearchTerm) ||
+            (m.teamB || '').toLowerCase().includes(currentSearchTerm) ||
             (m.court && m.court.toLowerCase().includes(currentSearchTerm)) ||
             (m.group && m.group.toString().toLowerCase().includes(currentSearchTerm)) ||
             (m.matchName && m.matchName.toLowerCase().includes(currentSearchTerm))
         );
-        // Show all phases during search or keep phase filter? 
-        // User said "find any player of any category", implying ignoring category.
-        // Usually, removing category constraint is enough. 
-        // We will Apply Phase Filter ONLY if explicitly requested, but for "Global Search" implies finding it anywhere. 
-        // Let's Keep Phase Filter loose or remove it?
-        // Better: Search globally across ALL phases and categories.
     } else {
         // NORMAL NAV MODE
-        filtered = filtered.filter(m => m.category === activeAdminCat);
+        baseList = baseList.filter(m => m.category === activeAdminCat);
 
         if (activeAdminPhase === 'group') {
-            filtered = filtered.filter(m => !m.stage || m.stage === 'group');
+            baseList = baseList.filter(m => !m.stage || m.stage === 'group');
         } else {
-            filtered = filtered.filter(m => ['quarter', 'semi', 'final'].includes(m.stage));
+            baseList = baseList.filter(m => ['quarter', 'semi', 'final'].includes(m.stage));
         }
     }
+
+    // Actualizar contadores en chips de estado
+    const countLive = baseList.filter(m => m.status === 'live').length;
+    const countPending = baseList.filter(m => m.status === 'pending').length;
+    const countFinished = baseList.filter(m => m.status === 'finished').length;
+    const countMap = { all: baseList.length, live: countLive, pending: countPending, finished: countFinished };
+    const labelMap = { all: 'Todos', live: 'En juego', pending: 'Pendientes', finished: 'Finalizados' };
+
+    phaseNav.querySelectorAll('button[data-status-btn]').forEach(btn => {
+        const key = btn.dataset.statusBtn;
+        btn.classList.toggle('is-active', key === activeAdminStatus);
+        btn.textContent = `${labelMap[key]} (${countMap[key]})`;
+    });
+
+    const sortTxt = document.getElementById('sort-text');
+    if (sortTxt) sortTxt.textContent = activeAdminSort === 'time' ? 'Hora' : 'ID';
+
+    let filtered = activeAdminStatus === 'all'
+        ? [...baseList]
+        : baseList.filter(m => m.status === activeAdminStatus);
 
     // Sort Logic
     if (activeAdminSort === 'time') {
         filtered.sort((a, b) => {
             if (a.time === 'TBD') return 1;
             if (b.time === 'TBD') return -1;
-            return a.time.localeCompare(b.time) || a.id - b.id;
+            return (a.time || '').localeCompare(b.time || '') || a.id - b.id;
         });
     } else {
         filtered.sort((a, b) => a.id - b.id);
     }
 
+    // Aviso en vista de Eliminatorias si todavía faltan partidos de Fase de Grupos en esta categoría
+    if (activeAdminPhase === 'playoff' && currentSearchTerm.length === 0 && activeAdminCat) {
+        const pendingGroupMatches = tournamentData.matches.filter(
+            m => m.category === activeAdminCat && (!m.stage || m.stage === 'group') && m.status !== 'finished'
+        ).length;
+        if (pendingGroupMatches > 0) {
+            const banner = document.createElement('div');
+            banner.className = 'admin-warning-banner';
+            banner.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <span><strong>Cruces provisionales:</strong> Todavía quedan <strong>${pendingGroupMatches}</strong> partidos de fase de grupos sin finalizar en ${safeHtml(activeAdminCat)}.</span>`;
+            list.appendChild(banner);
+        }
+    }
+
+    if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'admin-empty-state';
+        empty.innerHTML = `<i class="fas fa-inbox"></i><p>No hay partidos que coincidan con este filtro.</p>`;
+        list.appendChild(empty);
+        return;
+    }
 
     filtered.forEach(match => {
         const item = document.createElement('div');
+        const isFin = match.status === 'finished';
+        const isLive = match.status === 'live';
+        const scoreDisabledAttr = isFin ? 'disabled title="Pulsa REABRIR para modificar el marcador"' : '';
         // Add stage class if active phase is playoff, OR time class if group
         let specialClass = '';
         if (activeAdminPhase === 'playoff' && match.stage) {
@@ -2124,63 +2443,78 @@ function initAdmin() {
         } else if (activeAdminPhase === 'group') {
             specialClass = getTimeClass(match.time);
         }
+        const statusCardClass = isLive ? 'card-live' : (isFin ? 'card-finished' : 'card-pending');
+        const catCardClass = `cat-card-${getCategoryClass(match.category)}`;
 
-        item.className = `admin-match-card ${specialClass}`;
+        item.className = `admin-match-card ${specialClass} ${catCardClass} ${statusCardClass}`;
 
         const headerHTML = activeAdminPhase === 'playoff'
             ? `
-                <div style="display:flex; flex-direction:column; gap:4px;">
-                    <div style="font-weight:900; color:#15803d;">${match.matchName}</div>
-                    <div class="amc-header-details" style="font-size:0.75rem; opacity:0.8;">
-                        <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${match.time || 'TBD'}</span>
-                        <span>-</span>
-                        <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'court')">${match.court || 'TBD'}</span>
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                    <div class="amc-stage-title">${safeHtml(match.matchName || '')}</div>
+                    <div class="amc-header-details">
+                        <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${safeHtml(match.time || 'TBD')}</span>
+                        <span>·</span>
+                        <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'court')">${safeHtml(match.court || 'TBD')}</span>
                     </div>
                 </div>
             `
             : `
                 <div class="amc-header-details">
-                    <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${match.time}</span>
-                    <span>-</span>
-                    <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'court')">${match.court}</span>
+                    <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${safeHtml(match.time)}</span>
+                    <span>·</span>
+                    <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'court')">${safeHtml(match.court)}</span>
+                    ${match.group ? `<span class="amc-group-tag">G.${safeHtml(match.group)}</span>` : ''}
                 </div>
             `;
+
+        const statusBadgeClass = isLive ? 'amc-status-live' : (isFin ? 'amc-status-finished' : 'amc-status-pending');
+        const actionBtnClass = match.status === 'pending' ? 'btn-action-start' : (isLive ? 'btn-action-finish' : 'btn-action-reopen');
 
         item.innerHTML = `
             <div class="amc-header">
                 ${headerHTML}
-                <div class="amc-cat">${match.category}</div>
+                <div class="amc-cat">${safeHtml(match.category)}</div>
             </div>
             <div class="amc-body">
                 <div class="amc-team-row">
-                    <span class="amc-team-name editable" onclick="editTeamName(${match.id}, 'teamA')">${match.teamA}</span>
+                    <span class="amc-team-name editable" onclick="editTeamName(${match.id}, 'teamA')">${safeHtml(match.teamA)}</span>
                     <div class="amc-score-control">
-                        <button class="ctrl-btn btn-minus" onclick="updateScore(${match.id}, 'teamA', -1)">-</button>
+                        <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamA', -1)">−</button>
                         <span class="score-val">${(match.scoreA == null || isNaN(match.scoreA)) ? 0 : match.scoreA}</span>
-                        <button class="ctrl-btn btn-plus" onclick="updateScore(${match.id}, 'teamA', 1)">+</button>
+                        <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamA', 1)">+</button>
                     </div>
                 </div>
                 <div class="amc-team-row">
-                    <span class="amc-team-name editable" onclick="editTeamName(${match.id}, 'teamB')">${match.teamB}</span>
+                    <span class="amc-team-name editable" onclick="editTeamName(${match.id}, 'teamB')">${safeHtml(match.teamB)}</span>
                     <div class="amc-score-control">
-                        <button class="ctrl-btn btn-minus" onclick="updateScore(${match.id}, 'teamB', -1)">-</button>
+                        <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamB', -1)">−</button>
                         <span class="score-val">${(match.scoreB == null || isNaN(match.scoreB)) ? 0 : match.scoreB}</span>
-                        <button class="ctrl-btn btn-plus" onclick="updateScore(${match.id}, 'teamB', 1)">+</button>
+                        <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamB', 1)">+</button>
                     </div>
                 </div>
             </div>
             <div class="amc-footer">
-                <span class="amc-status ${match.status === 'finished' || match.status === 'live' ? 'live' : ''}">
-                    ${match.status === 'finished' ? 'FINALIZADO' : (match.status === 'live' ? '🔴 EN JUEGO' : 'PENDIENTE')}
+                <span class="amc-status ${statusBadgeClass}">
+                    ${isFin ? 'FINALIZADO' : (isLive ? '<span class="live-dot-inline"></span> EN JUEGO' : 'PENDIENTE')}
                 </span>
-                <button class="btn-reopen" onclick="toggleMatchStatus(${match.id})">
-                    ${match.status === 'pending' ? 'INICIAR' : (match.status === 'live' ? 'FINALIZAR' : 'REABRIR')}
-                </button>
+                <div style="display:flex; gap:0.45rem;">
+                    <button class="btn-reopen btn-icon-edit" onclick="adminEditMatch(${match.id})" title="Editar detalles"><i class="fas fa-pen"></i></button>
+                    <button class="btn-reopen ${actionBtnClass}" onclick="toggleMatchStatus(${match.id})">
+                        ${match.status === 'pending' ? 'INICIAR' : (isLive ? 'FINALIZAR' : 'REABRIR')}
+                    </button>
+                </div>
             </div>
         `;
         list.appendChild(item);
     });
 }
+
+function setAdminStatusFilter(status) {
+    activeAdminStatus = status;
+    initAdmin();
+}
+window.setAdminStatusFilter = setAdminStatusFilter;
 
 function editTeamName(matchId, teamKey) {
     const match = tournamentData.matches.find(m => m.id === matchId);
@@ -2223,9 +2557,12 @@ function editMatchDetail(matchId, field) {
     const newVal = prompt(`Editar ${label}:`, currentVal);
 
     if (newVal !== null && newVal.trim() !== "" && newVal !== currentVal) {
+        pushUndoSnapshot(match, `Cambio ${field} en ${match.teamA} vs ${match.teamB}`);
         match[field] = newVal.trim();
-        saveState();
-        initAdmin();
+        saveMatchAtomic(matchId).then(() => {
+            showToast('Detalle actualizado', 'success', 2000);
+            refreshAdminView();
+        });
     }
 }
 
@@ -2250,48 +2587,97 @@ function toggleAdminSort() {
     activeAdminSort = activeAdminSort === 'id' ? 'time' : 'id';
     initAdmin();
     // Update button text
-    const btn = document.getElementById('btn-sort');
     const txt = document.getElementById('sort-text');
-    if (btn && txt) {
-        txt.textContent = activeAdminSort === 'time' ? 'Orden: Hora' : 'Orden: ID';
+    if (txt) {
+        txt.textContent = activeAdminSort === 'time' ? 'Hora' : 'ID';
     }
 }
 
 function updateScore(id, team, delta) {
     const match = tournamentData.matches.find(m => m.id === id);
-    if (match) {
-        pushUndoSnapshot(match, `Marcador ${match.teamA} vs ${match.teamB}`);
-        if (match.scoreA == null || isNaN(match.scoreA)) match.scoreA = 0;
-        if (match.scoreB == null || isNaN(match.scoreB)) match.scoreB = 0;
+    if (!match) return;
 
-        if (team === 'teamA') match.scoreA = Math.max(0, parseInt(match.scoreA) + delta);
-        else match.scoreB = Math.max(0, parseInt(match.scoreB) + delta);
-
-        saveMatchAtomic(id);
-        refreshAdminView();
+    // Bloquear edición accidental en partidos ya finalizados
+    if (match.status === 'finished') {
+        showToast('Partido finalizado. Pulsa REABRIR para modificar el marcador.', 'warning', 3500);
+        return;
     }
+
+    pushUndoSnapshot(match, `Marcador ${match.teamA} vs ${match.teamB}`);
+    if (match.scoreA == null || isNaN(match.scoreA)) match.scoreA = 0;
+    if (match.scoreB == null || isNaN(match.scoreB)) match.scoreB = 0;
+
+    if (team === 'teamA') match.scoreA = Math.max(0, parseInt(match.scoreA, 10) + delta);
+    else match.scoreB = Math.max(0, parseInt(match.scoreB, 10) + delta);
+
+    // Si estaba pendiente y se suma un juego, pasarlo automáticamente a EN JUEGO (LIVE)
+    if (match.status === 'pending' && delta > 0) {
+        match.status = 'live';
+    }
+
+    saveMatchAtomic(id, { immediate: false });
+    refreshAdminView();
 }
 
 function toggleMatchStatus(id) {
     const match = tournamentData.matches.find(m => m.id === id);
-    if (match) {
-        pushUndoSnapshot(match, `Estado ${match.teamA} vs ${match.teamB}`);
-        // Cycle: pending -> live -> finished -> pending
-        if (match.status === 'pending') {
-            match.status = 'live';
-        } else if (match.status === 'live') {
-            match.status = 'finished';
-        } else {
-            match.status = 'pending';
+    if (!match) return;
+
+    const isPlayoff = match.stage && match.stage !== 'group';
+    const sA = (match.scoreA == null || isNaN(match.scoreA)) ? 0 : parseInt(match.scoreA, 10);
+    const sB = (match.scoreB == null || isNaN(match.scoreB)) ? 0 : parseInt(match.scoreB, 10);
+
+    // Validaciones antes de pasar a FINALIZADO
+    if (match.status === 'live') {
+        if (isPlayoff && sA === sB) {
+            showToast('No puede haber empate en eliminatorias. Introduce un ganador antes de finalizar.', 'error', 5000);
+            return;
         }
-        saveMatchAtomic(id);
-        refreshAdminView();
-        renderLiveFeed();
+        if (!isPlayoff && sA === 0 && sB === 0) {
+            if (!confirm('El marcador está 0 - 0. ¿Seguro que quieres finalizar este partido con empate 0-0?')) {
+                return;
+            }
+        }
     }
+
+    // Aviso si se intenta iniciar una eliminatoria sin parejas reales asignadas
+    if (match.status === 'pending' && isPlayoff) {
+        const placeholderPattern = /^(TBD|Ganador |\dº Grupo )/i;
+        if (placeholderPattern.test(match.teamA || '') || placeholderPattern.test(match.teamB || '')) {
+            if (!confirm(`⚠️ Esta eliminatoria todavía tiene parejas provisionales (${match.teamA} vs ${match.teamB}). ¿Iniciar igualmente?`)) {
+                return;
+            }
+        }
+    }
+
+    pushUndoSnapshot(match, `Estado ${match.teamA} vs ${match.teamB}`);
+    // Cycle: pending -> live -> finished -> pending
+    if (match.status === 'pending') {
+        match.status = 'live';
+        if (match.scoreA == null) match.scoreA = 0;
+        if (match.scoreB == null) match.scoreB = 0;
+    } else if (match.status === 'live') {
+        match.scoreA = sA;
+        match.scoreB = sB;
+        match.status = 'finished';
+        if (match.stage === 'final') {
+            triggerConfetti();
+            showToast(`🏆 ¡Campeones en ${match.category}!`, 'success', 6000);
+        }
+    } else {
+        match.status = 'pending';
+    }
+    saveMatchAtomic(id);
+    refreshAdminView();
+    renderLiveFeed();
 }
 
 function simularGrupos() {
-    if (!confirm("⚠️ ¿Estás seguro? Se generarán resultados aleatorios para TODOS los partidos de Fase de Grupos.")) return;
+    const check = prompt("⚠️ PELIGRO: Esto generará resultados aleatorios para TODOS los partidos de Fase de Grupos.\n\nEscribe SIMULAR para confirmar:");
+    if (!check || check.trim().toUpperCase() !== 'SIMULAR') {
+        showToast('Simulación cancelada', 'info', 2000);
+        return;
+    }
     let counting = 0;
     tournamentData.matches.forEach(m => {
         if (!m.stage || m.stage === 'group') {
@@ -2309,7 +2695,11 @@ function simularGrupos() {
 }
 
 function resetTotalScores() {
-    if (!confirm("⛔ PELIGRO: ¿REGENERAR TODO EL TORNEO? \n\nEsto borrará todos los resultados actuales y creará la estructura limpia de 75 PARTIDOS.\n\n¿Proceder?")) return;
+    const check = prompt("⛔ PELIGRO EXTREMO: Esto borrará TODOS los resultados del torneo y regenerará la estructura limpia.\n\nEscribe RESET para confirmar:");
+    if (!check || check.trim().toUpperCase() !== 'RESET') {
+        showToast('Reset cancelado', 'info', 2000);
+        return;
+    }
 
     localStorage.removeItem('tournamentData');
     tournamentData = generateInitialData();

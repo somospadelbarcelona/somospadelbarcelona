@@ -4,54 +4,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin 2.0 - SOMOSPADEL BCN</title>
+    <title>Admin - SOMOSPADEL BCN</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=400"></script>
+    <script src="security.js?v=401"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=400">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=401">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <style>
+        /* =========================================================
+           ADMIN PANEL — TEMA CLARO PROFESIONAL (FONDO BLANCO / TEXTO NEGRO)
+           ========================================================= */
         body.admin-page {
-            padding-top: 95px !important;
+            padding-top: 78px !important;
             padding-bottom: 3rem !important;
-            background-color: #050505 !important;
-            background: #050505 !important;
-            color: #ffffff !important;
+            background-color: #ffffff !important;
+            background: #ffffff !important;
+            color: #111111 !important;
+            font-family: 'Outfit', sans-serif;
             font-size: 16px;
         }
 
-        body.admin-page .sub-nav-btn {
-            background: #1a1a1a !important;
-            color: #e5e7eb !important;
-            border: 1px solid #333 !important;
-            font-size: 0.9rem !important;
-        }
-
-        body.admin-page .sub-nav-btn.active {
-            background: var(--brand-volt) !important;
-            color: #000000 !important;
-            border-color: var(--brand-volt) !important;
-        }
-
-        body.admin-page .admin-sub-nav {
-            background: transparent !important;
-        }
-
-        /* Admin Header Responsive */
+        /* Header minimalista y limpio */
         .admin-header-bar {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            background: rgba(5, 5, 5, 0.95);
-            backdrop-filter: blur(20px);
-            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            padding: 0.7rem 1.5rem;
             z-index: 1000;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -62,19 +50,52 @@
         .admin-brand-group {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.85rem;
         }
 
         .admin-brand {
-            font-size: 1.35rem;
+            font-size: 1.2rem;
             font-weight: 900;
-            color: white;
+            color: #111111;
+            letter-spacing: -0.02em;
             text-transform: uppercase;
             white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
         }
 
-        .admin-brand span {
-            color: var(--brand-volt);
+        .admin-brand .brand-tag {
+            background: var(--brand-volt, #ccff00);
+            color: #111111;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+            letter-spacing: 0.04em;
+            border: 1px solid #a3e635;
+        }
+
+        .back-link {
+            color: #374151;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.45rem 0.85rem;
+            background: #f3f4f6;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            transition: all 0.15s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .back-link:hover {
+            background: #111111;
+            color: #ffffff;
+            border-color: #111111;
         }
 
         .admin-controls-group {
@@ -84,215 +105,769 @@
             flex-wrap: wrap;
         }
 
-        .action-btn {
-            border: none;
-            padding: 0.6rem 1rem;
-            border-radius: 8px;
+        /* Indicador de sincronización clicable */
+        .sync-status-pill {
+            font-size: 0.8rem;
             font-weight: 800;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            cursor: pointer;
-            font-family: var(--font-main);
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            transition: all 0.2s;
-            color: #fff;
-            text-decoration: none;
-            white-space: nowrap;
+            padding: 0.48rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
         }
 
-        .action-btn:hover {
-            filter: brightness(1.12);
-            transform: translateY(-1px);
+        .sync-status-pill:hover {
+            filter: brightness(0.96);
         }
 
-        .btn-simular { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); }
-        .btn-reset { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
-        .btn-excel { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-        .btn-undo { background: #262626; border: 1px solid #444; }
-        .btn-sync { background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); }
-        .btn-backup { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
-        .btn-tv { background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%); }
-        .btn-logout { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; }
+        .sync-status-pill.sync-online {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
 
-        .back-link {
-            color: white;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.8rem;
+        .sync-status-pill.sync-saving {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        .sync-status-pill.sync-pending {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #b45309;
+        }
+
+        .sync-status-pill.sync-offline {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        .sync-pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+            display: inline-block;
+        }
+
+        /* Botones de cabecera limpios */
+        .hdr-btn {
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #111111;
             padding: 0.5rem 0.9rem;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            transition: all 0.2s;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.15s;
             white-space: nowrap;
         }
 
-        .back-link:hover {
-            background: white;
-            color: black;
+        .hdr-btn:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
         }
 
-        /* Mode Switcher Bar (Partidos / Ahora en Pistas / Programación) */
+        .hdr-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .hdr-btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+        }
+
+        .hdr-btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            border-color: #1e40af;
+        }
+
+        #btn-admin-undo:not(:disabled) {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        #btn-admin-undo:not(:disabled):hover {
+            background: #fef3c7;
+        }
+
+        /* Menú desplegable de Herramientas */
+        .tools-dropdown-wrap {
+            position: relative;
+        }
+
+        .tools-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 240px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            padding: 0.4rem;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 1200;
+        }
+
+        .tools-dropdown-menu.open {
+            display: flex;
+        }
+
+        .tools-menu-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #111111;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            padding: 0.62rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            transition: background 0.12s;
+        }
+
+        .tools-menu-item i {
+            width: 16px;
+            text-align: center;
+            color: #4b5563;
+        }
+
+        .tools-menu-item:hover {
+            background: #f3f4f6;
+        }
+
+        .tools-menu-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 0.35rem 0.4rem;
+        }
+
+        .tools-menu-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+            padding: 0.3rem 0.8rem 0.15rem;
+        }
+
+        .tools-menu-item.danger {
+            color: #b91c1c;
+        }
+
+        .tools-menu-item.danger i {
+            color: #dc2626;
+        }
+
+        .tools-menu-item.danger:hover {
+            background: #fef2f2;
+        }
+
+        /* Selector de Vistas (Partidos / Ahora en Pistas / Programación) */
         .admin-mode-bar {
             display: flex;
             justify-content: center;
-            gap: 0.75rem;
+            gap: 0.5rem;
             padding: 1rem 1.5rem 0.5rem;
             flex-wrap: wrap;
         }
 
         .admin-mode-btn {
-            background: #121212;
-            color: #aaa;
-            border: 1px solid #2a2a2a;
-            padding: 0.75rem 1.4rem;
-            border-radius: 12px;
-            font-weight: 800;
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            padding: 0.65rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 700;
             font-size: 0.9rem;
             cursor: pointer;
+            font-family: inherit;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            transition: all 0.2s;
+            transition: all 0.15s;
+        }
+
+        .admin-mode-btn:hover {
+            background: #e5e7eb;
+            color: #111111;
         }
 
         .admin-mode-btn.active-mode {
-            background: var(--brand-volt);
-            color: #000;
-            border-color: var(--brand-volt);
-            box-shadow: 0 4px 20px rgba(204, 255, 0, 0.28);
+            background: var(--brand-volt, #ccff00);
+            color: #111111;
+            border-color: #84cc16;
+            box-shadow: 0 4px 14px rgba(132, 204, 22, 0.3);
         }
 
-        /* Search & Phase Nav */
-        .admin-search {
-            background: #050505;
-            border: 1px solid #333;
-            color: white;
-            padding: 0.75rem 1.2rem;
-            border-radius: 50px;
-            width: 320px;
-            max-width: 100%;
-            font-family: var(--font-main);
-            font-size: 0.95rem;
-        }
-
-        .admin-search:focus {
-            border-color: var(--brand-volt);
-            outline: none;
-        }
-
+        /* Barra de filtros: Fase + Buscador + Estado + Orden */
         .admin-phase-nav {
-            background: rgba(255, 255, 255, 0.04);
-            padding: 0.85rem 1rem;
+            background: #f9fafb;
+            padding: 0.8rem 1rem;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            margin: 1rem 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .active-orange {
-            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
-            color: white !important;
-        }
-
-        .admin-sub-nav {
-            margin-bottom: 1rem;
-            padding: 0 1.5rem;
-        }
-
-        /* Match Grid & Courts View Grid */
-        .admin-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-            gap: 1.25rem;
-            padding: 1rem 1.5rem 3rem;
-            max-width: 1800px;
-            margin: 0 auto;
-        }
-
-        .admin-match-card, .admin-court-card {
-            background: #0f0f0f;
-            border: 1px solid #242424;
-            border-radius: 14px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .admin-court-card.court-is-live {
-            border-color: rgba(239, 68, 68, 0.7);
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
-        }
-
-        .admin-court-card.court-is-free {
-            opacity: 0.72;
-        }
-
-        .acc-header {
-            padding: 0.75rem 1.1rem;
-            background: #161616;
-            border-bottom: 1px solid #242424;
+            border: 1px solid #e5e7eb;
+            margin: 0.75rem auto 1rem;
+            max-width: 1752px;
+            width: calc(100% - 3rem);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .admin-pill-btn {
+            background: #ffffff;
+            color: #111111;
+            border: 1px solid #d1d5db;
+            padding: 0.52rem 1rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+
+        .admin-pill-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .admin-pill-btn.is-active {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #ffffff;
+            border-color: #ea580c;
+            box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
+        }
+
+        .admin-pill-btn[data-phase-btn="playoff"].is-active {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            border-color: #6d28d9;
+            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+        }
+
+        .admin-search-container {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+            max-width: 380px;
+        }
+
+        .admin-search-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .admin-search {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #111111;
+            padding: 0.58rem 1rem 0.58rem 2.3rem;
+            border-radius: 999px;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .admin-search::placeholder {
+            color: #6b7280;
+        }
+
+        .admin-search:focus {
+            border-color: #111111;
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+            outline: none;
+        }
+
+        .admin-status-chip, .admin-sort-chip {
+            background: #ffffff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            padding: 0.42rem 0.78rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .admin-status-chip:hover, .admin-sort-chip:hover {
+            background: #f3f4f6;
+            color: #111111;
+        }
+
+        .admin-status-chip.is-active {
+            background: #111111;
+            color: #ffffff;
+            border-color: #111111;
+        }
+
+        .admin-status-chip[data-status-btn="live"].is-active {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .admin-status-chip[data-status-btn="pending"].is-active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .admin-status-chip[data-status-btn="finished"].is-active {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+
+        .admin-sort-chip {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        .admin-sort-chip:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Pestañas de Categorías — Cada categoría con su color propio */
+        body.admin-page .admin-sub-nav {
+            background: transparent !important;
+            margin-bottom: 0.9rem;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        body.admin-page .sub-nav-btn {
+            background: #ffffff !important;
+            color: #111111 !important;
+            border: 2px solid #d1d5db !important;
+            font-size: 0.86rem !important;
+            font-weight: 800 !important;
+            padding: 0.52rem 1.05rem !important;
+            border-radius: 999px !important;
+            transition: all 0.15s !important;
+        }
+
+        body.admin-page .sub-nav-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* 4ª Femenina — Rosa / Fucsia */
+        body.admin-page .sub-nav-btn.cat-tab-4fem {
+            border-color: #f472b6 !important;
+            background: #fdf2f8 !important;
+            color: #9d174d !important;
+        }
+        body.admin-page .sub-nav-btn.cat-tab-4fem.active {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important;
+            color: #ffffff !important;
+            border-color: #be185d !important;
+            box-shadow: 0 4px 12px rgba(219, 39, 119, 0.3) !important;
+        }
+
+        /* 3ª Masculina — Rojo */
+        body.admin-page .sub-nav-btn.cat-tab-3masc {
+            border-color: #f87171 !important;
+            background: #fef2f2 !important;
+            color: #991b1b !important;
+        }
+        body.admin-page .sub-nav-btn.cat-tab-3masc.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: #ffffff !important;
+            border-color: #b91c1c !important;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3) !important;
+        }
+
+        /* 4ª Masculina — Azul */
+        body.admin-page .sub-nav-btn.cat-tab-4masc {
+            border-color: #60a5fa !important;
+            background: #eff6ff !important;
+            color: #1e40af !important;
+        }
+        body.admin-page .sub-nav-btn.cat-tab-4masc.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+            color: #ffffff !important;
+            border-color: #1d4ed8 !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+        }
+
+        /* 3ª Mixta — Verde */
+        body.admin-page .sub-nav-btn.cat-tab-3mix {
+            border-color: #4ade80 !important;
+            background: #f0fdf4 !important;
+            color: #166534 !important;
+        }
+        body.admin-page .sub-nav-btn.cat-tab-3mix.active {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+            color: #ffffff !important;
+            border-color: #15803d !important;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3) !important;
+        }
+
+        /* 4ª Mixta — Amarillo / Ámbar */
+        body.admin-page .sub-nav-btn.cat-tab-4mix {
+            border-color: #fbbf24 !important;
+            background: #fffbeb !important;
+            color: #92400e !important;
+        }
+        body.admin-page .sub-nav-btn.cat-tab-4mix.active {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+            color: #111111 !important;
+            border-color: #d97706 !important;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.32) !important;
+        }
+
+        /* 3ª Femenina — Violeta */
+        body.admin-page .sub-nav-btn.cat-tab-3fem {
+            border-color: #a78bfa !important;
+            background: #f5f3ff !important;
+            color: #5b21b6 !important;
+        }
+        body.admin-page .sub-nav-btn.cat-tab-3fem.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
+            color: #ffffff !important;
+            border-color: #6d28d9 !important;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3) !important;
+        }
+
+        /* Default fallback */
+        body.admin-page .sub-nav-btn.active {
+            background: var(--brand-volt, #ccff00) !important;
+            color: #111111 !important;
+            border-color: #84cc16 !important;
+        }
+
+        /* Banner de aviso y estado vacío */
+        .admin-warning-banner {
+            grid-column: 1 / -1;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 0.85rem 1.1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .admin-warning-banner i {
+            color: #d97706;
+            font-size: 1.1rem;
+        }
+
+        .admin-empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3.5rem 1rem;
+            color: #6b7280;
+            background: #f9fafb;
+            border: 1px dashed #d1d5db;
+            border-radius: 14px;
+        }
+
+        .admin-empty-state i {
+            font-size: 2rem;
+            margin-bottom: 0.6rem;
+            color: #9ca3af;
+        }
+
+        .admin-empty-state p {
+            margin: 0;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* Grid de Partidos y Pistas — Ventana con tinte muy flojito de la categoría activa */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.1rem;
+            padding: 1.25rem;
+            max-width: 1752px;
+            width: calc(100% - 3rem);
+            margin: 0 auto 2.5rem;
+            border-radius: 18px;
+            border: 1px solid transparent;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        #admin-matches-grid[data-active-cat="4fem"] {
+            background: #fdf2f8;
+            border-color: #fbcfe8;
+        }
+        #admin-matches-grid[data-active-cat="3masc"] {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+        #admin-matches-grid[data-active-cat="4masc"] {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+        #admin-matches-grid[data-active-cat="3mix"] {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        #admin-matches-grid[data-active-cat="4mix"] {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        #admin-matches-grid[data-active-cat="3fem"] {
+            background: #f5f3ff;
+            border-color: #ddd6fe;
+        }
+        #admin-matches-grid[data-active-cat="all"] {
+            background: #f9fafb;
+            border-color: #e5e7eb;
+        }
+
+        /* Tarjetas en blanco puro con borde limpio */
+        body.admin-page .admin-match-card,
+        body.admin-page .admin-court-card {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.15s, border-color 0.15s;
+            color: #111111 !important;
+        }
+
+        body.admin-page .admin-match-card:hover,
+        body.admin-page .admin-court-card:hover {
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        body.admin-page .admin-match-card.card-live,
+        body.admin-page .admin-court-card.court-is-live {
+            border-color: #ef4444 !important;
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.12) !important;
+        }
+
+        body.admin-page .admin-match-card.card-finished {
+            background: #fafafa !important;
+        }
+
+        body.admin-page .admin-court-card.court-is-free {
+            opacity: 0.8;
+        }
+
+        /* Colores identificativos por categoría en cada tarjeta (borde, cabecera flojita y etiqueta) */
+        body.admin-page .amc-header,
+        body.admin-page .acc-header {
+            background: #f8fafc !important;
+            border-bottom: 1px solid #e5e7eb !important;
+            color: #111111 !important;
+        }
+
+        /* 4ª Femenina — Rosa */
+        body.admin-page .cat-card-4fem { border-left: 5px solid #ec4899 !important; }
+        body.admin-page .cat-card-4fem .amc-header,
+        body.admin-page .cat-card-4fem .acc-header { background: linear-gradient(90deg, #fce7f3 0%, #fdf2f8 70%, #ffffff 100%) !important; }
+        body.admin-page .cat-card-4fem .amc-cat { background: #ec4899; color: #ffffff; border-color: #db2777; }
+
+        /* 3ª Masculina — Rojo */
+        body.admin-page .cat-card-3masc { border-left: 5px solid #ef4444 !important; }
+        body.admin-page .cat-card-3masc .amc-header,
+        body.admin-page .cat-card-3masc .acc-header { background: linear-gradient(90deg, #fee2e2 0%, #fef2f2 70%, #ffffff 100%) !important; }
+        body.admin-page .cat-card-3masc .amc-cat { background: #ef4444; color: #ffffff; border-color: #dc2626; }
+
+        /* 4ª Masculina — Azul */
+        body.admin-page .cat-card-4masc { border-left: 5px solid #3b82f6 !important; }
+        body.admin-page .cat-card-4masc .amc-header,
+        body.admin-page .cat-card-4masc .acc-header { background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 70%, #ffffff 100%) !important; }
+        body.admin-page .cat-card-4masc .amc-cat { background: #3b82f6; color: #ffffff; border-color: #2563eb; }
+
+        /* 3ª Mixta — Verde */
+        body.admin-page .cat-card-3mix { border-left: 5px solid #22c55e !important; }
+        body.admin-page .cat-card-3mix .amc-header,
+        body.admin-page .cat-card-3mix .acc-header { background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 70%, #ffffff 100%) !important; }
+        body.admin-page .cat-card-3mix .amc-cat { background: #16a34a; color: #ffffff; border-color: #15803d; }
+
+        /* 4ª Mixta — Ámbar / Amarillo */
+        body.admin-page .cat-card-4mix { border-left: 5px solid #f59e0b !important; }
+        body.admin-page .cat-card-4mix .amc-header,
+        body.admin-page .cat-card-4mix .acc-header { background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 70%, #ffffff 100%) !important; }
+        body.admin-page .cat-card-4mix .amc-cat { background: #fbbf24; color: #111111; border-color: #d97706; }
+
+        /* 3ª Femenina — Violeta */
+        body.admin-page .cat-card-3fem { border-left: 5px solid #8b5cf6 !important; }
+        body.admin-page .cat-card-3fem .amc-header,
+        body.admin-page .cat-card-3fem .acc-header { background: linear-gradient(90deg, #ede9fe 0%, #f5f3ff 70%, #ffffff 100%) !important; }
+        body.admin-page .cat-card-3fem .amc-cat { background: #8b5cf6; color: #ffffff; border-color: #7c3aed; }
+
+        /* Eliminatorias: destacar Gran Final con dorado */
+        body.admin-page .stage-final { box-shadow: 0 4px 16px rgba(234, 179, 8, 0.22) !important; }
+
+        body.admin-page .stage-quarter .amc-header div:first-child,
+        body.admin-page .stage-semi .amc-header div:first-child,
+        body.admin-page .stage-final .amc-header div:first-child {
+            color: #111111 !important;
+            letter-spacing: 0 !important;
+        }
+
+        .amc-header, .acc-header {
+            padding: 0.72rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .amc-header-details {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #111111;
+            font-weight: 800;
+        }
+
+        .amc-stage-title {
+            font-weight: 900;
+            color: #111111;
+            font-size: 0.85rem;
+        }
+
+        .amc-group-tag {
+            background: #e5e7eb;
+            color: #111111;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.12rem 0.45rem;
+            border-radius: 5px;
+            margin-left: 0.2rem;
+        }
+
+        body.admin-page .editable-detail {
+            color: #111111 !important;
+            border-bottom: 1px dashed #9ca3af;
+            cursor: pointer;
+        }
+
+        body.admin-page .editable-detail:hover {
+            color: #000000 !important;
+            border-bottom-color: #111111;
+        }
+
+        .amc-cat {
+            color: #111111;
+            background: var(--brand-volt, #ccff00);
+            border: 1px solid #a3e635;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 900;
+            white-space: nowrap;
         }
 
         .acc-court-name {
             font-weight: 900;
-            font-size: 1rem;
-            color: var(--brand-volt);
+            font-size: 0.98rem;
+            color: #111111;
             text-transform: uppercase;
         }
 
         .acc-badge {
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             font-weight: 800;
-            padding: 4px 10px;
+            padding: 3px 10px;
             border-radius: 999px;
         }
 
-        .acc-badge.live { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-        .acc-badge.next { background: rgba(204, 255, 0, 0.15); color: var(--brand-volt); }
-        .acc-badge.free { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+        .acc-badge.live { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .acc-badge.next { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .acc-badge.free { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
 
         .acc-meta {
             display: flex;
             justify-content: space-between;
-            padding: 0.6rem 1.1rem 0;
-            font-size: 0.85rem;
-            color: #cbd5e1;
+            padding: 0.6rem 1rem 0;
+            font-size: 0.82rem;
+            color: #4b5563;
             font-weight: 700;
         }
 
         .acc-empty {
-            padding: 2rem 1.1rem;
+            padding: 2rem 1rem;
             text-align: center;
-            color: #94a3b8;
-            font-size: 0.95rem;
+            color: #6b7280;
+            font-size: 0.92rem;
         }
 
-        .amc-header {
-            padding: 0.85rem 1.1rem;
-            background: #141414;
+        /* Cuerpo de tarjeta: Equipos y Marcadores */
+        .amc-body {
+            padding: 1.1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .amc-team-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-            color: #cbd5e1;
-            font-weight: 700;
-            border-bottom: 1px solid #222;
-            text-transform: uppercase;
+            gap: 0.75rem;
         }
 
-        .amc-cat { color: var(--brand-volt); }
-        .amc-body { padding: 1.25rem 1.1rem; display: flex; flex-direction: column; gap: 1rem; }
-        .amc-team-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
-        .amc-team-name {
+        body.admin-page .amc-team-name {
             font-weight: 700;
-            color: white;
-            font-size: 1rem;
+            color: #111111 !important;
+            font-size: 0.98rem;
             line-height: 1.3;
             flex: 1;
             min-width: 0;
@@ -301,72 +876,211 @@
             cursor: pointer;
         }
 
-        .amc-score-control { display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0; }
+        body.admin-page .amc-team-name.editable {
+            border-bottom: 1px dashed #d1d5db !important;
+        }
+
+        body.admin-page .amc-team-name.editable:hover {
+            color: #000000 !important;
+            border-bottom-color: #111111 !important;
+        }
+
+        .amc-score-control {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-shrink: 0;
+        }
+
         .score-val {
-            font-size: 1.6rem;
+            font-size: 1.65rem;
             font-weight: 900;
-            color: white;
-            width: 34px;
+            color: #000000;
+            min-width: 34px;
             text-align: center;
-            font-family: var(--font-nums);
+            font-variant-numeric: tabular-nums;
         }
 
         .ctrl-btn {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            border: none;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             font-weight: 900;
-            font-size: 1.2rem;
-            transition: transform 0.1s;
+            font-size: 1.25rem;
+            line-height: 1;
+            transition: transform 0.1s, background 0.15s;
         }
 
-        .ctrl-btn:active { transform: scale(0.9); }
-        .btn-minus { background: #262626; color: #e5e7eb; }
-        .btn-plus { background: var(--brand-volt); color: black; }
+        .ctrl-btn:active:not(:disabled) {
+            transform: scale(0.92);
+        }
 
+        .ctrl-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-minus {
+            background: #f3f4f6;
+            color: #111111;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-minus:hover:not(:disabled) {
+            background: #e5e7eb;
+        }
+
+        .btn-plus {
+            background: var(--brand-volt, #ccff00);
+            color: #111111;
+            border: 1px solid #84cc16;
+            box-shadow: 0 2px 6px rgba(132, 204, 22, 0.3);
+        }
+
+        .btn-plus:hover:not(:disabled) {
+            background: #bef264;
+        }
+
+        /* Pie de tarjeta: Estado y Botones de acción */
         .amc-footer {
-            padding: 0.9rem 1.1rem;
-            background: #141414;
-            border-top: 1px solid #222;
+            padding: 0.78rem 1rem;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 0.5rem;
         }
 
-        .amc-status { font-size: 0.82rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; }
-        .amc-status.live { color: #4ade80; }
+        .amc-status {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .amc-status-pending {
+            background: #f3f4f6;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+        }
+
+        .amc-status-live {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .amc-status-finished {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .live-dot-inline {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #dc2626;
+            display: inline-block;
+            animation: pulseLiveDot 1.4s infinite;
+        }
+
+        @keyframes pulseLiveDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
 
         .btn-reopen {
-            background: #262626;
-            color: white;
-            border: 1px solid #3f3f46;
-            padding: 0.55rem 1rem;
+            background: #ffffff;
+            color: #111111;
+            border: 1px solid #d1d5db;
+            padding: 0.48rem 0.9rem;
             border-radius: 8px;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 800;
             text-transform: uppercase;
             cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.15s;
         }
 
-        .btn-reopen:hover { background: #333; }
+        .btn-reopen:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
 
-        /* Security Overlay (Firebase Auth) */
+        .btn-reopen.btn-icon-edit {
+            padding: 0.48rem 0.72rem;
+            color: #374151;
+        }
+
+        .btn-reopen.btn-action-start {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+
+        .btn-reopen.btn-action-start:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        }
+
+        .btn-reopen.btn-action-finish {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: #ffffff;
+            border-color: #15803d;
+        }
+
+        .btn-reopen.btn-action-finish:hover {
+            background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+        }
+
+        .btn-reopen.btn-action-reopen {
+            background: #fffbeb;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .btn-reopen.btn-action-reopen:hover {
+            background: #fef3c7;
+        }
+
+        /* Editor de Programación en Tema Claro */
+        body.admin-page #admin-schedule-editor {
+            padding: 0.5rem 1.5rem 3rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        body.admin-page #admin-schedule-editor .category-header {
+            color: #111111 !important;
+            font-size: 1.25rem;
+            margin-bottom: 0.35rem;
+        }
+
+        /* Login Overlay en Tema Claro */
         #security-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.96);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
             z-index: 9999;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 1rem;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.3s ease;
         }
 
         #security-overlay.hidden {
@@ -376,33 +1090,33 @@
         }
 
         .login-card {
-            background: #121212;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 2.5rem 2rem;
-            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            padding: 2.25rem 2rem;
+            border-radius: 18px;
             text-align: center;
             width: 100%;
-            max-width: 410px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+            max-width: 400px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
         }
 
         .login-icon {
-            font-size: 3rem;
-            color: var(--brand-volt);
-            margin-bottom: 1rem;
+            font-size: 2.6rem;
+            color: #111111;
+            margin-bottom: 0.85rem;
         }
 
         .login-card h2 {
-            color: white;
-            font-size: 1.6rem;
+            color: #111111;
+            font-size: 1.5rem;
             font-weight: 900;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.35rem;
         }
 
         .login-card p {
-            color: #999;
-            margin-bottom: 1.5rem;
-            font-size: 0.88rem;
+            color: #4b5563;
+            margin-bottom: 1.4rem;
+            font-size: 0.9rem;
         }
 
         .login-field {
@@ -412,64 +1126,63 @@
 
         .login-field label {
             display: block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: #aaa;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #374151;
             margin-bottom: 0.35rem;
             text-transform: uppercase;
         }
 
         .login-field input {
             width: 100%;
-            background: #070707;
-            border: 1px solid #333;
-            color: white;
-            padding: 0.85rem 1rem;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #111111;
+            padding: 0.82rem 1rem;
             border-radius: 10px;
-            font-family: var(--font-main);
+            font-family: inherit;
             font-size: 0.95rem;
         }
 
         .login-field input:focus {
-            border-color: var(--brand-volt);
+            border-color: #111111;
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
             outline: none;
         }
 
         .btn-access {
             width: 100%;
-            background: var(--brand-volt);
-            color: #000;
+            background: #111111;
+            color: #ffffff;
             border: none;
-            padding: 0.95rem;
+            padding: 0.9rem;
             border-radius: 10px;
-            font-weight: 900;
+            font-weight: 800;
             font-size: 0.95rem;
             text-transform: uppercase;
             cursor: pointer;
-            margin-top: 0.5rem;
+            font-family: inherit;
+            margin-top: 0.4rem;
+        }
+
+        .btn-access:hover {
+            background: #000000;
         }
 
         .auth-error {
-            color: #f87171;
-            font-size: 0.82rem;
+            color: #dc2626;
+            font-size: 0.84rem;
             margin-top: 0.85rem;
             font-weight: 700;
             min-height: 1.2rem;
         }
 
-        .auth-hint {
-            margin-top: 1.2rem;
-            font-size: 0.74rem;
-            color: #666;
-            line-height: 1.4;
-        }
-
-        /* Match Editor Modal */
+        /* Modal Crear / Editar Partido en Tema Claro */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            backdrop-filter: blur(8px);
+            background: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(4px);
             z-index: 10500;
             display: none;
             align-items: center;
@@ -480,15 +1193,16 @@
         .modal-backdrop.open { display: flex; }
 
         .modal-box {
-            background: #111;
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
             border-radius: 16px;
             width: 100%;
             max-width: 520px;
             max-height: 92vh;
             overflow-y: auto;
             padding: 1.5rem;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            color: #111111;
         }
 
         .modal-header {
@@ -497,24 +1211,28 @@
             align-items: center;
             margin-bottom: 1.2rem;
             padding-bottom: 0.8rem;
-            border-bottom: 1px solid #242424;
+            border-bottom: 1px solid #e5e7eb;
         }
 
         .modal-header h3 {
             margin: 0;
             font-size: 1.15rem;
             font-weight: 900;
-            color: var(--brand-volt);
+            color: #111111;
         }
 
         .modal-close {
-            background: #222;
-            color: #fff;
-            border: none;
-            width: 32px;
-            height: 32px;
+            background: #f3f4f6;
+            color: #111111;
+            border: 1px solid #e5e7eb;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             cursor: pointer;
+        }
+
+        .modal-close:hover {
+            background: #e5e7eb;
         }
 
         .modal-grid-2 {
@@ -529,26 +1247,27 @@
 
         .modal-field label {
             display: block;
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             font-weight: 800;
-            color: #999;
+            color: #374151;
             margin-bottom: 0.3rem;
             text-transform: uppercase;
         }
 
         .modal-field input, .modal-field select {
             width: 100%;
-            background: #070707;
-            border: 1px solid #333;
-            color: #fff;
-            padding: 0.7rem 0.85rem;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #111111;
+            padding: 0.68rem 0.85rem;
             border-radius: 8px;
-            font-family: var(--font-main);
-            font-size: 0.9rem;
+            font-family: inherit;
+            font-size: 0.92rem;
         }
 
         .modal-field input:focus, .modal-field select:focus {
-            border-color: var(--brand-volt);
+            border-color: #111111;
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
             outline: none;
         }
 
@@ -559,19 +1278,52 @@
             gap: 0.75rem;
             margin-top: 1.2rem;
             padding-top: 1rem;
-            border-top: 1px solid #242424;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-modal-danger {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.84rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-modal-danger:hover {
+            background: #fee2e2;
+        }
+
+        /* Toasts legibles en tema claro */
+        body.admin-page .toast-item {
+            background: #ffffff !important;
+            color: #111111 !important;
+            border: 1px solid #e5e7eb !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        body.admin-page .toast-content,
+        body.admin-page .toast-content span {
+            color: #111111 !important;
         }
 
         @media (max-width: 1024px) {
-            body.admin-page { padding-top: 130px !important; }
+            body.admin-page { padding-top: 90px !important; }
             .admin-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
         }
 
         @media (max-width: 768px) {
-            body.admin-page { padding-top: 16px !important; }
-            .admin-header-bar { position: relative; padding: 0.85rem 1rem; }
-            .admin-grid { grid-template-columns: 1fr; padding: 0.75rem 1rem 3rem; }
-            .admin-search { width: 100%; }
+            body.admin-page { padding-top: 0 !important; }
+            .admin-header-bar { position: sticky; padding: 0.75rem 1rem; }
+            .admin-phase-nav { width: calc(100% - 2rem); margin: 0.75rem 1rem; }
+            .admin-search-container { max-width: 100%; min-width: 100%; }
+            .admin-grid { grid-template-columns: 1fr; width: calc(100% - 2rem); padding: 0.9rem; margin: 0 auto 2.5rem; }
             .modal-grid-2 { grid-template-columns: 1fr; }
         }
     </style>
@@ -579,21 +1331,17 @@
 
 <body class="admin-page">
 
-    <!-- Firebase Authentication Security Gateway -->
+    <!-- Acceso Organización -->
     <div id="security-overlay">
         <div class="login-card">
             <i class="fas fa-shield-alt login-icon"></i>
             <h2>ACCESO ORGANIZACIÓN</h2>
-            <p>Inicia sesión con tu cuenta de administrador de Firebase</p>
+            <p>Introduce la contraseña de administrador para gestionar los resultados</p>
 
             <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
                 <div class="login-field">
-                    <label for="adminEmail">Correo electrónico</label>
-                    <input type="email" id="adminEmail" placeholder="admin@somospadel.com" required autocomplete="username">
-                </div>
-                <div class="login-field">
                     <label for="adminPassword">Contraseña</label>
-                    <input type="password" id="adminPassword" placeholder="••••••••" required autocomplete="current-password">
+                    <input type="password" id="adminPassword" placeholder="Introduce la contraseña" required autocomplete="current-password" autofocus>
                 </div>
                 <button type="submit" id="btnLoginSubmit" class="btn-access">
                     <i class="fas fa-sign-in-alt"></i> Acceder al Panel
@@ -601,63 +1349,76 @@
             </form>
 
             <div id="authError" class="auth-error"></div>
-            <div class="auth-hint">
-                Crea o gestiona cuentas de organización en <strong>Firebase Console &rarr; Authentication &rarr; Email/Password</strong>.
-            </div>
         </div>
     </div>
 
+    <!-- Cabecera Minimalista -->
     <header class="admin-header-bar">
         <div class="admin-brand-group">
-            <div class="admin-brand">ADMIN<span>PANEL</span></div>
-            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Dashboard</a>
-            <a href="tv.html" target="_blank" class="action-btn btn-tv"><i class="fas fa-tv"></i> Modo TV</a>
+            <div class="admin-brand">SOMOSPADEL <span class="brand-tag">ADMIN</span></div>
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Web Torneo</a>
         </div>
 
         <div class="admin-controls-group">
-            <button id="btn-admin-undo" onclick="undoLastAction()" class="action-btn btn-undo" disabled>
+            <!-- Estado de sincronización en vivo (clicable para forzar sincro) -->
+            <button type="button" id="cloud-status-indicator" class="sync-status-pill sync-connecting"
+                onclick="handleManualSyncClick()" title="Estado de sincronización con la nube">
+                <i class="fas fa-spinner fa-spin"></i> Conectando...
+            </button>
+
+            <!-- Deshacer último cambio -->
+            <button type="button" id="btn-admin-undo" onclick="undoLastAction()" class="hdr-btn" disabled>
                 <i class="fas fa-undo"></i> Deshacer
             </button>
 
-            <button onclick="toggleAdminSort()" id="btn-sort" class="action-btn"
-                style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);">
-                <i class="fas fa-clock"></i> <span id="sort-text">Orden: ID</span>
-            </button>
+            <!-- Menú desplegable de Herramientas (agrupa todo lo secundario sin saturar) -->
+            <div class="tools-dropdown-wrap">
+                <button type="button" id="btn-tools-menu" class="hdr-btn hdr-btn-primary" onclick="toggleToolsMenu(event)">
+                    <i class="fas fa-sliders-h"></i> Herramientas <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+                </button>
 
-            <label class="action-btn btn-excel" style="cursor:pointer;">
-                <i class="fas fa-file-excel"></i> Importar Excel
-                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;"
-                    onchange="if(this.files[0]) { importTournamentFromExcel(this.files[0]); this.value=''; }">
-            </label>
+                <div id="tools-dropdown-menu" class="tools-dropdown-menu">
+                    <div class="tools-menu-label">Gestión</div>
+                    <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); openAdminMatchModal(null)">
+                        <i class="fas fa-plus-circle"></i> Añadir Partido
+                    </button>
+                    <a href="tv.html" target="_blank" class="tools-menu-item" onclick="closeToolsMenu()">
+                        <i class="fas fa-tv"></i> Abrir Modo TV
+                    </a>
+                    <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); handleForceFullSync()">
+                        <i class="fas fa-cloud-upload-alt"></i> Forzar Sincro Nube
+                    </button>
 
-            <button onclick="exportBackup()" class="action-btn btn-backup">
-                <i class="fas fa-file-download"></i> Backup
-            </button>
+                    <div class="tools-menu-divider"></div>
+                    <div class="tools-menu-label">Datos y Excel</div>
+                    <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); exportBackup()">
+                        <i class="fas fa-file-download"></i> Exportar Backup (Excel)
+                    </button>
+                    <label class="tools-menu-item" style="cursor:pointer;">
+                        <i class="fas fa-file-excel"></i> Importar Excel
+                        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;"
+                            onchange="closeToolsMenu(); if(this.files[0]) { importTournamentFromExcel(this.files[0]); this.value=''; }">
+                    </label>
 
-            <button onclick="saveState().then(() => showToast('Datos forzados a la nube con éxito', 'success'))" class="action-btn btn-sync">
-                <i class="fas fa-cloud-upload-alt"></i> Sincro
-            </button>
+                    <div class="tools-menu-divider"></div>
+                    <div class="tools-menu-label">Zona de peligro</div>
+                    <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); simularGrupos()">
+                        <i class="fas fa-dice"></i> Simular Grupos
+                    </button>
+                    <button type="button" class="tools-menu-item danger" onclick="closeToolsMenu(); resetTotalScores()">
+                        <i class="fas fa-trash-alt"></i> Resetear Torneo
+                    </button>
 
-            <button onclick="simularGrupos()" class="action-btn btn-simular">
-                <i class="fas fa-dice"></i> Simular
-            </button>
-
-            <button onclick="resetTotalScores()" class="action-btn btn-reset">
-                <i class="fas fa-trash-alt"></i> Reset
-            </button>
-
-            <div id="cloud-status-indicator"
-                style="font-size: 0.72rem; font-weight: 800; color: #888; display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.15);">
-                <i class="fas fa-cloud-sun"></i> CONNECTING...
+                    <div class="tools-menu-divider"></div>
+                    <button type="button" class="tools-menu-item danger" onclick="closeToolsMenu(); handleAdminLogout()">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
             </div>
-
-            <button onclick="handleAdminLogout()" class="action-btn btn-logout" title="Cerrar sesión">
-                <i class="fas fa-sign-out-alt"></i>
-            </button>
         </div>
     </header>
 
-    <!-- Selector de Vistas Admin 2.0 -->
+    <!-- Selector de Vistas -->
     <div class="admin-mode-bar">
         <button class="admin-mode-btn active-mode" data-mode="list" onclick="setAdminViewMode('list')">
             <i class="fas fa-list-ul"></i> Lista de Partidos
@@ -666,11 +1427,11 @@
             <i class="fas fa-table-tennis"></i> Ahora en Pistas (1–14)
         </button>
         <button class="admin-mode-btn" data-mode="schedule" onclick="setAdminViewMode('schedule')">
-            <i class="fas fa-calendar-alt"></i> Editor de Programación
+            <i class="fas fa-calendar-alt"></i> Programación
         </button>
     </div>
 
-    <!-- Admin Category Tabs -->
+    <!-- Categorías -->
     <div id="admin-categories" class="sub-nav admin-sub-nav"></div>
 
     <!-- Vista 1: Lista de Partidos -->
@@ -680,20 +1441,20 @@
     <div id="admin-courts-view" class="admin-grid" style="display: none;"></div>
 
     <!-- Vista 3: Editor de Programación -->
-    <div id="admin-schedule-editor" class="tab-content schedule-tab" style="display: none; padding-top: 1rem;">
-        <div class="schedule-header-premium">
+    <div id="admin-schedule-editor" class="tab-content schedule-tab" style="display: none;">
+        <div class="schedule-header-premium" style="margin-bottom: 1rem;">
             <h2 class="category-header"><i class="fas fa-calendar-alt"></i> EDITOR DE PROGRAMACIÓN</h2>
-            <p style="color: #888; margin-top: -0.5rem; margin-bottom: 1rem;">Haz clic en cualquier partido para editarlo o en un hueco vacío para añadir uno nuevo.</p>
+            <p style="color: #4b5563; margin: 0;">Haz clic en cualquier partido para editarlo o en un hueco vacío para añadir uno nuevo.</p>
         </div>
         <div id="admin-schedule-grid-container" class="schedule-grid-container"></div>
     </div>
 
-    <!-- Modal Limpio para Crear / Editar Partido (Reemplaza prompt/alert) -->
+    <!-- Modal Crear / Editar Partido -->
     <div id="admin-match-modal" class="modal-backdrop" onclick="if(event.target === this) closeAdminMatchModal()">
         <div class="modal-box">
             <div class="modal-header">
                 <h3 id="modal-match-title"><i class="fas fa-edit"></i> Editar Partido</h3>
-                <button class="modal-close" onclick="closeAdminMatchModal()"><i class="fas fa-times"></i></button>
+                <button type="button" class="modal-close" onclick="closeAdminMatchModal()"><i class="fas fa-times"></i></button>
             </div>
 
             <form id="adminMatchForm" onsubmit="saveAdminMatchModal(event)">
@@ -764,12 +1525,12 @@
                 </div>
 
                 <div class="modal-actions">
-                    <button type="button" id="mm-delete-btn" class="action-btn btn-reset" onclick="deleteAdminMatchFromModal()">
+                    <button type="button" id="mm-delete-btn" class="btn-modal-danger" onclick="deleteAdminMatchFromModal()">
                         <i class="fas fa-trash"></i> Eliminar
                     </button>
                     <div style="display:flex; gap:0.5rem;">
-                        <button type="button" class="action-btn btn-undo" onclick="closeAdminMatchModal()">Cancelar</button>
-                        <button type="submit" class="action-btn" style="background: var(--brand-volt); color:#000;">
+                        <button type="button" class="hdr-btn" onclick="closeAdminMatchModal()">Cancelar</button>
+                        <button type="submit" class="hdr-btn hdr-btn-primary">
                             <i class="fas fa-save"></i> Guardar
                         </button>
                     </div>
@@ -786,35 +1547,106 @@
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=400"></script>
-    <script src="app.js?v=400"></script>
+    <script src="firebase-config.js?v=401"></script>
+    <script src="app.js?v=401"></script>
 
     <script>
-        // --- FIREBASE AUTHENTICATION CONTROLLER ---
-        document.addEventListener('DOMContentLoaded', () => {
-            const overlay = document.getElementById('security-overlay');
-            const errBox = document.getElementById('authError');
+        // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
+        function toggleToolsMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('tools-dropdown-menu');
+            if (menu) menu.classList.toggle('open');
+        }
 
-            if (window.auth) {
-                window.auth.onAuthStateChanged((user) => {
-                    if (user) {
-                        overlay.classList.add('hidden');
-                        setTimeout(() => { overlay.style.display = 'none'; }, 350);
-                        if (typeof refreshAdminView === 'function') refreshAdminView();
-                    } else {
-                        overlay.style.display = 'flex';
-                        requestAnimationFrame(() => overlay.classList.remove('hidden'));
+        function closeToolsMenu() {
+            const menu = document.getElementById('tools-dropdown-menu');
+            if (menu) menu.classList.remove('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.querySelector('.tools-dropdown-wrap');
+            if (wrap && !wrap.contains(e.target)) {
+                closeToolsMenu();
+            }
+        });
+
+        function handleManualSyncClick() {
+            if (typeof flushAllPendingSyncs === 'function') {
+                flushAllPendingSyncs().then(() => {
+                    if (typeof saveState === 'function') {
+                        saveState().then(() => showToast('Todo sincronizado con la nube', 'success', 2200));
                     }
                 });
+            } else if (typeof saveState === 'function') {
+                saveState().then(() => showToast('Todo sincronizado con la nube', 'success', 2200));
+            }
+        }
+
+        function handleForceFullSync() {
+            if (typeof saveState === 'function') {
+                saveState().then(() => showToast('Sincronización completa enviada a la nube', 'success', 2500));
+            }
+        }
+
+        // --- ADMIN PASSWORD CONTROLLER (SHA-256 + Fallback offline/file://) ---
+        const ADMIN_PASS_SHA256 = 'cc087d1399c5b90ddeb11e5c27f1bdc2daf4f93ee4d38c1afa0022af20e50f4d';
+        const ADMIN_PASS_FALLBACK = '222cf964b548e643';
+        const ADMIN_SESSION_KEY = 'somospadel_admin_auth';
+
+        function fallbackHash(str) {
+            let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 0x01000193);
+                h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+            }
+            return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+        }
+
+        async function verifyAdminPassword(input) {
+            const clean = String(input || '').trim();
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+                    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                    return hex === ADMIN_PASS_SHA256;
+                } catch (_) {
+                    // Fallback si crypto.subtle falla en contexto no seguro
+                }
+            }
+            return fallbackHash(clean) === ADMIN_PASS_FALLBACK;
+        }
+
+        function unlockAdminPanel() {
+            const overlay = document.getElementById('security-overlay');
+            if (!overlay) return;
+            overlay.classList.add('hidden');
+            setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            if (typeof refreshAdminView === 'function') refreshAdminView();
+        }
+
+        function lockAdminPanel() {
+            const overlay = document.getElementById('security-overlay');
+            const passInput = document.getElementById('adminPassword');
+            if (passInput) passInput.value = '';
+            if (!overlay) return;
+            overlay.style.display = 'flex';
+            requestAnimationFrame(() => overlay.classList.remove('hidden'));
+            if (passInput) setTimeout(() => passInput.focus(), 100);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+                unlockAdminPanel();
             } else {
-                errBox.textContent = 'Firebase Auth no está disponible. Revisa la conexión.';
+                lockAdminPanel();
             }
         });
 
         async function handleAdminLogin(e) {
             e.preventDefault();
-            const email = document.getElementById('adminEmail').value.trim();
-            const pass = document.getElementById('adminPassword').value;
+            const passInput = document.getElementById('adminPassword');
+            const pass = passInput ? passInput.value : '';
             const errBox = document.getElementById('authError');
             const btn = document.getElementById('btnLoginSubmit');
 
@@ -823,17 +1655,17 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
 
             try {
-                await window.auth.signInWithEmailAndPassword(email, pass);
-            } catch (err) {
-                console.error('Auth error:', err);
-                const msgMap = {
-                    'auth/user-not-found': 'Usuario no encontrado en Firebase Auth.',
-                    'auth/wrong-password': 'Contraseña incorrecta.',
-                    'auth/invalid-credential': 'Credenciales inválidas.',
-                    'auth/invalid-email': 'Formato de correo inválido.',
-                    'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.'
-                };
-                errBox.textContent = msgMap[err.code] || ('Error de acceso: ' + err.message);
+                const ok = await verifyAdminPassword(pass);
+                if (ok) {
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                    unlockAdminPanel();
+                } else {
+                    errBox.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.';
+                    if (passInput) {
+                        passInput.value = '';
+                        passInput.focus();
+                    }
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Acceder al Panel';
@@ -841,9 +1673,12 @@
         }
 
         function handleAdminLogout() {
-            if (!window.auth) return;
             if (confirm('¿Cerrar sesión de administrador?')) {
-                window.auth.signOut();
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                if (window.auth && window.auth.currentUser) {
+                    window.auth.signOut().catch(() => {});
+                }
+                lockAdminPanel();
             }
         }
 
@@ -864,7 +1699,11 @@
             document.getElementById('mm-id').value = isNew ? '' : match.id;
             document.getElementById('mm-category').value = match ? match.category : (tournamentData.categories[0] || '4ª Mixta');
             document.getElementById('mm-stage').value = match ? (match.stage || 'group') : 'group';
-            document.getElementById('mm-group').value = match ? (match.stage && match.stage !== 'group' ? (match.matchName || '') : (match.group || '')) : 'A';
+            const groupInput = document.getElementById('mm-group');
+            const isExistingPlayoff = !isNew && match && match.stage && match.stage !== 'group';
+            groupInput.value = match ? (isExistingPlayoff ? (match.matchName || '') : (match.group || '')) : 'A';
+            groupInput.readOnly = isExistingPlayoff;
+            groupInput.title = isExistingPlayoff ? 'El identificador de eliminatoria (Cuartos 1, Semi 1, Final...) está bloqueado para no romper los cruces automáticos.' : '';
             document.getElementById('mm-status').value = match ? (match.status || 'pending') : 'pending';
             document.getElementById('mm-time').value = match ? (match.time || '') : (defaultTime || '13:30');
             document.getElementById('mm-court').value = match ? (match.court || '') : (defaultCourt || 'Pista 1');
@@ -896,6 +1735,16 @@
             const scoreA = sARaw === '' ? null : parseInt(sARaw, 10);
             const scoreB = sBRaw === '' ? null : parseInt(sBRaw, 10);
 
+            // Validar que en eliminatorias finalizadas no haya empate ni marcador vacío
+            if (stage !== 'group' && status === 'finished') {
+                const effA = scoreA ?? 0;
+                const effB = scoreB ?? 0;
+                if (effA === effB) {
+                    showToast('No puede haber empate en una eliminatoria finalizada. Indica un ganador.', 'error', 5000);
+                    return;
+                }
+            }
+
             if (!tournamentData.categories.includes(category)) {
                 tournamentData.categories.push(category);
             }
@@ -906,7 +1755,6 @@
                     category,
                     stage,
                     group: stage === 'group' ? (groupOrName || 'A') : '',
-                    matchName: stage !== 'group' ? (groupOrName || stage.toUpperCase()) : undefined,
                     status,
                     time,
                     court,
@@ -915,6 +1763,9 @@
                     scoreA,
                     scoreB
                 };
+                if (stage !== 'group') {
+                    newMatch.matchName = groupOrName || stage.toUpperCase();
+                }
                 tournamentData.matches.push(newMatch);
                 saveState().then(() => {
                     showToast('Partido añadido con éxito', 'success');
@@ -936,7 +1787,7 @@
                     match.group = groupOrName || 'A';
                     delete match.matchName;
                 } else {
-                    match.matchName = groupOrName || match.matchName || stage.toUpperCase();
+                    match.matchName = match.matchName || groupOrName || stage.toUpperCase();
                     match.group = '';
                 }
                 match.status = status;
@@ -947,8 +1798,8 @@
                 match.scoreA = scoreA;
                 match.scoreB = scoreB;
 
-                saveMatchAtomic(matchId).then(() => {
-                    showToast('Partido actualizado', 'success');
+                saveMatchAtomic(matchId, { immediate: true }).then(() => {
+                    showToast('Partido actualizado y sincronizado', 'success');
                     closeAdminMatchModal();
                     refreshAdminView();
                 });
