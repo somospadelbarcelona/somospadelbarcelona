@@ -1477,6 +1477,10 @@ function toggleMobileMenu() {
     if (!drawer || !backdrop) return;
     const isOpen = drawer.classList.toggle('open');
     backdrop.classList.toggle('open', isOpen);
+    const hamburgerBtn = document.getElementById('mobile-menu-btn');
+    const bottomMenuBtn = document.querySelector('.mobile-bottom-nav .mbn-item:last-child');
+    if (hamburgerBtn) hamburgerBtn.classList.toggle('menu-open', isOpen);
+    if (bottomMenuBtn) bottomMenuBtn.classList.toggle('menu-open', isOpen);
     document.body.style.overflow = isOpen ? 'hidden' : '';
 }
 
@@ -1485,6 +1489,10 @@ function closeMobileMenu() {
     const backdrop = document.getElementById('mobile-drawer-backdrop');
     if (drawer) drawer.classList.remove('open');
     if (backdrop) backdrop.classList.remove('open');
+    const hamburgerBtn = document.getElementById('mobile-menu-btn');
+    const bottomMenuBtn = document.querySelector('.mobile-bottom-nav .mbn-item:last-child');
+    if (hamburgerBtn) hamburgerBtn.classList.remove('menu-open');
+    if (bottomMenuBtn) bottomMenuBtn.classList.remove('menu-open');
     document.body.style.overflow = '';
 }
 
@@ -2571,7 +2579,7 @@ function renderPlayerHub() {
                         <div class="hms-item-d"><strong>${pos}º</strong><span>POS</span></div>
                         <div class="hms-item-d"><strong>${myStats.points}</strong><span>PTS</span></div>
                         <div class="hms-item-d"><strong>${myStats.won}/${myStats.played}</strong><span>PG</span></div>
-                        <div class="hms-item-d"><strong style="color:${myStats.diff >= 0 ? '#4ade80' : '#f87171'}">${myStats.diff > 0 ? '+' + myStats.diff : myStats.diff}</strong><span>DIF</span></div>
+                        <div class="hms-item-d"><strong style="color:${myStats.diff >= 0 ? '#16a34a' : '#dc2626'}">${myStats.diff > 0 ? '+' + myStats.diff : myStats.diff}</strong><span>DIF</span></div>
                     </div>
                     <div class="hub-status-actions">
                         ${qualBadge}
