@@ -1,8 +1,8 @@
 {
-    "name": "Torneo somospadel BCN",
-    "short_name": "somospadel BCN",
-    "name_en": "SOMOSPADEL TOURNAMENT",
-    "description": "Dashboard oficial de resultados en tiempo real del Torneo SOMOSPADEL",
+    "name": "Torneo Somospadel Barcelona",
+    "short_name": "Somospadel BCN",
+    "name_en": "Torneo Somospadel Barcelona",
+    "description": "Dashboard oficial de resultados en tiempo real del Torneo Somospadel Barcelona",
     "start_url": "./index.html",
     "display": "standalone",
     "background_color": "#ffffff",
