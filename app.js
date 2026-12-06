@@ -3002,7 +3002,8 @@ function renderMatches() {
         const isFinished = match.status === 'finished';
         const card = document.createElement('div');
         const timeClass = getTimeClass(match.time);
-        card.className = `match-card ${timeClass}`;
+        const catSlug = typeof getCategoryClass === 'function' ? getCategoryClass(match.category) : 'default';
+        card.className = `match-card mc-cat-${catSlug} ${timeClass}`;
         card.setAttribute('data-match-id', match.id); // For ticker navigation
         card.innerHTML = `
             <div class="card-header">
@@ -4672,7 +4673,7 @@ window.shareMatchCard = shareMatchCard;
 window.shareChampionCard = shareChampionCard;
 window.switchDashboardTab = switchDashboardTab;
 
-// --- SELECTOR DE IDIOMA ES / CAT (CASTELLANO Y CATALÁN) ---
+// --- SELECTOR DE IDIOMA ES / CAT (CASTELLANO Y CATALÁN INTEGRAL) ---
 const APP_I18N = {
     es: {
         stat_played: 'Jugados',
@@ -4710,8 +4711,336 @@ const APP_I18N = {
     }
 };
 
+// Reemplazos ordenados de frases más largas a más cortas (solo texto visible, sin tocar datos internos)
+const CA_PHRASE_REPLACEMENTS = [
+    // Normativa Oficial (frases largas primero para evitar reemplazos parciales)
+    ['Si hay empate a juegos (ej. 2-2), el tanto del juego inacabado servirá para desempatar el partido.', 'Si hi ha empat a jocs (ex. 2-2), el punt del joc inacabat servirà per desempatar el partit.'],
+    ['Todos los juegos se deciden con punto de oro en 40-40.', "Tots els jocs es decideixen amb punt d'or a 40-40."],
+    ['Ante cualquier desacuerdo en una bola, se repite el punto.', 'Davant qualsevol desacord en una pilota, es repeteix el punt.'],
+    ['El ganador debe comunicar el resultado en la carpa central.', 'El guanyador ha de comunicar el resultat a la carpa central.'],
+    ['Se anunciarán por megafonía y WhatsApp. ¡Atentos!', "S'anunciaran per megafonia i WhatsApp. Atents!"],
+    ['Se exige máxima deportividad y puntualidad en pista.', "S'exigeix màxima esportivitat i puntualitat a pista."],
+    ['Mayor cantidad de puntos obtenidos en el grupo.', 'Major quantitat de punts obtinguts al grup.'],
+    ['Mejor diferencia de juegos (Favor - Contra).', 'Millor diferència de jocs (A favor - En contra).'],
+    ['Resultado directo entre las parejas empatadas.', 'Resultat directe entre les parelles empatades.'],
+    ['En caso de persistir el empate técnico absoluto.', "En cas de persistir l'empat tècnic absolut."],
+    ['La organización puede modificar horarios por fuerza mayor.', "L'organització pot modificar horaris per força major."],
+    ['Cualquier imprevisto será resuelto por el Director del Torneo.', 'Qualsevol imprevist serà resolt pel Director del Torneig.'],
+    ['Se proporcionarán botes de bolas nuevas para el torneo.', 'Es proporcionaran pots de pilotes noves per al torneig.'],
+    ['Agua disponible durante todo el torneo para los jugadores.', 'Aigua disponible durant tot el torneig per als jugadors.'],
+    ['Disponibilidad de lavabos en la zona de pistas.', 'Disponibilitat de lavabos a la zona de pistes.'],
+    ['Un pack de bienvenida sorpresa para todos los participantes.', 'Un pack de benvinguda sorpresa per a tots els participants.'],
+    ['¡Paletilla de jamón para los grandes ganadores del torneo!', 'Espatlla de pernil per als grans guanyadors del torneig!'],
+    ['Americana final de consolación con premios especiales.', 'Americana final de consolació amb premis especials.'],
+    ['Las eliminatorias aparecerán aquí cuando la fase de grupos finalice.', 'Les eliminatòries apareixeran aquí quan acabi la fase de grups.'],
+
+    // Hub / Inicio (frases largas y fragmentos con <strong>)
+    ['Escribe tu nombre o pulsa sobre tu pareja abajo: se guardará automáticamente en este móvil para mostrarte siempre tu pista, tu rival y tus opciones de pasar.', 'Escriu el teu nom o prem sobre la teva parella a sota: es guardarà automàticament en aquest mòbil per mostrar-te sempre la teva pista, el teu rival i les teves opcions de passar.'],
+    ['Escribe tu nombre o pulsa sobre tu pareja abajo:', 'Escriu el teu nom o prem sobre la teva parella a sota:'],
+    ['se guardará automáticamente en este móvil', 'es guardarà automàticament en aquest mòbil'],
+    ['para mostrarte siempre tu pista, tu rival y tus opciones de pasar.', 'per mostrar-te sempre la teva pista, el teu rival i les teves opcions de passar.'],
+    ['Escribe tu nombre (ej: Yoana, Sergio, Alex...)', 'Escriu el teu nom (ex: Yoana, Sergio, Alex...)'],
+    ['Escribe tu nombre o pulsa sobre tu pareja abajo: se guardará automáticamente', 'Escriu el teu nom o prem sobre la teva parella a sota: es guardarà automàticament'],
+    ['en tu dispositivo para entrar directo a tus partidos.', 'al teu dispositiu per entrar directe als teus partits.'],
+    ['en tu móvil para ver siempre tus horarios, pista y posición.', 'al teu mòbil per veure sempre els teus horaris, pista i posició.'],
+    ['Elige tu pareja para ver siempre tu próximo partido y clasificación', 'Tria la teva parella per veure sempre el teu pròxim partit i classificació'],
+    ['Encuentra tu pareja y sigue tu torneo', 'Troba la teva parella i segueix el teu torneig'],
+    ['Todos los turnos programados están completados.', 'Tots els torns programats estan completats.'],
+    ['No hay partidos en juego en este instante.', 'No hi ha partits en joc en aquest instant.'],
+    ['No hay partidos en juego en este momento', 'No hi ha partits en joc en aquest moment'],
+    ['Todos los partidos de fase completados', 'Tots els partits de fase completats'],
+    ['MODO JUGADOR EN DIRECTO', 'MODE JUGADOR EN DIRECTE'],
+    ['PROGRESO DEL TORNEO', 'PROGRÉS DEL TORNEIG'],
+    ['PRÓXIMO TURNO DEL CLUB', 'PRÒXIM TORN DEL CLUB'],
+    ['EN PISTAS AHORA', 'A PISTES ARA'],
+    ['RESULTADOS EN VIVO', 'RESULTATS EN DIRECTE'],
+    ['ÚLTIMA HORA · RESULTADOS EN VIVO', 'ÚLTIMA HORA · RESULTATS EN DIRECTE'],
+    ['COLABORADOR', 'COL·LABORADOR'],
+
+    // Cabecera y avisos globales
+    ['Barcelona · Edición Especial Navidad', 'Barcelona · Edició Especial Nadal'],
+    ['TORNEO SOMOS', 'TORNEIG SOMOS'],
+    ['🎄 NAVIDAD', '🎄 NADAL'],
+    ['SINCRONIZADO', 'SINCRONITZAT'],
+    ['Sincronizado', 'Sincronitzat'],
+    ['CONECTANDO...', 'CONNECTANT...'],
+    ['Conectando...', 'Connectant...'],
+    ['SIN CONEXIÓN', 'SENSE CONNEXIÓ'],
+    ['Sin conexión', 'Sense connexió'],
+    ['RELOJ GENERAL DE PISTAS:', 'RELLOTGE GENERAL DE PISTES:'],
+    ['TURNO EN CURSO:', 'TORN EN CURS:'],
+    ['¡FIN DE TIEMPO!', 'FI DE TEMPS!'],
+    ['FIN DE TIEMPO', 'FI DE TEMPS'],
+    ['Modo TV Carpa Central', 'Mode TV Carpa Central'],
+    ['Panel Organización', 'Panell Organització'],
+    ['Navegación principal', 'Navegació principal'],
+
+    // Mi Torneo / Banner Mi Pareja / Hub
+    ['MODO MI PAREJA:', 'MODE LA MEVA PARELLA:'],
+    ['-- Selecciona tu pareja --', '-- Selecciona la teva parella --'],
+    ['Selecciona tu pareja', 'Selecciona la teva parella'],
+    ['PRÓXIMO PARTIDO', 'PRÒXIM PARTIT'],
+    ['Próximo partido', 'Pròxim partit'],
+    ['MI PAREJA', 'LA MEVA PARELLA'],
+    ['Mi Pareja', 'La Meva Parella'],
+    ['MI TORNEO', 'EL MEU TORNEIG'],
+    ['Mi Torneo', 'El Meu Torneig'],
+    ['Cambiar pareja', 'Canviar parella'],
+    ['Ver clasificación', 'Veure classificació'],
+    ['Ver mis partidos', 'Veure els meus partits'],
+    ['Ver programación', 'Veure programació'],
+    ['Tus partidos', 'Els teus partits'],
+    ['Tu grupo', 'El teu grup'],
+    ['Tu posición', 'La teva posició'],
+    ['En juego ahora', 'En joc ara'],
+    ['EN JUEGO AHORA', 'EN JOC ARA'],
+    ['Últimos resultados', 'Últims resultats'],
+    ['ÚLTIMOS RESULTADOS', 'ÚLTIMS RESULTATS'],
+    ['Colaboradores Oficiales', 'Col·laboradors Oficials'],
+    ['Patrocinadores Oficiales', 'Patrocinadors Oficials'],
+    ['PATROCINADORES', 'PATROCINADORS'],
+    ['COLABORADORES', 'COL·LABORADORS'],
+
+    // Programación
+    ['PROGRAMACIÓN COMPLETA', 'PROGRAMACIÓ COMPLETA'],
+    ['Generando cuadrante...', 'Generant quadrant...'],
+    ['Buscar jugador o pista...', 'Cercar jugador o pista...'],
+    ['Filtrar jugador o pista...', 'Filtrar jugador o pista...'],
+    ['Buscar jugador...', 'Cercar jugador...'],
+    ['No hay partidos con estos filtros.', 'No hi ha partits amb aquests filtres.'],
+    ['No hay partidos que coincidan con este filtro.', 'No hi ha partits que coincideixin amb aquest filtre.'],
+    ['Ver toda la programación', 'Veure tota la programació'],
+    ['Borrar filtros', 'Esborrar filtres'],
+    ['Mis partidos', 'Els meus partits'],
+    ['TU PARTIDO', 'EL TEU PARTIT'],
+    ['Por Hora', 'Per Hora'],
+    ['Por Pista', 'Per Pista'],
+    ['Cuadrante', 'Quadrant'],
+    ['Finalizados', 'Finalitzats'],
+    ['FINALIZADO', 'FINALITZAT'],
+    ['Pendientes', 'Pendents'],
+    ['PENDIENTE', 'PENDENT'],
+    ['EN JUEGO', 'EN JOC'],
+    ['En juego', 'En joc'],
+    ['en juego', 'en joc'],
+    ['Mostrando', 'Mostrant'],
+    ['Todas', 'Totes'],
+    ['Todos', 'Tots'],
+    ['AHORA', 'ARA'],
+
+    // Clasificación, Partidos y Eliminatorias
+    ['FASE ELIMINATORIA', 'FASE ELIMINATÒRIA'],
+    ['Fase Eliminatoria', 'Fase Eliminatòria'],
+    ['FASE DE GRUPOS', 'FASE DE GRUPS'],
+    ['Fase de Grupos', 'Fase de Grups'],
+    ['Cuartos de Final', 'Quarts de Final'],
+    ['CUARTOS DE FINAL', 'QUARTS DE FINAL'],
+    ['Cuartos ', 'Quarts '],
+    ['CUARTOS ', 'QUARTS '],
+    ['Octavos de Final', 'Vuitens de Final'],
+    ['OCTAVOS DE FINAL', 'VUITENS DE FINAL'],
+    ['Octavos ', 'Vuitens '],
+    ['OCTAVOS ', 'VUITENS '],
+    ['Tercer puesto', 'Tercer lloc'],
+    ['Clasificación', 'Classificació'],
+    ['CLASIFICACIÓN', 'CLASSIFICACIÓ'],
+    ['Eliminatorias', 'Eliminatòries'],
+    ['ELIMINATORIAS', 'ELIMINATÒRIES'],
+    ['Programación', 'Programació'],
+    ['PROGRAMACIÓN', 'PROGRAMACIÓ'],
+    ['Estadísticas', 'Estadístiques'],
+    ['ESTADÍSTICAS', 'ESTADÍSTIQUES'],
+    ['Clasificados', 'Classificats'],
+    ['Clasificado', 'Classificat'],
+    ['Ganadores', 'Guanyadors'],
+    ['Ganador', 'Guanyador'],
+    ['Consolación', 'Consolació'],
+    ['CONSOLACIÓN', 'CONSOLACIÓ'],
+    ['Partidos', 'Partits'],
+    ['PARTIDOS', 'PARTITS'],
+    ['Partido', 'Partit'],
+    ['PARTIDO', 'PARTIT'],
+    ['partidos', 'partits'],
+    ['partido', 'partit'],
+    ['Parejas', 'Parelles'],
+    ['PAREJAS', 'PARELLES'],
+    ['Pareja', 'Parella'],
+    ['PAREJA', 'PARELLA'],
+    ['Jugados', 'Jugats'],
+    ['JUGADOS', 'JUGATS'],
+    ['Grupos', 'Grups'],
+    ['GRUPOS', 'GRUPS'],
+    ['Grupo', 'Grup'],
+    ['GRUPO', 'GRUP'],
+    ['Cuadro', 'Quadre'],
+    ['CUADRO', 'QUADRE'],
+    ['Inicio', 'Inici'],
+    ['INICIO', 'INICI'],
+
+    // Normativa Oficial (títulos y etiquetas cortas)
+    ['Reglas, Protocolos y Estándares del Torneo', 'Regles, Protocols i Estàndards del Torneig'],
+    ['SISTEMA DE JUEGO', 'SISTEMA DE JOC'],
+    ['PUNTO DE ORO:', "PUNT D'OR:"],
+    ['DUDA = REPETICIÓN:', 'DUBTE = REPETICIÓ:'],
+    ['FIN DE TIEMPO:', 'FI DE TEMPS:'],
+    ['El juego en curso', 'El joc en curs'],
+    ['no puntúa', 'no puntua'],
+    ['al sonar la bocina.', 'en sonar la botzina.'],
+    ['Excepción:', 'Excepció:'],
+    ['PROTOCOLO Y ÉTICA', 'PROTOCOL I ÈTICA'],
+    ['RESULTADOS:', 'RESULTATS:'],
+    ['SORTEOS:', 'SORTEIGS:'],
+    ['CRITERIOS DESEMPATE', 'CRITERIS DE DESEMPAT'],
+    ['1º PUNTOS:', '1r PUNTS:'],
+    ['2º DIFERENCIA:', '2n DIFERÈNCIA:'],
+    ['3º ENFRENTAMIENTO:', '3r ENFRONTAMENT:'],
+    ['4º SORTEO:', '4t SORTEIG:'],
+    ['ORGANIZACIÓN', 'ORGANITZACIÓ'],
+    ['AUTORIDAD:', 'AUTORITAT:'],
+    ['DECISIÓN FINAL:', 'DECISIÓ FINAL:'],
+    ['EQUIPAMIENTO', 'EQUIPAMENT'],
+    ['BOLAS NUEVAS:', 'PILOTES NOVES:'],
+    ['AGUA:', 'AIGUA:'],
+    ['PREMIOS & EVENTO', 'PREMIS I ESDEVENIMENT'],
+    ['BIENVENIDA:', 'BENVINGUDA:'],
+    ['GANADORES:', 'GUANYADORS:'],
+    ['CONSOLACIÓN:', 'CONSOLACIÓ:'],
+
+    // Estadísticas & Oráculo
+    ['ESTADÍSTICAS DEL TORNEO', 'ESTADÍSTIQUES DEL TORNEIG'],
+    ['Total Partidos', 'Total Partits'],
+    ['Completado', 'Completat'],
+    ['Juegos/Partido', 'Jocs/Partit'],
+    ['Mejor Pareja', 'Millor Parella'],
+    ['Top 10 Parejas - Juegos a Favor', 'Top 10 Parelles - Jocs a Favor'],
+    ['Distribución por Categoría', 'Distribució per Categoria'],
+    ['Diferencia de Juegos (Top 10)', 'Diferència de Jocs (Top 10)'],
+    ['Rendimiento por Horario', 'Rendiment per Horari'],
+    ['Evolución del Torneo', 'Evolució del Torneig'],
+    ['EL ORÁCULO SOMOSPADEL', "L'ORACLE SOMOSPADEL"],
+    ['Probabilidad de victoria', 'Probabilitat de victòria'],
+    ['Partido muy igualado', 'Partit molt igualat'],
+    ['Favorito', 'Favorit'],
+    ['Juegos', 'Jocs'],
+    ['juegos', 'jocs'],
+    ['Puntos', 'Punts'],
+    ['puntos', 'punts'],
+    ['Torneo', 'Torneig'],
+    ['TORNEO', 'TORNEIG'],
+
+    // Categorías (solo visualización)
+    ['4ª Femenina', '4a Femenina'],
+    ['4ª Masculina', '4a Masculina'],
+    ['3ª Masculina', '3a Masculina'],
+    ['4ª Mixta', '4a Mixta'],
+    ['3ª Mixta', '3a Mixta'],
+    ['4ª Fem', '4a Fem'],
+    ['4ª Mix', '4a Mix'],
+    ['4ª Masc', '4a Masc'],
+    ['3ª Mix', '3a Mix'],
+    ['3ª Masc', '3a Masc']
+];
+
+let currentAppLang = 'es';
+let isTranslatingDom = false;
+let langObserver = null;
+let langObserverTimer = null;
+
+function translateTextEsToCa(text) {
+    if (!text || !text.trim()) return text;
+    // Normalizar saltos de línea / espacios múltiples del HTML para que coincidan las frases completas
+    let out = text.replace(/\s+/g, ' ');
+    for (let i = 0; i < CA_PHRASE_REPLACEMENTS.length; i++) {
+        const [es, ca] = CA_PHRASE_REPLACEMENTS[i];
+        if (out.includes(es)) {
+            out = out.split(es).join(ca);
+        }
+    }
+    return out;
+}
+
+function translateSubtree(root, lang) {
+    if (!root || isTranslatingDom) return;
+    isTranslatingDom = true;
+    try {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                const parent = node.parentElement;
+                if (!parent) return NodeFilter.FILTER_REJECT;
+                const tag = parent.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'SVG') {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                if (parent.closest('[data-i18n]') || parent.closest('#lang-toggle-btn')) {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                if (!node.nodeValue || !node.nodeValue.trim()) {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+            if (lang === 'ca') {
+                if (node.__origEsText === undefined) {
+                    node.__origEsText = node.nodeValue;
+                }
+                const translated = translateTextEsToCa(node.__origEsText);
+                if (node.nodeValue !== translated) {
+                    node.nodeValue = translated;
+                }
+            } else if (node.__origEsText !== undefined) {
+                if (node.nodeValue !== node.__origEsText) {
+                    node.nodeValue = node.__origEsText;
+                }
+            }
+        }
+
+        // Traducir placeholders de inputs
+        const inputs = root.querySelectorAll ? root.querySelectorAll('input[placeholder]') : [];
+        inputs.forEach(inp => {
+            if (lang === 'ca') {
+                if (inp.dataset.origEsPlaceholder === undefined) {
+                    inp.dataset.origEsPlaceholder = inp.getAttribute('placeholder') || '';
+                }
+                const tr = translateTextEsToCa(inp.dataset.origEsPlaceholder);
+                if (inp.getAttribute('placeholder') !== tr) {
+                    inp.setAttribute('placeholder', tr);
+                }
+            } else if (inp.dataset.origEsPlaceholder !== undefined) {
+                inp.setAttribute('placeholder', inp.dataset.origEsPlaceholder);
+            }
+        });
+    } finally {
+        isTranslatingDom = false;
+    }
+}
+
+function ensureLangObserver() {
+    if (langObserver || typeof MutationObserver === 'undefined') return;
+    langObserver = new MutationObserver(() => {
+        if (currentAppLang !== 'ca' || isTranslatingDom) return;
+        clearTimeout(langObserverTimer);
+        langObserverTimer = setTimeout(() => {
+            if (currentAppLang === 'ca') {
+                translateSubtree(document.body, 'ca');
+            }
+        }, 45);
+    });
+    if (document.body) {
+        langObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+}
+
 function applyAppLanguage(lang) {
     const code = (lang === 'ca') ? 'ca' : 'es';
+    currentAppLang = code;
     const dict = APP_I18N[code];
     document.documentElement.lang = code;
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -4720,6 +5049,9 @@ function applyAppLanguage(lang) {
     });
     const btn = document.getElementById('lang-toggle-btn');
     if (btn) btn.textContent = code === 'ca' ? 'CAT' : 'ES';
+
+    translateSubtree(document.body, code);
+    ensureLangObserver();
 }
 
 function toggleAppLanguage() {
