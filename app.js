@@ -4672,7 +4672,7 @@ window.shareMatchCard = shareMatchCard;
 window.shareChampionCard = shareChampionCard;
 window.switchDashboardTab = switchDashboardTab;
 
-// --- SELECTOR DE IDIOMA ES / EN (PARA JUGADORES INTERNACIONALES EN BARCELONA) ---
+// --- SELECTOR DE IDIOMA ES / CAT (CASTELLANO Y CATALÁN) ---
 const APP_I18N = {
     es: {
         stat_played: 'Jugados',
@@ -4691,27 +4691,27 @@ const APP_I18N = {
         timer_label: 'RELOJ GENERAL DE PISTAS:',
         oracle_disclaimer: 'Predicción orientativa solo por diversión · ¡Los partidos se ganan en pista!'
     },
-    en: {
-        stat_played: 'Played',
-        stat_live: 'Live',
-        stat_pending: 'Upcoming',
-        nav_home: 'Home',
-        nav_standings: 'Standings',
-        nav_standings_short: 'Standings',
-        nav_matches: 'Matches',
-        nav_schedule: 'Schedule',
-        nav_playoffs: 'Playoffs',
-        nav_playoffs_short: 'Playoffs',
-        nav_stats: 'Stats',
-        nav_rules: 'Rules',
-        nav_menu: 'Menu',
-        timer_label: 'GENERAL COURT CLOCK:',
-        oracle_disclaimer: 'Just for fun · Rough statistical prediction (matches are won on court!)'
+    ca: {
+        stat_played: 'Jugats',
+        stat_live: 'En Joc',
+        stat_pending: 'Pendents',
+        nav_home: 'Inici',
+        nav_standings: 'Classificació',
+        nav_standings_short: 'Classificació',
+        nav_matches: 'Partits',
+        nav_schedule: 'Programació',
+        nav_playoffs: 'Eliminatòries',
+        nav_playoffs_short: 'Eliminatòries',
+        nav_stats: 'Estadístiques',
+        nav_rules: 'Normativa',
+        nav_menu: 'Menú',
+        timer_label: 'RELLOTGE GENERAL DE PISTES:',
+        oracle_disclaimer: 'Predicció orientativa només per diversió · Els partits es guanyen a pista!'
     }
 };
 
 function applyAppLanguage(lang) {
-    const code = (lang === 'en') ? 'en' : 'es';
+    const code = (lang === 'ca') ? 'ca' : 'es';
     const dict = APP_I18N[code];
     document.documentElement.lang = code;
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -4719,12 +4719,12 @@ function applyAppLanguage(lang) {
         if (dict[key]) el.textContent = dict[key];
     });
     const btn = document.getElementById('lang-toggle-btn');
-    if (btn) btn.textContent = code.toUpperCase();
+    if (btn) btn.textContent = code === 'ca' ? 'CAT' : 'ES';
 }
 
 function toggleAppLanguage() {
     const current = localStorage.getItem('somospadel_lang') || 'es';
-    const next = current === 'es' ? 'en' : 'es';
+    const next = current === 'es' ? 'ca' : 'es';
     localStorage.setItem('somospadel_lang', next);
     applyAppLanguage(next);
 }
@@ -4732,7 +4732,8 @@ function toggleAppLanguage() {
 window.toggleAppLanguage = toggleAppLanguage;
 document.addEventListener('DOMContentLoaded', () => {
     const saved = localStorage.getItem('somospadel_lang');
-    if (saved) applyAppLanguage(saved);
+    if (saved === 'ca' || saved === 'es') applyAppLanguage(saved);
+    else applyAppLanguage('es');
 });
 window.startEventTimer = startEventTimer;
 window.togglePauseEventTimer = togglePauseEventTimer;
