@@ -1424,7 +1424,7 @@
             <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
                 <div class="login-field">
                     <label for="adminEmail">Correo de Administrador (Firebase Auth)</label>
-                    <input type="email" id="adminEmail" placeholder="admin@somospadel.com" autocomplete="username">
+                    <input type="email" id="adminEmail" placeholder="admin@somospadel.com" required autocomplete="username" autofocus>
                 </div>
                 <div class="login-field">
                     <label for="adminPassword">Contraseña</label>
@@ -1477,10 +1477,18 @@
                     </button>
 
                     <div class="tools-menu-divider"></div>
-                    <div class="tools-menu-label">Datos y Excel</div>
+                    <div class="tools-menu-label">Datos, Excel y Plan B Offline</div>
                     <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); exportBackup()">
                         <i class="fas fa-file-download"></i> Exportar Backup (Excel)
                     </button>
+                    <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); exportJsonBackup()">
+                        <i class="fas fa-shield-alt"></i> Guardar Plan B (JSON)
+                    </button>
+                    <label class="tools-menu-item" style="cursor:pointer;">
+                        <i class="fas fa-undo"></i> Restaurar Plan B (JSON)
+                        <input type="file" id="jsonBackupInput" accept=".json" style="display:none;"
+                            onchange="closeToolsMenu(); if(this.files[0]) { importJsonBackup(this.files[0]); this.value=''; }">
+                    </label>
                     <label class="tools-menu-item" style="cursor:pointer;">
                         <i class="fas fa-file-excel"></i> Importar Excel
                         <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;"
@@ -1724,35 +1732,55 @@
             }
         }
 
-        // --- ADMIN AUTH CONTROLLER (Firebase Auth real + fallback local offline) ---
-        const ADMIN_PASS_SHA256 = 'cc087d1399c5b90ddeb11e5c27f1bdc2daf4f93ee4d38c1afa0022af20e50f4d';
-        const ADMIN_PASS_FALLBACK = '222cf964b548e643';
-        const ADMIN_SESSION_KEY = 'somospadel_admin_auth';
-        const ADMIN_LAST_EMAIL_KEY = 'somospadel_admin_email';
-
-        function fallbackHash(str) {
-            let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
-            for (let i = 0; i < str.length; i++) {
-                const ch = str.charCodeAt(i);
-                h1 = Math.imul(h1 ^ ch, 0x01000193);
-                h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+        // --- PLAN B OFFLINE: BACKUP Y RESTAURACIÓN COMPLETA EN JSON ---
+        function exportJsonBackup() {
+            try {
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    tournamentData: tournamentData
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+                a.href = url;
+                a.download = `somospadel-backup-${stamp}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Copia de seguridad JSON descargada (Plan B)', 'success', 3000);
+            } catch (err) {
+                showToast('Error al exportar backup JSON', 'error', 3500);
             }
-            return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
         }
 
-        async function verifyAdminPassword(input) {
-            const clean = String(input || '').trim();
-            if (window.crypto && window.crypto.subtle) {
+        function importJsonBackup(file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
                 try {
-                    const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
-                    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-                    return hex === ADMIN_PASS_SHA256;
-                } catch (_) {
-                    // Fallback si crypto.subtle falla en contexto no seguro
+                    const parsed = JSON.parse(ev.target.result);
+                    const restored = parsed.tournamentData || parsed;
+                    if (!restored || !Array.isArray(restored.matches)) {
+                        showToast('Archivo JSON no válido para el torneo', 'error', 4000);
+                        return;
+                    }
+                    if (!confirm(`¿Restaurar el backup con ${restored.matches.length} partidos? Esto sobrescribirá los datos actuales.`)) {
+                        return;
+                    }
+                    tournamentData = restored;
+                    localStorage.setItem('tournamentData', JSON.stringify(tournamentData));
+                    saveState().then(() => {
+                        showToast('Torneo restaurado desde backup JSON', 'success', 3500);
+                        refreshAdminView();
+                    });
+                } catch (e) {
+                    showToast('No se pudo leer el archivo JSON', 'error', 4000);
                 }
-            }
-            return fallbackHash(clean) === ADMIN_PASS_FALLBACK;
+            };
+            reader.readAsText(file);
         }
+
+        // --- ADMIN AUTH CONTROLLER (100% Firebase Auth — cero contraseñas en el código) ---
+        const ADMIN_LAST_EMAIL_KEY = 'somospadel_admin_email';
 
         function unlockAdminPanel() {
             const overlay = document.getElementById('security-overlay');
@@ -1782,16 +1810,11 @@
             if (window.auth && typeof window.auth.onAuthStateChanged === 'function') {
                 window.auth.onAuthStateChanged((user) => {
                     if (user) {
-                        sessionStorage.setItem(ADMIN_SESSION_KEY, 'firebase');
-                        unlockAdminPanel();
-                    } else if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'local') {
                         unlockAdminPanel();
                     } else {
                         lockAdminPanel();
                     }
                 });
-            } else if (sessionStorage.getItem(ADMIN_SESSION_KEY)) {
-                unlockAdminPanel();
             } else {
                 lockAdminPanel();
             }
@@ -1807,46 +1830,37 @@
             const btn = document.getElementById('btnLoginSubmit');
 
             errBox.textContent = '';
+
+            if (!window.auth) {
+                errBox.textContent = 'Firebase Auth no está disponible (verifica tu conexión a internet).';
+                return;
+            }
+            if (!email || !pass) {
+                errBox.textContent = 'Introduce tu correo y contraseña de administrador.';
+                return;
+            }
+
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
 
             try {
-                // 1. Autenticación real en servidor con Firebase Auth (recomendado)
-                if (email && window.auth) {
-                    try {
-                        await window.auth.signInWithEmailAndPassword(email, pass);
-                        localStorage.setItem(ADMIN_LAST_EMAIL_KEY, email);
-                        sessionStorage.setItem(ADMIN_SESSION_KEY, 'firebase');
-                        unlockAdminPanel();
-                        return;
-                    } catch (authErr) {
-                        const code = authErr && authErr.code ? authErr.code : '';
-                        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') {
-                            errBox.textContent = 'Correo o contraseña incorrectos en Firebase Auth.';
-                        } else if (code === 'auth/too-many-requests') {
-                            errBox.textContent = 'Demasiados intentos. Espera unos minutos.';
-                        } else {
-                            errBox.textContent = 'Error de acceso Firebase: ' + (authErr.message || code);
-                        }
-                        if (passInput) { passInput.value = ''; passInput.focus(); }
-                        return;
-                    }
-                }
-
-                // 2. Fallback local (solo si aún no se ha configurado usuario en Firebase Auth)
-                const ok = await verifyAdminPassword(pass);
-                if (ok) {
-                    sessionStorage.setItem(ADMIN_SESSION_KEY, 'local');
-                    unlockAdminPanel();
-                    if (typeof showToast === 'function') {
-                        showToast('Acceso local activo. Para máxima seguridad inicia sesión con tu correo de Firebase Auth.', 'warning', 4500);
-                    }
+                await window.auth.signInWithEmailAndPassword(email, pass);
+                localStorage.setItem(ADMIN_LAST_EMAIL_KEY, email);
+                unlockAdminPanel();
+            } catch (authErr) {
+                const code = authErr && authErr.code ? authErr.code : '';
+                if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') {
+                    errBox.textContent = 'Correo o contraseña incorrectos.';
+                } else if (code === 'auth/too-many-requests') {
+                    errBox.textContent = 'Demasiados intentos fallidos. Espera unos minutos.';
+                } else if (code === 'auth/network-request-failed') {
+                    errBox.textContent = 'Sin conexión a internet para validar el acceso.';
                 } else {
-                    errBox.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.';
-                    if (passInput) {
-                        passInput.value = '';
-                        passInput.focus();
-                    }
+                    errBox.textContent = 'No se pudo iniciar sesión: ' + (authErr.message || code);
+                }
+                if (passInput) {
+                    passInput.value = '';
+                    passInput.focus();
                 }
             } finally {
                 btn.disabled = false;
@@ -1856,7 +1870,6 @@
 
         function handleAdminLogout() {
             if (confirm('¿Cerrar sesión de administrador?')) {
-                sessionStorage.removeItem(ADMIN_SESSION_KEY);
                 if (window.auth && window.auth.currentUser) {
                     window.auth.signOut().catch(() => {});
                 }

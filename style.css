@@ -9514,9 +9514,25 @@ select {
 @media (max-width: 768px) {
     .lang-toggle-btn {
         order: 1;
-        height: 30px;
-        font-size: 0.68rem;
-        padding: 0 0.45rem;
+        height: 36px;
+        min-width: 40px;
+        font-size: 0.72rem;
+        padding: 0 0.55rem;
+    }
+
+    /* Accesibilidad táctil y alto contraste en botones móviles */
+    .sub-nav-btn,
+    .sched-filter-btn,
+    .sched-chip,
+    .sched-view-btn {
+        min-height: 40px !important;
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+
+    .mobile-menu-btn {
+        width: 40px !important;
+        height: 40px !important;
     }
 }
 
