@@ -1423,8 +1423,8 @@
 
             <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
                 <div class="login-field">
-                    <label for="adminEmail">Correo de Administrador (Firebase Auth)</label>
-                    <input type="email" id="adminEmail" placeholder="admin@somospadel.com" required autocomplete="username" autofocus>
+                    <label for="adminEmail">Usuario o Correo de Administrador</label>
+                    <input type="text" id="adminEmail" placeholder="admin" required autocomplete="username" autofocus>
                 </div>
                 <div class="login-field">
                     <label for="adminPassword">Contraseña</label>
@@ -1824,7 +1824,8 @@
             e.preventDefault();
             const emailInput = document.getElementById('adminEmail');
             const passInput = document.getElementById('adminPassword');
-            const email = emailInput ? emailInput.value.trim() : '';
+            const rawUser = emailInput ? emailInput.value.trim() : '';
+            const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}@somospadel.com`;
             const pass = passInput ? passInput.value : '';
             const errBox = document.getElementById('authError');
             const btn = document.getElementById('btnLoginSubmit');
@@ -1835,8 +1836,8 @@
                 errBox.textContent = 'Firebase Auth no está disponible (verifica tu conexión a internet).';
                 return;
             }
-            if (!email || !pass) {
-                errBox.textContent = 'Introduce tu correo y contraseña de administrador.';
+            if (!rawUser || !pass) {
+                errBox.textContent = 'Introduce tu usuario y contraseña de administrador.';
                 return;
             }
 
@@ -1845,7 +1846,7 @@
 
             try {
                 await window.auth.signInWithEmailAndPassword(email, pass);
-                localStorage.setItem(ADMIN_LAST_EMAIL_KEY, email);
+                localStorage.setItem(ADMIN_LAST_EMAIL_KEY, rawUser);
                 unlockAdminPanel();
             } catch (authErr) {
                 const code = authErr && authErr.code ? authErr.code : '';
