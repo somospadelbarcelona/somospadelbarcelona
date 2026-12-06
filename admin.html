@@ -1423,8 +1423,12 @@
 
             <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
                 <div class="login-field">
+                    <label for="adminEmail">Correo de Administrador (Firebase Auth)</label>
+                    <input type="email" id="adminEmail" placeholder="admin@somospadel.com" autocomplete="username">
+                </div>
+                <div class="login-field">
                     <label for="adminPassword">Contraseña</label>
-                    <input type="password" id="adminPassword" placeholder="Introduce la contraseña" required autocomplete="current-password" autofocus>
+                    <input type="password" id="adminPassword" placeholder="Introduce la contraseña" required autocomplete="current-password">
                 </div>
                 <button type="submit" id="btnLoginSubmit" class="btn-access">
                     <i class="fas fa-sign-in-alt"></i> Acceder al Panel
@@ -1628,22 +1632,32 @@
 
                 <div class="modal-grid-2">
                     <div class="modal-field">
-                        <label for="mm-scoreA">Juegos Equipo A</label>
-                        <input type="number" id="mm-scoreA" min="0" max="99">
+                        <label for="mm-scoreA">Juegos Equipo A (0–12)</label>
+                        <input type="number" id="mm-scoreA" min="0" max="12" oninput="toggleTiebreakFieldVisibility()">
                     </div>
                     <div class="modal-field">
-                        <label for="mm-scoreB">Juegos Equipo B</label>
-                        <input type="number" id="mm-scoreB" min="0" max="99">
+                        <label for="mm-scoreB">Juegos Equipo B (0–12)</label>
+                        <input type="number" id="mm-scoreB" min="0" max="12" oninput="toggleTiebreakFieldVisibility()">
                     </div>
                 </div>
 
-                <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap;">
-                    <button type="button" class="btn-wo-quick" onclick="applyQuickWO('A')" title="Victoria 6-0 por Walkover para Equipo A">
-                        <i class="fas fa-flag"></i> W.O. Gana A (6-0)
+                <div class="modal-field" id="mm-tiebreak-wrap" style="display:none; background:#fffbeb; border:1px solid #fcd34d; padding:0.65rem 0.75rem; border-radius:10px;">
+                    <label for="mm-tiebreak" style="color:#92400e;"><i class="fas fa-stopwatch"></i> Desempate por fin de tiempo (juego en curso)</label>
+                    <select id="mm-tiebreak">
+                        <option value="">Empate oficial (1 pt cada pareja)</option>
+                        <option value="A">Gana Equipo A por tanto del juego inacabado (+3 pts)</option>
+                        <option value="B">Gana Equipo B por tanto del juego inacabado (+3 pts)</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:0.5rem; margin-bottom:0.85rem; flex-wrap:wrap; align-items:center;">
+                    <button type="button" class="btn-wo-quick" onclick="applyQuickWO('A')" title="Victoria por Walkover para Equipo A (marcador editable)">
+                        <i class="fas fa-flag"></i> W.O. Gana A
                     </button>
-                    <button type="button" class="btn-wo-quick" onclick="applyQuickWO('B')" title="Victoria 6-0 por Walkover para Equipo B">
-                        <i class="fas fa-flag"></i> W.O. Gana B (0-6)
+                    <button type="button" class="btn-wo-quick" onclick="applyQuickWO('B')" title="Victoria por Walkover para Equipo B (marcador editable)">
+                        <i class="fas fa-flag"></i> W.O. Gana B
                     </button>
+                    <span style="font-size:0.74rem; color:#6b7280;">(Rellena 6-0 editable si tu normativa usa otro tanteo)</span>
                 </div>
 
                 <div class="modal-actions">
@@ -1670,7 +1684,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <script src="firebase-config.js?v=402"></script>
-    <script src="app.js?v=402"></script>
+    <script src="app.js?v=412"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
@@ -1710,10 +1724,11 @@
             }
         }
 
-        // --- ADMIN PASSWORD CONTROLLER (SHA-256 + Fallback offline/file://) ---
+        // --- ADMIN AUTH CONTROLLER (Firebase Auth real + fallback local offline) ---
         const ADMIN_PASS_SHA256 = 'cc087d1399c5b90ddeb11e5c27f1bdc2daf4f93ee4d38c1afa0022af20e50f4d';
         const ADMIN_PASS_FALLBACK = '222cf964b548e643';
         const ADMIN_SESSION_KEY = 'somospadel_admin_auth';
+        const ADMIN_LAST_EMAIL_KEY = 'somospadel_admin_email';
 
         function fallbackHash(str) {
             let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
@@ -1754,11 +1769,28 @@
             if (!overlay) return;
             overlay.style.display = 'flex';
             requestAnimationFrame(() => overlay.classList.remove('hidden'));
-            if (passInput) setTimeout(() => passInput.focus(), 100);
+            const emailInput = document.getElementById('adminEmail');
+            if (emailInput && !emailInput.value) setTimeout(() => emailInput.focus(), 100);
+            else if (passInput) setTimeout(() => passInput.focus(), 100);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+            const savedEmail = localStorage.getItem(ADMIN_LAST_EMAIL_KEY);
+            const emailInput = document.getElementById('adminEmail');
+            if (savedEmail && emailInput) emailInput.value = savedEmail;
+
+            if (window.auth && typeof window.auth.onAuthStateChanged === 'function') {
+                window.auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        sessionStorage.setItem(ADMIN_SESSION_KEY, 'firebase');
+                        unlockAdminPanel();
+                    } else if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'local') {
+                        unlockAdminPanel();
+                    } else {
+                        lockAdminPanel();
+                    }
+                });
+            } else if (sessionStorage.getItem(ADMIN_SESSION_KEY)) {
                 unlockAdminPanel();
             } else {
                 lockAdminPanel();
@@ -1767,7 +1799,9 @@
 
         async function handleAdminLogin(e) {
             e.preventDefault();
+            const emailInput = document.getElementById('adminEmail');
             const passInput = document.getElementById('adminPassword');
+            const email = emailInput ? emailInput.value.trim() : '';
             const pass = passInput ? passInput.value : '';
             const errBox = document.getElementById('authError');
             const btn = document.getElementById('btnLoginSubmit');
@@ -1777,10 +1811,36 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
 
             try {
+                // 1. Autenticación real en servidor con Firebase Auth (recomendado)
+                if (email && window.auth) {
+                    try {
+                        await window.auth.signInWithEmailAndPassword(email, pass);
+                        localStorage.setItem(ADMIN_LAST_EMAIL_KEY, email);
+                        sessionStorage.setItem(ADMIN_SESSION_KEY, 'firebase');
+                        unlockAdminPanel();
+                        return;
+                    } catch (authErr) {
+                        const code = authErr && authErr.code ? authErr.code : '';
+                        if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') {
+                            errBox.textContent = 'Correo o contraseña incorrectos en Firebase Auth.';
+                        } else if (code === 'auth/too-many-requests') {
+                            errBox.textContent = 'Demasiados intentos. Espera unos minutos.';
+                        } else {
+                            errBox.textContent = 'Error de acceso Firebase: ' + (authErr.message || code);
+                        }
+                        if (passInput) { passInput.value = ''; passInput.focus(); }
+                        return;
+                    }
+                }
+
+                // 2. Fallback local (solo si aún no se ha configurado usuario en Firebase Auth)
                 const ok = await verifyAdminPassword(pass);
                 if (ok) {
-                    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, 'local');
                     unlockAdminPanel();
+                    if (typeof showToast === 'function') {
+                        showToast('Acceso local activo. Para máxima seguridad inicia sesión con tu correo de Firebase Auth.', 'warning', 4500);
+                    }
                 } else {
                     errBox.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.';
                     if (passInput) {
@@ -1833,9 +1893,25 @@
             document.getElementById('mm-teamB').value = match ? (match.teamB || '') : 'TBD';
             document.getElementById('mm-scoreA').value = match && match.scoreA !== null ? match.scoreA : '';
             document.getElementById('mm-scoreB').value = match && match.scoreB !== null ? match.scoreB : '';
+            const tbSel = document.getElementById('mm-tiebreak');
+            if (tbSel) tbSel.value = match && match.tiebreakWinner ? match.tiebreakWinner : '';
+            toggleTiebreakFieldVisibility();
 
             modal.classList.add('open');
         };
+
+        function toggleTiebreakFieldVisibility() {
+            const wrap = document.getElementById('mm-tiebreak-wrap');
+            if (!wrap) return;
+            const sA = document.getElementById('mm-scoreA').value;
+            const sB = document.getElementById('mm-scoreB').value;
+            const isTied = sA !== '' && sB !== '' && parseInt(sA, 10) === parseInt(sB, 10);
+            wrap.style.display = isTied ? 'block' : 'none';
+            if (!isTied) {
+                const tbSel = document.getElementById('mm-tiebreak');
+                if (tbSel) tbSel.value = '';
+            }
+        }
 
         window.closeAdminMatchModal = function () {
             document.getElementById('admin-match-modal').classList.remove('open');
@@ -1856,13 +1932,41 @@
             const sBRaw = document.getElementById('mm-scoreB').value;
             const scoreA = sARaw === '' ? null : parseInt(sARaw, 10);
             const scoreB = sBRaw === '' ? null : parseInt(sBRaw, 10);
+            const tiebreakWinner = (scoreA !== null && scoreB !== null && scoreA === scoreB)
+                ? (document.getElementById('mm-tiebreak')?.value || '')
+                : '';
 
-            // Validar que en eliminatorias finalizadas no haya empate ni marcador vacío
+            // 1. Validar que no sea la misma pareja contra sí misma
+            if (teamA && teamB && teamA.toLowerCase() === teamB.toLowerCase() && teamA.toUpperCase() !== 'TBD') {
+                showToast('Error: La pareja A y la pareja B no pueden ser la misma.', 'error', 4500);
+                return;
+            }
+
+            // 2. Validar rango lógico de juegos (sin negativos ni marcadores imposibles)
+            if ((scoreA !== null && (isNaN(scoreA) || scoreA < 0 || scoreA > 12)) ||
+                (scoreB !== null && (isNaN(scoreB) || scoreB < 0 || scoreB > 12))) {
+                showToast('Marcador inválido: los juegos deben estar entre 0 y 12.', 'error', 4500);
+                return;
+            }
+
+            // 3. Validar conflicto de pista + horario con otro partido
+            const currentIdNum = idRaw ? Number(idRaw) : null;
+            const conflict = (tournamentData.matches || []).find(m =>
+                m.id !== currentIdNum &&
+                m.time && time && m.time.trim().toLowerCase() === time.toLowerCase() &&
+                m.court && court && m.court.trim().toLowerCase() === court.toLowerCase()
+            );
+            if (conflict) {
+                const proceed = confirm(`⚠️ CONFLICTO DE PISTA Y HORA:\nYa existe otro partido en ${court} a las ${time} (${conflict.teamA} vs ${conflict.teamB}).\n\n¿Seguro que quieres guardar igualmente?`);
+                if (!proceed) return;
+            }
+
+            // 4. Validar que en eliminatorias finalizadas no haya empate sin ganador por desempate
             if (stage !== 'group' && status === 'finished') {
                 const effA = scoreA ?? 0;
                 const effB = scoreB ?? 0;
-                if (effA === effB) {
-                    showToast('No puede haber empate en una eliminatoria finalizada. Indica un ganador.', 'error', 5000);
+                if (effA === effB && !tiebreakWinner) {
+                    showToast('No puede haber empate en una eliminatoria finalizada. Indica un ganador o selecciona el desempate por fin de tiempo.', 'error', 5000);
                     return;
                 }
             }
@@ -1883,7 +1987,8 @@
                     teamA,
                     teamB,
                     scoreA,
-                    scoreB
+                    scoreB,
+                    tiebreakWinner: tiebreakWinner || null
                 };
                 if (stage !== 'group') {
                     newMatch.matchName = groupOrName || stage.toUpperCase();
@@ -1919,6 +2024,8 @@
                 match.teamB = teamB;
                 match.scoreA = scoreA;
                 match.scoreB = scoreB;
+                if (tiebreakWinner) match.tiebreakWinner = tiebreakWinner;
+                else delete match.tiebreakWinner;
 
                 saveMatchAtomic(matchId, { immediate: true }).then(() => {
                     showToast('Partido actualizado y sincronizado', 'success');
@@ -1932,7 +2039,8 @@
             document.getElementById('mm-scoreA').value = winnerSide === 'A' ? 6 : 0;
             document.getElementById('mm-scoreB').value = winnerSide === 'B' ? 6 : 0;
             document.getElementById('mm-status').value = 'finished';
-            showToast(`W.O. preparado (${winnerSide === 'A' ? '6-0' : '0-6'}). Pulsa Guardar para confirmar.`, 'warning', 3000);
+            toggleTiebreakFieldVisibility();
+            showToast(`W.O. preparado (${winnerSide === 'A' ? '6-0' : '0-6'}). Puedes editar los juegos si lo prefieres y pulsar Guardar.`, 'warning', 3500);
         }
 
         function deleteAdminMatchFromModal() {

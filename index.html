@@ -44,7 +44,7 @@
     <meta http-equiv="X-Frame-Options" content="DENY">
     <script src="security.js?v=404"></script>
 
-    <link rel="stylesheet" href="style.css?v=416">
+    <link rel="stylesheet" href="style.css?v=419">
     <link rel="stylesheet" href="mascot-style.css?v=404">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -159,24 +159,24 @@
                     <div class="stat-card">
                         <div class="stat-icon"><i class="fas fa-trophy"></i></div>
                         <div class="stat-content">
-                            <div class="stat-value" id="totalMatches">0</div>
-                            <div class="stat-label">Jugados</div>
+                            <div class="stat-value" id="totalMatches">–</div>
+                            <div class="stat-label" data-i18n="stat_played">Jugados</div>
                         </div>
                     </div>
 
                     <div class="stat-card live-stat">
                         <div class="stat-icon pulsing"><i class="fas fa-circle"></i></div>
                         <div class="stat-content">
-                            <div class="stat-value" id="liveMatches">0</div>
-                            <div class="stat-label">En Juego</div>
+                            <div class="stat-value" id="liveMatches">–</div>
+                            <div class="stat-label" data-i18n="stat_live">En Juego</div>
                         </div>
                     </div>
 
                     <div class="stat-card">
                         <div class="stat-icon"><i class="fas fa-clock"></i></div>
                         <div class="stat-content">
-                            <div class="stat-value" id="nextMatch">0</div>
-                            <div class="stat-label">Pendientes</div>
+                            <div class="stat-value" id="nextMatch">–</div>
+                            <div class="stat-label" data-i18n="stat_pending">Pendientes</div>
                         </div>
                     </div>
 
@@ -191,6 +191,10 @@
                     </div>
                 </div>
 
+                <button type="button" id="lang-toggle-btn" class="lang-toggle-btn" onclick="toggleAppLanguage()" title="Cambiar idioma / Switch language" aria-label="Cambiar idioma">
+                    ES
+                </button>
+
                 <div id="cloud-status-indicator" class="cloud-pill">
                     <i class="fas fa-cloud-sun"></i> ONLINE
                 </div>
@@ -202,13 +206,13 @@
         </div>
 
         <nav class="main-nav" aria-label="Navegación principal">
-            <button class="nav-btn active" data-tab="hub"><i class="fas fa-compass"></i> Mi Torneo</button>
-            <button class="nav-btn" data-tab="standings"><i class="fas fa-list-ol"></i> Clasificación</button>
-            <button class="nav-btn" data-tab="matches"><i class="fas fa-table-tennis"></i> Partidos</button>
-            <button class="nav-btn" data-tab="schedule"><i class="fas fa-calendar-alt"></i> Programación</button>
-            <button class="nav-btn" data-tab="playoffs"><i class="fas fa-sitemap"></i> Eliminatorias</button>
-            <button class="nav-btn" data-tab="stats"><i class="fas fa-chart-bar"></i> Estadísticas</button>
-            <button class="nav-btn" data-tab="rules"><i class="fas fa-book-open"></i> Normativa</button>
+            <button class="nav-btn active" data-tab="hub"><i class="fas fa-th-large"></i> <span data-i18n="nav_home">Inicio</span></button>
+            <button class="nav-btn" data-tab="standings"><i class="fas fa-list-ol"></i> <span data-i18n="nav_standings">Clasificación</span></button>
+            <button class="nav-btn" data-tab="matches"><i class="fas fa-table-tennis"></i> <span data-i18n="nav_matches">Partidos</span></button>
+            <button class="nav-btn" data-tab="schedule"><i class="fas fa-calendar-alt"></i> <span data-i18n="nav_schedule">Programación</span></button>
+            <button class="nav-btn" data-tab="playoffs"><i class="fas fa-trophy"></i> <span data-i18n="nav_playoffs">Eliminatorias</span></button>
+            <button class="nav-btn" data-tab="stats"><i class="fas fa-chart-bar"></i> <span data-i18n="nav_stats">Estadísticas</span></button>
+            <button class="nav-btn" data-tab="rules"><i class="fas fa-book-open"></i> <span data-i18n="nav_rules">Normativa</span></button>
         </nav>
     </header>
 
@@ -226,41 +230,43 @@
         </div>
         <div class="mobile-drawer-list">
             <button class="drawer-item active" data-tab="hub" onclick="switchDashboardTab('hub'); closeMobileMenu();">
-                <i class="fas fa-compass"></i> Mi Torneo (Inicio)
+                <i class="fas fa-th-large"></i> <span data-i18n="nav_home">Inicio</span>
             </button>
             <button class="drawer-item" data-tab="standings" onclick="switchDashboardTab('standings'); closeMobileMenu();">
-                <i class="fas fa-list-ol"></i> Clasificación
+                <i class="fas fa-list-ol"></i> <span data-i18n="nav_standings">Clasificación</span>
             </button>
             <button class="drawer-item" data-tab="matches" onclick="switchDashboardTab('matches'); closeMobileMenu();">
-                <i class="fas fa-table-tennis"></i> Partidos
+                <i class="fas fa-table-tennis"></i> <span data-i18n="nav_matches">Partidos</span>
             </button>
             <button class="drawer-item" data-tab="schedule" onclick="switchDashboardTab('schedule'); closeMobileMenu();">
-                <i class="fas fa-calendar-alt"></i> Programación (Pistas)
+                <i class="fas fa-calendar-alt"></i> <span data-i18n="nav_schedule">Programación</span>
             </button>
             <button class="drawer-item" data-tab="playoffs" onclick="switchDashboardTab('playoffs'); closeMobileMenu();">
-                <i class="fas fa-sitemap"></i> Eliminatorias (Cuadro)
+                <i class="fas fa-trophy"></i> <span data-i18n="nav_playoffs">Eliminatorias</span>
             </button>
             <button class="drawer-item" data-tab="stats" onclick="switchDashboardTab('stats'); closeMobileMenu();">
-                <i class="fas fa-chart-bar"></i> Estadísticas &amp; Oráculo
+                <i class="fas fa-chart-bar"></i> <span data-i18n="nav_stats">Estadísticas</span>
             </button>
             <button class="drawer-item" data-tab="rules" onclick="switchDashboardTab('rules'); closeMobileMenu();">
-                <i class="fas fa-book-open"></i> Normativa Oficial
+                <i class="fas fa-book-open"></i> <span data-i18n="nav_rules">Normativa</span>
             </button>
             <div class="drawer-divider"></div>
             <a href="tv.html" target="_blank" class="drawer-item" onclick="closeMobileMenu()">
                 <i class="fas fa-tv"></i> Modo TV Carpa Central
             </a>
-            <a href="admin.html" class="drawer-item" onclick="closeMobileMenu()">
-                <i class="fas fa-shield-alt"></i> Panel Organización
-            </a>
         </div>
     </aside>
 
-    <!-- Aviso en Directo de Carpa Central + Cronómetro de Turno para el Jugador -->
+    <!-- Aviso en Directo de Carpa Central + Cronómetro de Turno + Estado de Conexión -->
     <div id="player-live-bars" class="player-live-bars">
+        <div id="app-connection-banner" class="app-connection-banner" style="display:none;">
+            <i class="fas fa-wifi"></i>
+            <span id="app-connection-text">Cargando datos del torneo en directo...</span>
+            <button type="button" class="acb-retry-btn" onclick="location.reload()">Reintentar</button>
+        </div>
         <div id="player-turn-timer-bar" class="player-turn-timer-bar" style="display:none;">
             <i class="fas fa-stopwatch"></i>
-            <span>TURNO EN CURSO:</span>
+            <span data-i18n="timer_label">RELOJ GENERAL DE PISTAS:</span>
             <strong id="player-turn-timer-val">25:00</strong>
         </div>
         <div id="player-live-announcement" class="player-live-announcement" style="display:none;"></div>
@@ -413,7 +419,7 @@
                         <i class="fas fa-hand-holding-heart"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>PROTOCOLO & ETICA</h3>
+                        <h3>PROTOCOLO Y ÉTICA</h3>
                         <ul class="rcp-list">
                             <li>
                                 <span class="highlight"><i class="fas fa-clipboard-check"></i> RESULTADOS:</span>
@@ -631,6 +637,7 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <h3><i class="fas fa-brain"></i> 🔮 EL ORÁCULO SOMOSPADEL</h3>
+                        <p class="oracle-disclaimer" data-i18n="oracle_disclaimer">Predicción orientativa solo por diversión · ¡Los partidos se ganan en pista!</p>
                     </div>
                     <div class="chart-container" id="predictions-container">
                         <div class="predictions-list">
@@ -651,7 +658,6 @@
             </div>
             <div class="pro-footer-links">
                 <a href="tv.html" target="_blank" class="pro-footer-link"><i class="fas fa-tv"></i> Pantalla TV</a>
-                <a href="admin.html" class="pro-footer-link"><i class="fas fa-lock"></i> Acceso Organización</a>
             </div>
         </div>
     </footer>
@@ -675,27 +681,27 @@
         </button>
     </div>
 
-    <!-- Barra de Navegación Inferior Nativa (Solo Móvil - 5 accesos limpios) -->
+    <!-- Barra de Navegación Inferior Nativa (Solo Móvil - 5 accesos unificados) -->
     <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
         <button class="mbn-item active" data-tab="hub">
             <i class="fas fa-th-large"></i>
-            <span>Inicio</span>
+            <span data-i18n="nav_home">Inicio</span>
         </button>
         <button class="mbn-item" data-tab="standings">
             <i class="fas fa-list-ol"></i>
-            <span>Grupos</span>
+            <span data-i18n="nav_standings_short">Clasificación</span>
         </button>
         <button class="mbn-item" data-tab="matches">
             <i class="fas fa-table-tennis"></i>
-            <span>Partidos</span>
+            <span data-i18n="nav_matches">Partidos</span>
         </button>
         <button class="mbn-item" data-tab="playoffs">
             <i class="fas fa-trophy"></i>
-            <span>Cuadro</span>
+            <span data-i18n="nav_playoffs_short">Eliminatorias</span>
         </button>
         <button class="mbn-item" type="button" onclick="toggleMobileMenu()">
             <i class="fas fa-bars"></i>
-            <span>Menú</span>
+            <span data-i18n="nav_menu">Menú</span>
         </button>
     </nav>
 
@@ -972,7 +978,7 @@
     <script src="ai-predictor.js?v=402"></script>
     <script src="stats-integration.js?v=402"></script>
 
-    <script src="app.js?v=411"></script>
+    <script src="app.js?v=413"></script>
     <script src="mascot-bot.js?v=404"></script>
     <script>
         if ('serviceWorker' in navigator) {

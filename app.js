@@ -927,9 +927,34 @@ function syncWithFirebase() {
     console.log("📡 Iniciando escucha de Firebase...");
 
     // 1. Detectar conexión real con Firebase y reenviar cambios pendientes al reconectar
+    const showConnBanner = (mode, msg) => {
+        const b = document.getElementById('app-connection-banner');
+        const txt = document.getElementById('app-connection-text');
+        if (!b || !txt) return;
+        if (!mode) {
+            b.style.display = 'none';
+            return;
+        }
+        b.className = `app-connection-banner acb-${mode}`;
+        txt.textContent = msg;
+        b.style.display = 'flex';
+    };
+
+    if (!navigator.onLine) {
+        showConnBanner('offline', 'Sin conexión a internet · Mostrando últimos datos guardados');
+    }
+
+    window.addEventListener('offline', () => {
+        showConnBanner('offline', 'Sin conexión a internet · Mostrando últimos datos guardados');
+    });
+    window.addEventListener('online', () => {
+        showConnBanner('loading', 'Conexión recuperada · Sincronizando resultados...');
+    });
+
     window.db.ref('.info/connected').on('value', (snap) => {
         if (snap.val() === true) {
             isFirebaseConnected = true;
+            showConnBanner(null);
             console.log("🟢 Conexión establecida con el servidor de Firebase.");
             if (Object.keys(pendingMatchSyncs).length > 0) {
                 flushAllPendingSyncs();
@@ -940,6 +965,9 @@ function syncWithFirebase() {
             isFirebaseConnected = false;
             console.log("🔴 Conexión perdida con el servidor de Firebase.");
             updateCloudSyncIndicator('offline');
+            if (!navigator.onLine) {
+                showConnBanner('offline', 'Sin conexión · Mostrando últimos datos guardados');
+            }
         }
     });
 
@@ -1283,11 +1311,11 @@ function getStandings(category, group) {
             stats[m.teamB].ga += sA;
             stats[m.teamB].diff = stats[m.teamB].gf - stats[m.teamB].ga;
 
-            if (sA > sB) {
+            if (sA > sB || (sA === sB && m.tiebreakWinner === 'A')) {
                 stats[m.teamA].points += 3;
                 stats[m.teamA].won++;
                 stats[m.teamB].lost++;
-            } else if (sB > sA) {
+            } else if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) {
                 stats[m.teamB].points += 3;
                 stats[m.teamB].won++;
                 stats[m.teamA].lost++;
@@ -1324,8 +1352,8 @@ function getStandings(category, group) {
             miniTable[m.teamA].diff += (sA - sB);
             miniTable[m.teamB].gf += sB;
             miniTable[m.teamB].diff += (sB - sA);
-            if (sA > sB) miniTable[m.teamA].pts += 3;
-            else if (sB > sA) miniTable[m.teamB].pts += 3;
+            if (sA > sB || (sA === sB && m.tiebreakWinner === 'A')) miniTable[m.teamA].pts += 3;
+            else if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) miniTable[m.teamB].pts += 3;
             else { miniTable[m.teamA].pts += 1; miniTable[m.teamB].pts += 1; }
         });
     });
@@ -1386,8 +1414,8 @@ function updatePlayoffCalculations() {
             if (m && m.status === 'finished') {
                 const sA = parseInt(m.scoreA || 0);
                 const sB = parseInt(m.scoreB || 0);
-                if (sA > sB) return m.teamA;
-                if (sB > sA) return m.teamB;
+                if (sA > sB || (sA === sB && m.tiebreakWinner === 'A')) return m.teamA;
+                if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) return m.teamB;
             }
             return `Ganador ${stageMatchName}`;
         };
@@ -1636,6 +1664,7 @@ let activeScheduleCat = 'ALL';
 let scheduleSearchTerm = '';
 let activeScheduleTime = 'ALL';
 let activeScheduleCourt = 'ALL';
+let activeScheduleStatus = 'ALL'; // 'ALL' | 'live' | 'pending' | 'finished'
 let scheduleOnlyMyTeam = false;
 let scheduleViewMode = (typeof window !== 'undefined' && window.innerWidth <= 900) ? 'time' : 'grid'; // 'time' | 'court' | 'grid'
 let isAdminScheduleMode = false;
@@ -1703,16 +1732,22 @@ function buildScheduleCardHtml(match, mode, favTeam) {
     const isMyMatch = favTeam && (match.teamA === favTeam || match.teamB === favTeam);
     const isLive = match.status === 'live';
     const isFinished = match.status === 'finished';
-    const scoreA = match.scoreA ?? 0;
-    const scoreB = match.scoreB ?? 0;
-    const winA = isFinished && scoreA > scoreB;
-    const winB = isFinished && scoreB > scoreA;
+    const isPlayoff = match.stage && match.stage !== 'group';
+    const hasScore = isLive || isFinished;
+    const scoreA = hasScore ? (match.scoreA ?? 0) : '–';
+    const scoreB = hasScore ? (match.scoreB ?? 0) : '–';
+    const winA = isFinished && (match.scoreA ?? 0) > (match.scoreB ?? 0);
+    const winB = isFinished && (match.scoreB ?? 0) > (match.scoreA ?? 0);
 
     const primaryBadge = mode === 'court'
         ? `<span class="sched-badge-main sched-badge-time"><i class="far fa-clock"></i> ${safeHtml(match.time || 'TBD')}</span>`
         : `<span class="sched-badge-main sched-badge-court"><i class="fas fa-table-tennis"></i> ${safeHtml(match.court || 'Pista ?')}</span>`;
 
     const groupText = match.group ? `G.${safeHtml(match.group)}` : safeHtml(match.matchName || '');
+    const playoffBadge = isPlayoff
+        ? `<span class="sched-playoff-badge"><i class="fas fa-trophy"></i> ${safeHtml(match.matchName || match.stage.toUpperCase())}</span>`
+        : '';
+
     const statusBadge = isLive
         ? `<span class="sched-status-pill live"><span class="live-dot"></span> EN JUEGO</span>`
         : (isFinished
@@ -1721,39 +1756,55 @@ function buildScheduleCardHtml(match, mode, favTeam) {
 
     const myBadge = isMyMatch ? `<span class="sched-my-badge"><i class="fas fa-star"></i> TU PARTIDO</span>` : '';
 
-    const scoreBox = (isLive || isFinished)
-        ? `<div class="sched-card-score ${isLive ? 'is-live' : 'is-finished'}">
-               <span class="${winA ? 'score-win' : ''}">${scoreA}</span>
-               <span class="score-sep">-</span>
-               <span class="${winB ? 'score-win' : ''}">${scoreB}</span>
-           </div>`
-        : `<div class="sched-card-score is-pending">VS</div>`;
-
     return `
-        <div class="sched-card sched-cat-${catClass} ${isLive ? 'is-live' : ''} ${isFinished ? 'is-finished' : ''} ${isMyMatch ? 'is-my-match' : ''}" data-match-id="${safeHtml(String(match.id))}">
+        <div class="sched-card sched-cat-${catClass} ${isLive ? 'is-live' : ''} ${isFinished ? 'is-finished' : ''} ${isMyMatch ? 'is-my-match' : ''} ${isPlayoff ? 'is-playoff' : ''}" data-match-id="${safeHtml(String(match.id))}">
             <div class="sched-card-top">
                 <div class="sched-card-top-left">
                     ${primaryBadge}
-                    <span class="sched-cat-tag sched-cat-tag-${catClass}">${safeHtml(match.category)}${groupText ? ' · ' + groupText : ''}</span>
+                    <span class="sched-cat-tag sched-cat-tag-${catClass}">${safeHtml(match.category)}${groupText && !isPlayoff ? ' · ' + groupText : ''}</span>
+                    ${playoffBadge}
                 </div>
                 <div class="sched-card-top-right">
                     ${myBadge}
                     ${statusBadge}
                 </div>
             </div>
-            <div class="sched-card-body">
-                <div class="sched-card-teams">
-                    <div class="sched-team-row ${winA ? 'team-winner' : ''} ${favTeam && match.teamA === favTeam ? 'team-mine' : ''}">
-                        <span class="sched-team-name">${safeHtml(match.teamA)}</span>
-                    </div>
-                    <div class="sched-team-row ${winB ? 'team-winner' : ''} ${favTeam && match.teamB === favTeam ? 'team-mine' : ''}">
-                        <span class="sched-team-name">${safeHtml(match.teamB)}</span>
-                    </div>
+            <div class="sched-scoreboard">
+                <div class="sched-sb-row ${winA ? 'is-winner' : ''} ${winB ? 'is-loser' : ''} ${favTeam && match.teamA === favTeam ? 'is-mine' : ''}">
+                    <span class="sched-sb-name">${winA ? '<i class="fas fa-caret-right sched-win-arrow"></i>' : ''}${safeHtml(match.teamA)}</span>
+                    <span class="sched-sb-score ${isLive ? 'score-live' : (winA ? 'score-win' : (isFinished ? 'score-lose' : 'score-pending'))}">${scoreA}</span>
                 </div>
-                ${scoreBox}
+                <div class="sched-sb-row ${winB ? 'is-winner' : ''} ${winA ? 'is-loser' : ''} ${favTeam && match.teamB === favTeam ? 'is-mine' : ''}">
+                    <span class="sched-sb-name">${winB ? '<i class="fas fa-caret-right sched-win-arrow"></i>' : ''}${safeHtml(match.teamB)}</span>
+                    <span class="sched-sb-score ${isLive ? 'score-live' : (winB ? 'score-win' : (isFinished ? 'score-lose' : 'score-pending'))}">${scoreB}</span>
+                </div>
             </div>
         </div>
     `;
+}
+
+function resetScheduleFilters() {
+    activeScheduleCat = 'ALL';
+    activeScheduleStatus = 'ALL';
+    activeScheduleTime = 'ALL';
+    activeScheduleCourt = 'ALL';
+    scheduleOnlyMyTeam = false;
+    scheduleSearchTerm = '';
+
+    const sInput = document.getElementById('schedule-search-input');
+    const sClear = document.getElementById('schedule-search-clear');
+    if (sInput) sInput.value = '';
+    if (sClear) sClear.style.display = 'none';
+
+    const filterBar = document.getElementById('schedule-filter-bar');
+    if (filterBar) {
+        filterBar.querySelectorAll('.sched-filter-btn[data-cat]').forEach(b => {
+            b.classList.toggle('active', b.dataset.cat === 'ALL');
+        });
+        const myBtn = document.getElementById('sched-my-team-btn');
+        if (myBtn) myBtn.classList.remove('active');
+    }
+    renderSchedule(false);
 }
 
 function renderSchedule(isAdmin = false) {
@@ -1846,7 +1897,7 @@ function renderSchedule(isAdmin = false) {
     const allMatches = tournamentData.matches || [];
     const normQuery = normalizeText(scheduleSearchTerm);
 
-    const visibleMatches = isAdmin ? allMatches : allMatches.filter(m => {
+    const baseFilteredMatches = isAdmin ? allMatches : allMatches.filter(m => {
         if (scheduleOnlyMyTeam && favTeam) {
             if (m.teamA !== favTeam && m.teamB !== favTeam) return false;
         }
@@ -1858,6 +1909,17 @@ function renderSchedule(isAdmin = false) {
                 normalizeText(m.category).includes(normQuery) ||
                 normalizeText(m.time).includes(normQuery);
         }
+        return true;
+    });
+
+    const liveCount = baseFilteredMatches.filter(m => m.status === 'live').length;
+    const pendingCount = baseFilteredMatches.filter(m => m.status !== 'live' && m.status !== 'finished').length;
+    const finishedCount = baseFilteredMatches.filter(m => m.status === 'finished').length;
+
+    const visibleMatches = isAdmin ? allMatches : baseFilteredMatches.filter(m => {
+        if (activeScheduleStatus === 'live') return m.status === 'live';
+        if (activeScheduleStatus === 'finished') return m.status === 'finished';
+        if (activeScheduleStatus === 'pending') return m.status !== 'live' && m.status !== 'finished';
         return true;
     });
 
@@ -1889,15 +1951,68 @@ function renderSchedule(isAdmin = false) {
     if (!isAdmin && (scheduleViewMode === 'time' || scheduleViewMode === 'court')) {
         container.classList.add('is-agenda-mode');
 
+        const hasAnyFilter = activeScheduleCat !== 'ALL' || activeScheduleStatus !== 'ALL' || scheduleOnlyMyTeam || Boolean(normQuery) || activeScheduleTime !== 'ALL' || activeScheduleCourt !== 'ALL';
+
+        const statusBarHtml = `
+            <div class="sched-status-bar" role="tablist" aria-label="Filtrar por estado">
+                <button type="button" class="sched-st-pill ${activeScheduleStatus === 'ALL' ? 'active' : ''}" data-status="ALL">
+                    Todos <span>${baseFilteredMatches.length}</span>
+                </button>
+                ${liveCount > 0 ? `<button type="button" class="sched-st-pill st-live ${activeScheduleStatus === 'live' ? 'active' : ''}" data-status="live">
+                    <span class="live-dot"></span> En juego <span>${liveCount}</span>
+                </button>` : ''}
+                ${pendingCount > 0 ? `<button type="button" class="sched-st-pill ${activeScheduleStatus === 'pending' ? 'active' : ''}" data-status="pending">
+                    Pendientes <span>${pendingCount}</span>
+                </button>` : ''}
+                ${finishedCount > 0 ? `<button type="button" class="sched-st-pill ${activeScheduleStatus === 'finished' ? 'active' : ''}" data-status="finished">
+                    Finalizados <span>${finishedCount}</span>
+                </button>` : ''}
+            </div>
+        `;
+
+        const summaryBarHtml = hasAnyFilter ? `
+            <div class="sched-active-summary">
+                <span>Mostrando <strong>${visibleMatches.length}</strong> de ${allMatches.length} partidos</span>
+                <button type="button" class="sched-reset-btn" id="sched-reset-filters-btn"><i class="fas fa-times"></i> Borrar filtros</button>
+            </div>
+        ` : '';
+
         if (visibleMatches.length === 0) {
             container.innerHTML = `
-                <div class="sched-empty-state">
-                    <i class="far fa-calendar-times"></i>
-                    <p>No hay partidos que coincidan con este filtro.</p>
+                <div class="sched-agenda-wrapper">
+                    ${statusBarHtml}
+                    ${summaryBarHtml}
+                    <div class="sched-empty-state">
+                        <i class="far fa-calendar-times"></i>
+                        <p>No hay partidos con estos filtros.</p>
+                        <button type="button" class="sched-empty-reset" id="sched-empty-reset-btn">Ver toda la programación</button>
+                    </div>
                 </div>
             `;
+            container.querySelectorAll('.sched-st-pill[data-status]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeScheduleStatus = btn.dataset.status;
+                    renderSchedule(false);
+                });
+            });
+            const r1 = document.getElementById('sched-reset-filters-btn');
+            const r2 = document.getElementById('sched-empty-reset-btn');
+            if (r1) r1.addEventListener('click', resetScheduleFilters);
+            if (r2) r2.addEventListener('click', resetScheduleFilters);
             return;
         }
+
+        const buildSectionMeta = (matchesList) => {
+            const l = matchesList.filter(m => m.status === 'live').length;
+            const p = matchesList.filter(m => m.status !== 'live' && m.status !== 'finished').length;
+            const f = matchesList.filter(m => m.status === 'finished').length;
+            const parts = [];
+            if (l > 0) parts.push(`<span class="meta-live"><span class="live-dot"></span> ${l} en juego</span>`);
+            if (p > 0) parts.push(`<span class="meta-pend">${p} pend.</span>`);
+            if (f > 0 && (l > 0 || p > 0)) parts.push(`<span class="meta-fin">${f} fin</span>`);
+            if (parts.length === 0) return `<span class="sched-section-count">${matchesList.length} ${matchesList.length === 1 ? 'partido' : 'partidos'}</span>`;
+            return `<span class="sched-section-meta">${parts.join(' · ')}</span>`;
+        };
 
         if (scheduleViewMode === 'time') {
             const visibleTimes = [...new Set(visibleMatches.map(m => m.time || 'TBD'))].sort((a, b) => {
@@ -1911,17 +2026,20 @@ function renderSchedule(isAdmin = false) {
             }
 
             const chipsHtml = `
-                <div class="schedule-quick-chips" role="tablist" aria-label="Filtrar por hora">
-                    <button type="button" class="sched-chip ${activeScheduleTime === 'ALL' ? 'active' : ''}" data-time="ALL">
-                        Todas <span class="chip-count">${visibleMatches.length}</span>
-                    </button>
-                    ${visibleTimes.map(t => {
-                        const isNow = t === currentSlot;
-                        const count = visibleMatches.filter(m => (m.time || 'TBD') === t).length;
-                        return `<button type="button" class="sched-chip ${activeScheduleTime === t ? 'active' : ''} ${isNow ? 'is-now' : ''}" data-time="${safeHtml(t)}">
-                            ${isNow ? '<span class="chip-now-dot"></span>' : ''}${safeHtml(t)} <span class="chip-count">${count}</span>
-                        </button>`;
-                    }).join('')}
+                <div class="schedule-sticky-chips-wrap">
+                    <div class="schedule-quick-chips" role="tablist" aria-label="Filtrar por hora">
+                        <button type="button" class="sched-chip ${activeScheduleTime === 'ALL' ? 'active' : ''}" data-time="ALL">
+                            Todas <span class="chip-count">${visibleMatches.length}</span>
+                        </button>
+                        ${visibleTimes.map(t => {
+                            const isNow = t === currentSlot;
+                            const slotList = visibleMatches.filter(m => (m.time || 'TBD') === t);
+                            const hasLive = slotList.some(m => m.status === 'live');
+                            return `<button type="button" class="sched-chip ${activeScheduleTime === t ? 'active' : ''} ${isNow ? 'is-now' : ''} ${hasLive ? 'has-live' : ''}" data-time="${safeHtml(t)}">
+                                ${hasLive ? '<span class="chip-live-dot"></span>' : (isNow ? '<span class="chip-now-dot"></span>' : '')}${safeHtml(t)} <span class="chip-count">${slotList.length}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
                 </div>
             `;
 
@@ -1935,16 +2053,17 @@ function renderSchedule(isAdmin = false) {
                         const numB = parseInt(String(b.court || '').replace(/\D/g, '')) || 999;
                         return numA - numB;
                     });
+                const hasLive = slotMatches.some(m => m.status === 'live');
 
                 return `
-                    <div class="sched-group-section ${isNow ? 'is-now-section' : ''}">
+                    <div class="sched-group-section ${isNow ? 'is-now-section' : ''} ${hasLive ? 'has-live-section' : ''}">
                         <div class="sched-section-header">
                             <div class="sched-section-title">
                                 <i class="far fa-clock"></i>
                                 <span>${safeHtml(time)}</span>
                                 ${isNow ? '<span class="now-badge">AHORA</span>' : ''}
                             </div>
-                            <span class="sched-section-count">${slotMatches.length} ${slotMatches.length === 1 ? 'partido' : 'partidos'}</span>
+                            ${buildSectionMeta(slotMatches)}
                         </div>
                         <div class="sched-cards-list">
                             ${slotMatches.map(m => buildScheduleCardHtml(m, 'time', favTeam)).join('')}
@@ -1953,7 +2072,7 @@ function renderSchedule(isAdmin = false) {
                 `;
             }).join('');
 
-            container.innerHTML = `<div class="sched-agenda-wrapper">${chipsHtml}${sectionsHtml}</div>`;
+            container.innerHTML = `<div class="sched-agenda-wrapper">${statusBarHtml}${summaryBarHtml}${chipsHtml}${sectionsHtml}</div>`;
 
             container.querySelectorAll('.sched-chip[data-time]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -1970,16 +2089,19 @@ function renderSchedule(isAdmin = false) {
             }
 
             const chipsHtml = `
-                <div class="schedule-quick-chips" role="tablist" aria-label="Filtrar por pista">
-                    <button type="button" class="sched-chip ${activeScheduleCourt === 'ALL' ? 'active' : ''}" data-court="ALL">
-                        Todas <span class="chip-count">${visibleMatches.length}</span>
-                    </button>
-                    ${visibleCourts.map(c => {
-                        const count = visibleMatches.filter(m => (m.court || 'Pista ?') === c).length;
-                        return `<button type="button" class="sched-chip ${activeScheduleCourt === c ? 'active' : ''}" data-court="${safeHtml(c)}">
-                            ${safeHtml(c)} <span class="chip-count">${count}</span>
-                        </button>`;
-                    }).join('')}
+                <div class="schedule-sticky-chips-wrap">
+                    <div class="schedule-quick-chips" role="tablist" aria-label="Filtrar por pista">
+                        <button type="button" class="sched-chip ${activeScheduleCourt === 'ALL' ? 'active' : ''}" data-court="ALL">
+                            Todas <span class="chip-count">${visibleMatches.length}</span>
+                        </button>
+                        ${visibleCourts.map(c => {
+                            const courtList = visibleMatches.filter(m => (m.court || 'Pista ?') === c);
+                            const hasLive = courtList.some(m => m.status === 'live');
+                            return `<button type="button" class="sched-chip ${activeScheduleCourt === c ? 'active' : ''} ${hasLive ? 'has-live' : ''}" data-court="${safeHtml(c)}">
+                                ${hasLive ? '<span class="chip-live-dot"></span>' : ''}${safeHtml(c)} <span class="chip-count">${courtList.length}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
                 </div>
             `;
 
@@ -1988,15 +2110,16 @@ function renderSchedule(isAdmin = false) {
                 const courtMatches = visibleMatches
                     .filter(m => (m.court || 'Pista ?') === court)
                     .sort((a, b) => (a.time || 'ZZZ').localeCompare(b.time || 'ZZZ'));
+                const hasLive = courtMatches.some(m => m.status === 'live');
 
                 return `
-                    <div class="sched-group-section">
+                    <div class="sched-group-section ${hasLive ? 'has-live-section' : ''}">
                         <div class="sched-section-header">
                             <div class="sched-section-title">
                                 <i class="fas fa-table-tennis"></i>
                                 <span>${safeHtml(court)}</span>
                             </div>
-                            <span class="sched-section-count">${courtMatches.length} ${courtMatches.length === 1 ? 'partido' : 'partidos'}</span>
+                            ${buildSectionMeta(courtMatches)}
                         </div>
                         <div class="sched-cards-list">
                             ${courtMatches.map(m => buildScheduleCardHtml(m, 'court', favTeam)).join('')}
@@ -2005,7 +2128,7 @@ function renderSchedule(isAdmin = false) {
                 `;
             }).join('');
 
-            container.innerHTML = `<div class="sched-agenda-wrapper">${chipsHtml}${sectionsHtml}</div>`;
+            container.innerHTML = `<div class="sched-agenda-wrapper">${statusBarHtml}${summaryBarHtml}${chipsHtml}${sectionsHtml}</div>`;
 
             container.querySelectorAll('.sched-chip[data-court]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2014,6 +2137,16 @@ function renderSchedule(isAdmin = false) {
                 });
             });
         }
+
+        container.querySelectorAll('.sched-st-pill[data-status]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeScheduleStatus = btn.dataset.status;
+                renderSchedule(false);
+            });
+        });
+
+        const resetBtn = document.getElementById('sched-reset-filters-btn');
+        if (resetBtn) resetBtn.addEventListener('click', resetScheduleFilters);
 
         container.querySelectorAll('.sched-card[data-match-id]').forEach(card => {
             card.addEventListener('click', () => {
@@ -2400,7 +2533,7 @@ function renderPlayerHub() {
                 <div class="hhw-glow"></div>
                 <div class="hhw-badge"><i class="fas fa-bolt"></i> MODO JUGADOR EN DIRECTO</div>
                 <h2>Encuentra tu pareja y sigue tu torneo</h2>
-                <p>Escribe tu nombre: detectaremos automáticamente <strong>con quién juegas, tu pista, tu próximo rival y tus opciones de pasar</strong>.</p>
+                <p>Escribe tu nombre o pulsa sobre tu pareja abajo: <strong>se guardará automáticamente en este móvil</strong> para mostrarte siempre tu pista, tu rival y tus opciones de pasar.</p>
                 <div class="hub-search-box hub-search-hero">
                     <i class="fas fa-search"></i>
                     <input type="text" id="hub-team-search" placeholder="Escribe tu nombre (ej: Yoana, Sergio, Alex...)" oninput="filterHubTeams(this.value)">
@@ -3335,8 +3468,8 @@ function updateScore(id, team, delta) {
     if (match.scoreA == null || isNaN(match.scoreA)) match.scoreA = 0;
     if (match.scoreB == null || isNaN(match.scoreB)) match.scoreB = 0;
 
-    if (team === 'teamA') match.scoreA = Math.max(0, parseInt(match.scoreA, 10) + delta);
-    else match.scoreB = Math.max(0, parseInt(match.scoreB, 10) + delta);
+    if (team === 'teamA') match.scoreA = Math.min(12, Math.max(0, parseInt(match.scoreA, 10) + delta));
+    else match.scoreB = Math.min(12, Math.max(0, parseInt(match.scoreB, 10) + delta));
 
     // Si estaba pendiente y se suma un juego, pasarlo automáticamente a EN JUEGO (LIVE)
     if (match.status === 'pending' && delta > 0) {
@@ -4503,6 +4636,11 @@ function renderPlayerTimerBar() {
         bar.style.display = 'none';
         return;
     }
+    // Ocultar automáticamente si el reloj lleva más de 10 min acabado (evita que quede fijo)
+    if (playerTimerState.status === 'running' && playerTimerState.endAt && (Date.now() - playerTimerState.endAt) > 10 * 60 * 1000) {
+        bar.style.display = 'none';
+        return;
+    }
     bar.style.display = 'flex';
     let remSec = 0;
     if (playerTimerState.status === 'running' && playerTimerState.endAt) {
@@ -4533,6 +4671,69 @@ window.toggleTickerCollapse = toggleTickerCollapse;
 window.shareMatchCard = shareMatchCard;
 window.shareChampionCard = shareChampionCard;
 window.switchDashboardTab = switchDashboardTab;
+
+// --- SELECTOR DE IDIOMA ES / EN (PARA JUGADORES INTERNACIONALES EN BARCELONA) ---
+const APP_I18N = {
+    es: {
+        stat_played: 'Jugados',
+        stat_live: 'En Juego',
+        stat_pending: 'Pendientes',
+        nav_home: 'Inicio',
+        nav_standings: 'Clasificación',
+        nav_standings_short: 'Clasificación',
+        nav_matches: 'Partidos',
+        nav_schedule: 'Programación',
+        nav_playoffs: 'Eliminatorias',
+        nav_playoffs_short: 'Eliminatorias',
+        nav_stats: 'Estadísticas',
+        nav_rules: 'Normativa',
+        nav_menu: 'Menú',
+        timer_label: 'RELOJ GENERAL DE PISTAS:',
+        oracle_disclaimer: 'Predicción orientativa solo por diversión · ¡Los partidos se ganan en pista!'
+    },
+    en: {
+        stat_played: 'Played',
+        stat_live: 'Live',
+        stat_pending: 'Upcoming',
+        nav_home: 'Home',
+        nav_standings: 'Standings',
+        nav_standings_short: 'Standings',
+        nav_matches: 'Matches',
+        nav_schedule: 'Schedule',
+        nav_playoffs: 'Playoffs',
+        nav_playoffs_short: 'Playoffs',
+        nav_stats: 'Stats',
+        nav_rules: 'Rules',
+        nav_menu: 'Menu',
+        timer_label: 'GENERAL COURT CLOCK:',
+        oracle_disclaimer: 'Just for fun · Rough statistical prediction (matches are won on court!)'
+    }
+};
+
+function applyAppLanguage(lang) {
+    const code = (lang === 'en') ? 'en' : 'es';
+    const dict = APP_I18N[code];
+    document.documentElement.lang = code;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+    });
+    const btn = document.getElementById('lang-toggle-btn');
+    if (btn) btn.textContent = code.toUpperCase();
+}
+
+function toggleAppLanguage() {
+    const current = localStorage.getItem('somospadel_lang') || 'es';
+    const next = current === 'es' ? 'en' : 'es';
+    localStorage.setItem('somospadel_lang', next);
+    applyAppLanguage(next);
+}
+
+window.toggleAppLanguage = toggleAppLanguage;
+document.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('somospadel_lang');
+    if (saved) applyAppLanguage(saved);
+});
 window.startEventTimer = startEventTimer;
 window.togglePauseEventTimer = togglePauseEventTimer;
 window.stopEventTimer = stopEventTimer;

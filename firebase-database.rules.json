@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "tournament_state": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "tournament_event": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "presence": {
+      "online": {
+        ".read": true,
+        "$sessionId": {
+          ".write": "newData.val() === null || (newData.hasChildren(['ts']) && newData.child('ts').isNumber())"
+        }
+      }
+    }
+  }
+}

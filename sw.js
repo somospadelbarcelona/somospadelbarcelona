@@ -1,4 +1,4 @@
-const CACHE_NAME = 'somospadel-v21';
+const CACHE_NAME = 'somospadel-v24';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -70,7 +70,7 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // Network-First para HTML, JS, CSS y JSON
+    // Network-First para HTML, JS, CSS y JSON con fallback offline real (nunca pantalla en blanco)
     event.respondWith(
         fetch(req)
             .then(res => {
@@ -80,6 +80,14 @@ self.addEventListener('fetch', event => {
                 }
                 return res;
             })
-            .catch(() => caches.match(req))
+            .catch(() =>
+                caches.match(req, { ignoreSearch: true }).then(cached => {
+                    if (cached) return cached;
+                    if (req.mode === 'navigate') {
+                        return caches.match('./index.html', { ignoreSearch: true });
+                    }
+                    return new Response('', { status: 503, statusText: 'Offline' });
+                })
+            )
     );
 });

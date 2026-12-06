@@ -11,16 +11,19 @@
     <style>
         :root {
             --volt: #ccff00;
-            --bg: #050505;
-            --card: #111111;
-            --border: rgba(255, 255, 255, 0.1);
+            --volt-dark: #15803d;
+            --bg: #ffffff;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #111827;
+            --text-muted: #475569;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background: radial-gradient(circle at top right, #111c00 0%, #050505 55%);
-            color: #fff;
+            background: #ffffff;
+            color: #111827;
             font-family: 'Outfit', sans-serif;
             min-height: 100vh;
             display: flex;
@@ -32,9 +35,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1.2rem 2.5rem;
-            border-bottom: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.75);
+            padding: 1.1rem 2.2rem;
+            border-bottom: 2px solid #e2e8f0;
+            background: #ffffff;
+            gap: 1rem;
+            flex-wrap: wrap;
         }
 
         .tv-brand {
@@ -44,30 +49,31 @@
         }
 
         .tv-brand img {
-            width: 58px;
-            height: 58px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
-            border: 2px solid var(--volt);
+            border: 2px solid #65a30d;
         }
 
         .tv-title {
-            font-size: clamp(1.25rem, 2.2vw, 2rem);
+            font-size: clamp(1.2rem, 2.2vw, 2rem);
             font-weight: 900;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
+            color: #111827;
         }
 
-        .tv-title span { color: var(--volt); }
+        .tv-title span { color: var(--volt-dark); }
 
         .tv-slide-badge {
-            background: rgba(204, 255, 0, 0.15);
-            color: var(--volt);
-            border: 1px solid rgba(204, 255, 0, 0.45);
+            background: #ecfccb;
+            color: #111827;
+            border: 1.5px solid #65a30d;
             padding: 0.45rem 1.2rem;
             border-radius: 999px;
             font-size: clamp(0.85rem, 1.3vw, 1.15rem);
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
         }
 
         .tv-right {
@@ -79,14 +85,14 @@
         .tv-clock {
             font-size: clamp(1.3rem, 2vw, 2.1rem);
             font-weight: 900;
-            color: #fff;
+            color: #111827;
             font-variant-numeric: tabular-nums;
         }
 
         .tv-controls button {
-            background: rgba(255, 255, 255, 0.08);
-            color: #ccc;
-            border: 1px solid var(--border);
+            background: #f1f5f9;
+            color: #111827;
+            border: 1px solid #cbd5e1;
             width: 40px;
             height: 40px;
             border-radius: 50%;
@@ -96,18 +102,19 @@
 
         .tv-controls button:hover {
             background: var(--volt);
-            color: #000;
+            color: #111827;
+            border-color: #65a30d;
         }
 
         .tv-progress {
             height: 4px;
-            background: rgba(255, 255, 255, 0.08);
+            background: #e2e8f0;
             width: 100%;
         }
 
         .tv-progress-bar {
             height: 100%;
-            background: var(--volt);
+            background: #65a30d;
             width: 0%;
             transition: width 0.25s linear;
         }
@@ -116,6 +123,7 @@
             flex: 1;
             padding: clamp(1rem, 2vw, 2rem) clamp(1rem, 2.5vw, 2.5rem);
             overflow-y: auto;
+            background: #f8fafc;
         }
 
         .tv-grid {
@@ -125,15 +133,16 @@
         }
 
         .tv-match-card {
-            background: var(--card);
-            border: 1px solid var(--border);
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
             border-radius: 16px;
             padding: 1.25rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
 
         .tv-match-card.live {
-            border-color: rgba(239, 68, 68, 0.75);
-            box-shadow: 0 0 28px rgba(239, 68, 68, 0.2);
+            border-color: #dc2626;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.16);
         }
 
         .tmc-top {
@@ -143,19 +152,20 @@
             margin-bottom: 1rem;
             font-size: 0.95rem;
             font-weight: 800;
-            color: #aaa;
+            color: #475569;
         }
 
         .tmc-court {
             background: var(--volt);
-            color: #000;
+            color: #111827;
+            border: 1px solid #84cc16;
             padding: 4px 12px;
             border-radius: 8px;
             font-weight: 900;
         }
 
         .tmc-live-tag {
-            color: #ff453a;
+            color: #dc2626;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -166,12 +176,13 @@
             justify-content: space-between;
             align-items: center;
             padding: 0.55rem 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-top: 1px solid #e2e8f0;
         }
 
         .tmc-team {
             font-size: clamp(1rem, 1.4vw, 1.35rem);
             font-weight: 700;
+            color: #111827;
             line-height: 1.25;
             white-space: normal;
             word-break: break-word;
@@ -181,10 +192,14 @@
         .tmc-score {
             font-size: clamp(1.5rem, 2vw, 2rem);
             font-weight: 900;
-            color: var(--volt);
+            color: #111827;
             min-width: 48px;
             text-align: right;
             flex-shrink: 0;
+        }
+
+        .tv-match-card.live .tmc-score {
+            color: #dc2626;
         }
 
         .tv-standings-grid {
@@ -194,18 +209,19 @@
         }
 
         .tv-group-box {
-            background: var(--card);
-            border: 1px solid var(--border);
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
             border-radius: 16px;
             padding: 1.25rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }
 
         .tv-group-title {
             font-size: 1.25rem;
             font-weight: 900;
-            color: var(--volt);
+            color: #111827;
             margin-bottom: 0.9rem;
-            border-bottom: 2px solid rgba(204, 255, 0, 0.35);
+            border-bottom: 2px solid #84cc16;
             padding-bottom: 0.5rem;
         }
 
@@ -217,20 +233,21 @@
         .tv-table th {
             text-align: left;
             font-size: 0.85rem;
-            color: #888;
+            color: #475569;
             padding: 0.45rem 0.5rem;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1.5px solid #e2e8f0;
         }
 
         .tv-table td {
             padding: 0.65rem 0.5rem;
             font-size: 1.15rem;
             font-weight: 700;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #111827;
+            border-bottom: 1px solid #f1f5f9;
         }
 
         .tv-table tr.qual td:first-child {
-            border-left: 4px solid #22c55e;
+            border-left: 4px solid #16a34a;
             padding-left: 0.75rem;
         }
 
@@ -240,21 +257,21 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: #666;
+            color: #475569;
             font-size: 1.6rem;
             gap: 1rem;
         }
 
         .tv-footer {
             padding: 0.7rem 2rem;
-            border-top: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.92);
+            border-top: 2px solid #e2e8f0;
+            background: #ffffff;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 1.25rem;
             font-size: 0.9rem;
-            color: #aaa;
+            color: #111827;
         }
 
         .tv-sponsors-strip {
@@ -270,7 +287,8 @@
             height: 36px;
             max-width: 110px;
             object-fit: contain;
-            background: rgba(255, 255, 255, 0.94);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
             padding: 4px 8px;
             border-radius: 8px;
         }
@@ -279,8 +297,8 @@
             display: flex;
             align-items: center;
             gap: 0.65rem;
-            background: rgba(204, 255, 0, 0.1);
-            border: 1px solid rgba(204, 255, 0, 0.45);
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
             padding: 0.35rem 0.75rem 0.35rem 0.4rem;
             border-radius: 12px;
             flex-shrink: 0;
@@ -290,8 +308,9 @@
             width: 54px;
             height: 54px;
             border-radius: 6px;
-            background: #fff;
+            background: #ffffff;
             padding: 3px;
+            border: 1px solid #e2e8f0;
         }
 
         .tv-qr-text {
@@ -299,11 +318,11 @@
             flex-direction: column;
             line-height: 1.15;
             font-size: 0.78rem;
-            color: #fff;
+            color: #475569;
         }
 
         .tv-qr-text strong {
-            color: var(--volt);
+            color: #111827;
             font-size: 0.85rem;
             letter-spacing: 0.4px;
         }
@@ -313,9 +332,9 @@
             display: none;
             align-items: center;
             gap: 0.55rem;
-            background: rgba(204, 255, 0, 0.14);
-            border: 2px solid var(--volt);
-            color: var(--volt);
+            background: #ecfccb;
+            border: 2px solid #65a30d;
+            color: #111827;
             padding: 0.35rem 1rem;
             border-radius: 12px;
             font-size: clamp(1.2rem, 2vw, 1.9rem);
@@ -324,15 +343,15 @@
         }
 
         .tv-turn-timer.warning {
-            background: rgba(245, 158, 11, 0.2);
-            border-color: #f59e0b;
-            color: #fbbf24;
+            background: #fef3c7;
+            border-color: #d97706;
+            color: #92400e;
         }
 
         .tv-turn-timer.ended {
-            background: rgba(239, 68, 68, 0.25);
-            border-color: #ef4444;
-            color: #fca5a5;
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
             animation: tvPulse 1s infinite;
         }
 
@@ -362,13 +381,14 @@
 
         .tv-sponsor-card {
             background: #ffffff;
+            border: 1.5px solid #e2e8f0;
             border-radius: 18px;
             padding: 1.5rem;
             height: 150px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
 
         .tv-sponsor-card img {
@@ -413,8 +433,8 @@
 
     <footer class="tv-footer">
         <div style="flex-shrink:0;">
-            <div><i class="fas fa-broadcast-tower" style="color: var(--volt);"></i> EN TIEMPO REAL · TORNEO SOMOSPADEL BARCELONA</div>
-            <div id="tv-stats-summary" style="font-size:0.8rem; color:#666; margin-top:2px;">--</div>
+            <div><i class="fas fa-broadcast-tower" style="color: #15803d;"></i> EN TIEMPO REAL · TORNEO SOMOSPADEL BARCELONA</div>
+            <div id="tv-stats-summary" style="font-size:0.8rem; color:#475569; margin-top:2px;">--</div>
         </div>
         <div class="tv-sponsors-strip" aria-label="Patrocinadores">
             <img src="sponsor_0.png" alt="Sponsor">
@@ -538,10 +558,10 @@
                                     ${std.map((t, i) => `
                                         <tr class="${i < 2 ? 'qual' : ''}">
                                             <td>${i + 1}. ${window.escapeHtml(t.name)}</td>
-                                            <td style="color:var(--volt);">${t.points}</td>
+                                            <td style="color:#15803d; font-weight:900;">${t.points}</td>
                                             <td>${t.played}</td>
                                             <td>${t.won}</td>
-                                            <td style="color:${t.diff >= 0 ? '#4ade80' : '#f87171'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
+                                            <td style="color:${t.diff >= 0 ? '#15803d' : '#dc2626'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
                                         </tr>
                                     `).join('')}
                                 </tbody>
@@ -552,7 +572,7 @@
             } else if (slide.type === 'sponsors') {
                 const sponsorFiles = ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png', 'sponsor_6.png', 'sponsor_dormilona.png'];
                 container.innerHTML = `
-                    <div style="text-align:center; margin-bottom:1.2rem; color:#cbd5e1; font-size:1.15rem; font-weight:700;">
+                    <div style="text-align:center; margin-bottom:1.2rem; color:#111827; font-size:1.15rem; font-weight:800;">
                         GRACIAS A LAS MARCAS QUE HACEN POSIBLE EL TORNEO SOMOSPADEL BARCELONA
                     </div>
                     <div class="tv-sponsors-slide">
