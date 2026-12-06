@@ -2536,7 +2536,7 @@ function renderPlayerHub() {
                 <p>Escribe tu nombre o pulsa sobre tu pareja abajo: <strong>se guardará automáticamente en este móvil</strong> para mostrarte siempre tu pista, tu rival y tus opciones de pasar.</p>
                 <div class="hub-search-box hub-search-hero">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="hub-team-search" placeholder="Escribe tu nombre (ej: Yoana, Sergio, Alex...)" oninput="filterHubTeams(this.value)">
+                    <input type="text" id="hub-team-search" placeholder="Escribe tu nombre (ej: Laura, Marc, David...)" oninput="filterHubTeams(this.value)">
                 </div>
                 <div id="hub-team-results" class="hub-team-results">
                     ${allTeams.slice(0, 8).map(t => `
@@ -3589,6 +3589,14 @@ function exportData() {
 
 // --- DASHBOARD BRACKETS ---
 
+let activeBracketMobileFilter = 'all'; // 'all' | 'quarter' | 'semi' | 'final'
+
+function setBracketMobileFilter(filter) {
+    activeBracketMobileFilter = filter;
+    renderBrackets();
+}
+window.setBracketMobileFilter = setBracketMobileFilter;
+
 function renderBrackets() {
     const container = document.getElementById('brackets-container');
     if (!container) return;
@@ -3601,28 +3609,230 @@ function renderBrackets() {
     const final = tournamentData.matches.find(m => m.category === cat && m.stage === 'final');
 
     if (!quarters.length && !semis.length && !final) {
-        container.innerHTML = '<div style="text-align:center; padding: 4rem; color: #666; font-size: 1.2rem;">Las eliminatorias para esta categoría aún no han comenzado.</div>';
+        container.innerHTML = '<div style="text-align:center; padding: 3.5rem 1rem; color: #475569; font-size: 1.05rem; font-weight: 700;">Las eliminatorias para esta categoría aún no han comenzado.</div>';
         return;
     }
 
+    const catSlug = typeof getCategoryClass === 'function' ? getCategoryClass(cat) : 'default';
+    const allPlayoffMatches = [...quarters, ...semis, ...(final ? [final] : [])];
+    const finishedCount = allPlayoffMatches.filter(m => m.status === 'finished').length;
+    const liveCount = allPlayoffMatches.filter(m => m.status === 'live').length;
+    const totalMatches = allPlayoffMatches.length;
+    const progressPct = totalMatches ? Math.round((finishedCount / totalMatches) * 100) : 0;
+    const totalGames = allPlayoffMatches.reduce((acc, m) => {
+        if (m.status === 'finished' || m.status === 'live') {
+            return acc + (parseInt(m.scoreA) || 0) + (parseInt(m.scoreB) || 0);
+        }
+        return acc;
+    }, 0);
+    const playedOrLive = allPlayoffMatches.filter(m => m.status === 'finished' || m.status === 'live').length;
+    const avgGames = playedOrLive ? (totalGames / playedOrLive).toFixed(1) : '–';
+
+    // Determinar estado de cada etapa del stepper
+    const qDone = quarters.length > 0 && quarters.every(m => m.status === 'finished');
+    const qActive = quarters.some(m => m.status === 'live' || m.status === 'finished');
+    const sDone = semis.length > 0 && semis.every(m => m.status === 'finished');
+    const sActive = semis.some(m => m.status === 'live' || m.status === 'finished');
+    const fDone = Boolean(final && final.status === 'finished');
+    const fActive = Boolean(final && (final.status === 'live' || final.status === 'finished'));
+
+    // Determinar ganador y subcampeón si la final ha acabado
+    let championName = '';
+    let runnerUpName = '';
+    let finalScoreStr = '';
+    if (fDone && final) {
+        const sA = parseInt(final.scoreA) || 0;
+        const sB = parseInt(final.scoreB) || 0;
+        const aWins = sA > sB || (sA === sB && final.tiebreakWinner === 'A');
+        championName = aWins ? final.teamA : final.teamB;
+        runnerUpName = aWins ? final.teamB : final.teamA;
+        finalScoreStr = aWins ? `${sA} - ${sB}` : `${sB} - ${sA}`;
+    }
+
+    // Calcular top 4 favoritos/clasificados en vivo para el gráfico de barras
+    const catGroupMatches = tournamentData.matches.filter(m => m.category === cat && (!m.stage || m.stage === 'group'));
+    const catGroups = [...new Set(catGroupMatches.map(m => m.group))].sort();
+    let contenders = [];
+    catGroups.forEach(g => {
+        const st = getStandings(cat, g);
+        st.slice(0, 2).forEach((t, idx) => {
+            contenders.push({ ...t, group: g, rank: idx + 1 });
+        });
+    });
+    contenders.sort((a, b) => (b.points - a.points) || (b.diff - a.diff) || (b.gf - a.gf));
+    const topContenders = contenders.slice(0, 4);
+    const maxPower = Math.max(1, ...topContenders.map(t => Math.max(1, (t.points * 3) + Math.max(0, t.diff) + 4)));
+
     const wrapper = document.createElement('div');
-    wrapper.className = 'brackets-wrapper';
+    wrapper.className = `brackets-wrapper po-wow-wrapper po-cat-${catSlug}`;
+
+    // 1. HERO BANNER "CAMINO A LA FINAL" + TROFEO SVG + STEPPER + KPIs
+    const hero = document.createElement('div');
+    hero.className = `po-hero-banner po-cat-${catSlug}`;
+    hero.innerHTML = `
+        <div class="po-hero-top">
+            <div class="po-hero-left">
+                <span class="po-hero-badge"><i class="fas fa-crown"></i> FASE ELIMINATORIA · ${safeHtml(cat.toUpperCase())}</span>
+                <h3 class="po-hero-title">Camino a la Gran Final</h3>
+                <div class="po-kpi-strip">
+                    <div class="po-kpi-pill">
+                        <i class="fas fa-flag-checkered"></i>
+                        <span><strong>${finishedCount}/${totalMatches}</strong> cruces</span>
+                    </div>
+                    <div class="po-kpi-pill">
+                        <i class="fas fa-fire"></i>
+                        <span><strong>${totalGames}</strong> juegos</span>
+                    </div>
+                    <div class="po-kpi-pill">
+                        <i class="fas fa-bolt"></i>
+                        <span><strong>${avgGames}</strong> jg/part</span>
+                    </div>
+                    ${liveCount > 0
+                        ? `<div class="po-kpi-pill po-kpi-live"><span class="po-live-dot"></span><strong>${liveCount} EN JUEGO</strong></div>`
+                        : (fDone
+                            ? `<div class="po-kpi-pill po-kpi-champ"><i class="fas fa-trophy"></i><strong>¡CAMPEONES!</strong></div>`
+                            : `<div class="po-kpi-pill"><i class="fas fa-chart-line"></i><strong>${progressPct}%</strong> cuadro</div>`)}
+                </div>
+            </div>
+            <div class="po-hero-trophy" aria-hidden="true">
+                <svg viewBox="0 0 80 80" width="70" height="70">
+                    <defs>
+                        <linearGradient id="poGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="50%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="40" cy="40" r="36" fill="rgba(255,255,255,0.22)"/>
+                    <path d="M24 20h32v14c0 9.5-7 17-16 17s-16-7.5-16-17V20z" fill="url(#poGold)" stroke="#ffffff" stroke-width="2"/>
+                    <path d="M24 24h-7c0 8 3 13 9 14M56 24h7c0 8-3 13-9 14" fill="none" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="36" y="50" width="8" height="10" fill="url(#poGold)"/>
+                    <rect x="27" y="59" width="26" height="6" rx="3" fill="#ffffff"/>
+                    <circle cx="40" cy="31" r="4.5" fill="#ccff00" stroke="#ffffff" stroke-width="1.5"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="po-stepper">
+            <div class="po-step is-done">
+                <div class="po-step-dot"><i class="fas fa-check"></i></div>
+                <span>Grupos</span>
+            </div>
+            <div class="po-step-line ${qActive ? 'is-filled' : ''}"></div>
+            <div class="po-step ${qDone ? 'is-done' : (qActive ? 'is-active' : '')}">
+                <div class="po-step-dot">${qDone ? '<i class="fas fa-check"></i>' : '1'}</div>
+                <span>Cuartos</span>
+            </div>
+            <div class="po-step-line ${sActive ? 'is-filled' : ''}"></div>
+            <div class="po-step ${sDone ? 'is-done' : (sActive ? 'is-active' : '')}">
+                <div class="po-step-dot">${sDone ? '<i class="fas fa-check"></i>' : '2'}</div>
+                <span>Semis</span>
+            </div>
+            <div class="po-step-line ${fActive ? 'is-filled' : ''}"></div>
+            <div class="po-step ${fDone ? 'is-done is-gold' : (fActive ? 'is-active' : '')}">
+                <div class="po-step-dot"><i class="fas fa-trophy"></i></div>
+                <span>Final</span>
+            </div>
+        </div>
+    `;
+    wrapper.appendChild(hero);
+
+    // 2. PODIO DE CAMPEONES (SI ACABÓ) O GRÁFICO DE PODER "FAVORITOS AL TÍTULO" (EN VIVO)
+    if (fDone && championName) {
+        const throne = document.createElement('div');
+        throne.className = 'po-champion-throne';
+        throne.innerHTML = `
+            <div class="po-throne-glow"></div>
+            <div class="po-throne-header">
+                <span class="po-throne-pill"><i class="fas fa-crown"></i> CAMPEONES ${safeHtml(cat.toUpperCase())}</span>
+                <span class="po-throne-score">${safeHtml(finalScoreStr)}</span>
+            </div>
+            <div class="po-podium-grid">
+                <div class="po-podium-card po-podium-1">
+                    <div class="po-medal">🥇</div>
+                    <div class="po-podium-info">
+                        <span class="po-podium-role">CAMPEONES DEL TORNEO</span>
+                        <strong>${safeHtml(championName)}</strong>
+                    </div>
+                </div>
+                <div class="po-podium-card po-podium-2">
+                    <div class="po-medal">🥈</div>
+                    <div class="po-podium-info">
+                        <span class="po-podium-role">SUBCAMPEONES</span>
+                        <strong>${safeHtml(runnerUpName)}</strong>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="po-share-champ-btn" onclick="shareChampionCard('${safeHtml(cat)}')">
+                <i class="fas fa-share-alt"></i> Descargar Tarjeta Campeones (Instagram Stories)
+            </button>
+        `;
+        wrapper.appendChild(throne);
+    } else if (topContenders.length > 0) {
+        const chartCard = document.createElement('div');
+        chartCard.className = 'po-power-card';
+        const barColors = ['#d900c7', '#0ea5e9', '#16a34a', '#f59e0b'];
+        chartCard.innerHTML = `
+            <div class="po-power-head">
+                <div class="po-power-title"><i class="fas fa-chart-bar"></i> Termómetro de Favoritos al Título</div>
+                <span class="po-power-sub">Basado en puntos y diferencia de juegos</span>
+            </div>
+            <div class="po-power-bars">
+                ${topContenders.map((t, i) => {
+                    const rawScore = Math.max(1, (t.points * 3) + Math.max(0, t.diff) + 4);
+                    const pct = Math.min(100, Math.max(24, Math.round((rawScore / maxPower) * 100)));
+                    const color = barColors[i % barColors.length];
+                    return `
+                        <div class="po-power-row">
+                            <div class="po-power-meta">
+                                <span class="po-power-rank" style="background:${color};">#${i + 1}</span>
+                                <strong class="po-power-name">${safeHtml(t.name)}</strong>
+                                <span class="po-power-stats">${t.points} pts · ${t.diff >= 0 ? '+' + t.diff : t.diff} dif</span>
+                            </div>
+                            <div class="po-power-track">
+                                <div class="po-power-fill" style="width:${pct}%; background: linear-gradient(90deg, ${color} 0%, ${color}cc 100%);"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+        wrapper.appendChild(chartCard);
+    }
+
+    // 3. FILTRO RÁPIDO DE RONDAS (IDEAL PARA MÓVIL)
+    const filterBar = document.createElement('div');
+    filterBar.className = 'po-round-filter-bar';
+    const filterOpts = [
+        { key: 'all', label: 'Cuadro completo', icon: 'fa-sitemap' },
+        ...(quarters.length ? [{ key: 'quarter', label: 'Cuartos', icon: 'fa-bolt' }] : []),
+        ...(semis.length ? [{ key: 'semi', label: 'Semifinales', icon: 'fa-fire' }] : []),
+        ...(final ? [{ key: 'final', label: 'Gran Final', icon: 'fa-crown' }] : [])
+    ];
+    filterBar.innerHTML = filterOpts.map(opt => `
+        <button type="button" class="po-rf-btn ${activeBracketMobileFilter === opt.key ? 'active' : ''}" onclick="setBracketMobileFilter('${opt.key}')">
+            <i class="fas ${opt.icon}"></i> ${opt.label}
+        </button>
+    `).join('');
+    wrapper.appendChild(filterBar);
+
+    // 4. ÁRBOL DE ELIMINATORIAS VISUAL
     const scrollContainer = document.createElement('div');
-    scrollContainer.className = 'bracket-scroll-container';
+    scrollContainer.className = 'bracket-scroll-container po-scroll-wow';
     const tree = document.createElement('div');
-    tree.className = 'chess-tree';
+    tree.className = `chess-tree ${activeBracketMobileFilter !== 'all' ? 'po-single-round-mode' : ''}`;
 
     // QUARTERS
-    if (quarters.length > 0) {
+    if (quarters.length > 0 && (activeBracketMobileFilter === 'all' || activeBracketMobileFilter === 'quarter')) {
         const roundQ = document.createElement('div');
         roundQ.className = 'tree-round round-quarters active';
-        roundQ.innerHTML = '<div class="round-title">CUARTOS</div>';
+        roundQ.innerHTML = '<div class="round-title po-rt-quarter"><i class="fas fa-bolt"></i> CUARTOS DE FINAL</div>';
         quarters.forEach((m, idx) => {
-            const node = createBracketNode(m);
+            const node = createBracketNode(m, catSlug);
             const pairDiv = document.createElement('div');
             pairDiv.className = 'match-pair';
             pairDiv.appendChild(node);
-            if (idx % 2 === 0) {
+            if (idx % 2 === 0 && activeBracketMobileFilter === 'all') {
                 const fork = document.createElement('div');
                 fork.className = 'connector-fork';
                 pairDiv.appendChild(fork);
@@ -3633,29 +3843,31 @@ function renderBrackets() {
     }
 
     // SEMIS
-    if (semis.length > 0) {
+    if (semis.length > 0 && (activeBracketMobileFilter === 'all' || activeBracketMobileFilter === 'semi')) {
         const roundS = document.createElement('div');
         roundS.className = 'tree-round round-semis active';
-        roundS.innerHTML = '<div class="round-title">SEMIFINALES</div>';
+        roundS.innerHTML = '<div class="round-title po-rt-semi"><i class="fas fa-fire"></i> SEMIFINALES</div>';
         semis.forEach(m => {
-            const node = createBracketNode(m);
+            const node = createBracketNode(m, catSlug);
             const pairDiv = document.createElement('div');
             pairDiv.className = 'match-pair has-gap';
             pairDiv.appendChild(node);
-            const line = document.createElement('div');
-            line.className = 'connector-fork-wide';
-            pairDiv.appendChild(line);
+            if (activeBracketMobileFilter === 'all') {
+                const line = document.createElement('div');
+                line.className = 'connector-fork-wide';
+                pairDiv.appendChild(line);
+            }
             roundS.appendChild(pairDiv);
         });
         tree.appendChild(roundS);
     }
 
     // FINAL
-    if (final) {
+    if (final && (activeBracketMobileFilter === 'all' || activeBracketMobileFilter === 'final')) {
         const roundF = document.createElement('div');
         roundF.className = 'tree-round round-final active';
-        roundF.innerHTML = '<div class="round-title">GRAN FINAL</div>';
-        const node = createBracketNode(final);
+        roundF.innerHTML = '<div class="round-title po-rt-final"><i class="fas fa-crown"></i> GRAN FINAL</div>';
+        const node = createBracketNode(final, catSlug);
         node.classList.add('node-final');
         const pairDiv = document.createElement('div');
         pairDiv.className = 'match-pair';
@@ -3670,44 +3882,58 @@ function renderBrackets() {
     container.appendChild(wrapper);
 }
 
-function createBracketNode(match) {
+function createBracketNode(match, catSlug = 'default') {
     const node = document.createElement('div');
     const isLive = match.status === 'live';
     const isFinished = match.status === 'finished';
+    const favTeam = localStorage.getItem('somospadel_my_team') || '';
+    const isMyMatch = favTeam && (match.teamA === favTeam || match.teamB === favTeam);
 
-    node.className = `bracket-node ${isLive ? 'live' : (isFinished ? 'finished' : 'pending')}`;
+    node.className = `bracket-node po-node-wow po-node-${match.stage || 'quarter'} po-node-cat-${catSlug} ${isLive ? 'live' : (isFinished ? 'finished' : 'pending')} ${isMyMatch ? 'is-my-bracket-match' : ''}`;
 
     const sA = match.scoreA;
     const sB = match.scoreB;
-    const wOk = isFinished;
-    const winA = wOk && parseInt(sA) > parseInt(sB);
-    const winB = wOk && parseInt(sB) > parseInt(sA);
+    const numA = parseInt(sA) || 0;
+    const numB = parseInt(sB) || 0;
+    const winA = isFinished && (numA > numB || (numA === numB && match.tiebreakWinner === 'A'));
+    const winB = isFinished && (numB > numA || (numA === numB && match.tiebreakWinner === 'B'));
+    const hasScore = isLive || isFinished;
+    const totalG = numA + numB;
+    const pctA = totalG > 0 ? Math.round((numA / totalG) * 100) : 50;
 
     const liveBadgeHtml = isLive
         ? '<div class="node-live-badge"><div class="pulse-dot"></div> EN JUEGO</div>'
         : '';
 
+    const stageIcon = match.stage === 'final' ? 'fa-crown' : (match.stage === 'semi' ? 'fa-fire' : 'fa-bolt');
+
     node.innerHTML = `
         ${liveBadgeHtml}
         <div class="node-top-bar">
-            <span>${safeHtml(match.matchName || 'Eliminatoria')}</span>
+            <span class="po-node-label"><i class="fas ${stageIcon}"></i> ${safeHtml(match.matchName || 'Eliminatoria')}</span>
             <span class="node-time">
-                ${match.time && match.time !== 'TBD' ? safeHtml(match.time) : ''} 
-                ${match.court && match.court !== 'TBD' ? ' | ' + safeHtml(match.court) : ''}
+                ${match.time && match.time !== 'TBD' ? safeHtml(match.time) : 'Por definir'}
+                ${match.court && match.court !== 'TBD' ? ' · ' + safeHtml(match.court) : ''}
             </span>
         </div>
         <div class="node-content">
-            <div class="node-team-row ${winA ? 'winner' : ''}">
-                <span class="node-name">${safeHtml(match.teamA)}</span>
-                <span class="node-score-box">${sA ?? 0}</span>
+            <div class="node-team-row ${winA ? 'winner' : ''} ${favTeam && match.teamA === favTeam ? 'is-fav-row' : ''}">
+                <span class="node-name">${winA ? (match.stage === 'final' ? '🏆 ' : '✓ ') : ''}${favTeam && match.teamA === favTeam ? '⭐ ' : ''}${safeHtml(match.teamA)}</span>
+                <span class="node-score-box ${winA ? 'is-win-score' : ''}">${hasScore ? numA : '–'}</span>
             </div>
-            <div class="node-team-row ${winB ? 'winner' : ''}">
-                <span class="node-name">${safeHtml(match.teamB)}</span>
-                <span class="node-score-box">${sB ?? 0}</span>
+            <div class="node-team-row ${winB ? 'winner' : ''} ${favTeam && match.teamB === favTeam ? 'is-fav-row' : ''}">
+                <span class="node-name">${winB ? (match.stage === 'final' ? '🏆 ' : '✓ ') : ''}${favTeam && match.teamB === favTeam ? '⭐ ' : ''}${safeHtml(match.teamB)}</span>
+                <span class="node-score-box ${winB ? 'is-win-score' : ''}">${hasScore ? numB : '–'}</span>
             </div>
+            ${hasScore && totalG > 0 ? `
+                <div class="po-score-split-bar" title="Reparto de juegos (${numA} - ${numB})">
+                    <div class="po-split-a" style="width:${pctA}%;"></div>
+                    <div class="po-split-b" style="width:${100 - pctA}%;"></div>
+                </div>
+            ` : ''}
         </div>
         ${match.stage === 'final' && isFinished ? `
-            <div style="padding:0.5rem 0.75rem 0.65rem; border-top:1px solid rgba(255,255,255,0.08); text-align:center;">
+            <div class="po-final-footer">
                 <button class="share-match-btn" style="width:100%; justify-content:center;" onclick="shareChampionCard('${safeHtml(match.category)}')">
                     <i class="fas fa-trophy"></i> Tarjeta Campeones (Stories)
                 </button>
@@ -4739,7 +4965,7 @@ const CA_PHRASE_REPLACEMENTS = [
     ['Escribe tu nombre o pulsa sobre tu pareja abajo:', 'Escriu el teu nom o prem sobre la teva parella a sota:'],
     ['se guardará automáticamente en este móvil', 'es guardarà automàticament en aquest mòbil'],
     ['para mostrarte siempre tu pista, tu rival y tus opciones de pasar.', 'per mostrar-te sempre la teva pista, el teu rival i les teves opcions de passar.'],
-    ['Escribe tu nombre (ej: Yoana, Sergio, Alex...)', 'Escriu el teu nom (ex: Yoana, Sergio, Alex...)'],
+    ['Escribe tu nombre (ej: Laura, Marc, David...)', 'Escriu el teu nom (ex: Laura, Marc, David...)'],
     ['Escribe tu nombre o pulsa sobre tu pareja abajo: se guardará automáticamente', 'Escriu el teu nom o prem sobre la teva parella a sota: es guardarà automàticament'],
     ['en tu dispositivo para entrar directo a tus partidos.', 'al teu dispositiu per entrar directe als teus partits.'],
     ['en tu móvil para ver siempre tus horarios, pista y posición.', 'al teu mòbil per veure sempre els teus horaris, pista i posició.'],

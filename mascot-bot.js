@@ -6,6 +6,16 @@
 class PadelBot {
     constructor() {
         this.isOpen = false;
+        this.bubbleDismissed = false;
+        this.bubbleTimer = null;
+        this.bubblePhrases = [
+            "¡Tócame para saber más! 🎾",
+            "¿Buscas tu pista? ¡Púlsame! 👀",
+            "Prometo no tirarte un globo... ¡clícame! 😄",
+            "¿Cómo vas en tu grupo? ¡Te lo chivo! 🏆",
+            "¡Eh! Aquí tienes todo el torneo a 1 clic ⚡"
+        ];
+        this.bubbleIdx = 0;
         this.suggestions = [
             "🏆 Próximo partido",
             "📊 Clasificación",
@@ -20,6 +30,51 @@ class PadelBot {
         this.createUI();
         this.addEventListeners();
         this.welcomeMessage();
+        this.initInteractiveBubble();
+    }
+
+    initInteractiveBubble() {
+        const bubble = document.getElementById('padel-ball-bubble');
+        const textEl = document.getElementById('padel-ball-bubble-text');
+        const btn = document.getElementById('header-padel-hub-btn');
+        if (!bubble || !textEl) return;
+
+        bubble.addEventListener('click', () => this.onBallClick());
+
+        const showNextBubble = () => {
+            if (this.isOpen || this.bubbleDismissed) return;
+            textEl.textContent = this.bubblePhrases[this.bubbleIdx % this.bubblePhrases.length];
+            this.bubbleIdx++;
+            bubble.classList.add('show');
+            if (btn) {
+                btn.classList.add('is-wiggling');
+                setTimeout(() => btn.classList.remove('is-wiggling'), 900);
+            }
+            setTimeout(() => {
+                if (!this.isOpen) bubble.classList.remove('show');
+            }, 5200);
+        };
+
+        // Primer pop-up simpático a los 2.5s de entrar y luego cada 22s si no lo han cerrado
+        setTimeout(showNextBubble, 2500);
+        this.bubbleTimer = setInterval(showNextBubble, 22000);
+    }
+
+    dismissBubble() {
+        this.bubbleDismissed = true;
+        const bubble = document.getElementById('padel-ball-bubble');
+        if (bubble) bubble.classList.remove('show');
+    }
+
+    onBallClick() {
+        const bubble = document.getElementById('padel-ball-bubble');
+        const btn = document.getElementById('header-padel-hub-btn');
+        if (bubble) bubble.classList.remove('show');
+        if (btn) {
+            btn.classList.add('is-boing');
+            setTimeout(() => btn.classList.remove('is-boing'), 420);
+        }
+        this.toggleWindow();
     }
 
     escape(str) {
@@ -33,16 +88,32 @@ class PadelBot {
 
     createUI() {
         const botHTML = `
-            <div id="padel-bot-trigger" title="¡Hola! Soy tu compañero de SomosPadel">
-                <img src="logo-somospadel-bcn.png" alt="SomosPadel BCN">
-            </div>
+            <div id="padel-bot-backdrop" class="padel-bot-backdrop"></div>
 
-            <div id="padel-bot-window">
+            <div id="padel-bot-window" role="dialog" aria-label="Centro rápido y asistente SomosPadel">
                 <div class="bot-header">
                     <img src="logo-somospadel-bcn.png" class="bot-avatar-mini" alt="Avatar">
                     <div class="bot-info">
-                        <h3>SomosPadel BCN</h3>
-                        <span><div class="online-dot"></div> Tu compañero de pistas</span>
+                        <h3>Centro SomosPadel BCN</h3>
+                        <span><div class="online-dot"></div> Accesos rápidos y asistente en vivo</span>
+                    </div>
+                    <button type="button" id="bot-close-btn" class="bot-close-btn" aria-label="Cerrar asistente">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="bot-quick-nav" aria-label="Accesos rápidos del torneo">
+                    <div class="bqn-title"><i class="fas fa-bolt"></i> ACCESO DIRECTO</div>
+                    <div class="bqn-grid">
+                        <button type="button" class="bqn-item bqn-hub" data-bot-tab="hub"><i class="fas fa-th-large"></i><span>Inicio</span></button>
+                        <button type="button" class="bqn-item bqn-standings" data-bot-tab="standings"><i class="fas fa-list-ol"></i><span>Clasificación</span></button>
+                        <button type="button" class="bqn-item bqn-matches" data-bot-tab="matches"><i class="fas fa-table-tennis"></i><span>Partidos</span></button>
+                        <button type="button" class="bqn-item bqn-schedule" data-bot-tab="schedule"><i class="fas fa-calendar-alt"></i><span>Programación</span></button>
+                        <button type="button" class="bqn-item bqn-playoffs" data-bot-tab="playoffs"><i class="fas fa-trophy"></i><span>Eliminatorias</span></button>
+                        <button type="button" class="bqn-item bqn-stats" data-bot-tab="stats"><i class="fas fa-chart-bar"></i><span>Estadísticas</span></button>
+                        <button type="button" class="bqn-item bqn-rules" data-bot-tab="rules"><i class="fas fa-book-open"></i><span>Normativa</span></button>
+                        <button type="button" class="bqn-item bqn-live" data-bot-action="live"><i class="fas fa-broadcast-tower"></i><span>En Juego</span></button>
+                        <a href="tv.html" target="_blank" class="bqn-item bqn-tv"><i class="fas fa-tv"></i><span>Modo TV</span></a>
                     </div>
                 </div>
 
@@ -50,7 +121,7 @@ class PadelBot {
                 <div class="bot-suggestions" id="bot-suggestions"></div>
 
                 <div class="bot-input-area">
-                    <input type="text" id="bot-input" placeholder="Nombre de jugador o pregunta...">
+                    <input type="text" id="bot-input" placeholder="Pregunta por un jugador, pista o norma...">
                     <button id="bot-send" class="bot-send-btn" aria-label="Enviar">
                         <i class="fas fa-paper-plane"></i>
                     </button>
@@ -62,7 +133,30 @@ class PadelBot {
     }
 
     addEventListeners() {
-        document.getElementById('padel-bot-trigger').addEventListener('click', () => this.toggleWindow());
+        const closeBtn = document.getElementById('bot-close-btn');
+        const backdrop = document.getElementById('padel-bot-backdrop');
+        if (closeBtn) closeBtn.addEventListener('click', () => this.closeWindow());
+        if (backdrop) backdrop.addEventListener('click', () => this.closeWindow());
+
+        document.querySelectorAll('[data-bot-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-bot-tab');
+                if (typeof window.switchDashboardTab === 'function') {
+                    window.switchDashboardTab(tab);
+                }
+                this.closeWindow();
+            });
+        });
+
+        document.querySelectorAll('[data-bot-action="live"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (typeof window.switchDashboardTab === 'function') {
+                    window.switchDashboardTab('schedule');
+                }
+                this.closeWindow();
+            });
+        });
+
         document.getElementById('bot-send').addEventListener('click', () => this.handleUserInput());
         document.getElementById('bot-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.handleUserInput();
@@ -74,10 +168,24 @@ class PadelBot {
         });
     }
 
+    closeWindow() {
+        this.isOpen = false;
+        const win = document.getElementById('padel-bot-window');
+        const backdrop = document.getElementById('padel-bot-backdrop');
+        const hdrBtn = document.getElementById('header-padel-hub-btn');
+        if (win) win.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+        if (hdrBtn) hdrBtn.classList.remove('active');
+    }
+
     toggleWindow() {
         this.isOpen = !this.isOpen;
-        document.getElementById('padel-bot-window').classList.toggle('open', this.isOpen);
-        if (this.isOpen) document.getElementById('bot-input').focus();
+        const win = document.getElementById('padel-bot-window');
+        const backdrop = document.getElementById('padel-bot-backdrop');
+        const hdrBtn = document.getElementById('header-padel-hub-btn');
+        if (win) win.classList.toggle('open', this.isOpen);
+        if (backdrop) backdrop.classList.toggle('open', this.isOpen);
+        if (hdrBtn) hdrBtn.classList.toggle('active', this.isOpen);
     }
 
     welcomeMessage() {
