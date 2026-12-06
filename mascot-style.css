@@ -436,12 +436,36 @@
 
 @media (max-width: 768px) {
     .header-padel-hub-wrap {
-        order: 1;
+        order: 1 !important;
+        flex-shrink: 0;
     }
 
     .header-padel-hub-btn {
-        width: 40px;
-        height: 40px;
+        width: 34px;
+        height: 34px;
+        border-width: 2px;
+        box-shadow: 0 2px 10px rgba(132, 204, 22, 0.45), 0 0 0 2px rgba(163, 230, 53, 0.35);
+    }
+
+    .padel-ball-ping {
+        width: 15px;
+        height: 15px;
+        top: -3px;
+        right: -3px;
+        font-size: 0.5rem;
+        border-width: 1.5px;
+    }
+
+    .padel-ball-bubble {
+        max-width: min(275px, 84vw);
+        font-size: 0.72rem;
+        padding: 0.4rem 0.5rem 0.4rem 0.7rem;
+    }
+
+    #padel-ball-bubble-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     #padel-bot-window {
@@ -452,6 +476,13 @@
         width: auto !important;
         height: calc(100dvh - 24px) !important;
         max-height: calc(100dvh - 24px) !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .header-padel-hub-btn {
+        width: 32px;
+        height: 32px;
     }
 }
 
