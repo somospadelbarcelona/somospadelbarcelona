@@ -6336,7 +6336,10 @@ select {
     }
 
     #padel-bot-window {
-        bottom: 145px !important;
+        top: 12px !important;
+        bottom: 12px !important;
+        height: calc(100dvh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
     }
 
     .pwa-install-banner {
@@ -6797,11 +6800,13 @@ select {
     }
 
     #padel-bot-window {
-        bottom: 186px !important;
+        top: 12px !important;
+        bottom: 12px !important;
         right: 10px !important;
         left: 10px !important;
         width: auto !important;
-        max-height: 56vh !important;
+        height: calc(100dvh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
     }
 
     /* Banner PWA compacto */

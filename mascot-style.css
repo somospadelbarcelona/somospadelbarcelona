@@ -16,10 +16,10 @@
 
 .header-padel-hub-btn {
     position: relative;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    border: 2px solid #ffffff;
+    border: 2.5px solid #ffffff;
     background: transparent;
     padding: 0;
     cursor: pointer;
@@ -27,9 +27,46 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(132, 204, 22, 0.45), 0 0 0 2px rgba(163, 230, 53, 0.45);
+    box-shadow: 0 4px 16px rgba(132, 204, 22, 0.55), 0 0 0 3px rgba(163, 230, 53, 0.45);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     overflow: visible;
+    animation: padelAttentionPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes padelAttentionPulse {
+    0%, 100% {
+        box-shadow: 0 4px 14px rgba(132, 204, 22, 0.5), 0 0 0 0 rgba(204, 255, 0, 0.75);
+        transform: translateY(0);
+    }
+    50% {
+        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45), 0 0 0 9px rgba(204, 255, 0, 0);
+        transform: translateY(-2px);
+    }
+}
+
+.padel-ball-ping {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5);
+    pointer-events: none;
+    animation: pingBounce 2.2s ease-in-out infinite;
+}
+
+@keyframes pingBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
 }
 
 .padel-mascot-svg {
@@ -171,13 +208,13 @@
 
 #padel-bot-window {
     position: fixed;
-    top: 72px;
+    top: 16px;
     right: 18px;
-    bottom: auto;
-    width: 400px;
+    bottom: 16px;
+    width: 440px;
     max-width: calc(100vw - 20px);
-    max-height: calc(100dvh - 96px);
-    height: auto;
+    max-height: calc(100dvh - 32px);
+    height: calc(100dvh - 32px);
     background: var(--bot-bg);
     backdrop-filter: blur(20px);
     border: 1.5px solid #bae6fd;
@@ -200,12 +237,13 @@
 }
 
 .bot-header {
-    padding: 14px 16px;
+    padding: 10px 14px;
     background: linear-gradient(135deg, #f0f9ff 0%, #ecfccb 100%);
     border-bottom: 1px solid #bae6fd;
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .bot-close-btn {
@@ -230,19 +268,113 @@
     color: #dc2626;
 }
 
+/* Resumen en vivo del jugador dentro del Centro SomosPadel */
+.bot-live-summary {
+    padding: 10px 14px 0;
+    background: #ffffff;
+}
+
+.bls-card {
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.bls-my-card {
+    background: linear-gradient(135deg, #f0f9ff 0%, #f7fee7 100%);
+    border: 1.5px solid #7dd3fc;
+}
+
+.bls-tourney-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+    border: 1.5px solid #bae6fd;
+}
+
+.bls-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.bls-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 0.64rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+}
+
+.bls-meta {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #334155;
+}
+
+.bls-team {
+    font-size: 0.92rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.bls-next {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.bls-live {
+    color: #dc2626;
+    font-weight: 900;
+}
+
+.bls-stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: #334155;
+    padding: 2px 0;
+}
+
+.bls-pick-btn {
+    margin-top: 2px;
+    border: none;
+    background: linear-gradient(135deg, #ccff00 0%, #a3e635 100%);
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 7px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
 /* Cuadrícula de Accesos Rápidos del Centro SomosPadel */
 .bot-quick-nav {
-    padding: 12px 14px 10px;
+    padding: 8px 12px;
     background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
 }
 
 .bqn-title {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 900;
     letter-spacing: 0.06em;
     color: #0284c7;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -251,7 +383,7 @@
 .bqn-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+    gap: 5px;
 }
 
 .bqn-item {
@@ -259,21 +391,21 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 9px 6px;
-    border-radius: 12px;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 10px;
     border: 1.5px solid #e2e8f0;
     background: #f8fafc;
     color: #0f172a;
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.bqn-item i { font-size: 1.05rem; }
+.bqn-item i { font-size: 0.95rem; }
 .bqn-item:active { transform: scale(0.96); }
 
 .bqn-hub { background: #f7fee7; border-color: #bef264; color: #365314; }
@@ -296,8 +428,10 @@
 .bqn-tv i { color: #ea580c; }
 
 #padel-bot-window .bot-messages {
-    max-height: 210px;
-    min-height: 120px;
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 220px;
+    padding: 14px 16px;
 }
 
 @media (max-width: 768px) {
@@ -311,12 +445,13 @@
     }
 
     #padel-bot-window {
-        top: 62px !important;
-        bottom: auto !important;
+        top: 12px !important;
+        bottom: 12px !important;
         left: 10px !important;
         right: 10px !important;
         width: auto !important;
-        max-height: calc(100dvh - 140px) !important;
+        height: calc(100dvh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
     }
 }
 
@@ -374,11 +509,11 @@
 }
 
 .msg {
-    max-width: 80%;
-    padding: 12px 16px;
+    max-width: 92%;
+    padding: 12px 15px;
     border-radius: 18px;
-    font-size: 0.95rem;
-    line-height: 1.4;
+    font-size: 0.92rem;
+    line-height: 1.45;
     position: relative;
     animation: fadeIn 0.3s ease;
 }
@@ -412,11 +547,12 @@
 }
 
 .bot-input-area {
-    padding: 20px;
+    padding: 10px 14px;
     background: #f8fafc;
     border-top: 1px solid rgba(0, 0, 0, 0.1);
     display: flex;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .bot-input-area input {
@@ -457,10 +593,11 @@
 
 /* Quick Tags */
 .bot-suggestions {
-    padding: 0 20px 15px 20px;
+    padding: 8px 14px 10px 14px;
     display: flex;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
+    flex-shrink: 0;
 }
 
 .suggestion-tag {
@@ -482,29 +619,31 @@
 
 @media (max-width: 480px) {
     #padel-bot-window {
-        width: calc(100% - 40px);
-        right: 20px;
-        left: 20px;
-        bottom: 100px;
-        height: 60vh;
+        top: 10px !important;
+        bottom: 10px !important;
+        left: 8px !important;
+        right: 8px !important;
+        width: auto !important;
+        height: calc(100dvh - 20px) !important;
+        max-height: calc(100dvh - 20px) !important;
     }
 }
 
 
 /* Legibilidad y Responsive Bot (PC / Tablet / Móvil) */
 .bot-messages .msg {
-    font-size: 0.95rem !important;
+    font-size: 0.92rem !important;
     line-height: 1.45 !important;
     word-break: break-word;
 }
 
 .bot-input-area input {
-    font-size: 1rem !important;
+    font-size: 0.96rem !important;
 }
 
 .suggestion-tag {
-    font-size: 0.86rem !important;
-    padding: 7px 13px !important;
+    font-size: 0.78rem !important;
+    padding: 5px 11px !important;
     font-weight: 600;
 }
 
@@ -515,10 +654,12 @@
     }
 
     #padel-bot-window {
-        width: calc(100% - 24px) !important;
-        left: 12px !important;
-        right: 12px !important;
-        bottom: 92px !important;
-        height: 68vh !important;
+        top: 12px !important;
+        bottom: 12px !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        height: calc(100dvh - 24px) !important;
+        max-height: calc(100dvh - 24px) !important;
     }
 }

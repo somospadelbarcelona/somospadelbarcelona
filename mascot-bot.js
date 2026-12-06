@@ -9,19 +9,24 @@ class PadelBot {
         this.bubbleDismissed = false;
         this.bubbleTimer = null;
         this.bubblePhrases = [
-            "¡Tócame para saber más! 🎾",
-            "¿Buscas tu pista? ¡Púlsame! 👀",
-            "Prometo no tirarte un globo... ¡clícame! 😄",
-            "¿Cómo vas en tu grupo? ¡Te lo chivo! 🏆",
-            "¡Eh! Aquí tienes todo el torneo a 1 clic ⚡"
+            "¡Tócame! Prometo no fallar el punto de oro 😅🎾",
+            "Psst... aquí tienes TODO el torneo a 1 clic ⚡",
+            "¿Un globo al cristal? Mejor clícame a mí 👀",
+            "¿Quién se lleva la paletilla de jamón? 🍖 ¡Entra!",
+            "¡No me dejes en visto! Púlsame y te digo tu pista 😂",
+            "¿Te pierdes? ¡Soy tu GPS del torneo! 🧭🎾",
+            "¡Tócame para saber tus opciones de playoff! 🔮",
+            "¿Buscas tu pista o rival? ¡Te lo chivo al instante! 🏆",
+            "¿Dudas con normas, agua o horarios? ¡Pregúntame! 💬"
         ];
         this.bubbleIdx = 0;
         this.suggestions = [
-            "🏆 Próximo partido",
-            "📊 Clasificación",
-            "📅 Programación Total",
-            "🔥 Eliminatorias",
-            "🍖 Ver Premios"
+            "🏆 Mi próximo partido",
+            "🔥 En juego ahora",
+            "📊 Mi clasificación",
+            "⚡ Normas rápidas",
+            "🍖 Premios y Jamón",
+            "📅 Próximo turno"
         ];
         this.init();
     }
@@ -31,6 +36,34 @@ class PadelBot {
         this.addEventListeners();
         this.welcomeMessage();
         this.initInteractiveBubble();
+    }
+
+    buildDynamicBubblePhrase() {
+        const data = window.tournamentData || {};
+        const matches = Array.isArray(data.matches) ? data.matches : [];
+        const fav = localStorage.getItem('somospadel_my_team');
+        const liveCount = matches.filter(m => m.status === 'live').length;
+
+        const dynamicPool = [];
+        if (fav) {
+            const firstName = fav.split(/[\/&]/)[0].trim().split(' ')[0];
+            const nextM = matches.find(m => (m.teamA === fav || m.teamB === fav) && (m.status === 'live' || m.status === 'pending'));
+            if (nextM && nextM.status === 'live') {
+                dynamicPool.push(`🔥 ¡${firstName}, estás EN JUEGO en ${nextM.court}! Clícame`);
+            } else if (nextM) {
+                dynamicPool.push(`🎾 ¡${firstName}! Tu próximo partido es a las ${nextM.time} · Tócame`);
+            } else {
+                dynamicPool.push(`🏆 ¡${firstName}! Mira cómo vas en tu grupo aquí 👇`);
+            }
+        }
+        if (liveCount > 0) {
+            dynamicPool.push(`🔴 ¡${liveCount} ${liveCount === 1 ? 'partido' : 'partidos'} EN JUEGO ahora! Púlsame`);
+        }
+
+        const allPhrases = [...dynamicPool, ...this.bubblePhrases];
+        const phrase = allPhrases[this.bubbleIdx % allPhrases.length];
+        this.bubbleIdx++;
+        return phrase;
     }
 
     initInteractiveBubble() {
@@ -43,21 +76,20 @@ class PadelBot {
 
         const showNextBubble = () => {
             if (this.isOpen || this.bubbleDismissed) return;
-            textEl.textContent = this.bubblePhrases[this.bubbleIdx % this.bubblePhrases.length];
-            this.bubbleIdx++;
+            textEl.textContent = this.buildDynamicBubblePhrase();
             bubble.classList.add('show');
             if (btn) {
                 btn.classList.add('is-wiggling');
-                setTimeout(() => btn.classList.remove('is-wiggling'), 900);
+                setTimeout(() => btn.classList.remove('is-wiggling'), 950);
             }
             setTimeout(() => {
                 if (!this.isOpen) bubble.classList.remove('show');
-            }, 5200);
+            }, 6200);
         };
 
-        // Primer pop-up simpático a los 2.5s de entrar y luego cada 22s si no lo han cerrado
-        setTimeout(showNextBubble, 2500);
-        this.bubbleTimer = setInterval(showNextBubble, 22000);
+        // Primer pop-up rápido a los 1.4s y rotación cada 14s para atraer clics
+        setTimeout(showNextBubble, 1400);
+        this.bubbleTimer = setInterval(showNextBubble, 14000);
     }
 
     dismissBubble() {
@@ -75,6 +107,70 @@ class PadelBot {
             setTimeout(() => btn.classList.remove('is-boing'), 420);
         }
         this.toggleWindow();
+    }
+
+    renderLiveHubSummary() {
+        const box = document.getElementById('bot-live-summary');
+        if (!box) return;
+        const data = window.tournamentData || {};
+        const matches = Array.isArray(data.matches) ? data.matches : [];
+        const liveCount = matches.filter(m => m.status === 'live').length;
+        const finishedCount = matches.filter(m => m.status === 'finished').length;
+        const pendingAll = matches
+            .filter(m => m.status === 'pending' && m.time && m.time !== 'TBD')
+            .sort((a, b) => a.time.localeCompare(b.time));
+        const nextTurn = pendingAll.length ? pendingAll[0].time : null;
+        const fav = localStorage.getItem('somospadel_my_team');
+
+        if (fav) {
+            const myMatches = matches
+                .filter(m => m.teamA === fav || m.teamB === fav)
+                .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+            const nextM = myMatches.find(m => m.status === 'live') || myMatches.find(m => m.status === 'pending');
+            const sample = myMatches[0];
+            let posText = '';
+            if (sample && typeof window.getStandings === 'function' && sample.group) {
+                const st = window.getStandings(sample.category, sample.group);
+                const idx = st.findIndex(t => t.name === fav);
+                if (idx !== -1) {
+                    const me = st[idx];
+                    posText = `<strong>${idx + 1}º</strong> · ${me.points} pts · ${me.won}G/${me.played}J · ${me.diff >= 0 ? '+' + me.diff : me.diff} dif`;
+                }
+            }
+            const nextLine = nextM
+                ? (nextM.status === 'live'
+                    ? `<span class="bls-live">🔴 EN JUEGO ahora en ${this.escape(nextM.court)}</span>`
+                    : `<span>⏰ Próximo: <strong>${this.escape(nextM.time)}</strong> · ${this.escape(nextM.court)} vs ${this.escape(nextM.teamA === fav ? nextM.teamB : nextM.teamA)}</span>`)
+                : `<span>✅ Has completado tus partidos programados</span>`;
+
+            box.innerHTML = `
+                <div class="bls-card bls-my-card">
+                    <div class="bls-top">
+                        <span class="bls-pill"><i class="fas fa-star"></i> TU PAREJA</span>
+                        <span class="bls-meta">${posText || `${finishedCount}/${matches.length} jugados`}</span>
+                    </div>
+                    <div class="bls-team">${this.escape(fav)}</div>
+                    <div class="bls-next">${nextLine}</div>
+                </div>
+            `;
+        } else {
+            box.innerHTML = `
+                <div class="bls-card bls-tourney-card">
+                    <div class="bls-top">
+                        <span class="bls-pill"><i class="fas fa-bolt"></i> TORNEO EN DIRECTO</span>
+                        <span class="bls-meta">${liveCount > 0 ? `🔴 ${liveCount} en juego` : (nextTurn ? `⏰ Próx. turno ${this.escape(nextTurn)}` : 'En marcha')}</span>
+                    </div>
+                    <div class="bls-stats-row">
+                        <span><strong>${finishedCount}</strong> jugados</span>
+                        <span><strong>${liveCount}</strong> en pista</span>
+                        <span><strong>${matches.length - finishedCount - liveCount}</strong> pendientes</span>
+                    </div>
+                    <button type="button" class="bls-pick-btn" onclick="window.switchDashboardTab && window.switchDashboardTab('hub'); window.padelBot && window.padelBot.closeWindow();">
+                        <i class="fas fa-user-check"></i> Elegir mi pareja para seguimiento en vivo
+                    </button>
+                </div>
+            `;
+        }
     }
 
     escape(str) {
@@ -101,6 +197,8 @@ class PadelBot {
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
+
+                <div id="bot-live-summary" class="bot-live-summary"></div>
 
                 <div class="bot-quick-nav" aria-label="Accesos rápidos del torneo">
                     <div class="bqn-title"><i class="fas fa-bolt"></i> ACCESO DIRECTO</div>
@@ -183,6 +281,7 @@ class PadelBot {
         const win = document.getElementById('padel-bot-window');
         const backdrop = document.getElementById('padel-bot-backdrop');
         const hdrBtn = document.getElementById('header-padel-hub-btn');
+        if (this.isOpen) this.renderLiveHubSummary();
         if (win) win.classList.toggle('open', this.isOpen);
         if (backdrop) backdrop.classList.toggle('open', this.isOpen);
         if (hdrBtn) hdrBtn.classList.toggle('active', this.isOpen);
@@ -261,6 +360,41 @@ class PadelBot {
         // 1. SALUDO
         if (q === "hola" || q === "buenos dias" || q === "buenas tardes") {
             return "¡Hola! 👋 Soy tu compañero de pista. Para empezar, dime: ¿Cómo te llamas? (O pulsa uno de los botones de abajo 👇)";
+        }
+
+        // 1B. PARTIDOS EN JUEGO AHORA
+        if (q.includes("en juego") || q.includes("ahora") || q.includes("directo")) {
+            const live = matches.filter(m => m.status === 'live');
+            if (!live.length) {
+                const nextP = matches.filter(m => m.status === 'pending' && m.time && m.time !== 'TBD').sort((a, b) => a.time.localeCompare(b.time));
+                if (nextP.length) {
+                    return `⏸️ Ahora mismo no hay partidos en juego.\n\n⏰ El próximo turno empieza a las **${nextP[0].time}** (${nextP.filter(m => m.time === nextP[0].time).length} pistas).`;
+                }
+                return "⏸️ No hay partidos en juego en este momento.";
+            }
+            let out = `🔴 **${live.length} PARTIDOS EN JUEGO AHORA:**\n\n`;
+            live.slice(0, 6).forEach(m => {
+                out += `• **${m.court}** (${m.category}): ${m.teamA} **${m.scoreA ?? 0}-${m.scoreB ?? 0}** ${m.teamB}\n`;
+            });
+            return out;
+        }
+
+        // 1C. NORMAS RÁPIDAS
+        if (q.includes("norma") || q.includes("punto de oro") || q.includes("regla") || q.includes("tiempo")) {
+            return "⚡ **RESUMEN DE NORMATIVA OFICIAL:**\n• **Punto de oro** en todos los 40-40.\n• **Duda en bola** = se repite el punto.\n• **Fin de tiempo**: el juego inacabado NO puntúa, salvo empate a juegos (ej. 2-2), donde sí desempata.\n• **Resultados**: el ganador avisa en Carpa Central.\n• **Desempate grupo**: Puntos → Dif. juegos → Enfrentamiento directo → Sorteo.";
+        }
+
+        // 1D. PRÓXIMO TURNO GENERAL
+        if (q.includes("proximo turno")) {
+            const nextP = matches.filter(m => m.status === 'pending' && m.time && m.time !== 'TBD').sort((a, b) => a.time.localeCompare(b.time));
+            if (!nextP.length) return "✅ ¡Ya no quedan turnos pendientes en la programación!";
+            const t = nextP[0].time;
+            const list = nextP.filter(m => m.time === t);
+            let out = `⏰ **PRÓXIMO TURNO (${t}h):**\n\n`;
+            list.slice(0, 6).forEach(m => {
+                out += `• **${m.court}** (${m.category}): ${m.teamA} vs ${m.teamB}\n`;
+            });
+            return out;
         }
 
         // 2. PRÓXIMO PARTIDO (Si hay pareja favorita guardada, responder directo!)
