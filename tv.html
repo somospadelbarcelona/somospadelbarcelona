@@ -458,7 +458,7 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="security.js?v=402"></script>
     <script src="firebase-config.js?v=402"></script>
-    <script src="app.js?v=402"></script>
+    <script src="app.js?v=202612260058"></script>
 
     <script>
         const SLIDE_DURATION_MS = 12000;
@@ -549,6 +549,7 @@
 
                 container.innerHTML = `<div class="tv-standings-grid">${groups.map(g => {
                     const std = window.getStandings(cat, g);
+                    const qualLimit = groups.length === 1 ? 4 : 2;
                     return `
                         <div class="tv-group-box">
                             <div class="tv-group-title">${window.escapeHtml(cat)} · GRUPO ${window.escapeHtml(g)}</div>
@@ -556,7 +557,7 @@
                                 <thead><tr><th>Pareja</th><th>PTS</th><th>PJ</th><th>PG</th><th>DIF</th></tr></thead>
                                 <tbody>
                                     ${std.map((t, i) => `
-                                        <tr class="${i < 2 ? 'qual' : ''}">
+                                        <tr class="${i < qualLimit ? 'qual' : ''}">
                                             <td>${i + 1}. ${window.escapeHtml(t.name)}</td>
                                             <td style="color:#15803d; font-weight:900;">${t.points}</td>
                                             <td>${t.played}</td>
@@ -676,8 +677,9 @@
             setTimeout(renderTvSlide, 600);
             if (window.isFirebaseActive && window.db) {
                 window.db.ref('tournament_state').on('value', (snap) => {
-                    if (snap.val()) {
-                        window.tournamentData = snap.val();
+                    const val = snap.val();
+                    if (val && val.editionVersion === APP_VERSION) {
+                        window.tournamentData = val;
                         renderTvSlide();
                     }
                 });

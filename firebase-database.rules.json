@@ -2,11 +2,11 @@
   "rules": {
     "tournament_state": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": true
     },
     "tournament_event": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": true
     },
     "presence": {
       "online": {

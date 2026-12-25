@@ -4,7 +4,7 @@
 <head>
     <!-- PWA Settings -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#22c55e">
+    <meta name="theme-color" content="#0b111d">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Somospadel Barcelona">
@@ -44,8 +44,8 @@
     <meta http-equiv="X-Frame-Options" content="DENY">
     <script src="security.js?v=404"></script>
 
-    <link rel="stylesheet" href="style.css?v=426">
-    <link rel="stylesheet" href="mascot-style.css?v=411">
+    <link rel="stylesheet" href="style.css?v=202612260058">
+    <link rel="stylesheet" href="mascot-style.css?v=202612260058">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -53,6 +53,7 @@
 </head>
 
 <body>
+    <a href="#main-dashboard" class="skip-to-content">Saltar al contenido principal</a>
 
 
     <!-- Guirnalda Navideña Realista en SVG (Alta Definición + Halo Cálido) -->
@@ -244,15 +245,19 @@
                     </div>
                 </div>
 
+                <button type="button" id="quick-search-trigger" class="quick-search-trigger" onclick="openQuickPlayerSearch()" title="Buscar jugador, pista o partido" aria-label="Buscar jugador, pista o partido">
+                    <i class="fas fa-search"></i>
+                </button>
+
                 <button type="button" id="lang-toggle-btn" class="lang-toggle-btn" onclick="toggleAppLanguage()" title="Cambiar idioma (Castellano / Català)" aria-label="Cambiar idioma">
                     ES
                 </button>
 
-                <div id="cloud-status-indicator" class="cloud-pill">
+                <div id="cloud-status-indicator" class="cloud-pill" role="status" aria-live="polite" onclick="manualForceRefresh()" style="cursor:pointer;">
                     <i class="fas fa-cloud-sun"></i> ONLINE
                 </div>
 
-                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú">
+                <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-drawer">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
@@ -282,6 +287,10 @@
             </button>
         </div>
         <div class="mobile-drawer-list">
+            <button type="button" class="drawer-item drawer-quick-search" onclick="closeMobileMenu(); openQuickPlayerSearch();">
+                <i class="fas fa-search"></i> <span>Buscador Rápido de Jugadores</span>
+            </button>
+            <div class="drawer-divider"></div>
             <button class="drawer-item active" data-tab="hub" onclick="switchDashboardTab('hub'); closeMobileMenu();">
                 <i class="fas fa-th-large"></i> <span data-i18n="nav_home">Inicio</span>
             </button>
@@ -304,6 +313,9 @@
                 <i class="fas fa-book-open"></i> <span data-i18n="nav_rules">Normativa</span>
             </button>
             <div class="drawer-divider"></div>
+            <button type="button" class="drawer-item" onclick="closeMobileMenu(); shareOfficialApp();">
+                <i class="fas fa-qrcode"></i> <span>Compartir App / Código QR</span>
+            </button>
             <a href="tv.html" target="_blank" class="drawer-item" onclick="closeMobileMenu()">
                 <i class="fas fa-tv"></i> Modo TV Carpa Central
             </a>
@@ -346,7 +358,7 @@
     </div>
 
     <!-- Main Content -->
-    <main class="dashboard-container">
+    <main id="main-dashboard" class="dashboard-container">
 
         <!-- Modo Mi Pareja (Banner persistente en otras pestañas) -->
         <div id="my-team-banner" class="my-team-banner-wrapper"></div>
@@ -402,8 +414,6 @@
                         Mix</span>
                     <span class="legend-item"><i class="fas fa-square" style="color: var(--cat-4masc);"></i> 4ª
                         Masc</span>
-                    <span class="legend-item"><i class="fas fa-square" style="color: var(--cat-3mix);"></i> 3ª
-                        Mix</span>
                     <span class="legend-item"><i class="fas fa-square" style="color: var(--cat-3masc);"></i> 3ª
                         Masc</span>
                 </div>
@@ -737,29 +747,56 @@
         </button>
     </div>
 
-    <!-- Barra de Navegación Inferior Nativa (Solo Móvil - 5 accesos unificados) -->
+    <!-- Barra de Navegación Inferior Nativa (Solo Móvil - 5 accesos + Programación directa) -->
     <nav class="mobile-bottom-nav" aria-label="Navegación principal móvil">
-        <button class="mbn-item active" data-tab="hub">
+        <button class="mbn-item active" data-tab="hub" type="button">
             <i class="fas fa-th-large"></i>
             <span data-i18n="nav_home">Inicio</span>
         </button>
-        <button class="mbn-item" data-tab="standings">
+        <button class="mbn-item" data-tab="schedule" type="button">
+            <i class="fas fa-calendar-alt"></i>
+            <span data-i18n="nav_schedule_short">Horarios</span>
+        </button>
+        <button class="mbn-item" data-tab="standings" type="button">
             <i class="fas fa-list-ol"></i>
-            <span data-i18n="nav_standings_short">Clasificación</span>
+            <span data-i18n="nav_standings_short">Grupos</span>
         </button>
-        <button class="mbn-item" data-tab="matches">
-            <i class="fas fa-table-tennis"></i>
-            <span data-i18n="nav_matches">Partidos</span>
-        </button>
-        <button class="mbn-item" data-tab="playoffs">
+        <button class="mbn-item" data-tab="playoffs" type="button">
             <i class="fas fa-trophy"></i>
-            <span data-i18n="nav_playoffs_short">Eliminatorias</span>
+            <span data-i18n="nav_playoffs_short">Cuadros</span>
         </button>
-        <button class="mbn-item" type="button" onclick="toggleMobileMenu()">
+        <button class="mbn-item" type="button" onclick="toggleMobileMenu()" aria-label="Abrir menú completo">
             <i class="fas fa-bars"></i>
-            <span data-i18n="nav_menu">Menú</span>
+            <span data-i18n="nav_menu">Más</span>
         </button>
     </nav>
+
+    <!-- Bottom Sheet: Buscador Global Instantáneo de Jugadores / Pistas -->
+    <div id="quick-search-modal" class="pro-sheet-backdrop" onclick="if(event.target===this) closeQuickPlayerSearch()" aria-hidden="true">
+        <div class="pro-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="qsm-title">
+            <div class="pro-sheet-handle" aria-hidden="true"></div>
+            <div class="pro-sheet-header">
+                <h3 id="qsm-title"><i class="fas fa-bolt"></i> Buscador Instantáneo</h3>
+                <button type="button" class="pro-sheet-close" onclick="closeQuickPlayerSearch()" aria-label="Cerrar buscador">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="qsm-input-wrap">
+                <i class="fas fa-search"></i>
+                <input type="search" id="qsm-input" placeholder="Busca tu nombre, rival o pista (ej: Pista 4)..." autocomplete="off" oninput="renderQuickSearchResults(this.value)">
+                <button type="button" id="qsm-clear" class="qsm-clear-btn" onclick="clearQuickSearchInput()" aria-label="Limpiar texto" style="display:none;">&times;</button>
+            </div>
+            <div id="qsm-results" class="qsm-results"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Sheet: Ficha Interactiva de Partido (Detalle, Cara a Cara, Calendario y Compartir) -->
+    <div id="match-detail-sheet" class="pro-sheet-backdrop" onclick="if(event.target===this) closeMatchDetailSheet()" aria-hidden="true">
+        <div class="pro-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mds-title">
+            <div class="pro-sheet-handle" aria-hidden="true"></div>
+            <div id="mds-body" class="mds-body"></div>
+        </div>
+    </div>
 
     <style>
         /* ELITE TICKER DESIGN - BROADCAST DARK EFFECT */
@@ -1031,11 +1068,11 @@
 
     <!-- Analytics & AI Scripts -->
     <script src="analytics.js?v=402"></script>
-    <script src="ai-predictor.js?v=402"></script>
-    <script src="stats-integration.js?v=402"></script>
+    <script src="ai-predictor.js?v=202612260058"></script>
+    <script src="stats-integration.js?v=202612260058"></script>
 
-    <script src="app.js?v=418"></script>
-    <script src="mascot-bot.js?v=407"></script>
+    <script src="app.js?v=202612260058"></script>
+    <script src="mascot-bot.js?v=202612260058"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

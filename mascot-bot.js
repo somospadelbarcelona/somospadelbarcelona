@@ -454,7 +454,9 @@ class PadelBot {
 
                 if (pos !== -1) {
                     const s = leaderboard[pos];
-                    const isQualifying = (pos + 1) <= 2;
+                    const catGrps = new Set(matches.filter(m => m.category === target.cat && (!m.stage || m.stage === 'group')).map(m => m.group)).size;
+                    const qualSlots = catGrps === 1 ? 4 : 2;
+                    const isQualifying = (pos + 1) <= qualSlots;
                     const statusColor = isQualifying ? '#22c55e' : '#ef4444';
                     const statusIcon = isQualifying ? '✅' : '⚠️';
                     const rankText = (pos === 0) ? 'LÍDERES DE GRUPO' : `${pos + 1}º CLASIFICADO`;

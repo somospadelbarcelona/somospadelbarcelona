@@ -10,7 +10,7 @@
     <script src="security.js?v=402"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=403">
+    <link rel="stylesheet" href="style.css?v=202612260058">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1423,8 +1423,8 @@
 
             <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
                 <div class="login-field">
-                    <label for="adminEmail">Usuario o Correo de Administrador</label>
-                    <input type="text" id="adminEmail" placeholder="admin" required autocomplete="username" autofocus>
+                    <label for="adminEmail">Usuario de Administrador</label>
+                    <input type="text" id="adminEmail" placeholder="ADMIN" required autocomplete="username" autofocus>
                 </div>
                 <div class="login-field">
                     <label for="adminPassword">Contraseña</label>
@@ -1683,16 +1683,15 @@
         </div>
     </div>
 
-    <!-- Firebase SDKs (App, Database, Auth) -->
+    <!-- Firebase SDKs (App, Database) -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <script src="firebase-config.js?v=402"></script>
-    <script src="app.js?v=412"></script>
+    <script src="app.js?v=202612260058"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
@@ -1779,8 +1778,11 @@
             reader.readAsText(file);
         }
 
-        // --- ADMIN AUTH CONTROLLER (100% Firebase Auth — cero contraseñas en el código) ---
-        const ADMIN_LAST_EMAIL_KEY = 'somospadel_admin_email';
+        // --- ADMIN AUTH CONTROLLER (Acceso local sin Firebase Auth) ---
+        const ADMIN_SESSION_KEY = 'somospadel_admin_auth_v4';
+        const ADMIN_LAST_USER_KEY = 'somospadel_admin_user';
+        const ADMIN_VALID_USER = 'ADMIN';
+        const ADMIN_VALID_PASS = 'SIFU27';
 
         function unlockAdminPanel() {
             const overlay = document.getElementById('security-overlay');
@@ -1803,77 +1805,48 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const savedEmail = localStorage.getItem(ADMIN_LAST_EMAIL_KEY);
+            const savedUser = localStorage.getItem(ADMIN_LAST_USER_KEY);
             const emailInput = document.getElementById('adminEmail');
-            if (savedEmail && emailInput) emailInput.value = savedEmail;
+            if (savedUser && emailInput) emailInput.value = savedUser;
 
-            if (window.auth && typeof window.auth.onAuthStateChanged === 'function') {
-                window.auth.onAuthStateChanged((user) => {
-                    if (user) {
-                        unlockAdminPanel();
-                    } else {
-                        lockAdminPanel();
-                    }
-                });
+            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'authenticated') {
+                unlockAdminPanel();
             } else {
                 lockAdminPanel();
             }
         });
 
-        async function handleAdminLogin(e) {
+        function handleAdminLogin(e) {
             e.preventDefault();
             const emailInput = document.getElementById('adminEmail');
             const passInput = document.getElementById('adminPassword');
             const rawUser = emailInput ? emailInput.value.trim() : '';
-            const email = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}@somospadel.com`;
-            const pass = passInput ? passInput.value : '';
+            const pass = passInput ? passInput.value.trim() : '';
             const errBox = document.getElementById('authError');
-            const btn = document.getElementById('btnLoginSubmit');
 
             errBox.textContent = '';
 
-            if (!window.auth) {
-                errBox.textContent = 'Firebase Auth no está disponible (verifica tu conexión a internet).';
-                return;
-            }
             if (!rawUser || !pass) {
                 errBox.textContent = 'Introduce tu usuario y contraseña de administrador.';
                 return;
             }
 
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
-
-            try {
-                await window.auth.signInWithEmailAndPassword(email, pass);
-                localStorage.setItem(ADMIN_LAST_EMAIL_KEY, rawUser);
+            if (rawUser.toUpperCase() === ADMIN_VALID_USER && pass.toUpperCase() === ADMIN_VALID_PASS) {
+                sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
+                localStorage.setItem(ADMIN_LAST_USER_KEY, ADMIN_VALID_USER);
                 unlockAdminPanel();
-            } catch (authErr) {
-                const code = authErr && authErr.code ? authErr.code : '';
-                if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') {
-                    errBox.textContent = 'Correo o contraseña incorrectos.';
-                } else if (code === 'auth/too-many-requests') {
-                    errBox.textContent = 'Demasiados intentos fallidos. Espera unos minutos.';
-                } else if (code === 'auth/network-request-failed') {
-                    errBox.textContent = 'Sin conexión a internet para validar el acceso.';
-                } else {
-                    errBox.textContent = 'No se pudo iniciar sesión: ' + (authErr.message || code);
-                }
+            } else {
+                errBox.textContent = 'Usuario o contraseña incorrectos.';
                 if (passInput) {
                     passInput.value = '';
                     passInput.focus();
                 }
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Acceder al Panel';
             }
         }
 
         function handleAdminLogout() {
             if (confirm('¿Cerrar sesión de administrador?')) {
-                if (window.auth && window.auth.currentUser) {
-                    window.auth.signOut().catch(() => {});
-                }
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
                 lockAdminPanel();
             }
         }

@@ -185,6 +185,7 @@ function simulatePlayoffProbabilities(tournamentData, eloRatings, iterations = 1
                     .map(m => m.group)
             )];
 
+            const qualLimit = groups.length === 1 ? 4 : 2;
             groups.forEach(group => {
                 const standings = computeSimStandings(category, group, simulatedData);
 
@@ -192,8 +193,7 @@ function simulatePlayoffProbabilities(tournamentData, eloRatings, iterations = 1
                     if (results[team.name]) {
                         results[team.name].positions[index]++;
 
-                        // Los primeros 2 clasifican (ajustar según reglas)
-                        if (index < 2) {
+                        if (index < qualLimit) {
                             results[team.name].qualifications++;
                         }
                     }

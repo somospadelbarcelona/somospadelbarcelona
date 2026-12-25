@@ -11040,3 +11040,2046 @@ select {
         font-size: 0.52rem !important;
     }
 }
+
+/* ==========================================================================
+   PRO MOBILE EDITION v430 — ACCESIBILIDAD, BOTTOM SHEETS Y UX NATIVA
+   ========================================================================== */
+
+/* 1. Accesibilidad: Skip link, foco teclado nítido y selección natural de texto */
+.skip-to-content {
+    position: fixed;
+    top: -60px;
+    left: 12px;
+    z-index: 10099;
+    background: #0f172a;
+    color: #ccff00;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35);
+    transition: top 0.2s ease;
+}
+
+.skip-to-content:focus {
+    top: 10px;
+}
+
+:focus-visible {
+    outline: 2.5px solid #0284c7 !important;
+    outline-offset: 2px !important;
+}
+
+button, a, [role="button"], .sched-card, .match-card, .hub-tl-item, .ticker-card {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Permitir copiar nombres de jugadores, pistas o normativas si el participante lo necesita */
+.team-name, .sched-sb-name, .hub-my-name-dark, .rcp-list p, .mds-team-info strong, .premium-table td {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* 2. Buscador de Clasificación y Partidos en Tema Claro de Alto Contraste (Legible bajo sol en pista) */
+#standings-tab .search-input-wrapper,
+#matches-tab .search-input-wrapper {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    padding: 0.15rem 0.95rem !important;
+    max-width: 520px !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+#standings-tab .search-input-wrapper:focus-within,
+#matches-tab .search-input-wrapper:focus-within {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16) !important;
+    transform: none !important;
+}
+
+#standings-tab .search-icon,
+#matches-tab .search-icon {
+    color: #0284c7 !important;
+}
+
+#standings-search,
+#matches-search {
+    color: #0f172a !important;
+    background: transparent !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+}
+
+#standings-search::placeholder,
+#matches-search::placeholder {
+    color: #64748b !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+}
+
+/* 3. Botón de Buscador Rápido en Cabecera */
+.quick-search-trigger {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1.5px solid #bae6fd;
+    background: #f0f9ff;
+    color: #0284c7;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+.quick-search-trigger:hover,
+.quick-search-trigger:active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+}
+
+.drawer-quick-search {
+    background: linear-gradient(135deg, #f0f9ff 0%, #ecfccb 100%) !important;
+    border: 1.5px solid #7dd3fc !important;
+    color: #0c4a6e !important;
+}
+
+/* Color neón propio para la nueva pestaña directa Horarios en barra inferior */
+.mobile-bottom-nav .mbn-item[data-tab="schedule"] {
+    --nav-accent: #00f2ff;
+    --nav-accent-rgb: 0, 242, 255;
+}
+
+/* 4. Acciones Pro dentro de la tarjeta Matchday (Mi Torneo) */
+.hub-matchday-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed #cbd5e1;
+}
+
+.hma-btn {
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 0.42rem 0.7rem;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-main);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    transition: all 0.15s ease;
+}
+
+.hma-btn i {
+    color: #0284c7;
+}
+
+.hma-btn:active {
+    transform: scale(0.97);
+}
+
+.hma-btn.hma-cal {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #14532d;
+}
+.hma-btn.hma-cal i {
+    color: #16a34a;
+}
+
+.hma-btn.hma-notif.is-on {
+    background: #fef9c3;
+    border-color: #facc15;
+    color: #713f12;
+}
+.hma-btn.hma-notif.is-on i {
+    color: #ca8a04;
+}
+
+.hub-tl-item {
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.hub-tl-item:active {
+    transform: scale(0.985);
+}
+
+.pro-standings-row {
+    cursor: pointer;
+}
+
+.match-card.is-my-match-card {
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45), 0 8px 20px rgba(15, 23, 42, 0.1) !important;
+}
+
+@keyframes spotlightPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+    50% { box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.45); }
+}
+
+.match-spotlight-pulse {
+    animation: spotlightPulse 0.9s ease 2;
+}
+
+/* 5. Bottom Sheets Nativos (Buscador Instantáneo & Ficha Interactiva de Partido) */
+.pro-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 10070;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.pro-sheet-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.pro-sheet-panel {
+    width: 100%;
+    max-width: 540px;
+    max-height: 86dvh;
+    background: #ffffff;
+    border-radius: 24px 24px 0 0;
+    padding: 0.65rem 1.05rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pro-sheet-backdrop.open .pro-sheet-panel {
+    transform: translateY(0);
+}
+
+@media (min-width: 769px) {
+    .pro-sheet-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+    }
+    .pro-sheet-panel {
+        border-radius: 22px;
+        max-height: 82vh;
+        padding-bottom: 1.25rem;
+    }
+}
+
+.pro-sheet-handle {
+    width: 42px;
+    height: 5px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    margin: 0.15rem auto 0.65rem;
+    flex-shrink: 0;
+}
+
+.pro-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+}
+
+.pro-sheet-header h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pro-sheet-header h3 i {
+    color: #0284c7;
+}
+
+.pro-sheet-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pro-sheet-close:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #dc2626;
+}
+
+/* Contenido Buscador Instantáneo */
+.qsm-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+}
+
+.qsm-input-wrap > i {
+    position: absolute;
+    left: 0.95rem;
+    color: #0284c7;
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+.qsm-input-wrap input {
+    width: 100%;
+    height: 46px;
+    padding: 0 2.4rem 0 2.55rem;
+    border-radius: 14px;
+    border: 2px solid #0284c7;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-main);
+    font-size: 0.96rem;
+    font-weight: 700;
+}
+
+.qsm-input-wrap input:focus {
+    outline: none;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+
+.qsm-clear-btn {
+    position: absolute;
+    right: 0.65rem;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #cbd5e1;
+    color: #0f172a;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+}
+
+.qsm-results {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    padding-right: 2px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.qsm-group-label {
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #475569;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 0.45rem 0 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.qsm-item {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 0.65rem 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    cursor: pointer;
+    font-family: var(--font-main);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.qsm-item:hover,
+.qsm-item:active {
+    background: #f0f9ff;
+    border-color: #38bdf8;
+}
+
+.qsm-item.is-fav {
+    background: #fefce8;
+    border-color: #eab308;
+}
+
+.qsm-item.is-live {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.qsm-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.qsm-item-main strong {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.22;
+}
+
+.qsm-item-main span {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.22;
+}
+
+.qsm-action-tag {
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.qsm-pill-live {
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 0.22rem 0.52rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.qsm-pill-fin {
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 0.76rem;
+    font-weight: 900;
+    padding: 0.22rem 0.55rem;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.qsm-pill-time {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.22rem 0.52rem;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.qsm-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #64748b;
+}
+
+.qsm-empty i {
+    font-size: 1.6rem;
+    margin-bottom: 0.45rem;
+    color: #94a3b8;
+}
+
+/* Contenido Ficha Interactiva de Partido */
+.mds-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    overflow-y: auto;
+}
+
+.mds-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.mds-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.mds-cat-pill {
+    font-size: 0.74rem;
+    font-weight: 900;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: #0284c7;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+.mds-cat-4fem .mds-cat-pill { background: var(--cat-4fem); }
+.mds-cat-4mix .mds-cat-pill { background: #eab308; color: #0f172a; }
+.mds-cat-4masc .mds-cat-pill { background: var(--cat-4masc); }
+.mds-cat-3mix .mds-cat-pill { background: var(--cat-3mix); }
+.mds-cat-3masc .mds-cat-pill { background: var(--cat-3masc); }
+
+.mds-status-pill {
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.26rem 0.65rem;
+    border-radius: 999px;
+}
+
+.mds-status-pill.is-live { background: #fee2e2; color: #dc2626; }
+.mds-status-pill.is-fin { background: #dcfce7; color: #15803d; }
+.mds-status-pill.is-pend { background: #f1f5f9; color: #334155; }
+
+.mds-meta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0.6rem;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.86rem;
+    color: #0f172a;
+}
+
+.mds-meta-strip i {
+    color: #0284c7;
+    margin-right: 4px;
+}
+
+.mds-scoreboard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.mds-team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+}
+
+.mds-team-row.is-winner {
+    background: linear-gradient(90deg, #f0fdf4 0%, #ecfccb 100%);
+    border-color: #84cc16;
+}
+
+.mds-team-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.mds-team-info strong {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.mds-team-info span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.mds-score-box {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+    font-family: var(--font-nums);
+    font-size: 1.3rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mds-score-box.is-win {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #ffffff;
+}
+
+.mds-score-box.is-live {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.mds-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.mds-btn {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    text-align: center;
+}
+
+.mds-btn-primary {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #ccff00 0%, #a3e635 100%);
+    border-color: #84cc16;
+    color: #0f172a;
+    font-size: 0.88rem;
+    font-weight: 900;
+}
+
+.mds-btn-ghost {
+    background: #f8fafc;
+    font-size: 0.76rem;
+}
+
+@media (max-width: 768px) {
+    .quick-search-trigger {
+        order: 1 !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 9px !important;
+        font-size: 0.82rem !important;
+    }
+
+    .mds-actions-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    .quick-search-trigger {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 0.76rem !important;
+    }
+}
+
+/* 6. Respetar preferencia de accesibilidad del sistema (Reducir movimiento / ahorro batería) */
+@media (prefers-reduced-motion: reduce) {
+    .xmas-snow-layer {
+        display: none !important;
+    }
+    .xg-bulb,
+    .header-padel-hub-btn,
+    .padel-ball-ping,
+    .po-hero-trophy {
+        animation: none !important;
+    }
+}
+
+/* ==========================================================================
+   ENFOQUE 1ª PLANA: PAREJA SELECCIONADA EN TODAS LAS PESTAÑAS
+   ========================================================================== */
+.sub-nav-btn.is-my-cat-tab {
+    border-color: #eab308 !important;
+    box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.22);
+}
+
+.my-focus-jump-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1.5px solid #eab308;
+    border-radius: 14px;
+    color: #f8fafc;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+}
+
+.my-focus-jump-bar .mfj-left {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+}
+
+.my-focus-jump-bar .mfj-left i {
+    color: #facc15;
+    font-size: 1rem;
+}
+
+.my-focus-jump-bar .mfj-left strong {
+    color: #ccff00;
+}
+
+.mfj-btn {
+    background: linear-gradient(135deg, #ccff00 0%, #a3e635 100%);
+    color: #0f172a;
+    border: none;
+    border-radius: 999px;
+    padding: 0.48rem 0.95rem;
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mfj-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(163, 230, 53, 0.4);
+}
+
+/* --- PARTIDOS: BLOQUE EN 1ª PLANA --- */
+#matches-container.matches-has-sections {
+    display: flex !important;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.my-matches-spotlight-section {
+    background: linear-gradient(145deg, #0f172a 0%, #172554 60%, #0f172a 100%);
+    border: 2px solid #eab308;
+    border-radius: 20px;
+    padding: 1.15rem 1.25rem 1.3rem;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22), 0 0 0 4px rgba(250, 204, 21, 0.16);
+}
+
+.mms-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mms-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: rgba(250, 204, 21, 0.18);
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    color: #fef08a;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.mms-title {
+    margin: 0.35rem 0 0;
+    color: #ffffff;
+    font-size: 1.22rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mms-cat-chip {
+    font-size: 0.75rem;
+    font-weight: 800;
+    background: rgba(204, 255, 0, 0.16);
+    color: #ccff00;
+    border: 1px solid rgba(204, 255, 0, 0.35);
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+}
+
+.mms-counters {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.mms-stat {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.mms-stat.is-live {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid #ef4444;
+    color: #fecaca;
+}
+
+.my-matches-spotlight-section .mms-grid {
+    margin-top: 0 !important;
+}
+
+.mc-my-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.38rem 0.85rem;
+    background: #fefce8;
+    border-bottom: 1px solid #fde047;
+    font-size: 0.73rem;
+    font-weight: 800;
+}
+
+.mc-my-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.52rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+}
+
+.mc-my-pill.mc-my-next {
+    background: #eab308;
+    color: #0f172a;
+}
+
+.mc-my-pill.mc-my-live {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.mc-my-pill.mc-my-win {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.mc-my-pill.mc-my-fin {
+    background: #334155;
+    color: #ffffff;
+}
+
+.mc-my-rival-hint {
+    color: #713f12;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-card .team-row.is-my-team-line {
+    background: rgba(250, 204, 21, 0.16);
+    border-radius: 8px;
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+}
+
+.match-card .team-row.is-my-team-line .team-name {
+    font-weight: 900 !important;
+    color: #0f172a !important;
+}
+
+.other-matches-section .oms-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0 0.25rem;
+}
+
+.other-matches-section .oms-header h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.other-matches-section .oms-header span {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+/* --- CLASIFICACIÓN: GRUPO DE LA PAREJA EN 1ª PLANA --- */
+.group-card-container.is-my-group-card {
+    border: 2.5px solid #eab308 !important;
+    box-shadow: 0 12px 30px rgba(234, 179, 8, 0.18), 0 0 0 4px rgba(250, 204, 21, 0.14) !important;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.my-priority-ribbon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fef08a;
+    padding: 0.55rem 1rem;
+    margin: -1.5rem -1.5rem 1rem -1.5rem;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid #eab308;
+}
+
+.my-priority-ribbon .mpr-pill {
+    background: rgba(204, 255, 0, 0.18);
+    color: #ccff00;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+}
+
+.my-group-tag {
+    background: #fef9c3;
+    border: 1.5px solid #eab308;
+    color: #854d0e;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.st-rank-num {
+    display: inline-block;
+    min-width: 22px;
+    font-weight: 900;
+    opacity: 0.7;
+}
+
+.tu-pareja-chip {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    background: #ccff00;
+    color: #0f172a !important;
+    font-size: 0.65rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-shadow: none !important;
+    vertical-align: middle;
+}
+
+/* --- PROGRAMACIÓN, ELIMINATORIAS Y ESTADÍSTICAS EN 1ª PLANA --- */
+.sched-group-section.is-my-schedule-spotlight {
+    background: linear-gradient(145deg, #fefce8 0%, #fef9c3 100%);
+    border: 2px solid #eab308 !important;
+    border-radius: 16px;
+    padding: 0.75rem;
+    box-shadow: 0 8px 22px rgba(234, 179, 8, 0.16);
+}
+
+.sched-group-section.is-my-court-section {
+    border: 2px solid #eab308 !important;
+    border-radius: 16px;
+}
+
+.my-court-chip {
+    background: #fef08a;
+    color: #854d0e;
+    border: 1px solid #eab308;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    margin-left: 0.4rem;
+}
+
+.schedule-match-pill.pill-my-match {
+    outline: 3px solid #eab308;
+    box-shadow: 0 6px 18px rgba(234, 179, 8, 0.32) !important;
+    transform: scale(1.02);
+}
+
+.po-my-team-spotlight {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+    border: 2px solid #eab308;
+    border-radius: 16px;
+    padding: 0.95rem 1.15rem;
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+.pmts-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+}
+
+.pmts-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #facc15;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+}
+
+.pmts-left strong {
+    font-size: 1.02rem;
+    font-weight: 900;
+}
+
+.pmts-meta {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+}
+
+.pmts-btn {
+    background: #ccff00;
+    color: #0f172a;
+    border: none;
+    border-radius: 12px;
+    padding: 0.52rem 0.95rem;
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+}
+
+.my-stats-spotlight-card {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 2px solid #eab308;
+    border-radius: 18px;
+    padding: 1.05rem 1.2rem;
+    margin-bottom: 1.25rem;
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+
+.mSSC-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.mSSC-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #fde047;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+}
+
+.mSSC-name {
+    margin: 0.25rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.mSSC-cat {
+    font-size: 0.75rem;
+    background: rgba(204, 255, 0, 0.16);
+    color: #ccff00;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+}
+
+.mSSC-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.65rem;
+}
+
+.mSSC-kpi {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 0.6rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.mSSC-kpi strong {
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: #ccff00;
+}
+
+.mSSC-kpi span {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    font-weight: 700;
+}
+
+.prediction-item.is-my-oracle-card {
+    border: 2px solid #eab308 !important;
+    background: linear-gradient(135deg, rgba(254, 249, 195, 0.55) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
+    box-shadow: 0 6px 18px rgba(234, 179, 8, 0.2) !important;
+}
+
+@media (max-width: 768px) {
+    .my-matches-spotlight-section {
+        padding: 0.85rem 0.8rem 0.95rem;
+        border-radius: 16px;
+    }
+    .mms-title {
+        font-size: 1.02rem;
+    }
+    .my-priority-ribbon {
+        margin: -1rem -1rem 0.8rem -1rem;
+        padding: 0.45rem 0.8rem;
+        font-size: 0.72rem;
+    }
+}
+
+/* ==========================================================================
+   BADGE DE PISTA CON ESCALA DE COLORES DE MÁS CLARO (PISTA 1) A MÁS OSCURO (PISTA 14)
+   ========================================================================== */
+.sched-badge-court-pop,
+.court-pop-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.32rem !important;
+    border-radius: 8px !important;
+    padding: 0.22rem 0.62rem !important;
+    font-size: 0.76rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16) !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    background: #bae6fd !important;
+    color: #0c4a6e !important;
+    border: 1.5px solid #38bdf8 !important;
+}
+
+.sched-badge-court-pop i,
+.court-pop-pill i {
+    color: currentColor !important;
+    font-size: 0.72rem !important;
+}
+
+/* De colores más claros (Pistas 1-5) a tonos medios (Pistas 6-9) y más oscuros (Pistas 10-14) */
+.court-pop-pill.court-tone-1  { background: #e0f2fe !important; color: #0c4a6e !important; border-color: #38bdf8 !important; }
+.court-pop-pill.court-tone-2  { background: #bae6fd !important; color: #0c4a6e !important; border-color: #0ea5e9 !important; }
+.court-pop-pill.court-tone-3  { background: #7dd3fc !important; color: #082f49 !important; border-color: #0284c7 !important; }
+.court-pop-pill.court-tone-4  { background: #38bdf8 !important; color: #082f49 !important; border-color: #0369a1 !important; }
+.court-pop-pill.court-tone-5  { background: #0ea5e9 !important; color: #ffffff !important; border-color: #0369a1 !important; }
+.court-pop-pill.court-tone-6  { background: #0284c7 !important; color: #ffffff !important; border-color: #075985 !important; }
+.court-pop-pill.court-tone-7  { background: #2563eb !important; color: #ffffff !important; border-color: #1d4ed8 !important; }
+.court-pop-pill.court-tone-8  { background: #1d4ed8 !important; color: #ffffff !important; border-color: #1e40af !important; }
+.court-pop-pill.court-tone-9  { background: #1e40af !important; color: #ffffff !important; border-color: #1e3a8a !important; }
+.court-pop-pill.court-tone-10 { background: #1e3a8a !important; color: #ffffff !important; border-color: #172554 !important; }
+.court-pop-pill.court-tone-11 { background: #312e81 !important; color: #ffffff !important; border-color: #1e1b4b !important; }
+.court-pop-pill.court-tone-12 { background: #1e293b !important; color: #f8fafc !important; border-color: #0f172a !important; }
+.court-pop-pill.court-tone-13 { background: #172554 !important; color: #f8fafc !important; border-color: #090d16 !important; }
+.court-pop-pill.court-tone-14 { background: #090d16 !important; color: #ffffff !important; border-color: #334155 !important; }
+.court-pop-pill.court-tone-default { background: #334155 !important; color: #ffffff !important; border-color: #1e293b !important; }
+
+.court-pop-pill.court-pop-sm {
+    padding: 0.14rem 0.48rem !important;
+    font-size: 0.68rem !important;
+    border-radius: 6px !important;
+}
+
+.match-card .card-header .mc-header-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.mta-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.2rem;
+}
+
+.mta-badge-row .mta-badge {
+    margin-bottom: 0 !important;
+}
+
+
+/* ==========================================================================
+   SOMOSPADEL BARCELONA — TEMA EQUILIBRADO DE ALTO CONTRASTE (v435)
+   Elimina el efecto "todo blanco" usando:
+   - Fondo general gris-azulado suave (#e8eef5 -> #eef3f9) para que cada tarjeta destaque
+   - Cabecera, barras de filtro y cabeceras de tabla en Azul Noche (#0b111d / #0f172a)
+   - Detalles e indicadores clave en Amarillo Pelota SomosPadel (#ccff00) y Azul Pista (#0284c7)
+   - Tarjetas blancas con bordes definidos, sombras limpias y códigos por categoría
+   ========================================================================== */
+
+:root {
+    --sp-navy-deep: #070d18;
+    --sp-navy: #0b111d;
+    --sp-navy-mid: #131e32;
+    --sp-navy-soft: #1e293b;
+    --sp-canvas: #e6edf5;
+    --sp-canvas-top: #dce6f2;
+    --sp-surface: #ffffff;
+    --sp-surface-alt: #f1f5f9;
+    --sp-border: #cbd5e1;
+    --sp-border-strong: #94a3b8;
+    --sp-volt: #ccff00;
+    --sp-volt-dark: #84cc16;
+    --sp-court-blue: #0284c7;
+}
+
+/* 1. LIENZO GENERAL: Gris-azulado deportivo suave en lugar de blanco puro */
+html:not(:has(body.admin-page)),
+body:not(.admin-page) {
+    background-color: var(--sp-canvas) !important;
+    background-image:
+        radial-gradient(circle at 12% 0%, rgba(2, 132, 199, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 88% 4%, rgba(163, 230, 53, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, var(--sp-canvas-top) 0%, var(--sp-canvas) 260px, #edf2f8 100%) !important;
+    background-attachment: fixed !important;
+    color: #0f172a !important;
+}
+
+/* 2. CABECERA PRINCIPAL EN AZUL NOCHE SOMOSPADEL (Contraste inmediato arriba) */
+body:not(.admin-page) .main-header,
+body:not(.admin-page) .main-header.xmas-header {
+    background: linear-gradient(180deg, #09101d 0%, #0f1a2e 100%) !important;
+    border-bottom: 2px solid rgba(204, 255, 0, 0.35) !important;
+    box-shadow: 0 8px 26px rgba(7, 13, 24, 0.28) !important;
+}
+
+body:not(.admin-page) .header-top-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+body:not(.admin-page) .main-header .brand-title,
+body:not(.admin-page) .main-header.xmas-header .brand-title {
+    color: #ffffff !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+body:not(.admin-page) .main-header .brand-title span {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .main-header .brand-subtitle {
+    color: #cbd5e1 !important;
+}
+
+/* Contadores superiores oscuros y nítidos */
+body:not(.admin-page) .header-stats .stat-card,
+body:not(.admin-page) .header-stats .live-users-card {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-card.live-stat {
+    background: rgba(220, 38, 38, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-value {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .header-stats .live-users-card .stat-value {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-card.live-stat .stat-value {
+    color: #fecaca !important;
+}
+
+body:not(.admin-page) .header-stats .stat-label {
+    color: #cbd5e1 !important;
+}
+
+body:not(.admin-page) .header-stats .stat-icon {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-card.live-stat .stat-icon {
+    color: #f87171 !important;
+}
+
+body:not(.admin-page) .header-stats .user-location-feed {
+    color: #e2e8f0 !important;
+}
+
+/* Botones de cabecera sobre fondo azul noche */
+body:not(.admin-page) .quick-search-trigger {
+    background: rgba(204, 255, 0, 0.14) !important;
+    border: 1.5px solid rgba(204, 255, 0, 0.55) !important;
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .quick-search-trigger:hover {
+    background: var(--sp-volt) !important;
+    border-color: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+body:not(.admin-page) .lang-toggle-btn {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .lang-toggle-btn:hover {
+    background: var(--sp-volt) !important;
+    border-color: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+body:not(.admin-page) #cloud-status-indicator {
+    background: rgba(34, 197, 94, 0.16) !important;
+    border: 1px solid rgba(74, 222, 128, 0.45) !important;
+    color: #86efac !important;
+}
+
+body:not(.admin-page) .mobile-menu-btn {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.26) !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .mobile-menu-btn.menu-open {
+    background: var(--sp-volt) !important;
+    border-color: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+/* Menú lateral móvil (Drawer) con cabecera oscura SomosPadel y cuerpo gris suave */
+body:not(.admin-page) .mobile-drawer {
+    background: #eef3f8 !important;
+}
+
+body:not(.admin-page) .mobile-drawer-header {
+    background: linear-gradient(135deg, #0b111d 0%, #162238 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .mobile-drawer-header strong {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .mobile-drawer-header strong span {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .mobile-drawer-close {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .mobile-drawer-list {
+    background: #eef3f8 !important;
+}
+
+body:not(.admin-page) .drawer-item.active {
+    background: #0f172a !important;
+    color: var(--sp-volt) !important;
+    border-color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .drawer-item.active i {
+    color: var(--sp-volt) !important;
+}
+
+/* 3. BARRA "MODO MI PAREJA" EN AZUL NOCHE CON ACENTO AMARILLO PELOTA */
+body:not(.admin-page) .my-team-selector-bar {
+    background: linear-gradient(135deg, #0f172a 0%, #1b2a44 100%) !important;
+    border: 1.5px solid rgba(204, 255, 0, 0.55) !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16) !important;
+}
+
+body:not(.admin-page) .mts-left {
+    color: #f8fafc !important;
+}
+
+body:not(.admin-page) .mts-left i {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .my-team-select {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid var(--sp-volt) !important;
+    font-weight: 700 !important;
+}
+
+body:not(.admin-page) .my-team-active-card {
+    background: linear-gradient(135deg, #0f172a 0%, #172554 100%) !important;
+    border: 2px solid var(--sp-volt) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.20) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-badge {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-name {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-label {
+    color: #94a3b8 !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mt-next-match {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mt-next-match:hover {
+    background: rgba(204, 255, 0, 0.16) !important;
+    border-color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mt-rival {
+    color: #f8fafc !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mt-done {
+    color: #86efac !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-stat-box {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-stat-box .v {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-stat-box .l {
+    color: #cbd5e1 !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-clear-btn {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-clear-btn:hover {
+    background: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+/* 4. SECCIÓN "MI TORNEO" (INICIO): Tarjetas con cabeceras claras y separación real */
+body:not(.admin-page) .hub-hero-welcome,
+body:not(.admin-page) .hub-hero-active {
+    background:
+        radial-gradient(circle at 92% 10%, rgba(204, 255, 0, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 8% 92%, rgba(2, 132, 199, 0.22) 0%, transparent 48%),
+        linear-gradient(145deg, #0c1526 0%, #13223b 55%, #0f1c30 100%) !important;
+    color: #f8fafc !important;
+    border: 1.5px solid rgba(204, 255, 0, 0.42) !important;
+    box-shadow: 0 14px 32px rgba(11, 17, 29, 0.22) !important;
+}
+
+body:not(.admin-page) .hub-hero-welcome h2,
+body:not(.admin-page) .hub-my-name-dark {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .hub-my-name-dark span {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .hub-hero-welcome p {
+    color: #cbd5e1 !important;
+}
+
+body:not(.admin-page) .hhw-badge,
+body:not(.admin-page) .hub-cat-pill-dark {
+    background: var(--sp-volt) !important;
+    color: #0b111d !important;
+    box-shadow: 0 4px 12px rgba(204, 255, 0, 0.25) !important;
+}
+
+body:not(.admin-page) .hub-ghost-btn {
+    background: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #f8fafc !important;
+}
+
+body:not(.admin-page) .hub-ghost-btn:hover {
+    background: var(--sp-volt) !important;
+    border-color: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+body:not(.admin-page) .hub-card {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+body:not(.admin-page) .hub-section-title {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    padding: 0.52rem 0.85rem !important;
+    border-radius: 10px !important;
+    margin-bottom: 0.8rem !important;
+    letter-spacing: 0.04em !important;
+}
+
+body:not(.admin-page) .hub-section-title i {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .hub-progress-card {
+    background: linear-gradient(135deg, #0f172a 0%, #172554 100%) !important;
+    border-color: #1e3a8a !important;
+}
+
+body:not(.admin-page) .hub-progress-card .hpc-top {
+    color: #f8fafc !important;
+}
+
+body:not(.admin-page) .hub-progress-card .hpc-top i,
+body:not(.admin-page) .hub-progress-card .hpc-top strong {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .hub-progress-card .hpc-bar {
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+
+body:not(.admin-page) .hub-turn-row {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+body:not(.admin-page) .hub-turn-row:hover {
+    background: #e0f2fe !important;
+    border-color: #38bdf8 !important;
+}
+
+body:not(.admin-page) .hub-full-btn {
+    background: #0f172a !important;
+    color: var(--sp-volt) !important;
+    border: 1px solid #0f172a !important;
+}
+
+body:not(.admin-page) .hub-full-btn:hover {
+    background: #1e293b !important;
+}
+
+/* 5. SUB-NAVEGACIÓN DE CATEGORÍAS Y BUSCADORES (Contenedores diferenciados) */
+body:not(.admin-page) .search-filter-controls {
+    background: #dbe5f0 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    padding: 0.75rem 1rem !important;
+    margin-bottom: 1rem !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+}
+
+body:not(.admin-page) .sub-nav {
+    background: #dbe5f0 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    padding: 0.5rem 0.65rem !important;
+    border-radius: 14px !important;
+    margin-bottom: 1.25rem !important;
+}
+
+body:not(.admin-page) .sub-nav-btn {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+body:not(.admin-page) .sub-nav-btn:hover:not(.active) {
+    background: #f8fafc !important;
+    border-color: #64748b !important;
+    color: #0f172a !important;
+}
+
+/* Indicador de color por categoría en las pestañas y estado activo nítido */
+body:not(.admin-page) .sub-nav-btn.cat-tab-4a-femenina { border-left: 5px solid var(--cat-4fem) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-4a-mixta    { border-left: 5px solid #eab308 !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-4a-masculina{ border-left: 5px solid var(--cat-4masc) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3a-mixta    { border-left: 5px solid var(--cat-3mix) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3a-masculina{ border-left: 5px solid var(--cat-3masc) !important; }
+
+body:not(.admin-page) .sub-nav-btn.active {
+    background: #0b111d !important;
+    color: var(--sp-volt) !important;
+    border-color: #0b111d !important;
+    box-shadow: 0 4px 14px rgba(11, 17, 29, 0.25) !important;
+}
+
+/* 6. CLASIFICACIÓN Y GRUPOS (Fin del blanco sobre blanco: cabecera oscura, zebra y puntos destacados) */
+body:not(.admin-page) .group-card-container {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 18px !important;
+    padding: 1.15rem !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09) !important;
+}
+
+body:not(.admin-page) .group-card-container > h3.category-header {
+    background: linear-gradient(135deg, #0b111d 0%, #172554 100%) !important;
+    color: #ffffff !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 12px !important;
+    border-bottom: 3px solid var(--sp-volt) !important;
+    margin-bottom: 0.9rem !important;
+}
+
+body:not(.admin-page) .table-container {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+
+body:not(.admin-page) .premium-table thead th {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-bottom: 2px solid #0f172a !important;
+    letter-spacing: 0.04em;
+}
+
+body:not(.admin-page) .premium-table thead th:nth-child(2) {
+    color: var(--sp-volt) !important;
+}
+
+/* Filas alternas (zebra) para leer sin perder la línea */
+body:not(.admin-page) .premium-table tbody tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
+body:not(.admin-page) .premium-table tbody tr:nth-child(odd) td {
+    background-color: #ffffff;
+}
+
+/* Zona de clasificación (Top 2 / Top 4) bien diferenciada en verde lima suave */
+body:not(.admin-page) .premium-table tbody tr.winner-highlight td {
+    background-color: #f0fdf4 !important;
+    border-bottom-color: #bbf7d0 !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.rank-1.winner-highlight td {
+    background-color: #ecfccb !important;
+    border-bottom-color: #bef264 !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.is-my-team-row td {
+    background-color: #fef9c3 !important;
+    border-bottom-color: #facc15 !important;
+}
+
+/* Columna PTS destacada con mayor peso visual */
+body:not(.admin-page) .premium-table tbody td:nth-child(2) {
+    font-weight: 900 !important;
+    color: #0b111d !important;
+    background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr:hover td {
+    background-color: #e0f2fe !important;
+}
+
+body:not(.admin-page) .table-legend-footer {
+    background: #f1f5f9;
+    margin-top: 0.7rem;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    color: #334155 !important;
+}
+
+/* 7. TARJETAS DE PARTIDOS: Más profundidad, marcador contrastado y pie diferenciado */
+body:not(.admin-page) .match-card {
+    background: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09) !important;
+}
+
+body:not(.admin-page) .match-card .card-body {
+    background: #ffffff;
+}
+
+body:not(.admin-page) .match-card .team-row {
+    padding: 0.42rem 0.6rem;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+body:not(.admin-page) .match-card .team-row.winner {
+    background: linear-gradient(90deg, #f0fdf4 0%, #ecfccb 100%) !important;
+    border-color: #84cc16 !important;
+}
+
+body:not(.admin-page) .match-card .team-row.winner .team-name {
+    color: #052e16 !important;
+    text-shadow: none !important;
+}
+
+body:not(.admin-page) .match-card .team-score {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+}
+
+body:not(.admin-page) .match-card .team-row.winner .team-score {
+    background: #15803d !important;
+    border-color: #166534 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.28) !important;
+}
+
+body:not(.admin-page) .match-card .card-footer {
+    background: #f1f5f9 !important;
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+/* 8. PROGRAMACIÓN / HORARIOS: Barra de filtros, chips sticky y cuadrante con contraste */
+body:not(.admin-page) .schedule-header-premium {
+    background: linear-gradient(135deg, #0b111d 0%, #172554 100%);
+    padding: 0.9rem 1.2rem;
+    border-radius: 16px;
+    border-bottom: 3px solid var(--sp-volt);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    box-shadow: 0 8px 22px rgba(11, 17, 29, 0.16);
+}
+
+body:not(.admin-page) .schedule-header-premium .category-header {
+    color: #ffffff !important;
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+body:not(.admin-page) .schedule-header-premium .category-header i {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .schedule-header-premium .legend-item {
+    color: #e2e8f0 !important;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+body:not(.admin-page) .schedule-filter-bar {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
+}
+
+body:not(.admin-page) .schedule-view-switcher {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    padding: 4px !important;
+}
+
+body:not(.admin-page) .sched-view-btn {
+    color: #cbd5e1 !important;
+}
+
+body:not(.admin-page) .sched-view-btn:hover:not(.active) {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .sched-view-btn.active {
+    background: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+body:not(.admin-page) .schedule-sticky-chips-wrap {
+    background: rgba(230, 237, 245, 0.95) !important;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 0.35rem 0.25rem;
+    border-radius: 12px;
+}
+
+body:not(.admin-page) .sched-card {
+    border: 1.5px solid #cbd5e1 !important;
+    border-left-width: 6px !important;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07) !important;
+}
+
+body:not(.admin-page) .sched-sb-row {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+}
+
+body:not(.admin-page) .sched-sb-row.is-winner {
+    background: #ecfccb !important;
+    border-color: #84cc16 !important;
+}
+
+/* Cuadrante clásico en escritorio: cabeceras oscuras y celdas alternas */
+body:not(.admin-page) .schedule-grid-container:not(.is-agenda-mode) {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09) !important;
+}
+
+body:not(.admin-page) .grid-header-cell,
+body:not(.admin-page) .schedule-header-cell {
+    background: #0f172a !important;
+    color: var(--sp-volt) !important;
+    border-color: #1e293b !important;
+}
+
+body:not(.admin-page) .time-cell,
+body:not(.admin-page) .schedule-time-cell {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    font-weight: 900 !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* 9. ESTADÍSTICAS, NORMATIVA Y FOOTER CON IDENTIDAD SOMOSPADEL */
+body:not(.admin-page) #playoffs-tab > h2.category-header,
+body:not(.admin-page) #stats-tab > h2.category-header {
+    background: linear-gradient(135deg, #0b111d 0%, #172554 100%);
+    color: #ffffff !important;
+    padding: 0.75rem 1.2rem;
+    border-radius: 14px;
+    border-bottom: 3px solid var(--sp-volt) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    box-shadow: 0 6px 18px rgba(11, 17, 29, 0.15);
+}
+
+body:not(.admin-page) #stats-tab > h2.category-header i {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .kpi-card {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-top: 4px solid #0f172a !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+}
+
+body:not(.admin-page) .kpi-card:nth-child(1) { border-top-color: #84cc16 !important; }
+body:not(.admin-page) .kpi-card:nth-child(2) { border-top-color: #0284c7 !important; }
+body:not(.admin-page) .kpi-card:nth-child(3) { border-top-color: #f59e0b !important; }
+body:not(.admin-page) .kpi-card:nth-child(4) { border-top-color: #d900c7 !important; }
+
+body:not(.admin-page) .chart-card {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+body:not(.admin-page) .chart-header {
+    background: #f1f5f9;
+    margin: -1.5rem -1.5rem 1.1rem -1.5rem;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1.5px solid #e2e8f0;
+    border-radius: 14px 14px 0 0;
+}
+
+body:not(.admin-page) .rules-hero {
+    background: linear-gradient(135deg, #0b111d 0%, #172554 100%) !important;
+    border: 2px solid rgba(204, 255, 0, 0.45) !important;
+    box-shadow: 0 10px 26px rgba(11, 17, 29, 0.18) !important;
+}
+
+body:not(.admin-page) .rules-hero .category-header {
+    color: #ffffff !important;
+    border-bottom-color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .rules-hero .category-header i {
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .rules-hero .rules-subtitle {
+    color: #cbd5e1 !important;
+}
+
+body:not(.admin-page) .rule-card-premium {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-top: 4px solid #0f172a !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+body:not(.admin-page) .rcp-icon-box {
+    background: #0f172a !important;
+    color: var(--sp-volt) !important;
+    border-color: #1e293b !important;
+}
+
+body:not(.admin-page) .rcp-list li {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+/* Footer y Ticker inferior en Azul Noche SomosPadel para enmarcar la app */
+body:not(.admin-page) .pro-footer {
+    background: #0b111d !important;
+    border-top: 2px solid rgba(204, 255, 0, 0.35) !important;
+    color: #e2e8f0 !important;
+}
+
+body:not(.admin-page) .pro-footer-brand {
+    color: #f8fafc !important;
+}
+
+body:not(.admin-page) .pro-footer-link {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.20) !important;
+    color: var(--sp-volt) !important;
+}
+
+body:not(.admin-page) .pro-footer-link:hover {
+    background: var(--sp-volt) !important;
+    border-color: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+body:not(.admin-page) .results-ticker {
+    background: #0f172a !important;
+    box-shadow: 0 -8px 28px rgba(7, 13, 24, 0.32) !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-toggle-btn {
+    background: #1e293b !important;
+    color: var(--sp-volt) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-toggle-btn:hover {
+    background: var(--sp-volt) !important;
+    color: #0b111d !important;
+}
+
+/* Ajustes móviles específicos para mantener legibilidad total en la cabecera oscura */
+@media (max-width: 768px) {
+    body:not(.admin-page) #cloud-status-indicator {
+        background: rgba(34, 197, 94, 0.16) !important;
+        border: 1px solid rgba(74, 222, 128, 0.42) !important;
+        color: #86efac !important;
+    }
+
+    body:not(.admin-page) .chart-header {
+        margin: -0.85rem -0.85rem 0.85rem -0.85rem;
+        padding: 0.75rem 0.95rem;
+    }
+
+    body:not(.admin-page) .group-card-container > h3.category-header {
+        padding: 0.55rem 0.75rem !important;
+    }
+}

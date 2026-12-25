@@ -2,12 +2,13 @@
     "name": "Torneo Somospadel Barcelona",
     "short_name": "Somospadel BCN",
     "name_en": "Torneo Somospadel Barcelona",
-    "description": "Dashboard oficial de resultados en tiempo real del Torneo Somospadel Barcelona",
+    "description": "App oficial de horarios, pistas, cuadros y resultados en directo del Torneo Somospadel Barcelona",
     "start_url": "./index.html",
     "display": "standalone",
     "background_color": "#ffffff",
-    "theme_color": "#22c55e",
+    "theme_color": "#0b111d",
     "orientation": "portrait",
+    "categories": ["sports", "entertainment"],
     "icons": [
         {
             "src": "logo-somospadel-bcn.png",
@@ -20,6 +21,36 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Mi Torneo",
+            "short_name": "Mi Torneo",
+            "description": "Ver mi próximo partido, pista y rival",
+            "url": "./index.html#hub",
+            "icons": [{ "src": "logo-somospadel-bcn.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Horarios y Pistas",
+            "short_name": "Horarios",
+            "description": "Programación por hora y por pista",
+            "url": "./index.html#schedule",
+            "icons": [{ "src": "logo-somospadel-bcn.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Clasificación de Grupos",
+            "short_name": "Grupos",
+            "description": "Tablas de puntos y opciones de playoff",
+            "url": "./index.html#standings",
+            "icons": [{ "src": "logo-somospadel-bcn.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "Cuadros Eliminatorios",
+            "short_name": "Cuadros",
+            "description": "Cuartos, semifinales y finales en vivo",
+            "url": "./index.html#playoffs",
+            "icons": [{ "src": "logo-somospadel-bcn.png", "sizes": "192x192" }]
         }
     ]
 }

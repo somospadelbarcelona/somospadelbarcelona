@@ -10,6 +10,14 @@ let statsCache = {
 };
 let chartInstances = {}; // Store chart instances for cleanup
 
+function syncStatsCategoryToTeam(category, force = false) {
+    if (!category) return;
+    if (force || !activeStatsCat) {
+        activeStatsCat = category;
+    }
+}
+window.syncStatsCategoryToTeam = syncStatsCategoryToTeam;
+
 /**
  * Inicializa la pestaña de estadísticas
  */
@@ -28,8 +36,13 @@ function initStats() {
     }
     console.log('✅ tournamentData found with', tournamentData.matches?.length, 'matches');
 
-    if (!activeStatsCat && tournamentData.categories.length > 0) {
-        activeStatsCat = tournamentData.categories[0];
+    const favMeta = typeof window.getFavoriteTeamMeta === 'function' ? window.getFavoriteTeamMeta() : null;
+    if (!activeStatsCat) {
+        if (favMeta && favMeta.category) {
+            activeStatsCat = favMeta.category;
+        } else if (tournamentData.categories.length > 0) {
+            activeStatsCat = tournamentData.categories[0];
+        }
     }
     console.log('📂 Active Stats Category:', activeStatsCat);
 
@@ -71,6 +84,9 @@ function renderStatsCharts() {
         ? teamStats.filter(t => t.category === activeStatsCat)
         : teamStats;
 
+    // Renderizar resumen destacado en 1ª plana de la pareja seleccionada
+    renderMyTeamStatsSpotlight(teamStats, filteredStats);
+
     // Actualizar KPIs
     updateKPIs(filteredStats);
 
@@ -81,6 +97,91 @@ function renderStatsCharts() {
     renderTimePerformanceChart(teamStats);
     renderTimelineChart();
     renderPredictionsPanel(filteredStats);
+}
+
+function renderMyTeamStatsSpotlight(allTeamStats, categoryStats) {
+    const statsSection = document.getElementById('stats-tab');
+    if (!statsSection) return;
+
+    let box = document.getElementById('my-team-stats-spotlight');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'my-team-stats-spotlight';
+        const kpiContainer = statsSection.querySelector('.kpi-cards-container');
+        if (kpiContainer) {
+            statsSection.insertBefore(box, kpiContainer);
+        } else {
+            statsSection.appendChild(box);
+        }
+    }
+
+    const favMeta = typeof window.getFavoriteTeamMeta === 'function' ? window.getFavoriteTeamMeta() : null;
+    if (!favMeta) {
+        box.innerHTML = '';
+        box.style.display = 'none';
+        return;
+    }
+
+    const myStat = (allTeamStats || []).find(t => t.team === favMeta.name);
+    const sameCatStats = (allTeamStats || [])
+        .filter(t => t.category === favMeta.category)
+        .sort((a, b) => (b.won - a.won) || (b.gameDiff - a.gameDiff) || (b.gamesFor - a.gamesFor));
+    const catRank = sameCatStats.findIndex(t => t.team === favMeta.name) + 1;
+
+    let eloVal = null;
+    try {
+        if (typeof calculateEloRatings === 'function') {
+            const eloMap = calculateEloRatings(allTeamStats);
+            if (eloMap && eloMap[favMeta.name]) eloVal = Math.round(eloMap[favMeta.name]);
+        }
+    } catch (_) {}
+
+    const safeEsc = typeof safeHtml === 'function' ? safeHtml : (s => String(s ?? ''));
+    const played = myStat ? myStat.played : 0;
+    const won = myStat ? myStat.won : 0;
+    const winRate = myStat ? myStat.winRate : 0;
+    const gf = myStat ? myStat.gamesFor : 0;
+    const ga = myStat ? myStat.gamesAgainst : 0;
+    const diff = myStat ? myStat.gameDiff : 0;
+
+    box.style.display = 'block';
+    box.className = 'my-stats-spotlight-card';
+    box.innerHTML = `
+        <div class="mSSC-header">
+            <div>
+                <span class="mSSC-badge"><i class="fas fa-star"></i> TUS ESTADÍSTICAS EN 1ª PLANA</span>
+                <h3 class="mSSC-name">${safeEsc(favMeta.name)} <span class="mSSC-cat">${safeEsc(favMeta.category)} · Grupo ${safeEsc(favMeta.group)}</span></h3>
+            </div>
+            ${activeStatsCat !== favMeta.category ? `
+                <button type="button" class="mfj-btn" onclick="activeStatsCat='${safeEsc(favMeta.category)}'; initStats();">
+                    Filtrar por mi categoría <i class="fas fa-filter"></i>
+                </button>
+            ` : ''}
+        </div>
+        <div class="mSSC-grid">
+            <div class="mSSC-kpi">
+                <strong>${catRank > 0 ? `#${catRank}` : '–'}</strong>
+                <span>Ranking ${safeEsc(favMeta.category)}</span>
+            </div>
+            <div class="mSSC-kpi">
+                <strong>${won}/${played} (${winRate}%)</strong>
+                <span>Victorias (% Win)</span>
+            </div>
+            <div class="mSSC-kpi">
+                <strong>${gf} / ${ga}</strong>
+                <span>Juegos Favor / Contra</span>
+            </div>
+            <div class="mSSC-kpi">
+                <strong style="color:${diff >= 0 ? '#16a34a' : '#dc2626'};">${diff > 0 ? '+' + diff : diff}</strong>
+                <span>Balance de Juegos</span>
+            </div>
+            ${eloVal !== null ? `
+            <div class="mSSC-kpi">
+                <strong>${eloVal}</strong>
+                <span>Rating Elo IA</span>
+            </div>` : ''}
+        </div>
+    `;
 }
 
 /**
@@ -483,13 +584,22 @@ function renderPredictionsPanel(teamStats) {
         // Calcular ratings Elo
         const eloRatings = calculateEloRatings(teamStats);
 
-        // Obtener top 5 equipos por rating
-        const topByElo = Object.entries(eloRatings)
+        // Obtener top 8 equipos por rating (+ incluir siempre la pareja seleccionada si juega en esta categoría)
+        const favTeam = localStorage.getItem('somospadel_my_team') || '';
+        const sortedByElo = Object.entries(eloRatings)
             .map(([team, rating]) => ({ team, rating }))
-            .sort((a, b) => b.rating - a.rating)
-            .slice(0, 8);
+            .sort((a, b) => b.rating - a.rating);
+
+        let topByElo = sortedByElo.slice(0, 8);
+        if (favTeam) {
+            const favEntry = sortedByElo.find(x => x.team === favTeam);
+            if (favEntry) {
+                topByElo = [favEntry, ...topByElo.filter(x => x.team !== favTeam)].slice(0, 8);
+            }
+        }
 
         container.innerHTML = topByElo.map(item => {
+            const isFav = favTeam && item.team === favTeam;
             const stats = teamStats.find(t => t.team === item.team);
             const patterns = stats ? detectPerformancePatterns(stats) : null;
 
@@ -507,9 +617,9 @@ function renderPredictionsPanel(teamStats) {
             }
 
             return `
-            <div class="prediction-item elite-oracle-card">
+            <div class="prediction-item elite-oracle-card ${isFav ? 'is-my-oracle-card' : ''}">
                 <div class="prediction-team">
-                    <span class="prediction-team-name">${item.team} ${trendHtml}</span>
+                    <span class="prediction-team-name">${isFav ? '⭐ ' : ''}${item.team} ${isFav ? '<span class="tu-pareja-chip">TU PAREJA</span>' : ''} ${trendHtml}</span>
                     <span class="prediction-probability">${normalizedProb}%</span>
                 </div>
                 <div class="prediction-bar">
