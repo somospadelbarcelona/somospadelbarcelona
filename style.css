@@ -7364,10 +7364,23 @@ select {
 }
 
 .hub-next-tag {
-    font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
     font-weight: 900;
-    color: #ccff00;
-    letter-spacing: 0.4px;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    letter-spacing: 0.35px;
+}
+
+.hub-matchday-box.is-live .hub-next-tag {
+    color: #b91c1c;
+    background: #fee2e2;
+    border-color: #fca5a5;
 }
 
 .hub-countdown-pill {
@@ -7901,19 +7914,302 @@ select {
 }
 
 .hub-matchday-box {
-    background: #ffffff;
-    border: 1.5px solid #7dd3fc;
-    border-left: 5px solid #0284c7;
+    background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    border: 1.5px solid #38bdf8;
+    border-top: 4px solid #0284c7;
     border-radius: 16px;
-    padding: 0.95rem;
-    margin-bottom: 0.9rem;
-    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.10);
+    padding: 0.72rem 0.8rem;
+    margin-bottom: 0.7rem;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.12);
+    color: #0f172a;
 }
 
 .hub-matchday-box.is-live {
     border-color: #ef4444;
-    border-left-color: #dc2626;
-    background: #fef2f2;
+    border-top-color: #dc2626;
+    background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
+}
+
+.hub-matchday-box .hub-next-top {
+    margin-bottom: 0.45rem;
+}
+
+.hub-matchday-box .hub-next-tag {
+    color: #ffffff;
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    border: none;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    font-size: 0.7rem;
+    padding: 0.18rem 0.6rem;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+}
+
+.hub-matchday-box.is-live .hub-next-tag {
+    color: #ffffff;
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+}
+
+.hub-matchday-box .hub-court-strip {
+    margin-bottom: 0.5rem;
+    gap: 0.4rem;
+}
+
+.hub-matchday-box .hcs-court-xl {
+    background: linear-gradient(135deg, #ccff00 0%, #a3e635 100%);
+    color: #0f172a;
+    border: 1.5px solid #84cc16;
+    box-shadow: 0 3px 10px rgba(132, 204, 22, 0.22);
+    font-size: 0.84rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 9px;
+}
+
+.hub-matchday-box .hub-court-strip-xl {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+    margin-bottom: 0.45rem;
+}
+
+.hub-matchday-box .hcs-court-xl {
+    background: linear-gradient(135deg, #d9ff00 0%, #bef264 100%);
+    color: #0f172a;
+    border: 1.5px solid #84cc16;
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(132, 204, 22, 0.28);
+}
+
+.hub-matchday-box .hcs-time-xl {
+    background: #0f172a;
+    color: #ffffff;
+    border: 1.5px solid #1e293b;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+}
+
+.hub-matchday-box .hub-vs-stage {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 0.4rem !important;
+    margin-bottom: 0.48rem;
+}
+
+.hub-matchday-box .hvs-team {
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+    border: 1.5px solid #93c5fd;
+    border-left: 4px solid #2563eb;
+    border-radius: 12px;
+    padding: 0.38rem 0.58rem;
+    gap: 1px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
+}
+
+.hub-matchday-box .hvs-team.hvs-rival {
+    background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+    border: 1.5px solid #fdba74;
+    border-left: 1.5px solid #fdba74;
+    border-right: 4px solid #f97316;
+    text-align: right;
+    align-items: flex-end;
+    box-shadow: 0 3px 10px rgba(249, 115, 22, 0.08);
+}
+
+.hub-matchday-box .hvs-tag {
+    color: #1d4ed8;
+    font-size: 0.56rem;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+.hub-matchday-box .hvs-team.hvs-rival .hvs-tag {
+    color: #c2410c;
+}
+
+.hub-matchday-box .hvs-team strong {
+    color: #0f172a !important;
+    font-size: 0.8rem;
+    font-weight: 900;
+    line-height: 1.18;
+    word-break: break-word;
+}
+
+.hub-matchday-box .hvs-badge {
+    width: 28px;
+    height: 28px;
+    align-self: center;
+    background: linear-gradient(135deg, #2563eb 0%, #f97316 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.32);
+    font-size: 0.62rem;
+    font-weight: 900;
+    flex-shrink: 0;
+}
+
+.hub-matchday-box .hub-rival-scout {
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    color: #0f172a;
+    border-radius: 9px;
+    padding: 0.36rem 0.6rem;
+    margin-bottom: 0.42rem;
+    font-size: 0.74rem;
+}
+
+.hub-matchday-box .hub-rival-scout strong {
+    color: #0369a1;
+}
+
+.hub-matchday-box .hub-rival-scout i {
+    color: #0284c7;
+}
+
+.hub-matchday-box .hub-prob-wrap {
+    margin-top: 0.2rem;
+}
+
+.hub-matchday-box .hub-prob-labels {
+    color: #334155;
+    font-size: 0.72rem;
+    margin-bottom: 0.22rem;
+}
+
+.hub-matchday-box .hub-prob-labels strong {
+    color: #15803d !important;
+}
+
+.hub-matchday-box .hub-prob-track {
+    background: #e2e8f0;
+    height: 6px;
+}
+
+.hub-matchday-box .hub-prob-fill {
+    background: linear-gradient(90deg, #0284c7 0%, #22c55e 100%);
+}
+
+.hub-matchday-box .hub-matchday-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.38rem;
+    margin-top: 0.55rem;
+    padding-top: 0.5rem;
+}
+
+.hub-matchday-box .hma-btn {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    color: #0f172a;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.74rem;
+    min-height: 36px;
+    border-radius: 10px;
+}
+
+.hub-matchday-box .hma-btn:hover,
+.hub-matchday-box .hma-btn:active {
+    background: #f1f5f9;
+    border-color: #0284c7;
+}
+
+.hub-matchday-box .hma-btn.hma-wa {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+.hub-guide-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
+    margin-top: 0.85rem;
+}
+
+.hub-guide-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 0.3rem;
+}
+
+.hub-guide-head i {
+    color: #0284c7;
+}
+
+.hub-guide-text {
+    margin: 0 0 0.7rem 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #334155;
+}
+
+.hub-guide-text strong {
+    color: #0f172a;
+}
+
+.hub-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem;
+}
+
+.hub-guide-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: #0f172a;
+}
+
+.hub-guide-btn:hover,
+.hub-guide-btn:active {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    transform: translateY(-1px);
+}
+
+.hub-guide-btn.is-primary {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+}
+
+.hub-guide-btn-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0369a1;
+}
+
+.hub-guide-btn-sub {
+    font-size: 0.72rem;
+    color: #475569;
+    line-height: 1.3;
 }
 
 .hub-court-strip {
@@ -8258,15 +8554,16 @@ select {
     }
 
     .hub-vs-stage {
-        grid-template-columns: 1fr !important;
-        gap: 0.4rem !important;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+        gap: 0.35rem !important;
+        align-items: stretch !important;
     }
 
     .hvs-badge {
-        margin: -2px auto;
-        width: 28px;
-        height: 28px;
-        font-size: 0.68rem;
+        margin: auto 0;
+        width: 26px;
+        height: 26px;
+        font-size: 0.62rem;
     }
 }
 
@@ -11716,12 +12013,28 @@ button, a, [role="button"], .sched-card, .match-card, .hub-tl-item, .ticker-card
     color: #94a3b8;
 }
 
-/* Contenido Ficha Interactiva de Partido */
+/* Contenido Ficha Interactiva de Partido - Estilo Broadcast Americano */
 .mds-body {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.9rem;
     overflow-y: auto;
+}
+
+.mds-hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0284c7 100%);
+    border-radius: 18px;
+    padding: 0.9rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+}
+
+.mds-hero-banner.is-live {
+    background: linear-gradient(135deg, #450a0a 0%, #b91c1c 55%, #ef4444 100%);
+    border-color: rgba(252, 165, 165, 0.65);
 }
 
 .mds-top {
@@ -11734,59 +12047,82 @@ button, a, [role="button"], .sched-card, .match-card, .hub-tl-item, .ticker-card
 .mds-badges {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     flex-wrap: wrap;
 }
 
 .mds-cat-pill {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #38bdf8;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.mds-cat-4fem .mds-cat-pill { background: var(--cat-4fem); color: #ffffff; }
+.mds-cat-4mix .mds-cat-pill { background: #facc15; color: #0f172a; }
+.mds-cat-4masc .mds-cat-pill { background: #38bdf8; color: #0f172a; }
+.mds-cat-3mix .mds-cat-pill { background: var(--cat-3mix); color: #ffffff; }
+.mds-cat-3masc .mds-cat-pill { background: var(--cat-3masc); color: #ffffff; }
+
+.mds-status-pill {
+    font-size: 0.7rem;
     font-weight: 900;
     padding: 0.28rem 0.7rem;
     border-radius: 999px;
-    background: #0284c7;
-    color: #ffffff;
+    letter-spacing: 0.45px;
     text-transform: uppercase;
 }
 
-.mds-cat-4fem .mds-cat-pill { background: var(--cat-4fem); }
-.mds-cat-4mix .mds-cat-pill { background: #eab308; color: #0f172a; }
-.mds-cat-4masc .mds-cat-pill { background: var(--cat-4masc); }
-.mds-cat-3mix .mds-cat-pill { background: var(--cat-3mix); }
-.mds-cat-3masc .mds-cat-pill { background: var(--cat-3masc); }
+.mds-status-pill.is-live { background: #ffffff; color: #dc2626; }
+.mds-status-pill.is-fin { background: #4ade80; color: #052e16; }
+.mds-status-pill.is-pend { background: #ccff00; color: #0f172a; }
 
-.mds-status-pill {
-    font-size: 0.72rem;
-    font-weight: 900;
-    padding: 0.26rem 0.65rem;
-    border-radius: 999px;
+.mds-close-pro {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.32) !important;
+    color: #ffffff !important;
 }
-
-.mds-status-pill.is-live { background: #fee2e2; color: #dc2626; }
-.mds-status-pill.is-fin { background: #dcfce7; color: #15803d; }
-.mds-status-pill.is-pend { background: #f1f5f9; color: #334155; }
 
 .mds-meta-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 0.6rem;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 0.55rem 0.8rem;
-    font-size: 0.86rem;
-    color: #0f172a;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
 }
 
-.mds-meta-strip i {
-    color: #0284c7;
-    margin-right: 4px;
+.mds-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.52rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+}
+
+.mds-meta-court {
+    background: linear-gradient(135deg, #ccff00 0%, #a3e635 100%);
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(163, 230, 53, 0.3);
+}
+
+.mds-meta-time {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    color: #ffffff;
 }
 
 .mds-scoreboard {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.35rem;
+    position: relative;
 }
 
 .mds-team-row {
@@ -11794,52 +12130,99 @@ button, a, [role="button"], .sched-card, .match-card, .hub-tl-item, .ticker-card
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.75rem 0.9rem;
-    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
+    border-radius: 16px;
     background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.mds-team-a {
+    background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
+    border-color: #93c5fd;
+    border-left: 6px solid #2563eb;
+}
+
+.mds-team-b {
+    background: linear-gradient(90deg, #fff7ed 0%, #ffffff 100%);
+    border-color: #fdba74;
+    border-left: 6px solid #f97316;
 }
 
 .mds-team-row.is-winner {
-    background: linear-gradient(90deg, #f0fdf4 0%, #ecfccb 100%);
-    border-color: #84cc16;
+    background: linear-gradient(90deg, #dcfce7 0%, #ecfccb 100%);
+    border-color: #22c55e;
+    border-left: 6px solid #16a34a;
+}
+
+.mds-vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: -0.55rem 0;
+    z-index: 2;
+}
+
+.mds-vs-divider span {
+    background: linear-gradient(135deg, #0f172a 0%, #2563eb 50%, #f97316 100%);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 0.24rem 0.78rem;
+    border-radius: 999px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
 }
 
 .mds-team-info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
     flex: 1;
 }
 
-.mds-team-info strong {
-    font-size: 0.98rem;
+.mds-team-side-tag {
+    font-size: 0.64rem;
     font-weight: 900;
-    color: #0f172a;
-    line-height: 1.25;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #2563eb;
 }
 
-.mds-team-info span {
+.mds-team-b .mds-team-side-tag {
+    color: #ea580c;
+}
+
+.mds-team-info strong {
+    font-size: 1.04rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.22;
+}
+
+.mds-team-stats {
     font-size: 0.75rem;
     font-weight: 700;
     color: #475569;
 }
 
 .mds-score-box {
-    min-width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    color: #334155;
+    min-width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    color: #ccff00;
     font-family: var(--font-nums);
-    font-size: 1.3rem;
+    font-size: 1.38rem;
     font-weight: 900;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .mds-score-box.is-win {
@@ -11857,39 +12240,67 @@ button, a, [role="button"], .sched-card, .match-card, .hub-tl-item, .ticker-card
 .mds-actions-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    gap: 0.55rem;
 }
 
 .mds-btn {
-    min-height: 44px;
-    padding: 0.55rem 0.75rem;
-    border-radius: 12px;
+    min-height: 46px;
+    padding: 0.6rem 0.8rem;
+    border-radius: 13px;
     border: 1.5px solid #cbd5e1;
     background: #ffffff;
     color: #0f172a;
     font-family: var(--font-main);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     text-align: center;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mds-btn:hover,
+.mds-btn:active {
+    transform: translateY(-1px);
 }
 
 .mds-btn-primary {
     grid-column: 1 / -1;
-    background: linear-gradient(135deg, #ccff00 0%, #a3e635 100%);
-    border-color: #84cc16;
+    background: linear-gradient(135deg, #ccff00 0%, #84cc16 100%);
+    border-color: #65a30d;
     color: #0f172a;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     font-weight: 900;
+    box-shadow: 0 6px 16px rgba(132, 204, 22, 0.32);
 }
 
-.mds-btn-ghost {
-    background: #f8fafc;
-    font-size: 0.76rem;
+.mds-btn-blue {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    border-color: #1d4ed8;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 900;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+}
+
+.mds-btn-follow-a {
+    background: #eff6ff;
+    border-color: #60a5fa;
+    color: #1d4ed8;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.mds-btn-follow-b {
+    background: #fff7ed;
+    border-color: #fb923c;
+    color: #c2410c;
+    font-size: 0.78rem;
+    font-weight: 800;
 }
 
 @media (max-width: 768px) {
@@ -13195,10 +13606,22 @@ body:not(.admin-page) .sched-section-header {
     border-left: 5px solid #ccff00 !important;
 }
 
+body:not(.admin-page) .sched-section-header .sched-section-title,
+body:not(.admin-page) .sched-section-header .sched-section-title span,
+body:not(.admin-page) .sched-section-header strong,
+body:not(.admin-page) .sched-section-header small {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) .sched-section-header .fa-star {
+    color: #fde047 !important;
+}
+
 body:not(.admin-page) .sched-section-count {
     background: rgba(255, 255, 255, 0.22) !important;
     color: #ffffff !important;
     font-weight: 800 !important;
+    white-space: nowrap !important;
 }
 
 body:not(.admin-page) .sched-card {
@@ -16110,13 +16533,13 @@ body:not(.admin-page) .bracket-node.po-node-wow .node-score-box.is-live-score {
 }
 
 .hub-qual-calc {
-    margin-top: 0.65rem;
-    padding: 0.68rem 0.9rem;
+    margin-top: 0.55rem;
+    padding: 0.58rem 0.85rem;
     border-radius: 12px;
-    background: rgba(204, 255, 0, 0.14);
-    border: 1.5px solid rgba(204, 255, 0, 0.45);
-    color: #f8fafc;
-    font-size: 0.88rem;
+    background: #ecfccb;
+    border: 1.5px solid #84cc16;
+    color: #1a2e05;
+    font-size: 0.84rem;
     font-weight: 800;
     line-height: 1.35;
 }

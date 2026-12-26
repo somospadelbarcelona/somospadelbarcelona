@@ -1271,15 +1271,7 @@ function renderTicker() {
     // Intercalar colaboradores oficiales cada 3 partidos en el ticker de última hora
     const activeCollaborators = typeof getCollaboratorsList === 'function'
         ? getCollaboratorsList(true)
-        : [
-            { name: 'Colaborador Oficial', logo: 'sponsor_0.png' },
-            { name: 'Colaborador Oficial', logo: 'sponsor_1.png' },
-            { name: 'Colaborador Oficial', logo: 'sponsor_2.png' },
-            { name: 'Colaborador Oficial', logo: 'sponsor_3.png' },
-            { name: 'Colaborador Oficial', logo: 'sponsor_4.png' },
-            { name: 'Dormilona', logo: 'sponsor_dormilona.png' },
-            { name: 'Colaborador Oficial', logo: 'sponsor_6.png' }
-        ];
+        : [];
     let sponsorIdx = 0;
     const htmlChunks = [];
 
@@ -2613,16 +2605,21 @@ function refreshAdminView() {
 // =========================================================
 // GESTIÓN DE COLABORADORES Y LOGOS (ADMIN + WEB + TV)
 // =========================================================
-const DEFAULT_COLLABORATORS = [
-    { id: 'def_0', name: 'Colaborador 1', logo: 'sponsor_0.png', url: '', active: true },
-    { id: 'def_1', name: 'Colaborador 2', logo: 'sponsor_1.png', url: '', active: true },
-    { id: 'def_2', name: 'Colaborador 3', logo: 'sponsor_2.png', url: '', active: true },
-    { id: 'def_3', name: 'Colaborador 4', logo: 'sponsor_3.png', url: '', active: true },
-    { id: 'def_4', name: 'Colaborador 5', logo: 'sponsor_4.png', url: '', active: true },
-    { id: 'def_5', name: 'Colaborador 6', logo: 'sponsor_5.png', url: '', active: true },
-    { id: 'def_6', name: 'Colaborador 7', logo: 'sponsor_6.png', url: '', active: true },
-    { id: 'def_dormilona', name: 'Dormilona', logo: 'sponsor_dormilona.png', url: '', active: true }
-];
+const DEFAULT_COLLABORATORS = [];
+
+const LEGACY_SPONSOR_LOGOS = new Set([
+    'sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png',
+    'sponsor_4.png', 'sponsor_5.png', 'sponsor_6.png', 'sponsor_dormilona.png'
+]);
+
+function isLegacyCollaborator(c) {
+    if (!c || typeof c !== 'object') return true;
+    const id = String(c.id || '').trim().toLowerCase();
+    const logo = String(c.logo || '').trim().toLowerCase();
+    if (id.startsWith('def_')) return true;
+    if (LEGACY_SPONSOR_LOGOS.has(logo)) return true;
+    return false;
+}
 
 let colabPreviewDarkBg = false;
 
@@ -2631,7 +2628,7 @@ function getCollaboratorsList(onlyActive = false) {
         ? tournamentData.collaborators
         : DEFAULT_COLLABORATORS;
     const normalized = raw
-        .filter(c => c && typeof c === 'object' && c.logo)
+        .filter(c => c && typeof c === 'object' && c.logo && !isLegacyCollaborator(c))
         .map((c, idx) => ({
             id: c.id || `colab_${idx}`,
             name: c.name || `Colaborador ${idx + 1}`,
@@ -2711,7 +2708,9 @@ window.renderPublicCollaborators = renderPublicCollaborators;
 function ensureCollaboratorsArray() {
     if (!tournamentData) return [];
     if (!Array.isArray(tournamentData.collaborators)) {
-        tournamentData.collaborators = DEFAULT_COLLABORATORS.map(c => ({ ...c }));
+        tournamentData.collaborators = [];
+    } else {
+        tournamentData.collaborators = tournamentData.collaborators.filter(c => !isLegacyCollaborator(c));
     }
     return tournamentData.collaborators;
 }
@@ -2859,11 +2858,11 @@ async function deleteCollaborator(id) {
 window.deleteCollaborator = deleteCollaborator;
 
 async function resetDefaultCollaborators() {
-    if (!confirm('¿Restaurar los logos de colaboradores por defecto? Se reemplazarán los actuales.')) return;
-    tournamentData.collaborators = DEFAULT_COLLABORATORS.map(c => ({ ...c }));
+    if (!confirm('¿Vaciar la lista de colaboradores?')) return;
+    tournamentData.collaborators = [];
     await saveState();
     renderAdminCollaboratorsView();
-    showToast('Logos por defecto restaurados.', 'success');
+    showToast('Lista de colaboradores vaciada.', 'success');
 }
 window.resetDefaultCollaborators = resetDefaultCollaborators;
 
@@ -4210,7 +4209,7 @@ function renderPlayerHub() {
                     winProbHtml = `
                         <div class="hub-prob-wrap">
                             <div class="hub-prob-labels">
-                                <span><i class="fas fa-brain"></i> Pronóstico IA</span>
+                                <span><i class="fas fa-chart-bar"></i> Balance del duelo</span>
                                 <strong>${prob}% victoria · ${100 - prob}% rival</strong>
                             </div>
                             <div class="hub-prob-track"><div class="hub-prob-fill" style="width:${prob}%"></div></div>
@@ -4252,7 +4251,7 @@ function renderPlayerHub() {
                             <i class="fab fa-whatsapp"></i> Avisar a mi pareja
                         </button>
                         <button type="button" class="hma-btn" onclick="openMatchDetailSheet(${nextMatch.id})">
-                            <i class="fas fa-info-circle"></i> Ficha
+                            <i class="fas fa-bolt"></i> Siguiente partido
                         </button>
                         ${!isNowLive && nextMatch.time && nextMatch.time !== 'TBD' ? `
                         <button type="button" class="hma-btn hma-cal" onclick="downloadMatchCalendarReminder(${nextMatch.id})">
@@ -4342,13 +4341,29 @@ function renderPlayerHub() {
                 ${qualCalcText ? `<div class="hub-qual-calc">${qualCalcText}</div>` : ''}
                 ` : ''}
 
-                <div class="hub-quick-actions">
-                    <button type="button" class="hqa-btn hqa-volt" onclick="goToMyGroup('${safeHtml(teamMeta.category)}')">
-                        <i class="fas fa-list-ol"></i> Mi Clasificación
-                    </button>
-                    <button type="button" class="hqa-btn" onclick="goToMyPlayoffs('${safeHtml(teamMeta.category)}')">
-                        <i class="fas fa-trophy"></i> Mi Cuadro Final
-                    </button>
+                <div class="hub-guide-box">
+                    <div class="hub-guide-head">
+                        <i class="fas fa-compass"></i>
+                        <span>Guía rápida: tu fase de grupos, clasificación y pistas</span>
+                    </div>
+                    <p class="hub-guide-text">
+                        Juegas en <strong>${safeHtml(teamMeta.category)} · Grupo ${safeHtml(teamMeta.group)}</strong>${hubMyCourts.length ? ` (${hubMyCourts.map(c => safeHtml(c)).join(', ')})` : ''}.
+                        Abajo tienes <strong>Tu Agenda</strong> con todos tus partidos, horarios y pistas, y aquí puedes saltar directo a cada sección:
+                    </p>
+                    <div class="hub-guide-grid">
+                        <button type="button" class="hub-guide-btn is-primary" onclick="goToMyGroup('${safeHtml(teamMeta.category)}')">
+                            <span class="hub-guide-btn-title"><i class="fas fa-list-ol"></i> Fase de Grupos y Clasificación</span>
+                            <span class="hub-guide-btn-sub">Tabla del Grupo ${safeHtml(teamMeta.group)}, puntos y resultados</span>
+                        </button>
+                        <button type="button" class="hub-guide-btn" onclick="switchDashboardTab('schedule')">
+                            <span class="hub-guide-btn-title"><i class="fas fa-clock"></i> Horarios y Pistas</span>
+                            <span class="hub-guide-btn-sub">Consulta a qué hora y en qué pista juega cada partido</span>
+                        </button>
+                        <button type="button" class="hub-guide-btn" onclick="goToMyPlayoffs('${safeHtml(teamMeta.category)}')">
+                            <span class="hub-guide-btn-title"><i class="fas fa-trophy"></i> Cuadro Final</span>
+                            <span class="hub-guide-btn-sub">Cruces y eliminatorias de tu categoría</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -6996,9 +7011,7 @@ function loadCanvasImage(src) {
 
 async function drawSponsorsFooterOnCanvas(ctx, width, yTop) {
     const activeColabs = typeof getCollaboratorsList === 'function' ? getCollaboratorsList(true) : [];
-    const sponsorFiles = activeColabs.length > 0
-        ? activeColabs.map(c => c.logo)
-        : ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png'];
+    const sponsorFiles = activeColabs.map(c => c.logo);
     const imgs = (await Promise.all(sponsorFiles.map(loadCanvasImage))).filter(Boolean);
     if (!imgs.length) return;
 
@@ -8306,36 +8319,42 @@ function openMatchDetailSheet(matchId) {
     const canPickB = match.teamB && !match.teamB.includes('TBD') && !match.teamB.startsWith('Ganador ') && !/^\dº/.test(match.teamB);
 
     body.innerHTML = `
-        <div class="mds-top mds-cat-${catSlug}">
-            <div class="mds-badges">
-                <span class="mds-cat-pill">${safeHtml(match.category)} · ${safeHtml(stageTxt)}</span>
-                <span class="mds-status-pill ${isLive ? 'is-live' : (isFin ? 'is-fin' : 'is-pend')}">
-                    ${isLive ? '🔴 EN JUEGO' : (isFin ? '✔ FINALIZADO' : '🕒 PROGRAMADO')}
-                </span>
+        <div class="mds-hero-banner mds-cat-${catSlug} ${isLive ? 'is-live' : ''}">
+            <div class="mds-top">
+                <div class="mds-badges">
+                    <span class="mds-cat-pill">${safeHtml(match.category)} · ${safeHtml(stageTxt)}</span>
+                    <span class="mds-status-pill ${isLive ? 'is-live' : (isFin ? 'is-fin' : 'is-pend')}">
+                        ${isLive ? '🔴 EN JUEGO' : (isFin ? '🏆 FINAL' : '⚡ SIGUIENTE PARTIDO')}
+                    </span>
+                </div>
+                <button type="button" class="pro-sheet-close mds-close-pro" onclick="closeMatchDetailSheet()" aria-label="Cerrar detalle">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <button type="button" class="pro-sheet-close" onclick="closeMatchDetailSheet()" aria-label="Cerrar detalle">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
 
-        <div class="mds-meta-strip">
-            <span><i class="fas fa-map-marker-alt"></i> <strong>${safeHtml(match.court || 'Pista por definir')}</strong></span>
-            <span><i class="far fa-clock"></i> <strong>${safeHtml(match.time || 'Hora por definir')}</strong></span>
+            <div class="mds-meta-strip">
+                <span class="mds-meta-pill mds-meta-court"><i class="fas fa-map-marker-alt"></i> <strong>${safeHtml(match.court || 'Pista por definir')}</strong></span>
+                <span class="mds-meta-pill mds-meta-time"><i class="far fa-clock"></i> <strong>${safeHtml(match.time || 'Hora por definir')}</strong></span>
+            </div>
         </div>
 
         <div class="mds-scoreboard" id="mds-title">
-            <div class="mds-team-row ${winA ? 'is-winner' : ''}">
+            <div class="mds-team-row mds-team-a ${winA ? 'is-winner' : ''}">
                 <div class="mds-team-info">
+                    <span class="mds-team-side-tag">PAREJA 1</span>
                     <strong>${winA ? '🏆 ' : ''}${safeHtml(match.teamA)}</strong>
-                    ${statsA ? `<span>${posA}º grupo · ${statsA.points} pts · ${statsA.won}V-${statsA.lost}D (${statsA.diff >= 0 ? '+' + statsA.diff : statsA.diff} dif)</span>` : ''}
+                    ${statsA ? `<span class="mds-team-stats">${posA}º grupo · ${statsA.points} pts · ${statsA.won}V-${statsA.lost}D (${statsA.diff >= 0 ? '+' + statsA.diff : statsA.diff} dif)</span>` : ''}
                 </div>
                 <div class="mds-score-box ${winA ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sA : '–'}</div>
             </div>
 
-            <div class="mds-team-row ${winB ? 'is-winner' : ''}">
+            <div class="mds-vs-divider"><span>VS</span></div>
+
+            <div class="mds-team-row mds-team-b ${winB ? 'is-winner' : ''}">
                 <div class="mds-team-info">
+                    <span class="mds-team-side-tag">PAREJA 2</span>
                     <strong>${winB ? '🏆 ' : ''}${safeHtml(match.teamB)}</strong>
-                    ${statsB ? `<span>${posB}º grupo · ${statsB.points} pts · ${statsB.won}V-${statsB.lost}D (${statsB.diff >= 0 ? '+' + statsB.diff : statsB.diff} dif)</span>` : ''}
+                    ${statsB ? `<span class="mds-team-stats">${posB}º grupo · ${statsB.points} pts · ${statsB.won}V-${statsB.lost}D (${statsB.diff >= 0 ? '+' + statsB.diff : statsB.diff} dif)</span>` : ''}
                 </div>
                 <div class="mds-score-box ${winB ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sB : '–'}</div>
             </div>
@@ -8352,21 +8371,21 @@ function openMatchDetailSheet(matchId) {
                 </button>
             ` : '')}
             ${match.group ? `
-                <button type="button" class="mds-btn" onclick="closeMatchDetailSheet(); goToMyGroup('${safeHtml(match.category)}');">
+                <button type="button" class="mds-btn mds-btn-blue" onclick="closeMatchDetailSheet(); goToMyGroup('${safeHtml(match.category)}');">
                     <i class="fas fa-list-ol"></i> Ver clasificación ${safeHtml(match.category)}
                 </button>
             ` : `
-                <button type="button" class="mds-btn" onclick="closeMatchDetailSheet(); goToMyPlayoffs('${safeHtml(match.category)}');">
+                <button type="button" class="mds-btn mds-btn-blue" onclick="closeMatchDetailSheet(); goToMyPlayoffs('${safeHtml(match.category)}');">
                     <i class="fas fa-sitemap"></i> Ver cuadro eliminatorio
                 </button>
             `}
             ${canPickA ? `
-                <button type="button" class="mds-btn mds-btn-ghost" onclick="setMyFavoriteTeam('${safeHtml(match.teamA).replace(/'/g, "\\'")}'); closeMatchDetailSheet(); switchDashboardTab('hub');">
+                <button type="button" class="mds-btn mds-btn-follow-a" onclick="setMyFavoriteTeam('${safeHtml(match.teamA).replace(/'/g, "\\'")}'); closeMatchDetailSheet(); switchDashboardTab('hub');">
                     <i class="fas fa-star"></i> Seguir a ${safeHtml(match.teamA.split('/')[0].trim())}
                 </button>
             ` : ''}
             ${canPickB ? `
-                <button type="button" class="mds-btn mds-btn-ghost" onclick="setMyFavoriteTeam('${safeHtml(match.teamB).replace(/'/g, "\\'")}'); closeMatchDetailSheet(); switchDashboardTab('hub');">
+                <button type="button" class="mds-btn mds-btn-follow-b" onclick="setMyFavoriteTeam('${safeHtml(match.teamB).replace(/'/g, "\\'")}'); closeMatchDetailSheet(); switchDashboardTab('hub');">
                     <i class="fas fa-star"></i> Seguir a ${safeHtml(match.teamB.split('/')[0].trim())}
                 </button>
             ` : ''}

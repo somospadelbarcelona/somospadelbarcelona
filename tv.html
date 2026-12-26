@@ -2091,20 +2091,7 @@
             <div class="tv-sponsors-label"><i class="fas fa-star"></i> Patrocinadores Oficiales</div>
             <div class="tv-sponsors-strip" aria-label="Patrocinadores">
                 <div class="tv-sponsors-track">
-                    <img src="sponsor_0.png" alt="Sponsor">
-                    <img src="sponsor_1.png" alt="Sponsor">
-                    <img src="sponsor_2.png" alt="Sponsor">
-                    <img src="sponsor_3.png" alt="Sponsor">
-                    <img src="sponsor_4.png" alt="Sponsor">
-                    <img src="sponsor_5.png" alt="Sponsor">
-                    <img src="sponsor_6.png" alt="Sponsor">
-                    <img src="sponsor_0.png" alt="Sponsor">
-                    <img src="sponsor_1.png" alt="Sponsor">
-                    <img src="sponsor_2.png" alt="Sponsor">
-                    <img src="sponsor_3.png" alt="Sponsor">
-                    <img src="sponsor_4.png" alt="Sponsor">
-                    <img src="sponsor_5.png" alt="Sponsor">
-                    <img src="sponsor_6.png" alt="Sponsor">
+                    <!-- Populated dynamically by JS -->
                 </div>
             </div>
         </div>
@@ -2118,11 +2105,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226152614"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226155530"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226152614"></script>
-    <script src="firebase-config.js?v=20261226152614"></script>
-    <script src="app.js?v=20261226152614"></script>
+    <script src="security.js?v=20261226155530"></script>
+    <script src="firebase-config.js?v=20261226155530"></script>
+    <script src="app.js?v=20261226155530"></script>
 
     <script>
         /* =========================================================
@@ -2401,20 +2388,11 @@
             const activeColabsForSlides = (typeof getCollaboratorsList === 'function')
                 ? getCollaboratorsList(true)
                 : [];
-            const allSponsors = activeColabsForSlides.length > 0
-                ? activeColabsForSlides
-                : [
-                    { name: 'Colaborador Oficial', logo: 'sponsor_0.png', url: '' },
-                    { name: 'Colaborador Oficial', logo: 'sponsor_1.png', url: '' },
-                    { name: 'Colaborador Oficial', logo: 'sponsor_2.png', url: '' },
-                    { name: 'Colaborador Oficial', logo: 'sponsor_3.png', url: '' },
-                    { name: 'Colaborador Oficial', logo: 'sponsor_4.png', url: '' },
-                    { name: 'Colaborador Oficial', logo: 'sponsor_5.png', url: '' },
-                    { name: 'Colaborador Oficial', logo: 'sponsor_6.png', url: '' },
-                    { name: 'Dormilona', logo: 'sponsor_dormilona.png', url: '' }
-                ];
+            const allSponsors = activeColabsForSlides;
             const sponsorPages = [];
-            if (allSponsors.length <= 4) {
+            if (allSponsors.length === 0) {
+                // Sin colaboradores activos
+            } else if (allSponsors.length <= 4) {
                 sponsorPages.push(allSponsors);
             } else if (allSponsors.length <= 16) {
                 const half = Math.ceil(allSponsors.length / 2);
