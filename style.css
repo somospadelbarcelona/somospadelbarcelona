@@ -13255,3 +13255,420 @@ body:not(.admin-page) .results-ticker .ticker-team-row .name {
         min-height: 48px;
     }
 }
+
+/* ==========================================================================
+   V4.2 FIX INTEGRAL: BUSCADOR MINIMIZADO + ESPECTADOR + CUADROS COMPLETOS + SCROLL PRO
+   ========================================================================== */
+
+/* 1. SCROLL FLUIDO, VISIBLE Y FUNCIONAL EN TODAS LAS SECCIONES (PC, TABLET Y MÓVIL) */
+html {
+    scroll-behavior: smooth;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+body:not(.admin-page) {
+    overflow-y: visible !important;
+    overflow-x: clip !important;
+    padding-bottom: 115px !important;
+}
+
+@media (max-width: 768px) {
+    body:not(.admin-page) {
+        padding-bottom: 165px !important;
+    }
+    body:not(.admin-page) .mobile-bottom-nav {
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 2px !important;
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item {
+        padding: 4px 2px !important;
+        font-size: 0.64rem !important;
+        min-width: 0 !important;
+    }
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item i {
+        font-size: 1.05rem !important;
+    }
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+}
+
+body:not(.admin-page) .dashboard-container,
+body:not(.admin-page) .tab-content {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+}
+
+/* Barras de scroll visibles, estilizadas y cómodas en todos los contenedores desplazables */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #0284c7 #e2e8f0;
+}
+
+*::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    border-radius: 999px;
+    border: 2px solid #e2e8f0;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: #0c4a6e;
+}
+
+/* Tablas de Grupos y Cuadrante de Programación con scroll horizontal limpio sin cortar columnas */
+body:not(.admin-page) .table-container {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+body:not(.admin-page) .schedule-grid-container:not(.is-agenda-mode) {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    max-height: 74vh;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 2. BUSCADOR "ENCUENTRA TU PAREJA" MINIMIZADO EN INICIO + OPCIÓN ESPECTADOR */
+body:not(.admin-page) .hub-hero-welcome.hub-hero-minimized {
+    padding: 0.75rem 1rem !important;
+    border-radius: 16px !important;
+    margin-bottom: 0.75rem !important;
+}
+
+.hhm-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.hhm-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.hhm-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1.5px solid #7dd3fc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.hhm-title {
+    display: block;
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.15;
+}
+
+.hhm-sub {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.25;
+}
+
+.hhm-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.hhm-btn {
+    border-radius: 10px;
+    padding: 0.45rem 0.8rem;
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    transition: all 0.15s ease;
+    min-height: 36px;
+}
+
+.hhm-btn-primary {
+    background: #ccff00;
+    color: #0f172a;
+    border: 1.5px solid #65a30d;
+    box-shadow: 0 2px 8px rgba(101, 163, 13, 0.2);
+}
+
+.hhm-btn-primary:hover {
+    background: #bef264;
+}
+
+.hhm-btn-spectator {
+    background: #ffffff;
+    color: #0369a1;
+    border: 1.5px solid #0284c7;
+}
+
+.hhm-btn-spectator:hover {
+    background: #0284c7;
+    color: #ffffff;
+}
+
+.hhm-drawer {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed #94a3b8;
+}
+
+.hhm-inputs-row {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+}
+
+.hhm-inputs-row .hub-search-box {
+    flex: 1 1 220px;
+    margin-bottom: 0 !important;
+    position: relative;
+    z-index: 5;
+}
+
+.hhm-inputs-row .hub-search-box input {
+    pointer-events: auto !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+    height: 42px;
+    width: 100%;
+    padding-left: 2.3rem;
+    border-radius: 10px;
+}
+
+.hhm-inputs-row .my-team-select {
+    flex: 1 1 220px;
+    height: 42px;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    position: relative;
+    z-index: 5;
+}
+
+/* Barra compacta "Selecciona tu pareja / Espectador" en Horarios, Grupos, Partidos, Cuadros y Stats */
+body:not(.admin-page) .my-team-selector-bar.is-compact-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 14px !important;
+    position: relative;
+    z-index: 20;
+}
+
+.my-team-selector-bar.is-compact-bar .mts-left {
+    font-size: 0.82rem !important;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.my-team-selector-bar.is-compact-bar .mts-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    flex: 1 1 300px;
+    justify-content: flex-end;
+}
+
+.my-team-selector-bar.is-compact-bar .my-team-select {
+    flex: 1 1 210px;
+    max-width: 360px;
+    min-height: 38px;
+    padding: 0.38rem 0.65rem !important;
+    font-size: 0.84rem !important;
+    border-radius: 10px !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+.mts-quick-find-btn,
+.mts-spectator-btn {
+    min-height: 38px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 10px;
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    white-space: nowrap;
+}
+
+.mts-quick-find-btn {
+    background: #ccff00;
+    color: #0f172a;
+    border: 1.5px solid #65a30d;
+}
+
+.mts-spectator-btn {
+    background: #ffffff;
+    color: #0369a1;
+    border: 1.5px solid #0284c7;
+}
+
+.mts-spectator-btn:hover {
+    background: #0284c7;
+    color: #ffffff;
+}
+
+.qsm-spectator-item {
+    background: linear-gradient(135deg, #f0f9ff 0%, #f7fee7 100%) !important;
+    border: 2px solid #0284c7 !important;
+}
+
+/* 3. CUADROS / ELIMINATORIAS COMPLETOS SIN RECORTES NI VERSE A MEDIAS */
+body:not(.admin-page) .brackets-wrapper.po-wow-wrapper {
+    overflow: visible !important;
+    min-height: 0 !important;
+    padding-bottom: 2rem !important;
+    width: 100% !important;
+}
+
+.po-scroll-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 0.38rem 0.75rem;
+    margin-bottom: 0.55rem;
+}
+
+@media (max-width: 1024px) {
+    .po-scroll-hint {
+        display: flex;
+    }
+}
+
+body:not(.admin-page) .bracket-scroll-container.po-scroll-wow {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 1.25rem 1rem 1.6rem !important;
+    box-sizing: border-box !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .chess-tree {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    gap: 1.5rem !important;
+    width: max-content !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .chess-tree.po-single-round-mode {
+    width: 100% !important;
+    justify-content: center !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .tree-round {
+    flex: 1 0 300px !important;
+    min-width: 295px !important;
+    max-width: 390px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-around !important;
+    gap: 0.9rem !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .chess-tree.po-single-round-mode .tree-round {
+    max-width: 540px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .round-title {
+    margin-bottom: 0.85rem !important;
+    font-size: 0.86rem !important;
+    letter-spacing: 1.2px !important;
+    transform: none !important;
+    white-space: nowrap !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .match-pair,
+body:not(.admin-page) .po-scroll-wow .match-pair.has-gap {
+    padding: 0.35rem 0 !important;
+    gap: 0.85rem !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .connector-fork,
+body:not(.admin-page) .po-scroll-wow .connector-fork-wide {
+    display: none !important;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow,
+body:not(.admin-page) .bracket-node.po-node-wow.node-final {
+    transform: none !important;
+    width: 100% !important;
+    min-height: auto !important;
+    overflow: visible !important;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow .node-name {
+    max-width: none !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    word-break: break-word !important;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow .node-team-row {
+    gap: 0.6rem !important;
+    align-items: center !important;
+}

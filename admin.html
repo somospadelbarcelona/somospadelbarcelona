@@ -7,10 +7,10 @@
     <title>Admin - Torneo Somospadel Barcelona</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20261226093306"></script>
+    <script src="security.js?v=20261226094124"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=20261226093306">
+    <link rel="stylesheet" href="style.css?v=20261226094124">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1370,7 +1370,7 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
-        /* Protección contra reglas agresivas con !important de style.css?v=20261226093306 */
+        /* Protección contra reglas agresivas con !important de style.css?v=20261226094124 */
         body.admin-page #cloud-status-indicator.sync-online {
             background: #f0fdf4 !important;
             border-color: #bbf7d0 !important;
@@ -1615,6 +1615,9 @@
                 <button type="submit" id="btnLoginSubmit" class="btn-access">
                     <i class="fas fa-sign-in-alt"></i> Acceder al Panel
                 </button>
+                <button type="button" onclick="handleQuickGoogleCloudConnect()" class="btn-access" style="margin-top:0.55rem; background:#ffffff; color:#111111; border:1.5px solid #cbd5e1;">
+                    <i class="fab fa-google" style="color:#ea4335;"></i> Entrar con Google (Firebase En Vivo)
+                </button>
             </form>
 
             <div id="authError" class="auth-error" role="alert"></div>
@@ -1713,8 +1716,11 @@
 
     <!-- Aviso si la nube requiere inicio de sesión Firebase Auth -->
     <div id="firebase-write-warning" class="firebase-auth-banner" role="status">
-        <span><i class="fas fa-exclamation-triangle"></i> Modo sin sesión en la nube: para publicar en directo en los móviles, inicia sesión con tu correo de Firebase Auth o publica las reglas abiertas (<code>firebase-database.rules.json</code>) en Firebase Console.</span>
-        <button type="button" class="hdr-btn" onclick="openCloudAuthPrompt()"><i class="fas fa-key"></i> Conectar Nube</button>
+        <span><i class="fas fa-exclamation-triangle"></i> <strong>Sin sesión de escritura en Firebase:</strong> tus cambios se están guardando solo en este dispositivo. Pulsa <strong>Conectar Nube (Google / Correo)</strong> para publicar los resultados en tiempo real en todos los móviles.</span>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="hdr-btn hdr-btn-primary" onclick="handleQuickGoogleCloudConnect()"><i class="fab fa-google"></i> Conectar con Google</button>
+            <button type="button" class="hdr-btn" onclick="openCloudAuthPrompt()"><i class="fas fa-envelope"></i> Usar Correo Firebase</button>
+        </div>
     </div>
 
     <!-- Barra de Control de Evento en Directo (Cronómetro TV, Aviso Pista y WhatsApp) -->
@@ -1878,15 +1884,15 @@
     </div>
 
     <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226093306"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226094124"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20261226093306"></script>
-    <script src="app.js?v=20261226093306"></script>
+    <script src="firebase-config.js?v=20261226094124"></script>
+    <script src="app.js?v=20261226094124"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
@@ -1985,12 +1991,58 @@
             const hasCloudUser = Boolean(window.auth && window.auth.currentUser);
             if (hasCloudUser) {
                 banner.classList.remove('visible');
+            } else if (window.isFirebaseActive && window.db) {
+                // Comprobar si la base de datos exige sesión activa; si devuelve PERMISSION_DENIED mostramos el botón de conexión 1-clic
+                window.db.ref('tournament_event/_auth_check').set(firebase.database.ServerValue.TIMESTAMP)
+                    .then(() => {
+                        banner.classList.remove('visible');
+                        window.db.ref('tournament_event/_auth_check').remove().catch(() => {});
+                    })
+                    .catch(err => {
+                        if (err && err.code === 'PERMISSION_DENIED') {
+                            banner.classList.add('visible');
+                        }
+                    });
             }
         }
         window.showFirebaseWritePermissionBanner = function () {
             const banner = document.getElementById('firebase-write-warning');
             if (banner) banner.classList.add('visible');
         };
+
+        async function handleQuickGoogleCloudConnect() {
+            const errBox = document.getElementById('authError');
+            if (!window.auth || typeof firebase === 'undefined' || !firebase.auth || !firebase.auth.GoogleAuthProvider) {
+                if (typeof showToast === 'function') showToast('Firebase Auth no está cargado.', 'error');
+                return;
+            }
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                const res = await window.auth.signInWithPopup(provider);
+                if (res && res.user) {
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
+                    if (res.user.email) localStorage.setItem(ADMIN_LAST_USER_KEY, res.user.email);
+                    unlockAdminPanel();
+                    if (typeof saveState === 'function') {
+                        saveState().then(() => {
+                            if (typeof showToast === 'function') showToast('Conectado a Firebase y resultados publicados en tiempo real', 'success', 3500);
+                        }).catch(() => {});
+                    }
+                }
+            } catch (err) {
+                console.warn('Google sign-in warning:', err);
+                const msg = (err && err.code === 'auth/operation-not-allowed')
+                    ? 'El acceso con Google no está activado en Firebase Console. Entra con el correo y contraseña creados en Firebase Authentication.'
+                    : ((err && err.code === 'auth/unauthorized-domain')
+                        ? 'Añade somospadelbarcelona.github.io en Firebase Console -> Authentication -> Settings -> Authorized domains, o publica las reglas abiertas en Realtime Database -> Rules.'
+                        : 'No se pudo conectar con Google: ' + ((err && err.message) || 'prueba con tu correo Firebase.'));
+                if (errBox && document.getElementById('security-overlay')?.style.display !== 'none') {
+                    errBox.textContent = msg;
+                } else if (typeof showToast === 'function') {
+                    showToast(msg, 'warning', 6500);
+                }
+            }
+        }
 
         function openCloudAuthPrompt() {
             sessionStorage.removeItem(ADMIN_SESSION_KEY);
@@ -2073,17 +2125,25 @@
             }
 
             try {
-                // 1. Intentar autenticar en Firebase Auth primero para tener permiso total de escritura en vivo
+                // 1. Intentar autenticar en Firebase Auth primero (probando correos habituales de organización si puso ADMIN)
                 let firebaseSignedIn = false;
                 if (window.auth && typeof window.auth.signInWithEmailAndPassword === 'function') {
-                    const candidateEmail = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}@somospadel.com`;
-                    try {
-                        await window.auth.signInWithEmailAndPassword(candidateEmail, pass);
-                        firebaseSignedIn = true;
-                    } catch (fbErr) {
-                        // Si escribió un correo explícito con @ y falló, mostrar el motivo real si tampoco coincide con clave local
-                        if (rawUser.includes('@') && !ADMIN_VALID_PASSES.includes(pass.toUpperCase())) {
-                            throw fbErr;
+                    const candidateEmails = rawUser.includes('@')
+                        ? [rawUser]
+                        : [
+                            `${rawUser.toLowerCase()}@somospadel.com`,
+                            'somospadelbarcelona@gmail.com',
+                            'admin@somospadelbarcelona.com'
+                        ];
+                    for (const candidateEmail of candidateEmails) {
+                        try {
+                            await window.auth.signInWithEmailAndPassword(candidateEmail, pass);
+                            firebaseSignedIn = true;
+                            break;
+                        } catch (fbErr) {
+                            if (rawUser.includes('@') && !ADMIN_VALID_PASSES.includes(pass.toUpperCase())) {
+                                throw fbErr;
+                            }
                         }
                     }
                 }

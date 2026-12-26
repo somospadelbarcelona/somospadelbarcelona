@@ -454,11 +454,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226093306"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226094124"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226093306"></script>
-    <script src="firebase-config.js?v=20261226093306"></script>
-    <script src="app.js?v=20261226093306"></script>
+    <script src="security.js?v=20261226094124"></script>
+    <script src="firebase-config.js?v=20261226094124"></script>
+    <script src="app.js?v=20261226094124"></script>
 
     <script>
         const SLIDE_DURATION_MS = 12000;
@@ -678,7 +678,11 @@
             if (window.isFirebaseActive && window.db) {
                 window.db.ref('tournament_state').on('value', (snap) => {
                     const val = snap.val();
-                    if (val && val.editionVersion === APP_VERSION) {
+                    if (val && Array.isArray(val.matches) && val.matches.length > 0) {
+                        window.tournamentData = val;
+                        renderTvSlide();
+                    } else if (val && val.matches && typeof val.matches === 'object') {
+                        val.matches = Object.values(val.matches).filter(Boolean);
                         window.tournamentData = val;
                         renderTvSlide();
                     }
