@@ -1,15 +1,12 @@
 <# :
 @echo off
-chcp 65001 >nul
 title SOMOSPADEL BCN - DEPLOY PRO ENGINE
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = [System.IO.File]::ReadAllText('%~f0', [System.Text.Encoding]::UTF8); Invoke-Expression $s"
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.
-if not "%EXIT_CODE%"=="0" (
-    echo [!] El proceso termino con avisos o errores ^(codigo %EXIT_CODE%^).
-)
-pause
+if not "%EXIT_CODE%"=="0" echo [!] El proceso termino con avisos o errores ^(codigo %EXIT_CODE%^).
+if not "%SOMOSPADEL_AUTO%"=="1" pause
 exit /b %EXIT_CODE%
 #>
 
@@ -303,3 +300,4 @@ if (-not $AutoMode) {
     }
 }
 exit 0
+
