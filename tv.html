@@ -4,340 +4,235 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TV Carpa Central - Torneo Somospadel Barcelona</title>
+    <title>Modo TV Broadcast - Torneo Somospadel Barcelona</title>
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
+        /* =========================================================
+           MODO TV BROADCAST — ALINEADO CON ADMIN PANEL (TEMA CLARO)
+           ========================================================= */
         :root {
             --volt: #ccff00;
+            --volt-border: #84cc16;
             --volt-dark: #15803d;
             --bg: #ffffff;
-            --card: #ffffff;
-            --border: #e2e8f0;
-            --text: #111827;
-            --text-muted: #475569;
+            --surface: #f8fafc;
+            --border: #e5e7eb;
+            --text: #111111;
+            --text-muted: #4b5563;
+            --live-red: #dc2626;
+            --group-orange: #ea580c;
+            --playoff-violet: #7c3aed;
+
+            /* Colores oficiales de categorías (idénticos a admin.html) */
+            --cat-4fem: #ec4899; --cat-4fem-dark: #db2777; --cat-4fem-bg: #fdf2f8; --cat-4fem-border: #f472b6; --cat-4fem-text: #9d174d;
+            --cat-3masc: #ef4444; --cat-3masc-dark: #dc2626; --cat-3masc-bg: #fef2f2; --cat-3masc-border: #f87171; --cat-3masc-text: #991b1b;
+            --cat-4masc: #3b82f6; --cat-4masc-dark: #2563eb; --cat-4masc-bg: #eff6ff; --cat-4masc-border: #60a5fa; --cat-4masc-text: #1e40af;
+            --cat-3mix: #22c55e; --cat-3mix-dark: #16a34a; --cat-3mix-bg: #f0fdf4; --cat-3mix-border: #4ade80; --cat-3mix-text: #166534;
+            --cat-4mix: #f59e0b; --cat-4mix-dark: #d97706; --cat-4mix-bg: #fffbeb; --cat-4mix-border: #fbbf24; --cat-4mix-text: #92400e;
+            --cat-3fem: #8b5cf6; --cat-3fem-dark: #7c3aed; --cat-3fem-bg: #f5f3ff; --cat-3fem-border: #a78bfa; --cat-3fem-text: #5b21b6;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        body {
-            background: #ffffff;
-            color: #111827;
-            font-family: 'Outfit', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+        html, body {
+            width: 100%;
+            height: 100%;
             overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .tv-header {
+        body {
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
+        }
+
+        /* ================= HEADER BROADCAST ================= */
+        .tv-header {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
             align-items: center;
-            padding: 1.1rem 2.2rem;
-            border-bottom: 2px solid #e2e8f0;
+            padding: 0.75rem 1.8rem;
             background: #ffffff;
-            gap: 1rem;
-            flex-wrap: wrap;
+            border-bottom: 2px solid var(--border);
+            gap: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            z-index: 20;
         }
 
         .tv-brand {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.85rem;
         }
 
         .tv-brand img {
-            width: 56px;
-            height: 56px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
-            border: 2px solid #65a30d;
+            border: 2.5px solid var(--volt-border);
+            object-fit: cover;
+        }
+
+        .tv-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
         }
 
         .tv-title {
-            font-size: clamp(1.2rem, 2.2vw, 2rem);
+            font-size: clamp(1.15rem, 1.8vw, 1.7rem);
             font-weight: 900;
-            letter-spacing: 0.8px;
-            color: #111827;
+            letter-spacing: -0.02em;
+            color: #111111;
+            text-transform: uppercase;
         }
 
-        .tv-title span { color: var(--volt-dark); }
+        .tv-title span {
+            color: var(--volt-dark);
+        }
+
+        .tv-subtitle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 3px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tv-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .tv-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+            animation: tvPulse 1.8s infinite;
+        }
+
+        /* Centro: Título de Slide + Indicadores */
+        .tv-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            min-width: 0;
+        }
 
         .tv-slide-badge {
-            background: #ecfccb;
-            color: #111827;
-            border: 1.5px solid #65a30d;
-            padding: 0.45rem 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: var(--volt);
+            color: #111111;
+            border: 2px solid var(--volt-border);
+            padding: 0.4rem 1.35rem;
             border-radius: 999px;
-            font-size: clamp(0.85rem, 1.3vw, 1.15rem);
+            font-size: clamp(0.95rem, 1.35vw, 1.25rem);
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.03em;
+            box-shadow: 0 3px 12px rgba(132, 204, 22, 0.22);
+            white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.25s ease;
         }
 
-        .tv-right {
+        .tv-slide-badge.badge-live {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            border-color: #b91c1c;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+        }
+
+        .tv-slide-badge.badge-upcoming {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #ffffff;
+            border-color: #c2410c;
+            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+        }
+
+        .tv-slide-badge.badge-finished {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: #ffffff;
+            border-color: #15803d;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.25);
+        }
+
+        .tv-slide-badge.badge-playoff {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: #ffffff;
+            border-color: #6d28d9;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
+        }
+
+        .tv-slide-badge.badge-cat-4fem { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: #fff; border-color: #be185d; }
+        .tv-slide-badge.badge-cat-3masc { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #fff; border-color: #b91c1c; }
+        .tv-slide-badge.badge-cat-4masc { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #fff; border-color: #1d4ed8; }
+        .tv-slide-badge.badge-cat-3mix { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: #fff; border-color: #15803d; }
+        .tv-slide-badge.badge-cat-4mix { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #111; border-color: #d97706; }
+        .tv-slide-badge.badge-cat-3fem { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: #fff; border-color: #6d28d9; }
+
+        .tv-dots {
             display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .tv-clock {
-            font-size: clamp(1.3rem, 2vw, 2.1rem);
-            font-weight: 900;
-            color: #111827;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .tv-controls button {
-            background: #f1f5f9;
-            color: #111827;
-            border: 1px solid #cbd5e1;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 0.95rem;
-        }
-
-        .tv-controls button:hover {
-            background: var(--volt);
-            color: #111827;
-            border-color: #65a30d;
-        }
-
-        .tv-progress {
-            height: 4px;
-            background: #e2e8f0;
-            width: 100%;
-        }
-
-        .tv-progress-bar {
-            height: 100%;
-            background: #65a30d;
-            width: 0%;
-            transition: width 0.25s linear;
-        }
-
-        .tv-main {
-            flex: 1;
-            padding: clamp(1rem, 2vw, 2rem) clamp(1rem, 2.5vw, 2.5rem);
-            overflow-y: auto;
-            background: #f8fafc;
-        }
-
-        .tv-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-            gap: 1.25rem;
-        }
-
-        .tv-match-card {
-            background: #ffffff;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 16px;
-            padding: 1.25rem 1.5rem;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-        }
-
-        .tv-match-card.live {
-            border-color: #dc2626;
-            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.16);
-        }
-
-        .tmc-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-            font-size: 0.95rem;
-            font-weight: 800;
-            color: #475569;
-        }
-
-        .tmc-court {
-            background: var(--volt);
-            color: #111827;
-            border: 1px solid #84cc16;
-            padding: 4px 12px;
-            border-radius: 8px;
-            font-weight: 900;
-        }
-
-        .tmc-live-tag {
-            color: #dc2626;
-            display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
-        .tmc-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.55rem 0;
-            border-top: 1px solid #e2e8f0;
+        .tv-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #d1d5db;
+            transition: all 0.25s ease;
         }
 
-        .tmc-team {
-            font-size: clamp(1rem, 1.4vw, 1.35rem);
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.25;
-            white-space: normal;
-            word-break: break-word;
-            padding-right: 0.75rem;
+        .tv-dot.active {
+            width: 24px;
+            background: #111111;
         }
 
-        .tmc-score {
-            font-size: clamp(1.5rem, 2vw, 2rem);
-            font-weight: 900;
-            color: #111827;
-            min-width: 48px;
-            text-align: right;
-            flex-shrink: 0;
-        }
-
-        .tv-match-card.live .tmc-score {
-            color: #dc2626;
-        }
-
-        .tv-standings-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-            gap: 1.25rem;
-        }
-
-        .tv-group-box {
-            background: #ffffff;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 16px;
-            padding: 1.25rem 1.5rem;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-        }
-
-        .tv-group-title {
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: #111827;
-            margin-bottom: 0.9rem;
-            border-bottom: 2px solid #84cc16;
-            padding-bottom: 0.5rem;
-        }
-
-        .tv-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .tv-table th {
-            text-align: left;
-            font-size: 0.85rem;
-            color: #475569;
-            padding: 0.45rem 0.5rem;
-            border-bottom: 1.5px solid #e2e8f0;
-        }
-
-        .tv-table td {
-            padding: 0.65rem 0.5rem;
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #111827;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .tv-table tr.qual td:first-child {
-            border-left: 4px solid #16a34a;
-            padding-left: 0.75rem;
-        }
-
-        .tv-empty {
-            height: 60vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #475569;
-            font-size: 1.6rem;
-            gap: 1rem;
-        }
-
-        .tv-footer {
-            padding: 0.7rem 2rem;
-            border-top: 2px solid #e2e8f0;
-            background: #ffffff;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1.25rem;
-            font-size: 0.9rem;
-            color: #111827;
-        }
-
-        .tv-sponsors-strip {
+        /* Derecha: Cronómetro + Reloj + Controles */
+        .tv-right {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            overflow: hidden;
-            flex: 1;
-            justify-content: center;
+            gap: 0.9rem;
         }
 
-        .tv-sponsors-strip img {
-            height: 36px;
-            max-width: 110px;
-            object-fit: contain;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            padding: 4px 8px;
-            border-radius: 8px;
-        }
-
-        .tv-qr-box {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-            background: #f8fafc;
-            border: 1.5px solid #cbd5e1;
-            padding: 0.35rem 0.75rem 0.35rem 0.4rem;
-            border-radius: 12px;
-            flex-shrink: 0;
-        }
-
-        .tv-qr-box img {
-            width: 54px;
-            height: 54px;
-            border-radius: 6px;
-            background: #ffffff;
-            padding: 3px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .tv-qr-text {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.15;
-            font-size: 0.78rem;
-            color: #475569;
-        }
-
-        .tv-qr-text strong {
-            color: #111827;
-            font-size: 0.85rem;
-            letter-spacing: 0.4px;
-        }
-
-        /* Cronómetro de Turno Sincronizado */
         .tv-turn-timer {
             display: none;
             align-items: center;
-            gap: 0.55rem;
+            gap: 0.5rem;
             background: #ecfccb;
             border: 2px solid #65a30d;
-            color: #111827;
-            padding: 0.35rem 1rem;
+            color: #111111;
+            padding: 0.35rem 0.95rem;
             border-radius: 12px;
-            font-size: clamp(1.2rem, 2vw, 1.9rem);
+            font-size: clamp(1.15rem, 1.8vw, 1.75rem);
             font-weight: 900;
             font-variant-numeric: tabular-nums;
         }
@@ -355,51 +250,693 @@
             animation: tvPulse 1s infinite;
         }
 
+        .tv-clock-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1;
+            background: #f9fafb;
+            border: 1.5px solid #e5e7eb;
+            padding: 0.4rem 0.85rem;
+            border-radius: 12px;
+        }
+
+        .tv-clock {
+            font-size: clamp(1.35rem, 2vw, 2rem);
+            font-weight: 900;
+            color: #111111;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-phase-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+
+        .tv-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: opacity 0.4s ease;
+        }
+
+        body.idle-cursor .tv-controls {
+            opacity: 0.18;
+        }
+
+        .tv-controls:hover {
+            opacity: 1 !important;
+        }
+
+        .tv-controls button {
+            background: #f3f4f6;
+            color: #111111;
+            border: 1px solid #d1d5db;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .tv-controls button:hover {
+            background: var(--volt);
+            border-color: var(--volt-border);
+        }
+
         /* Banner de Llamada a Pista */
         .tv-announcement-banner {
             display: none;
-            background: linear-gradient(90deg, #ccff00 0%, #84cc16 100%);
-            color: #000;
-            padding: 0.9rem 2rem;
-            font-size: clamp(1.1rem, 2vw, 1.7rem);
+            background: linear-gradient(90deg, #ccff00 0%, #a3e635 50%, #ccff00 100%);
+            color: #111111;
+            padding: 0.75rem 2rem;
+            font-size: clamp(1.1rem, 1.8vw, 1.6rem);
             font-weight: 900;
             text-align: center;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.03em;
             text-transform: uppercase;
-            box-shadow: 0 8px 30px rgba(204, 255, 0, 0.35);
-            animation: tvPulse 2s infinite;
+            border-bottom: 2px solid #65a30d;
+            animation: tvPulse 2.2s infinite;
+            flex-shrink: 0;
         }
 
-        /* Slide de Patrocinadores Oficiales */
+        /* Barra de progreso */
+        .tv-progress {
+            height: 5px;
+            background: #e5e7eb;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .tv-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #65a30d, #ccff00);
+            width: 0%;
+            transition: width 0.2s linear;
+        }
+
+        /* ================= CONTENIDO PRINCIPAL ================= */
+        .tv-main {
+            flex: 1;
+            padding: clamp(0.9rem, 1.6vw, 1.5rem) clamp(1.2rem, 2.2vw, 2.2rem);
+            background: var(--surface);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.35s ease;
+        }
+
+        /* Tinte muy suave de fondo según categoría activa (idéntico al admin) */
+        .tv-main[data-active-cat="4fem"] { background: #fdf2f8; }
+        .tv-main[data-active-cat="3masc"] { background: #fef2f2; }
+        .tv-main[data-active-cat="4masc"] { background: #eff6ff; }
+        .tv-main[data-active-cat="3mix"] { background: #f0fdf4; }
+        .tv-main[data-active-cat="4mix"] { background: #fffbeb; }
+        .tv-main[data-active-cat="3fem"] { background: #f5f3ff; }
+
+        .tv-slide-anim {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            animation: tvFadeIn 0.35s ease;
+        }
+
+        @keyframes tvFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= GRID DE PARTIDOS (SIN SCROLL) ================= */
+        .tv-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.85rem, 1.3vw, 1.25rem);
+            align-content: start;
+        }
+
+        @media (max-width: 1200px) {
+            .tv-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .tv-match-card {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-left: 6px solid #9ca3af;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tv-match-card.live {
+            border-color: #ef4444;
+            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.16);
+        }
+
+        .tv-match-card.is-next-up {
+            border-color: #f59e0b;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.16);
+        }
+
+        /* Colores de tarjeta por categoría (idénticos a admin.html) */
+        .cat-card-4fem { border-left-color: var(--cat-4fem) !important; }
+        .cat-card-4fem .tmc-header { background: linear-gradient(90deg, #fce7f3 0%, #fdf2f8 70%, #ffffff 100%); }
+        .cat-card-4fem .tmc-cat-pill { background: var(--cat-4fem); color: #ffffff; }
+
+        .cat-card-3masc { border-left-color: var(--cat-3masc) !important; }
+        .cat-card-3masc .tmc-header { background: linear-gradient(90deg, #fee2e2 0%, #fef2f2 70%, #ffffff 100%); }
+        .cat-card-3masc .tmc-cat-pill { background: var(--cat-3masc); color: #ffffff; }
+
+        .cat-card-4masc { border-left-color: var(--cat-4masc) !important; }
+        .cat-card-4masc .tmc-header { background: linear-gradient(90deg, #dbeafe 0%, #eff6ff 70%, #ffffff 100%); }
+        .cat-card-4masc .tmc-cat-pill { background: var(--cat-4masc); color: #ffffff; }
+
+        .cat-card-3mix { border-left-color: var(--cat-3mix) !important; }
+        .cat-card-3mix .tmc-header { background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 70%, #ffffff 100%); }
+        .cat-card-3mix .tmc-cat-pill { background: var(--cat-3mix); color: #ffffff; }
+
+        .cat-card-4mix { border-left-color: var(--cat-4mix) !important; }
+        .cat-card-4mix .tmc-header { background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 70%, #ffffff 100%); }
+        .cat-card-4mix .tmc-cat-pill { background: var(--cat-4mix); color: #111111; }
+
+        .cat-card-3fem { border-left-color: var(--cat-3fem) !important; }
+        .cat-card-3fem .tmc-header { background: linear-gradient(90deg, #ede9fe 0%, #f5f3ff 70%, #ffffff 100%); }
+        .cat-card-3fem .tmc-cat-pill { background: var(--cat-3fem); color: #ffffff; }
+
+        .tmc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            gap: 0.5rem;
+        }
+
+        .tmc-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .tmc-cat-pill {
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            background: #111111;
+            color: #ffffff;
+        }
+
+        .tmc-stage-pill {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #374151;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .tmc-stage-pill.is-playoff {
+            background: #f5f3ff;
+            color: #6d28d9;
+            border-color: #c4b5fd;
+        }
+
+        .tmc-court {
+            background: var(--volt);
+            color: #111111;
+            border: 1.5px solid var(--volt-border);
+            padding: 4px 11px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        .tmc-live-tag {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 4px 11px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            animation: tvPulse 1.6s infinite;
+        }
+
+        .tmc-finished-tag {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .tmc-body {
+            padding: 0.5rem 1.1rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tmc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.25rem;
+            gap: 0.75rem;
+        }
+
+        .tmc-row + .tmc-row {
+            border-top: 1px dashed #e5e7eb;
+        }
+
+        .tmc-row.winner .tmc-team {
+            color: #15803d;
+            font-weight: 900;
+        }
+
+        .tmc-row.winner .tmc-score {
+            color: #15803d;
+        }
+
+        .tmc-team {
+            font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+            font-weight: 700;
+            color: #111111;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .tmc-score {
+            font-size: clamp(1.55rem, 2.1vw, 2.15rem);
+            font-weight: 900;
+            color: #111111;
+            min-width: 48px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .tv-match-card.live .tmc-score {
+            color: #dc2626;
+        }
+
+        .tmc-next-badge {
+            font-size: 0.7rem;
+            font-weight: 900;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fbbf24;
+            padding: 2px 7px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        /* ================= CLASIFICACIONES ================= */
+        .tv-standings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+            gap: 1.25rem;
+            align-content: start;
+        }
+
+        .tv-group-box {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-top: 5px solid #111111;
+            border-radius: 16px;
+            padding: 1rem 1.35rem 1.15rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        }
+
+        .tv-group-box.cat-box-4fem { border-top-color: var(--cat-4fem); }
+        .tv-group-box.cat-box-3masc { border-top-color: var(--cat-3masc); }
+        .tv-group-box.cat-box-4masc { border-top-color: var(--cat-4masc); }
+        .tv-group-box.cat-box-3mix { border-top-color: var(--cat-3mix); }
+        .tv-group-box.cat-box-4mix { border-top-color: var(--cat-4mix); }
+        .tv-group-box.cat-box-3fem { border-top-color: var(--cat-3fem); }
+
+        .tv-group-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(1.1rem, 1.45vw, 1.4rem);
+            font-weight: 900;
+            color: #111111;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .tv-group-qual-hint {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #15803d;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .tv-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tv-table th {
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #6b7280;
+            text-transform: uppercase;
+            padding: 0.4rem 0.5rem;
+            border-bottom: 1.5px solid #e5e7eb;
+        }
+
+        .tv-table th.num, .tv-table td.num {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-table td {
+            padding: 0.62rem 0.5rem;
+            font-size: clamp(1rem, 1.25vw, 1.22rem);
+            font-weight: 700;
+            color: #111111;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .tv-table tr.qual {
+            background: #f0fdf4;
+        }
+
+        .tv-table tr.qual td:first-child {
+            border-left: 4px solid #16a34a;
+            padding-left: 0.65rem;
+        }
+
+        .pos-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            margin-right: 0.5rem;
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .tv-table tr.qual .pos-badge {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        /* ================= CUADRO DE ELIMINATORIAS (BRACKET) ================= */
+        .tv-bracket-wrap {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 1.5rem;
+            align-items: stretch;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .tv-bracket-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            justify-content: center;
+        }
+
+        .tv-bracket-col-title {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6d28d9;
+            background: #f5f3ff;
+            border: 1.5px solid #ddd6fe;
+            padding: 0.45rem 0.8rem;
+            border-radius: 10px;
+        }
+
+        .tv-bracket-col-title.is-final {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #111111;
+            border-color: #d97706;
+        }
+
+        .tv-bracket-matches {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .tv-bracket-card {
+            background: #ffffff;
+            border: 1.5px solid #d1d5db;
+            border-left: 5px solid #7c3aed;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+        }
+
+        .tv-bracket-card.is-live {
+            border-color: #dc2626;
+            border-left-color: #dc2626;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.18);
+        }
+
+        .tv-bracket-card.is-final-card {
+            border: 2px solid #f59e0b;
+            border-left: 6px solid #f59e0b;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
+        }
+
+        .tbc-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.45rem 0.85rem;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #4b5563;
+        }
+
+        .tbc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.55rem 0.9rem;
+            font-size: clamp(0.95rem, 1.2vw, 1.18rem);
+            font-weight: 700;
+            color: #111111;
+        }
+
+        .tbc-row + .tbc-row {
+            border-top: 1px dashed #e5e7eb;
+        }
+
+        .tbc-row.winner {
+            background: #f0fdf4;
+            color: #15803d;
+            font-weight: 900;
+        }
+
+        .tbc-score {
+            font-size: 1.3rem;
+            font-weight: 900;
+            min-width: 34px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-champion-banner {
+            margin-top: 0.75rem;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 0.85rem 1rem;
+            text-align: center;
+        }
+
+        .tv-champion-banner .champ-label {
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #92400e;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .tv-champion-banner .champ-name {
+            font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+            font-weight: 900;
+            color: #111111;
+            margin-top: 2px;
+        }
+
+        /* ================= PATROCINADORES ================= */
         .tv-sponsors-slide {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.35rem;
             align-items: center;
-            padding: 1.5rem 0;
+            flex: 1;
+            align-content: center;
         }
 
         .tv-sponsor-card {
             background: #ffffff;
-            border: 1.5px solid #e2e8f0;
+            border: 1.5px solid #e5e7eb;
             border-radius: 18px;
-            padding: 1.5rem;
-            height: 150px;
+            padding: 1.4rem;
+            height: 155px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
         }
 
         .tv-sponsor-card img {
             max-width: 100%;
-            max-height: 110px;
+            max-height: 115px;
             object-fit: contain;
+        }
+
+        /* ================= ESTADO VACÍO ================= */
+        .tv-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #4b5563;
+            font-size: 1.5rem;
+            font-weight: 700;
+            gap: 0.9rem;
+        }
+
+        /* ================= FOOTER BROADCAST ================= */
+        .tv-footer {
+            padding: 0.55rem 1.8rem;
+            border-top: 2px solid var(--border);
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .tv-footer-stats {
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .tv-footer-stats .stat-main {
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: #111111;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .tv-footer-stats .stat-sub {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #4b5563;
+            margin-top: 2px;
+        }
+
+        .tv-sponsors-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            overflow: hidden;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .tv-sponsors-strip img {
+            height: 36px;
+            max-width: 105px;
+            object-fit: contain;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .tv-qr-box {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: #f9fafb;
+            border: 1.5px solid #d1d5db;
+            padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .tv-qr-box img {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            background: #ffffff;
+            padding: 2px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .tv-qr-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+            font-size: 0.76rem;
+            color: #4b5563;
+        }
+
+        .tv-qr-text strong {
+            color: #111111;
+            font-size: 0.84rem;
+            font-weight: 900;
         }
 
         @keyframes tvPulse {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.72; }
+            50% { opacity: 0.65; }
         }
     </style>
 </head>
@@ -408,18 +945,34 @@
     <header class="tv-header">
         <div class="tv-brand">
             <img src="logo-somospadel-bcn.png" alt="Torneo Somospadel Barcelona">
-            <div class="tv-title">TORNEO SOMOS<span>PADEL</span> BARCELONA</div>
+            <div class="tv-brand-text">
+                <div class="tv-title">TORNEO SOMOS<span>PADEL</span> BCN</div>
+                <div class="tv-subtitle">
+                    <span class="tv-live-pill"><span class="tv-live-dot"></span> EN DIRECTO</span>
+                    <span id="tv-next-hint">Modo Autónomo</span>
+                </div>
+            </div>
         </div>
-        <div id="tv-slide-title" class="tv-slide-badge">CARGANDO...</div>
+
+        <div class="tv-center">
+            <div id="tv-slide-title" class="tv-slide-badge">CONECTANDO...</div>
+            <div id="tv-dots" class="tv-dots"></div>
+        </div>
+
         <div class="tv-right">
             <div id="tv-turn-timer" class="tv-turn-timer">
                 <i class="fas fa-stopwatch"></i>
                 <span id="tv-turn-timer-val">25:00</span>
             </div>
-            <div id="tv-clock" class="tv-clock">--:--</div>
+            <div class="tv-clock-box">
+                <div id="tv-clock" class="tv-clock">--:--</div>
+                <div id="tv-phase-tag" class="tv-phase-tag">CARGANDO</div>
+            </div>
             <div class="tv-controls">
-                <button onclick="toggleTvPause()" id="tv-pause-btn" title="Pausar/Reanudar"><i class="fas fa-pause"></i></button>
-                <button onclick="nextTvSlide()" title="Siguiente pantalla"><i class="fas fa-forward"></i></button>
+                <button onclick="prevTvSlide()" title="Anterior (←)"><i class="fas fa-backward"></i></button>
+                <button onclick="toggleTvPause()" id="tv-pause-btn" title="Pausar/Reanudar (Espacio)"><i class="fas fa-pause"></i></button>
+                <button onclick="nextTvSlide()" title="Siguiente (→)"><i class="fas fa-forward"></i></button>
+                <button onclick="toggleTvFullscreen()" id="tv-fs-btn" title="Pantalla Completa (F)"><i class="fas fa-expand"></i></button>
             </div>
         </div>
     </header>
@@ -427,14 +980,14 @@
     <div id="tv-announcement-banner" class="tv-announcement-banner"></div>
     <div class="tv-progress"><div id="tv-progress-bar" class="tv-progress-bar"></div></div>
 
-    <main id="tv-content" class="tv-main">
+    <main id="tv-content" class="tv-main" data-active-cat="all">
         <div class="tv-empty"><i class="fas fa-spinner fa-spin"></i> Conectando con resultados en vivo...</div>
     </main>
 
     <footer class="tv-footer">
-        <div style="flex-shrink:0;">
-            <div><i class="fas fa-broadcast-tower" style="color: #15803d;"></i> EN TIEMPO REAL · TORNEO SOMOSPADEL BARCELONA</div>
-            <div id="tv-stats-summary" style="font-size:0.8rem; color:#475569; margin-top:2px;">--</div>
+        <div class="tv-footer-stats">
+            <div class="stat-main"><i class="fas fa-broadcast-tower" style="color: #16a34a;"></i> RESULTADOS EN TIEMPO REAL</div>
+            <div id="tv-stats-summary" class="stat-sub">Sincronizando datos del torneo...</div>
         </div>
         <div class="tv-sponsors-strip" aria-label="Patrocinadores">
             <img src="sponsor_0.png" alt="Sponsor">
@@ -454,18 +1007,48 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226105140"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226112531"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226105140"></script>
-    <script src="firebase-config.js?v=20261226105140"></script>
-    <script src="app.js?v=20261226105140"></script>
+    <script src="security.js?v=20261226112531"></script>
+    <script src="firebase-config.js?v=20261226112531"></script>
+    <script src="app.js?v=20261226112531"></script>
 
     <script>
-        const SLIDE_DURATION_MS = 12000;
+        /* =========================================================
+           MOTOR AUTÓNOMO DE MODO TV — INTELIGENTE POR HORA Y FASE
+           ========================================================= */
+        const CARDS_PER_PAGE = 6;
         let tvSlides = [];
         let tvSlideIdx = 0;
         let tvPaused = false;
         let tvElapsed = 0;
+        let tvCurrentDuration = 12000;
+        let idleCursorTimer = null;
+
+        // Mapeo de categoría idéntico al Admin Panel
+        function getCatKey(cat) {
+            const c = String(cat || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (c.includes('4') && c.includes('fem')) return '4fem';
+            if (c.includes('3') && c.includes('masc')) return '3masc';
+            if (c.includes('4') && c.includes('masc')) return '4masc';
+            if (c.includes('3') && c.includes('mix')) return '3mix';
+            if (c.includes('4') && c.includes('mix')) return '4mix';
+            if (c.includes('3') && c.includes('fem')) return '3fem';
+            return 'all';
+        }
+
+        // Convierte "HH:MM" a minutos desde medianoche
+        function parseTimeToMin(timeStr) {
+            if (!timeStr) return 9999;
+            const m = String(timeStr).match(/(\d{1,2}):(\d{2})/);
+            if (!m) return 9999;
+            return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        }
+
+        function getNowMin() {
+            const now = new Date();
+            return now.getHours() * 60 + now.getMinutes();
+        }
 
         function updateClock() {
             const now = new Date();
@@ -475,109 +1058,403 @@
         setInterval(updateClock, 1000);
         updateClock();
 
+        // Divide un array en páginas para que nunca haya scroll en TV
+        function chunkArray(arr, size) {
+            const res = [];
+            for (let i = 0; i < arr.length; i += size) {
+                res.push(arr.slice(i, i + size));
+            }
+            return res;
+        }
+
+        // Detecta en qué fase está el torneo según resultados y hora actual
+        function detectTournamentPhase(matches) {
+            const groupMatches = matches.filter(m => !m.stage || m.stage === 'group');
+            const playoffMatches = matches.filter(m => m.stage && m.stage !== 'group');
+
+            const groupFinished = groupMatches.filter(m => m.status === 'finished').length;
+            const groupPct = groupMatches.length ? (groupFinished / groupMatches.length) : 0;
+
+            const playoffActive = playoffMatches.some(m => m.status === 'live' || m.status === 'finished');
+            const nowMin = getNowMin();
+            const earliestPlayoffMin = playoffMatches.reduce((min, m) => Math.min(min, parseTimeToMin(m.time)), 9999);
+            const nearPlayoffTime = earliestPlayoffMin < 9999 && nowMin >= (earliestPlayoffMin - 45);
+
+            const allFinished = matches.length > 0 && matches.every(m => m.status === 'finished');
+
+            if (allFinished) return { key: 'finished', label: 'TORNEO FINALIZADO', showPlayoffs: true, prioritizePlayoffs: true };
+            if (playoffActive || groupPct >= 0.85 || nearPlayoffTime) {
+                return { key: 'playoffs', label: 'FASE ELIMINATORIA', showPlayoffs: true, prioritizePlayoffs: true };
+            }
+            if (groupPct >= 0.5) {
+                return { key: 'groups_late', label: 'GRUPOS · RECTA FINAL', showPlayoffs: true, prioritizePlayoffs: false };
+            }
+            return { key: 'groups', label: 'FASE DE GRUPOS', showPlayoffs: false, prioritizePlayoffs: false };
+        }
+
         function buildTvSlides() {
             if (!window.tournamentData || !Array.isArray(window.tournamentData.matches)) return [];
             const slides = [];
             const matches = window.tournamentData.matches;
-            const live = matches.filter(m => m.status === 'live');
-            const upcoming = matches.filter(m => m.status === 'pending').sort((a, b) => (a.time || '').localeCompare(b.time || '')).slice(0, 9);
+            const nowMin = getNowMin();
+            const phase = detectTournamentPhase(matches);
+
+            const phaseEl = document.getElementById('tv-phase-tag');
+            if (phaseEl) phaseEl.textContent = phase.label;
+
+            // 1. PARTIDOS EN JUEGO AHORA (Live)
+            const live = matches
+                .filter(m => m.status === 'live')
+                .sort((a, b) => String(a.court || '').localeCompare(String(b.court || ''), undefined, { numeric: true }));
 
             if (live.length > 0) {
-                slides.push({ type: 'live', title: `🔴 EN JUEGO AHORA (${live.length})`, data: live });
-            }
-            if (upcoming.length > 0) {
-                slides.push({ type: 'upcoming', title: '🕒 PRÓXIMOS TURNOS EN PISTA', data: upcoming });
+                const pages = chunkArray(live, CARDS_PER_PAGE);
+                pages.forEach((page, i) => {
+                    slides.push({
+                        type: 'live',
+                        title: `EN JUEGO AHORA (${live.length})${pages.length > 1 ? ` · ${i + 1}/${pages.length}` : ''}`,
+                        icon: 'fa-circle',
+                        badgeClass: 'badge-live',
+                        duration: 13000,
+                        data: page
+                    });
+                });
             }
 
-            (window.tournamentData.categories || []).forEach(cat => {
-                slides.push({ type: 'standings', title: `🏆 CLASIFICACIÓN · ${cat}`, category: cat });
+            // 2. PRÓXIMOS TURNOS SEGÚN LA HORA ACTUAL
+            const pending = matches
+                .filter(m => m.status === 'pending')
+                .sort((a, b) => {
+                    const ta = parseTimeToMin(a.time);
+                    const tb = parseTimeToMin(b.time);
+                    if (ta !== tb) return ta - tb;
+                    return String(a.court || '').localeCompare(String(b.court || ''), undefined, { numeric: true });
+                });
+
+            if (pending.length > 0) {
+                // Priorizar los partidos más cercanos a la hora actual (máximo 12 partidos = 2 páginas)
+                const upcomingWindow = pending.slice(0, CARDS_PER_PAGE * 2);
+                const pages = chunkArray(upcomingWindow, CARDS_PER_PAGE);
+                pages.forEach((page, i) => {
+                    const firstTime = page[0]?.time || '';
+                    slides.push({
+                        type: 'upcoming',
+                        title: `PRÓXIMOS TURNOS${firstTime ? ' · DESDE ' + firstTime : ''}${pages.length > 1 ? ` (${i + 1}/${pages.length})` : ''}`,
+                        icon: 'fa-clock',
+                        badgeClass: 'badge-upcoming',
+                        duration: 12000,
+                        data: page,
+                        nowMin
+                    });
+                });
+            }
+
+            // 3. ÚLTIMOS RESULTADOS FINALIZADOS (si hay finalizados)
+            const finished = matches
+                .filter(m => m.status === 'finished')
+                .sort((a, b) => parseTimeToMin(b.time) - parseTimeToMin(a.time))
+                .slice(0, CARDS_PER_PAGE);
+
+            if (finished.length > 0) {
+                slides.push({
+                    type: 'finished',
+                    title: `ÚLTIMOS RESULTADOS`,
+                    icon: 'fa-check-circle',
+                    badgeClass: 'badge-finished',
+                    duration: 10000,
+                    data: finished
+                });
+            }
+
+            const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
+
+            // 4. CUADROS DE ELIMINATORIAS (prioridad alta cuando toca fase final)
+            const buildPlayoffSlides = () => {
+                categories.forEach(cat => {
+                    const catPlayoffs = matches.filter(m => m.category === cat && m.stage && m.stage !== 'group');
+                    if (catPlayoffs.length > 0) {
+                        slides.push({
+                            type: 'playoffs',
+                            title: `ELIMINATORIAS · ${cat}`,
+                            icon: 'fa-trophy',
+                            badgeClass: 'badge-playoff',
+                            category: cat,
+                            catKey: getCatKey(cat),
+                            duration: 14000,
+                            data: catPlayoffs
+                        });
+                    }
+                });
+            };
+
+            // 5. CLASIFICACIONES POR CATEGORÍA (con colores del Admin)
+            const buildStandingsSlides = () => {
+                categories.forEach(cat => {
+                    const hasGroups = matches.some(m => m.category === cat && (!m.stage || m.stage === 'group'));
+                    if (hasGroups) {
+                        const catKey = getCatKey(cat);
+                        slides.push({
+                            type: 'standings',
+                            title: `CLASIFICACIÓN · ${cat}`,
+                            icon: 'fa-list-ol',
+                            badgeClass: catKey !== 'all' ? `badge-cat-${catKey}` : '',
+                            category: cat,
+                            catKey,
+                            duration: 12000
+                        });
+                    }
+                });
+            };
+
+            if (phase.prioritizePlayoffs) {
+                buildPlayoffSlides();
+                buildStandingsSlides();
+            } else {
+                buildStandingsSlides();
+                if (phase.showPlayoffs) buildPlayoffSlides();
+            }
+
+            // 6. PATROCINADORES OFICIALES
+            slides.push({
+                type: 'sponsors',
+                title: 'PATROCINADORES OFICIALES',
+                icon: 'fa-handshake',
+                badgeClass: '',
+                duration: 8500
             });
 
-            // Slide dedicada a Patrocinadores Oficiales del torneo
-            slides.push({ type: 'sponsors', title: '🤝 PATROCINADORES OFICIALES' });
-
             return slides;
+        }
+
+        function renderMatchCard(m, nowMin) {
+            const catKey = getCatKey(m.category);
+            const isPlayoff = m.stage && m.stage !== 'group';
+            const stageText = isPlayoff
+                ? (m.matchName || m.stage.toUpperCase())
+                : (m.group ? `Grupo ${m.group}` : 'Grupos');
+
+            const isLive = m.status === 'live';
+            const isFin = m.status === 'finished';
+            const matchMin = parseTimeToMin(m.time);
+            const isNextUp = m.status === 'pending' && matchMin <= nowMin + 25;
+
+            const sA = Number(m.scoreA ?? 0);
+            const sB = Number(m.scoreB ?? 0);
+            const winA = isFin && sA > sB;
+            const winB = isFin && sB > sA;
+
+            let rightTag = `<span class="tmc-court"><i class="far fa-clock"></i> ${window.escapeHtml(m.time || '--:--')} · ${window.escapeHtml(m.court || 'Pista')}</span>`;
+            if (isLive) {
+                rightTag = `<span class="tmc-live-tag"><i class="fas fa-circle" style="font-size:0.65rem;"></i> LIVE · ${window.escapeHtml(m.court || '')}</span>`;
+            } else if (isFin) {
+                rightTag = `<span class="tmc-finished-tag"><i class="fas fa-check"></i> FINAL · ${window.escapeHtml(m.time || '')}</span>`;
+            }
+
+            return `
+                <div class="tv-match-card cat-card-${catKey} ${isLive ? 'live' : ''} ${isNextUp ? 'is-next-up' : ''}">
+                    <div class="tmc-header">
+                        <div class="tmc-meta">
+                            <span class="tmc-cat-pill">${window.escapeHtml(m.category)}</span>
+                            <span class="tmc-stage-pill ${isPlayoff ? 'is-playoff' : ''}">${window.escapeHtml(stageText)}</span>
+                            ${isNextUp ? '<span class="tmc-next-badge">A PISTA</span>' : ''}
+                        </div>
+                        ${rightTag}
+                    </div>
+                    <div class="tmc-body">
+                        <div class="tmc-row ${winA ? 'winner' : ''}">
+                            <span class="tmc-team">${winA ? '<i class="fas fa-trophy" style="color:#f59e0b;font-size:0.95rem;"></i>' : ''}${window.escapeHtml(m.teamA)}</span>
+                            <span class="tmc-score">${(isLive || isFin) ? sA : '-'}</span>
+                        </div>
+                        <div class="tmc-row ${winB ? 'winner' : ''}">
+                            <span class="tmc-team">${winB ? '<i class="fas fa-trophy" style="color:#f59e0b;font-size:0.95rem;"></i>' : ''}${window.escapeHtml(m.teamB)}</span>
+                            <span class="tmc-score">${(isLive || isFin) ? sB : '-'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBracketCard(m, isFinal) {
+            const isLive = m.status === 'live';
+            const isFin = m.status === 'finished';
+            const sA = Number(m.scoreA ?? 0);
+            const sB = Number(m.scoreB ?? 0);
+            const winA = isFin && sA > sB;
+            const winB = isFin && sB > sA;
+
+            return `
+                <div class="tv-bracket-card ${isLive ? 'is-live' : ''} ${isFinal ? 'is-final-card' : ''}">
+                    <div class="tbc-head">
+                        <span>${window.escapeHtml(m.matchName || m.stage.toUpperCase())}</span>
+                        <span>${isLive ? '<strong style="color:#dc2626;">● EN JUEGO</strong>' : `${window.escapeHtml(m.time || '--:--')} · ${window.escapeHtml(m.court || '')}`}</span>
+                    </div>
+                    <div class="tbc-row ${winA ? 'winner' : ''}">
+                        <span>${winA ? '<i class="fas fa-trophy" style="color:#f59e0b;margin-right:6px;"></i>' : ''}${window.escapeHtml(m.teamA)}</span>
+                        <span class="tbc-score">${(isLive || isFin) ? sA : '-'}</span>
+                    </div>
+                    <div class="tbc-row ${winB ? 'winner' : ''}">
+                        <span>${winB ? '<i class="fas fa-trophy" style="color:#f59e0b;margin-right:6px;"></i>' : ''}${window.escapeHtml(m.teamB)}</span>
+                        <span class="tbc-score">${(isLive || isFin) ? sB : '-'}</span>
+                    </div>
+                </div>
+            `;
         }
 
         function renderTvSlide() {
             tvSlides = buildTvSlides();
             const container = document.getElementById('tv-content');
             const badge = document.getElementById('tv-slide-title');
+            const dotsEl = document.getElementById('tv-dots');
             const summary = document.getElementById('tv-stats-summary');
+            const nextHint = document.getElementById('tv-next-hint');
 
             if (window.tournamentData && window.tournamentData.matches) {
                 const m = window.tournamentData.matches;
                 const fin = m.filter(x => x.status === 'finished').length;
                 const live = m.filter(x => x.status === 'live').length;
-                summary.textContent = `Finalizados: ${fin}/${m.length} · En Juego: ${live}`;
+                const pend = m.filter(x => x.status === 'pending').length;
+                summary.textContent = `Finalizados: ${fin}/${m.length} · En Pista: ${live} · Pendientes: ${pend}`;
             }
 
             if (!tvSlides.length) {
-                badge.textContent = 'SIN DATOS';
-                container.innerHTML = '<div class="tv-empty">Esperando datos del torneo...</div>';
+                badge.className = 'tv-slide-badge';
+                badge.textContent = 'ESPERANDO DATOS';
+                container.setAttribute('data-active-cat', 'all');
+                container.innerHTML = '<div class="tv-empty"><i class="fas fa-tennis-ball"></i> Esperando datos del torneo...</div>';
                 return;
             }
 
             if (tvSlideIdx >= tvSlides.length) tvSlideIdx = 0;
             const slide = tvSlides[tvSlideIdx];
-            badge.textContent = slide.title;
+            const nextSlide = tvSlides[(tvSlideIdx + 1) % tvSlides.length];
+            tvCurrentDuration = slide.duration || 12000;
 
-            if (slide.type === 'live' || slide.type === 'upcoming') {
-                container.innerHTML = `<div class="tv-grid">${slide.data.map(m => `
-                    <div class="tv-match-card ${m.status === 'live' ? 'live' : ''}">
-                        <div class="tmc-top">
-                            <span>${window.escapeHtml(m.category)} ${m.group ? '· G.' + window.escapeHtml(m.group) : (m.matchName ? '· ' + window.escapeHtml(m.matchName) : '')}</span>
-                            ${m.status === 'live'
-                                ? `<span class="tmc-live-tag"><i class="fas fa-circle"></i> LIVE · ${window.escapeHtml(m.court)}</span>`
-                                : `<span class="tmc-court">${window.escapeHtml(m.time)} · ${window.escapeHtml(m.court)}</span>`}
-                        </div>
-                        <div class="tmc-row">
-                            <span class="tmc-team">${window.escapeHtml(m.teamA)}</span>
-                            <span class="tmc-score">${m.status === 'live' ? (m.scoreA ?? 0) : '-'}</span>
-                        </div>
-                        <div class="tmc-row">
-                            <span class="tmc-team">${window.escapeHtml(m.teamB)}</span>
-                            <span class="tmc-score">${m.status === 'live' ? (m.scoreB ?? 0) : '-'}</span>
+            badge.className = `tv-slide-badge ${slide.badgeClass || ''}`;
+            badge.innerHTML = `${slide.icon ? `<i class="fas ${slide.icon}"></i>` : ''} ${window.escapeHtml(slide.title)}`;
+
+            if (nextHint && nextSlide) {
+                nextHint.textContent = `Siguiente: ${nextSlide.title}`;
+            }
+
+            if (dotsEl) {
+                dotsEl.innerHTML = tvSlides.map((_, idx) => `<span class="tv-dot ${idx === tvSlideIdx ? 'active' : ''}"></span>`).join('');
+            }
+
+            container.setAttribute('data-active-cat', slide.catKey || 'all');
+
+            if (slide.type === 'live' || slide.type === 'upcoming' || slide.type === 'finished') {
+                const nowMin = slide.nowMin ?? getNowMin();
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-grid">
+                            ${slide.data.map(m => renderMatchCard(m, nowMin)).join('')}
                         </div>
                     </div>
-                `).join('')}</div>`;
+                `;
             } else if (slide.type === 'standings') {
                 const cat = slide.category;
+                const catKey = slide.catKey || 'all';
                 const groups = [...new Set(window.tournamentData.matches
                     .filter(m => m.category === cat && (!m.stage || m.stage === 'group'))
                     .map(m => m.group))].sort();
 
-                container.innerHTML = `<div class="tv-standings-grid">${groups.map(g => {
-                    const std = window.getStandings(cat, g);
-                    const qualLimit = groups.length === 1 ? 4 : 2;
-                    return `
-                        <div class="tv-group-box">
-                            <div class="tv-group-title">${window.escapeHtml(cat)} · GRUPO ${window.escapeHtml(g)}</div>
-                            <table class="tv-table">
-                                <thead><tr><th>Pareja</th><th>PTS</th><th>PJ</th><th>PG</th><th>DIF</th></tr></thead>
-                                <tbody>
-                                    ${std.map((t, i) => `
-                                        <tr class="${i < qualLimit ? 'qual' : ''}">
-                                            <td>${i + 1}. ${window.escapeHtml(t.name)}</td>
-                                            <td style="color:#15803d; font-weight:900;">${t.points}</td>
-                                            <td>${t.played}</td>
-                                            <td>${t.won}</td>
-                                            <td style="color:${t.diff >= 0 ? '#15803d' : '#dc2626'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-standings-grid">
+                            ${groups.map(g => {
+                                const std = window.getStandings(cat, g);
+                                const qualLimit = groups.length === 1 ? 4 : 2;
+                                return `
+                                    <div class="tv-group-box cat-box-${catKey}">
+                                        <div class="tv-group-title">
+                                            <span>${window.escapeHtml(cat)} · GRUPO ${window.escapeHtml(g)}</span>
+                                            <span class="tv-group-qual-hint"><i class="fas fa-check"></i> Clasifican Top ${qualLimit}</span>
+                                        </div>
+                                        <table class="tv-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Pareja</th>
+                                                    <th class="num">PTS</th>
+                                                    <th class="num">PJ</th>
+                                                    <th class="num">PG</th>
+                                                    <th class="num">DIF</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${std.map((t, i) => `
+                                                    <tr class="${i < qualLimit ? 'qual' : ''}">
+                                                        <td><span class="pos-badge">${i + 1}</span>${window.escapeHtml(t.name)}</td>
+                                                        <td class="num" style="color:#15803d; font-weight:900;">${t.points}</td>
+                                                        <td class="num">${t.played}</td>
+                                                        <td class="num">${t.won}</td>
+                                                        <td class="num" style="color:${t.diff >= 0 ? '#15803d' : '#dc2626'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'playoffs') {
+                const matches = slide.data || [];
+                const quarters = matches.filter(m => m.stage === 'quarter');
+                const semis = matches.filter(m => m.stage === 'semi');
+                const finals = matches.filter(m => m.stage === 'final');
+
+                const finalMatch = finals[0];
+                let championHtml = '';
+                if (finalMatch && finalMatch.status === 'finished') {
+                    const sA = Number(finalMatch.scoreA ?? 0);
+                    const sB = Number(finalMatch.scoreB ?? 0);
+                    const champ = sA >= sB ? finalMatch.teamA : finalMatch.teamB;
+                    championHtml = `
+                        <div class="tv-champion-banner">
+                            <div class="champ-label"><i class="fas fa-crown"></i> CAMPEONES · ${window.escapeHtml(slide.category)}</div>
+                            <div class="champ-name">${window.escapeHtml(champ)}</div>
                         </div>
                     `;
-                }).join('')}</div>`;
+                }
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-bracket-wrap">
+                            ${quarters.length ? `
+                                <div class="tv-bracket-col">
+                                    <div class="tv-bracket-col-title">Cuartos de Final</div>
+                                    <div class="tv-bracket-matches">${quarters.map(m => renderBracketCard(m, false)).join('')}</div>
+                                </div>
+                            ` : ''}
+                            ${semis.length ? `
+                                <div class="tv-bracket-col">
+                                    <div class="tv-bracket-col-title">Semifinales</div>
+                                    <div class="tv-bracket-matches">${semis.map(m => renderBracketCard(m, false)).join('')}</div>
+                                </div>
+                            ` : ''}
+                            ${finals.length ? `
+                                <div class="tv-bracket-col">
+                                    <div class="tv-bracket-col-title is-final"><i class="fas fa-trophy"></i> Gran Final</div>
+                                    <div class="tv-bracket-matches">
+                                        ${finals.map(m => renderBracketCard(m, true)).join('')}
+                                        ${championHtml}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
             } else if (slide.type === 'sponsors') {
                 const sponsorFiles = ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png', 'sponsor_6.png', 'sponsor_dormilona.png'];
                 container.innerHTML = `
-                    <div style="text-align:center; margin-bottom:1.2rem; color:#111827; font-size:1.15rem; font-weight:800;">
-                        GRACIAS A LAS MARCAS QUE HACEN POSIBLE EL TORNEO SOMOSPADEL BARCELONA
-                    </div>
-                    <div class="tv-sponsors-slide">
-                        ${sponsorFiles.map(img => `<div class="tv-sponsor-card"><img src="${img}" alt="Patrocinador Oficial"></div>`).join('')}
+                    <div class="tv-slide-anim">
+                        <div style="text-align:center; margin-bottom:1.1rem; color:#111111; font-size:1.25rem; font-weight:900; letter-spacing:0.02em;">
+                            GRACIAS A LAS MARCAS QUE HACEN POSIBLE EL TORNEO SOMOSPADEL BARCELONA
+                        </div>
+                        <div class="tv-sponsors-slide">
+                            ${sponsorFiles.map(img => `<div class="tv-sponsor-card"><img src="${img}" alt="Patrocinador Oficial"></div>`).join('')}
+                        </div>
                     </div>
                 `;
             }
@@ -589,6 +1466,12 @@
             renderTvSlide();
         }
 
+        function prevTvSlide() {
+            tvSlideIdx = (tvSlideIdx - 1 + Math.max(1, tvSlides.length)) % Math.max(1, tvSlides.length);
+            tvElapsed = 0;
+            renderTvSlide();
+        }
+
         function toggleTvPause() {
             tvPaused = !tvPaused;
             document.getElementById('tv-pause-btn').innerHTML = tvPaused
@@ -596,15 +1479,63 @@
                 : '<i class="fas fa-pause"></i>';
         }
 
+        function toggleTvFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const btn = document.getElementById('tv-fs-btn');
+            if (btn) {
+                btn.innerHTML = document.fullscreenElement
+                    ? '<i class="fas fa-compress"></i>'
+                    : '<i class="fas fa-expand"></i>';
+            }
+        });
+
+        // Atajos de teclado para manejo rápido si hace falta
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') { e.preventDefault(); toggleTvPause(); }
+            if (e.code === 'ArrowRight') nextTvSlide();
+            if (e.code === 'ArrowLeft') prevTvSlide();
+            if (e.key === 'f' || e.key === 'F') toggleTvFullscreen();
+        });
+
+        // Atenuar controles tras 5s sin mover el ratón (estética TV limpia)
+        function resetIdleCursor() {
+            document.body.classList.remove('idle-cursor');
+            clearTimeout(idleCursorTimer);
+            idleCursorTimer = setTimeout(() => document.body.classList.add('idle-cursor'), 5000);
+        }
+        document.addEventListener('mousemove', resetIdleCursor);
+        resetIdleCursor();
+
+        // Mantener pantalla encendida (Wake Lock API)
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    await navigator.wakeLock.request('screen');
+                }
+            } catch (_) {}
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') requestWakeLock();
+        });
+        requestWakeLock();
+
+        // Bucle autónomo de progreso
         setInterval(() => {
             if (tvPaused) return;
-            tvElapsed += 250;
-            const pct = Math.min(100, (tvElapsed / SLIDE_DURATION_MS) * 100);
+            tvElapsed += 200;
+            const pct = Math.min(100, (tvElapsed / tvCurrentDuration) * 100);
             document.getElementById('tv-progress-bar').style.width = pct + '%';
-            if (tvElapsed >= SLIDE_DURATION_MS) {
+            if (tvElapsed >= tvCurrentDuration) {
                 nextTvSlide();
             }
-        }, 250);
+        }, 200);
 
         // --- CRONÓMETRO DE TURNO Y AVISOS EN DIRECTO (Sincronizados desde Admin) ---
         let tvTimerState = null;

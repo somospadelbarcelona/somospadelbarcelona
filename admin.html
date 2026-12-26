@@ -7,10 +7,10 @@
     <title>Admin - Torneo Somospadel Barcelona</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20261226105140"></script>
+    <script src="security.js?v=20261226112531"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=20261226105140">
+    <link rel="stylesheet" href="style.css?v=20261226112531">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -748,13 +748,66 @@
         body.admin-page .cat-card-3fem .acc-header { background: linear-gradient(90deg, #ede9fe 0%, #f5f3ff 70%, #ffffff 100%) !important; }
         body.admin-page .cat-card-3fem .amc-cat { background: #8b5cf6; color: #ffffff; border-color: #7c3aed; }
 
-        /* Eliminatorias: destacar Gran Final con dorado */
-        body.admin-page .stage-final { box-shadow: 0 4px 16px rgba(234, 179, 8, 0.22) !important; }
+        /* Diferenciación visual por HORARIO en Fase de Grupos (suave -> más intenso/distinto por turno) */
+        body.admin-page .admin-match-card.time-slot-1 { border-left: 6px solid #0284c7 !important; }
+        body.admin-page .admin-match-card.time-slot-1 .amc-header { background: linear-gradient(90deg, #bae6fd 0%, #e0f2fe 65%, #f0f9ff 100%) !important; border-bottom-color: #bae6fd !important; }
+
+        body.admin-page .admin-match-card.time-slot-2 { border-left: 6px solid #0d9488 !important; }
+        body.admin-page .admin-match-card.time-slot-2 .amc-header { background: linear-gradient(90deg, #99f6e4 0%, #ccfbf1 65%, #f0fdfa 100%) !important; border-bottom-color: #99f6e4 !important; }
+
+        body.admin-page .admin-match-card.time-slot-3 { border-left: 6px solid #16a34a !important; }
+        body.admin-page .admin-match-card.time-slot-3 .amc-header { background: linear-gradient(90deg, #bbf7d0 0%, #dcfce7 65%, #f0fdf4 100%) !important; border-bottom-color: #bbf7d0 !important; }
+
+        body.admin-page .admin-match-card.time-slot-4 { border-left: 6px solid #d97706 !important; }
+        body.admin-page .admin-match-card.time-slot-4 .amc-header { background: linear-gradient(90deg, #fde68a 0%, #fef3c7 65%, #fffbeb 100%) !important; border-bottom-color: #fde68a !important; }
+
+        body.admin-page .admin-match-card.time-slot-5 { border-left: 6px solid #ea580c !important; }
+        body.admin-page .admin-match-card.time-slot-5 .amc-header { background: linear-gradient(90deg, #fed7aa 0%, #ffedd5 65%, #fff7ed 100%) !important; border-bottom-color: #fed7aa !important; }
+
+        body.admin-page .admin-match-card.time-slot-6 { border-left: 6px solid #4f46e5 !important; }
+        body.admin-page .admin-match-card.time-slot-6 .amc-header { background: linear-gradient(90deg, #c7d2fe 0%, #e0e7ff 65%, #eef2ff 100%) !important; border-bottom-color: #c7d2fe !important; }
+
+        /* Diferenciación visual por RONDA en Eliminatorias (Cuartos = Azul, Semis = Morado, Final = Dorado) */
+        body.admin-page .admin-match-card.stage-quarter {
+            border: 1.5px solid #7dd3fc !important;
+            border-left: 6px solid #0284c7 !important;
+        }
+        body.admin-page .admin-match-card.stage-quarter .amc-header {
+            background: linear-gradient(90deg, #bae6fd 0%, #e0f2fe 70%, #f0f9ff 100%) !important;
+            border-bottom-color: #7dd3fc !important;
+        }
+        body.admin-page .admin-match-card.stage-quarter .amc-stage-title {
+            color: #075985 !important;
+        }
+
+        body.admin-page .admin-match-card.stage-semi {
+            border: 1.5px solid #c4b5fd !important;
+            border-left: 6px solid #7c3aed !important;
+        }
+        body.admin-page .admin-match-card.stage-semi .amc-header {
+            background: linear-gradient(90deg, #ddd6fe 0%, #ede9fe 70%, #f5f3ff 100%) !important;
+            border-bottom-color: #c4b5fd !important;
+        }
+        body.admin-page .admin-match-card.stage-semi .amc-stage-title {
+            color: #4c1d95 !important;
+        }
+
+        body.admin-page .admin-match-card.stage-final {
+            border: 2px solid #f59e0b !important;
+            border-left: 7px solid #b45309 !important;
+            box-shadow: 0 6px 20px rgba(234, 179, 8, 0.28) !important;
+        }
+        body.admin-page .admin-match-card.stage-final .amc-header {
+            background: linear-gradient(90deg, #fde047 0%, #fef08a 65%, #fef9c3 100%) !important;
+            border-bottom-color: #f59e0b !important;
+        }
+        body.admin-page .admin-match-card.stage-final .amc-stage-title {
+            color: #713f12 !important;
+        }
 
         body.admin-page .stage-quarter .amc-header div:first-child,
         body.admin-page .stage-semi .amc-header div:first-child,
         body.admin-page .stage-final .amc-header div:first-child {
-            color: #111111 !important;
             letter-spacing: 0 !important;
         }
 
@@ -1370,7 +1423,7 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
-        /* Protección contra reglas agresivas con !important de style.css?v=20261226105140 */
+        /* Protección contra reglas agresivas con !important de style.css?v=20261226112531 */
         body.admin-page #cloud-status-indicator.sync-online {
             background: #f0fdf4 !important;
             border-color: #bbf7d0 !important;
@@ -1884,15 +1937,15 @@
     </div>
 
     <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226105140"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226112531"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20261226105140"></script>
-    <script src="app.js?v=20261226105140"></script>
+    <script src="firebase-config.js?v=20261226112531"></script>
+    <script src="app.js?v=20261226112531"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
