@@ -2629,7 +2629,7 @@ const DEFAULT_COLLABORATORS = [
         id: 'fixed_lit',
         name: 'LIT',
         logo: 'logos-colaboradores/lit.avif',
-        url: '',
+        url: 'https://www.litsalt.com',
         active: true,
         fixed: true
     },
@@ -9123,6 +9123,7 @@ function downloadChronicleInstagramImage() {
 // POP-UP Y BANNER PROMOCIONAL COMUNIDAD: LIT (-10€ DTO)
 // =========================================================
 const LIT_PROMO_CODE = 'LITXSomosPádelBCN';
+const LIT_PROMO_URL = 'https://www.litsalt.com';
 const LIT_PROMO_LAST_SHOWN_KEY = 'lit_promo_last_shown_ts_v2';
 const LIT_PROMO_RESULTS_VISITS_KEY = 'lit_promo_results_visits_v2';
 const LIT_PROMO_COOLDOWN_MS = 45 * 60 * 1000; // Mínimo 45 minutos entre apariciones
@@ -9175,18 +9176,16 @@ async function copyLitPromoCode(fromMainBtn = false) {
     }
 
     if (fromMainBtn) {
-        // Si en Admin se configura una URL para LIT, la abrimos automáticamente
         const litColab = getCollaboratorsList(false).find(c => c.id === 'fixed_lit');
         const link = litColab && litColab.url ? formatCollaboratorLink(litColab.url) : null;
-        if (link && link.href) {
-            window.open(link.href, '_blank', 'noopener,noreferrer');
-        }
+        const targetUrl = (link && link.href) ? link.href : LIT_PROMO_URL;
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
     }
 }
 window.copyLitPromoCode = copyLitPromoCode;
 
 function shareLitPromoWhatsApp() {
-    const text = `🎾 ¡10 € de descuento exclusivo en LIT para la comunidad Somos Pádel BCN!\n\nSin compra mínima · Compras únicas · No acumulable\n🔑 Código: ${LIT_PROMO_CODE}`;
+    const text = `🎾 ¡10 € de descuento exclusivo en LIT para la comunidad Somos Pádel BCN!\n\nSin compra mínima · Compras únicas · No acumulable\n🔑 Código: ${LIT_PROMO_CODE}\n🌐 Web: ${LIT_PROMO_URL}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 }
 window.shareLitPromoWhatsApp = shareLitPromoWhatsApp;
