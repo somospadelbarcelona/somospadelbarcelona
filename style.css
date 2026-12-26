@@ -12803,11 +12803,17 @@ body:not(.admin-page) .sub-nav-btn {
     font-weight: 800 !important;
 }
 
+body:not(.admin-page) .sub-nav-btn.cat-tab-4fem,
 body:not(.admin-page) .sub-nav-btn.cat-tab-4a-femenina { border-left: 6px solid var(--cat-4fem) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-4mix,
 body:not(.admin-page) .sub-nav-btn.cat-tab-4a-mixta    { border-left: 6px solid #eab308 !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-4masc,
 body:not(.admin-page) .sub-nav-btn.cat-tab-4a-masculina{ border-left: 6px solid var(--cat-4masc) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3mix,
 body:not(.admin-page) .sub-nav-btn.cat-tab-3a-mixta    { border-left: 6px solid var(--cat-3mix) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3masc,
 body:not(.admin-page) .sub-nav-btn.cat-tab-3a-masculina{ border-left: 6px solid var(--cat-3masc) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3fem { border-left: 6px solid #8b5cf6 !important; }
 
 body:not(.admin-page) .sub-nav-btn:hover:not(.active) {
     background: #e0f2fe !important;
@@ -13187,4 +13193,65 @@ body:not(.admin-page) .results-ticker .ticker-team-row .name {
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 175px;
+}
+
+/* ==========================================================================
+   GARANTÍA DE ACCESIBILIDAD Y CLIC EN TODAS LAS PESTAÑAS (PC, TABLET Y MÓVIL)
+   ========================================================================== */
+.main-nav {
+    position: relative;
+    z-index: 10030 !important;
+    pointer-events: auto !important;
+}
+
+.main-nav .nav-btn,
+.mobile-bottom-nav .mbn-item,
+.mobile-drawer .drawer-item,
+.sub-nav .sub-nav-btn,
+.admin-mode-bar .admin-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 42px;
+}
+
+.mobile-drawer .drawer-item {
+    justify-content: flex-start !important;
+}
+
+.main-nav .nav-btn:focus-visible,
+.mobile-bottom-nav .mbn-item:focus-visible,
+.mobile-drawer .drawer-item:focus-visible,
+.sub-nav .sub-nav-btn:focus-visible,
+.admin-mode-bar .admin-mode-btn:focus-visible {
+    outline: 3px solid #eab308 !important;
+    outline-offset: 2px !important;
+}
+
+/* Asegurar que el bocadillo flotante de la mascota NUNCA tape las pestañas cuando está oculto */
+.padel-ball-bubble:not(.show) {
+    pointer-events: none !important;
+}
+
+/* Asegurar que en móvil el sub-nav de categorías permita ver todas las categorías cómodamente */
+@media (max-width: 768px) {
+    body:not(.admin-page) .sub-nav {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+        justify-content: center !important;
+        gap: 0.45rem !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        min-height: 48px;
+    }
 }

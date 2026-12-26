@@ -746,7 +746,8 @@ function flushMatchSync(matchId) {
                 inFlightMatchIds.delete(String(matchId));
                 console.error("Firebase Atomic Update Error:", err);
                 if (err.code === 'PERMISSION_DENIED') {
-                    showToast("Sin permisos para escribir en Firebase. Revisa las reglas de la DB.", "error", 6000);
+                    if (typeof window.showFirebaseWritePermissionBanner === 'function') window.showFirebaseWritePermissionBanner();
+                    showToast("Sin permiso de escritura en Firebase. Pulsa 'Conectar Nube' o publica firebase-database.rules.json.", "error", 6500);
                 } else {
                     showToast("Guardado en local. Se sincronizará al recuperar conexión.", "warning", 3500);
                 }
@@ -844,7 +845,8 @@ function saveState() {
                     console.error("Firebase Push Error:", err);
                     updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
                     if (err.code === 'PERMISSION_DENIED') {
-                        showToast("Sin permisos para guardar en Firebase. Verifica tu sesión Admin o las reglas de la DB.", "error", 6000);
+                        if (typeof window.showFirebaseWritePermissionBanner === 'function') window.showFirebaseWritePermissionBanner();
+                        showToast("Sin permisos para guardar en Firebase. Pulsa 'Conectar Nube' o publica las reglas de la DB.", "error", 6500);
                     } else {
                         showToast("Error Firebase: " + err.message, "error", 5000);
                     }
@@ -964,6 +966,9 @@ function syncWithFirebase() {
                     })
                     .catch(err => {
                         console.warn('ℹ️ Lectura local activa (pendiente permiso de escritura en Firebase):', err.code || err.message);
+                        if (err && err.code === 'PERMISSION_DENIED' && typeof window.showFirebaseWritePermissionBanner === 'function') {
+                            window.showFirebaseWritePermissionBanner();
+                        }
                         updateCloudSyncIndicator(isFirebaseConnected ? 'online' : 'offline');
                     });
                 if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
@@ -1558,11 +1563,13 @@ function switchDashboardTab(tabName, updateHash = true) {
     document.querySelectorAll('.nav-btn[data-tab]').forEach(b => {
         const active = b.dataset.tab === tabName;
         b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
         b.setAttribute('aria-current', active ? 'page' : 'false');
     });
     document.querySelectorAll('.mbn-item[data-tab]').forEach(b => {
         const active = b.dataset.tab === tabName;
         b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
         b.setAttribute('aria-current', active ? 'page' : 'false');
     });
     document.querySelectorAll('.drawer-item[data-tab]').forEach(b => {
@@ -1570,15 +1577,23 @@ function switchDashboardTab(tabName, updateHash = true) {
         b.classList.toggle('active', active);
         b.setAttribute('aria-current', active ? 'page' : 'false');
     });
-    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+    document.querySelectorAll('.tab-content').forEach(c => {
+        c.style.display = 'none';
+        c.classList.remove('active-tab');
+    });
 
     const targetTab = document.getElementById(`${tabName}-tab`);
-    if (targetTab) targetTab.style.display = 'block';
+    if (targetTab) {
+        targetTab.style.display = 'block';
+        targetTab.classList.add('active-tab');
+    }
 
     if (updateHash && window.history && window.history.replaceState) {
-        const url = new URL(window.location.href);
-        url.hash = tabName === 'hub' ? '' : tabName;
-        window.history.replaceState(null, '', url.toString());
+        try {
+            const url = new URL(window.location.href);
+            url.hash = tabName === 'hub' ? '' : tabName;
+            window.history.replaceState(null, '', url.toString());
+        } catch (_) {}
     }
 
     // En la pestaña "Mi Torneo" ocultamos el banner duplicado para no repetir la tarjeta
@@ -1587,37 +1602,40 @@ function switchDashboardTab(tabName, updateHash = true) {
         myTeamBanner.style.display = (tabName === 'hub') ? 'none' : 'block';
     }
 
-    if (tabName === 'hub') renderPlayerHub();
-    if (tabName === 'playoffs') {
-        syncTabsToFavoriteTeam(false);
-        renderCategoryTabs('playoffs-categories', activePlayoffCat, (cat) => {
-            activePlayoffCat = cat;
+    try {
+        if (tabName === 'hub') renderPlayerHub();
+        else if (tabName === 'playoffs') {
+            syncTabsToFavoriteTeam(false);
+            if (!activePlayoffCat && tournamentData.categories.length > 0) activePlayoffCat = tournamentData.categories[0];
+            renderCategoryTabs('playoffs-categories', activePlayoffCat, (cat) => {
+                activePlayoffCat = cat;
+                renderBrackets();
+            });
             renderBrackets();
-        });
-        renderBrackets();
-    }
-    if (tabName === 'matches') {
-        syncTabsToFavoriteTeam(false);
-        renderCategoryTabs('matches-categories', activeMatchesCat, (cat) => {
-            activeMatchesCat = cat;
+        } else if (tabName === 'matches') {
+            syncTabsToFavoriteTeam(false);
+            if (!activeMatchesCat && tournamentData.categories.length > 0) activeMatchesCat = tournamentData.categories[0];
+            renderCategoryTabs('matches-categories', activeMatchesCat, (cat) => {
+                activeMatchesCat = cat;
+                renderMatches();
+            });
             renderMatches();
-        });
-        renderMatches();
-    }
-    if (tabName === 'schedule') renderSchedule();
-    if (tabName === 'standings') {
-        syncTabsToFavoriteTeam(false);
-        renderCategoryTabs('standings-categories', activeStandingsCat, (cat) => {
-            activeStandingsCat = cat;
+        } else if (tabName === 'schedule') {
+            renderSchedule(false);
+        } else if (tabName === 'standings') {
+            syncTabsToFavoriteTeam(false);
+            if (!activeStandingsCat && tournamentData.categories.length > 0) activeStandingsCat = tournamentData.categories[0];
+            renderCategoryTabs('standings-categories', activeStandingsCat, (cat) => {
+                activeStandingsCat = cat;
+                renderStandings();
+            });
             renderStandings();
-        });
-        renderStandings();
-    }
-    if (tabName === 'stats') {
-        try {
+        } else if (tabName === 'stats') {
             syncTabsToFavoriteTeam(false);
             if (typeof initStats === 'function') initStats();
-        } catch (e) { console.error("Error initializing stats tab:", e); }
+        }
+    } catch (tabErr) {
+        console.error(`Error rendering tab ${tabName}:`, tabErr);
     }
 
     if (window.innerWidth <= 768) {
@@ -1628,14 +1646,27 @@ function switchDashboardTab(tabName, updateHash = true) {
 function init() {
     // Only run if basic UI elements exist (Dashboard)
     if (document.getElementById('brackets-container')) {
-        updateUI();
+        try {
+            updateUI();
+        } catch (err) {
+            console.error("Error in initial updateUI:", err);
+        }
 
-        // Navigation (Desktop + Mobile Bottom Nav)
-        const navBtns = document.querySelectorAll('.nav-btn[data-tab], .mbn-item[data-tab]');
-        navBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                switchDashboardTab(btn.dataset.tab);
-            });
+        // Navegación por teclado (Flechas Izquierda/Derecha) en barras de pestañas principales y sub-categorías
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+            const tabEl = ev.target && ev.target.closest ? ev.target.closest('[role="tab"]') : null;
+            if (!tabEl) return;
+            const tabList = tabEl.closest('[role="tablist"]');
+            if (!tabList) return;
+            const tabs = Array.from(tabList.querySelectorAll('[role="tab"]:not([disabled])'));
+            if (tabs.length < 2) return;
+            const idx = tabs.indexOf(tabEl);
+            if (idx === -1) return;
+            ev.preventDefault();
+            const nextIdx = ev.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+            tabs[nextIdx].focus();
+            tabs[nextIdx].click();
         });
 
         // Search
@@ -1708,22 +1739,30 @@ function renderCategoryTabs(containerId, activeCat, onSelect) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
+    container.setAttribute('role', 'tablist');
     const favMeta = typeof getFavoriteTeamMeta === 'function' ? getFavoriteTeamMeta() : null;
 
     container.innerHTML = '';
     tournamentData.categories.forEach(cat => {
         const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        const isActive = cat === activeCat;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         const catSlug = typeof getCategoryClass === 'function' ? getCategoryClass(cat) : 'default';
         const isMyCat = favMeta && favMeta.category === cat;
-        btn.className = `sub-nav-btn cat-tab-${catSlug} ${cat === activeCat ? 'active' : ''} ${isMyCat ? 'is-my-cat-tab' : ''}`;
+        btn.className = `sub-nav-btn cat-tab-${catSlug} ${isActive ? 'active' : ''} ${isMyCat ? 'is-my-cat-tab' : ''}`;
         btn.innerHTML = isMyCat ? `<i class="fas fa-star" style="color:#eab308; margin-right:4px;"></i>${safeHtml(cat)}` : safeHtml(cat);
         if (isMyCat) btn.title = `Tu categoría (${favMeta.name})`;
         btn.onclick = () => {
             onSelect(cat);
-            // Manually update active class
             const all = container.querySelectorAll('.sub-nav-btn');
-            all.forEach(b => b.classList.remove('active'));
+            all.forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
             btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
         };
         container.appendChild(btn);
     });
@@ -1738,25 +1777,29 @@ let activeScheduleStatus = 'ALL'; // 'ALL' | 'live' | 'pending' | 'finished'
 let scheduleOnlyMyTeam = false;
 let scheduleViewMode = (typeof window !== 'undefined' && window.innerWidth <= 900) ? 'time' : 'grid'; // 'time' | 'court' | 'grid'
 let isAdminScheduleMode = false;
-let adminViewMode = 'list'; // 'list' | 'courts' | 'schedule'
+let adminViewMode = 'list'; // 'list' | 'courts' | 'standings' | 'schedule'
 
 function setAdminViewMode(mode) {
     adminViewMode = mode;
     isAdminScheduleMode = (mode === 'schedule');
     const listView = document.getElementById('admin-matches-grid');
     const courtsView = document.getElementById('admin-courts-view');
+    const standingsView = document.getElementById('admin-standings-view');
     const editorView = document.getElementById('admin-schedule-editor');
     const catNav = document.getElementById('admin-categories');
     const phaseNav = document.getElementById('admin-phase-nav');
 
     if (listView) listView.style.display = mode === 'list' ? 'grid' : 'none';
     if (courtsView) courtsView.style.display = mode === 'courts' ? 'grid' : 'none';
+    if (standingsView) standingsView.style.display = mode === 'standings' ? 'grid' : 'none';
     if (editorView) editorView.style.display = mode === 'schedule' ? 'block' : 'none';
-    if (catNav) catNav.style.display = mode === 'list' ? 'flex' : 'none';
+    if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
     if (phaseNav) phaseNav.style.display = mode === 'list' ? 'flex' : 'none';
 
     document.querySelectorAll('.admin-mode-btn').forEach(b => {
-        b.classList.toggle('active-mode', b.dataset.mode === mode);
+        const isCurrent = b.dataset.mode === mode;
+        b.classList.toggle('active-mode', isCurrent);
+        b.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
     });
 
     refreshAdminView();
@@ -1766,11 +1809,112 @@ function toggleScheduleEditor() {
     setAdminViewMode(adminViewMode === 'schedule' ? 'list' : 'schedule');
 }
 
+function renderAdminStandingsView() {
+    const container = document.getElementById('admin-standings-view');
+    if (!container || !tournamentData) return;
+
+    if (!activeAdminCat && tournamentData.categories.length > 0) {
+        activeAdminCat = tournamentData.categories[0];
+    }
+
+    renderCategoryTabs('admin-categories', activeAdminCat, (cat) => {
+        activeAdminCat = cat;
+        renderAdminStandingsView();
+    });
+
+    const cat = activeAdminCat;
+    const catMatches = (tournamentData.matches || []).filter(m => m.category === cat);
+    const groups = [...new Set(catMatches.filter(m => !m.stage || m.stage === 'group').map(m => m.group))].sort();
+    const qualLimit = groups.length === 1 ? 4 : 2;
+
+    let html = '';
+    groups.forEach(grp => {
+        const std = getStandings(cat, grp);
+        html += `
+            <div class="als-card">
+                <h3 class="als-title">
+                    <span>${safeHtml(cat)} · GRUPO ${safeHtml(grp)}</span>
+                    <span style="font-size:0.75rem; color:#15803d;">Top ${qualLimit} clasifican</span>
+                </h3>
+                <table class="als-table">
+                    <thead>
+                        <tr><th>Pos / Pareja</th><th>PTS</th><th>PJ</th><th>PG</th><th>DIF</th></tr>
+                    </thead>
+                    <tbody>
+                        ${std.map((t, i) => `
+                            <tr class="${i < qualLimit ? 'als-qual' : ''}">
+                                <td>${i + 1}º. ${safeHtml(t.name)}</td>
+                                <td style="font-weight:900; color:#15803d;">${t.points}</td>
+                                <td>${t.played}</td>
+                                <td>${t.won}</td>
+                                <td style="color:${t.diff >= 0 ? '#16a34a' : '#dc2626'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    });
+
+    const playoffs = catMatches.filter(m => m.stage && m.stage !== 'group');
+    if (playoffs.length > 0) {
+        html += `
+            <div class="als-card">
+                <h3 class="als-title">
+                    <span><i class="fas fa-trophy" style="color:#eab308;"></i> ELIMINATORIAS EN VIVO · ${safeHtml(cat)}</span>
+                    <span style="font-size:0.75rem; color:#6b7280;">Apunta aquí también</span>
+                </h3>
+                <div style="display:flex; flex-direction:column; gap:0.65rem;">
+                    ${playoffs.map(pm => {
+                        const isFin = pm.status === 'finished';
+                        const isLive = pm.status === 'live';
+                        const dis = isFin ? 'disabled' : '';
+                        return `
+                            <div style="border:1px solid ${isLive ? '#ef4444' : '#e5e7eb'}; border-radius:10px; padding:0.65rem 0.75rem; background:${isFin ? '#fafafa' : '#ffffff'};">
+                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; font-weight:800; color:#4b5563; margin-bottom:0.45rem;">
+                                    <span>${safeHtml(pm.matchName || pm.stage.toUpperCase())} · ${safeHtml(pm.time)} · ${safeHtml(pm.court)}</span>
+                                    <div style="display:flex; gap:0.35rem;">
+                                        <button type="button" class="btn-reopen btn-icon-edit" style="padding:0.22rem 0.45rem; font-size:0.72rem;" onclick="adminEditMatch(${pm.id})" title="Editar"><i class="fas fa-pen"></i></button>
+                                        <button type="button" class="btn-reopen ${pm.status === 'pending' ? 'btn-action-start' : (isLive ? 'btn-action-finish' : 'btn-action-reopen')}" style="padding:0.22rem 0.55rem; font-size:0.72rem;" onclick="toggleMatchStatus(${pm.id})">
+                                            ${pm.status === 'pending' ? 'INICIAR' : (isLive ? 'FINALIZAR' : 'REABRIR')}
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+                                    <span style="font-weight:700; font-size:0.88rem;">${safeHtml(pm.teamA)}</span>
+                                    <div class="amc-score-control">
+                                        <button type="button" class="ctrl-btn btn-minus" style="width:28px; height:28px; font-size:0.95rem;" ${dis} onclick="updateScore(${pm.id}, 'teamA', -1)">−</button>
+                                        <span class="score-val" data-score-a="${pm.id}" style="font-size:1.15rem; min-width:24px;">${pm.scoreA ?? 0}</span>
+                                        <button type="button" class="ctrl-btn btn-plus" style="width:28px; height:28px; font-size:0.95rem;" ${dis} onclick="updateScore(${pm.id}, 'teamA', 1)">+</button>
+                                    </div>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span style="font-weight:700; font-size:0.88rem;">${safeHtml(pm.teamB)}</span>
+                                    <div class="amc-score-control">
+                                        <button type="button" class="ctrl-btn btn-minus" style="width:28px; height:28px; font-size:0.95rem;" ${dis} onclick="updateScore(${pm.id}, 'teamB', -1)">−</button>
+                                        <span class="score-val" data-score-b="${pm.id}" style="font-size:1.15rem; min-width:24px;">${pm.scoreB ?? 0}</span>
+                                        <button type="button" class="ctrl-btn btn-plus" style="width:28px; height:28px; font-size:0.95rem;" ${dis} onclick="updateScore(${pm.id}, 'teamB', 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    container.innerHTML = html || '<div class="admin-empty-state"><p>Sin datos para esta categoría.</p></div>';
+}
+window.renderAdminStandingsView = renderAdminStandingsView;
+
 function refreshAdminView() {
     if (adminViewMode === 'schedule') {
         renderSchedule(true);
     } else if (adminViewMode === 'courts') {
         renderAdminCourtsView();
+    } else if (adminViewMode === 'standings') {
+        renderAdminStandingsView();
     } else {
         initAdmin();
     }
@@ -2335,10 +2479,41 @@ function renderSchedule(isAdmin = false) {
 
                     const pill = document.createElement('div');
                     pill.className = `schedule-match-pill pill-cat-${catClass} ${stageClass} ${statusClass} ${isMyMatch ? 'pill-my-match' : ''}`;
-                    pill.onclick = () => isAdmin ? adminEditMatch(match.id) : navigateToMatch(match.id);
+                    pill.onclick = (ev) => {
+                        if (ev.target.closest('button')) return;
+                        if (isAdmin) adminEditMatch(match.id);
+                        else navigateToMatch(match.id);
+                    };
 
                     let scoreHtml = '';
-                    if (match.status === 'finished' || match.status === 'live') {
+                    if (isAdmin) {
+                        const isFin = match.status === 'finished';
+                        const isLive = match.status === 'live';
+                        const disAttr = isFin ? 'disabled' : '';
+                        const stCls = match.status === 'pending' ? 'is-start' : (isLive ? 'is-finish' : 'is-reopen');
+                        const stTxt = match.status === 'pending' ? '▶ INICIAR' : (isLive ? '✔ FINALIZAR' : '↺ REABRIR');
+                        scoreHtml = `
+                            <div class="sched-inline-controls" onclick="event.stopPropagation()">
+                                <div style="display:flex; flex-direction:column; gap:3px; width:100%;">
+                                    <div class="sic-row">
+                                        <span style="font-size:0.7rem; font-weight:900;">A: <strong data-score-a="${match.id}">${match.scoreA ?? 0}</strong></span>
+                                        <div style="display:flex; gap:3px;">
+                                            <button type="button" class="sic-btn" ${disAttr} onclick="updateScore(${match.id}, 'teamA', -1)" aria-label="Restar juego A">−</button>
+                                            <button type="button" class="sic-btn sic-plus" ${disAttr} onclick="updateScore(${match.id}, 'teamA', 1)" aria-label="Sumar juego A">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="sic-row">
+                                        <span style="font-size:0.7rem; font-weight:900;">B: <strong data-score-b="${match.id}">${match.scoreB ?? 0}</strong></span>
+                                        <div style="display:flex; gap:3px;">
+                                            <button type="button" class="sic-btn" ${disAttr} onclick="updateScore(${match.id}, 'teamB', -1)" aria-label="Restar juego B">−</button>
+                                            <button type="button" class="sic-btn sic-plus" ${disAttr} onclick="updateScore(${match.id}, 'teamB', 1)" aria-label="Sumar juego B">+</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="sic-status-btn ${stCls}" onclick="toggleMatchStatus(${match.id})">${stTxt}</button>
+                                </div>
+                            </div>
+                        `;
+                    } else if (match.status === 'finished' || match.status === 'live') {
                         scoreHtml = `<div class="sm-pill-score">${match.scoreA ?? 0} - ${match.scoreB ?? 0}</div>`;
                     }
 
@@ -2454,17 +2629,17 @@ function renderAdminCourtsView() {
                     <div class="amc-team-row">
                         <span class="amc-team-name" title="${safeHtml(activeMatch.teamA)}">${safeHtml(activeMatch.teamA)}</span>
                         <div class="amc-score-control">
-                            <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', -1)">-</button>
-                            <span class="score-val">${activeMatch.scoreA ?? 0}</span>
-                            <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', 1)">+</button>
+                            <button type="button" class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', -1)" aria-label="Restar juego A">-</button>
+                            <span class="score-val" data-score-a="${activeMatch.id}">${activeMatch.scoreA ?? 0}</span>
+                            <button type="button" class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', 1)" aria-label="Sumar juego A">+</button>
                         </div>
                     </div>
                     <div class="amc-team-row">
                         <span class="amc-team-name" title="${safeHtml(activeMatch.teamB)}">${safeHtml(activeMatch.teamB)}</span>
                         <div class="amc-score-control">
-                            <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', -1)">-</button>
-                            <span class="score-val">${activeMatch.scoreB ?? 0}</span>
-                            <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', 1)">+</button>
+                            <button type="button" class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', -1)" aria-label="Restar juego B">-</button>
+                            <span class="score-val" data-score-b="${activeMatch.id}">${activeMatch.scoreB ?? 0}</span>
+                            <button type="button" class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', 1)" aria-label="Sumar juego B">+</button>
                         </div>
                     </div>
                 </div>
@@ -2578,7 +2753,17 @@ function refreshAllCategoryTabsUI() {
 
 function setMyFavoriteTeam(teamName) {
     if (!teamName) return;
-    localStorage.setItem('somospadel_my_team', teamName);
+    const allTeams = getAllUniqueTeams();
+    // Resolver de forma tolerante (exacta, sin acentos o parcial) para que NUNCA falle el desplegable ni un enlace
+    let resolvedName = teamName;
+    if (!allTeams.some(t => t.name === teamName)) {
+        const normTarget = normalizeText(teamName).trim();
+        const matchObj = allTeams.find(t => normalizeText(t.name).trim() === normTarget)
+            || allTeams.find(t => normalizeText(t.name).includes(normTarget));
+        if (matchObj) resolvedName = matchObj.name;
+    }
+
+    localStorage.setItem('somospadel_my_team', resolvedName);
     syncTabsToFavoriteTeam(true);
 
     const filterBar = document.getElementById('schedule-filter-bar');
@@ -2720,18 +2905,33 @@ function renderPlayerHub() {
     let personalHtml = '';
 
     if (!hasFav) {
+        const groupedHub = {};
+        allTeams.forEach(t => {
+            if (!groupedHub[t.category]) groupedHub[t.category] = [];
+            groupedHub[t.category].push(t);
+        });
         personalHtml = `
             <div class="hub-hero-welcome">
                 <div class="hhw-glow"></div>
-                <div class="hhw-badge"><i class="fas fa-bolt"></i> MODO JUGADOR EN DIRECTO</div>
-                <h2>Encuentra tu pareja y sigue tu torneo</h2>
-                <p>Escribe tu nombre o pulsa sobre tu pareja abajo: <strong>se guardará automáticamente en este móvil</strong> para mostrarte siempre tu pista, tu rival y tus opciones de pasar.</p>
-                <div class="hub-search-box hub-search-hero">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="hub-team-search" placeholder="Escribe tu nombre (ej: Laura, Marc, David...)" oninput="filterHubTeams(this.value)">
+                <div class="hhw-badge"><i class="fas fa-bolt"></i> MODO MI PAREJA · 1 TOQUE</div>
+                <h2>Elige tu pareja y sigue tu torneo en directo</h2>
+                <p>Escribe tu nombre o elige tu pareja en la lista: <strong>se guardará automáticamente</strong> para mostrarte siempre tu pista, horario, rival y clasificación.</p>
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+                    <div class="hub-search-box hub-search-hero" style="flex:1; min-width:220px; margin-bottom:0;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="hub-team-search" placeholder="Escribe tu nombre (ej: Sonia, Luis, Berni...)" oninput="filterHubTeams(this.value)">
+                    </div>
+                    <select id="hub-direct-team-select" class="my-team-select" aria-label="Selecciona tu pareja" style="flex:1; min-width:220px; font-weight:800;">
+                        <option value="">-- O selecciona tu pareja aquí (${allTeams.length}) --</option>
+                        ${Object.entries(groupedHub).map(([cat, list]) => `
+                            <optgroup label="🎾 ${safeHtml(cat)}">
+                                ${list.map(t => `<option value="${safeHtml(t.name)}">${safeHtml(t.name)} (Grupo ${safeHtml(t.group)})</option>`).join('')}
+                            </optgroup>
+                        `).join('')}
+                    </select>
                 </div>
                 <div id="hub-team-results" class="hub-team-results">
-                    ${allTeams.slice(0, 8).map(t => `
+                    ${allTeams.slice(0, 12).map(t => `
                         <button type="button" class="hub-team-pick-btn" onclick="setMyFavoriteTeam('${safeHtml(t.name).replace(/'/g, "\\'")}')">
                             <span class="htp-name">${safeHtml(t.name)}</span>
                             <span class="htp-meta">${safeHtml(t.category)} · Grupo ${safeHtml(t.group)}</span>
@@ -3006,6 +3206,15 @@ function renderPlayerHub() {
             </div>
         </div>
     `;
+
+    const hubSel = container.querySelector('#hub-direct-team-select');
+    if (hubSel) {
+        const onHubPick = function () {
+            if (this.value) setMyFavoriteTeam(this.value);
+        };
+        hubSel.addEventListener('change', onHubPick);
+        hubSel.addEventListener('input', onHubPick);
+    }
 }
 
 function renderMyTeamBanner() {
@@ -3016,20 +3225,42 @@ function renderMyTeamBanner() {
     const allTeams = getAllUniqueTeams();
 
     if (!fav || !allTeams.some(t => t.name === fav)) {
+        // Agrupar parejas por categoría para que encontrar tu pareja sea rapidísimo y visual
+        const groupedByCat = {};
+        allTeams.forEach(t => {
+            if (!groupedByCat[t.category]) groupedByCat[t.category] = [];
+            groupedByCat[t.category].push(t);
+        });
+
         container.innerHTML = `
             <div class="my-team-selector-bar">
                 <div class="mts-left">
                     <i class="fas fa-star"></i>
-                    <span><strong>MODO MI PAREJA:</strong> Elige tu pareja para ver siempre tu próximo partido y clasificación</span>
+                    <span><strong>MODO MI PAREJA:</strong> Toca o escribe tu nombre para ver siempre tu pista, próximo partido y clasificación</span>
                 </div>
-                <div class="mts-right">
-                    <select id="my-team-select" class="my-team-select" onchange="if(this.value) setMyFavoriteTeam(this.value)">
-                        <option value="">-- Selecciona tu pareja --</option>
-                        ${allTeams.map(t => `<option value="${safeHtml(t.name)}">${safeHtml(t.name)} (${safeHtml(t.category)} · G.${safeHtml(t.group)})</option>`).join('')}
+                <div class="mts-right" style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+                    <button type="button" class="mts-quick-find-btn" onclick="openQuickPlayerSearch()" style="background:#ccff00; color:#111111; border:2px solid #65a30d; border-radius:10px; padding:0.62rem 1rem; font-weight:900; font-size:0.88rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.45rem; white-space:nowrap; font-family:inherit; box-shadow:0 3px 10px rgba(101,163,13,0.25);">
+                        <i class="fas fa-search"></i> Buscar mi nombre
+                    </button>
+                    <select id="my-team-select" class="my-team-select" aria-label="Selecciona tu pareja" style="min-width:250px; flex:1; max-width:420px;">
+                        <option value="">-- O elige tu pareja de la lista (${allTeams.length}) --</option>
+                        ${Object.entries(groupedByCat).map(([cat, list]) => `
+                            <optgroup label="🎾 ${safeHtml(cat)}">
+                                ${list.map(t => `<option value="${safeHtml(t.name)}">${safeHtml(t.name)} (Grupo ${safeHtml(t.group)})</option>`).join('')}
+                            </optgroup>
+                        `).join('')}
                     </select>
                 </div>
             </div>
         `;
+        const sel = container.querySelector('#my-team-select');
+        if (sel) {
+            const onPick = function () {
+                if (this.value) setMyFavoriteTeam(this.value);
+            };
+            sel.addEventListener('change', onPick);
+            sel.addEventListener('input', onPick);
+        }
         return;
     }
 
@@ -3777,17 +4008,17 @@ function initAdmin() {
                 <div class="amc-team-row">
                     <span class="amc-team-name editable" onclick="editTeamName(${match.id}, 'teamA')">${safeHtml(match.teamA)}</span>
                     <div class="amc-score-control">
-                        <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamA', -1)">−</button>
-                        <span class="score-val">${(match.scoreA == null || isNaN(match.scoreA)) ? 0 : match.scoreA}</span>
-                        <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamA', 1)">+</button>
+                        <button type="button" class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamA', -1)" aria-label="Restar juego pareja A">−</button>
+                        <span class="score-val" data-score-a="${match.id}">${(match.scoreA == null || isNaN(match.scoreA)) ? 0 : match.scoreA}</span>
+                        <button type="button" class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamA', 1)" aria-label="Sumar juego pareja A">+</button>
                     </div>
                 </div>
                 <div class="amc-team-row">
                     <span class="amc-team-name editable" onclick="editTeamName(${match.id}, 'teamB')">${safeHtml(match.teamB)}</span>
                     <div class="amc-score-control">
-                        <button class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamB', -1)">−</button>
-                        <span class="score-val">${(match.scoreB == null || isNaN(match.scoreB)) ? 0 : match.scoreB}</span>
-                        <button class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamB', 1)">+</button>
+                        <button type="button" class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamB', -1)" aria-label="Restar juego pareja B">−</button>
+                        <span class="score-val" data-score-b="${match.id}">${(match.scoreB == null || isNaN(match.scoreB)) ? 0 : match.scoreB}</span>
+                        <button type="button" class="ctrl-btn btn-plus" ${scoreDisabledAttr} onclick="updateScore(${match.id}, 'teamB', 1)" aria-label="Sumar juego pareja B">+</button>
                     </div>
                 </div>
             </div>
@@ -3900,6 +4131,7 @@ function updateScore(id, team, delta) {
         return;
     }
 
+    if (typeof triggerHaptic === 'function') triggerHaptic(8);
     pushUndoSnapshot(match, `Marcador ${match.teamA} vs ${match.teamB}`);
     if (match.scoreA == null || isNaN(match.scoreA)) match.scoreA = 0;
     if (match.scoreB == null || isNaN(match.scoreB)) match.scoreB = 0;
@@ -3908,12 +4140,32 @@ function updateScore(id, team, delta) {
     else match.scoreB = Math.min(12, Math.max(0, parseInt(match.scoreB, 10) + delta));
 
     // Si estaba pendiente y se suma un juego, pasarlo automáticamente a EN JUEGO (LIVE)
+    let statusChangedToLive = false;
     if (match.status === 'pending' && delta > 0) {
         match.status = 'live';
+        statusChangedToLive = true;
     }
 
     saveMatchAtomic(id, { immediate: false });
-    refreshAdminView();
+
+    // Si el partido sigue en el mismo estado (ej. ya estaba LIVE) y estamos en vista lista/pistas/cuadrante,
+    // actualizar el marcador en el DOM a 0ms sin destruir el scroll ni perder foco ("como la seda")
+    const selector = team === 'teamA' ? `[data-score-a="${id}"]` : `[data-score-b="${id}"]`;
+    const scoreNodes = document.querySelectorAll(selector);
+    if (!statusChangedToLive && scoreNodes.length > 0 && adminViewMode !== 'standings') {
+        const newVal = team === 'teamA' ? match.scoreA : match.scoreB;
+        scoreNodes.forEach(node => {
+            node.textContent = newVal;
+            node.classList.remove('score-pop');
+            void node.offsetWidth;
+            node.classList.add('score-pop');
+        });
+        updateUndoButtonUI();
+    } else {
+        const scrollY = window.scrollY;
+        refreshAdminView();
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
+    }
 }
 
 function toggleMatchStatus(id) {
@@ -4753,17 +5005,26 @@ function normalizeText(text) {
     return text ? text.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : "";
 }
 
-// Sincronización entre pestañas locales sin polling (evento nativo storage)
+// Sincronización instantánea entre pestañas del mismo navegador/PC (Admin <-> Web <-> TV)
 window.addEventListener('storage', (e) => {
-    if (e.key === 'tournamentData' && e.newValue && !window.location.pathname.includes('admin.html')) {
+    if (e.key === 'tournamentData' && e.newValue) {
         try {
             tournamentData = JSON.parse(e.newValue);
-            invalidatePlayoffProbCache();
-            if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
-            if (typeof renderStandings === 'function') renderStandings();
-            if (typeof renderMatches === 'function') renderMatches();
-            if (typeof renderBrackets === 'function') renderBrackets();
-            if (typeof updateHeaderStats === 'function') updateHeaderStats();
+            if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
+            if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
+            if (window.location.pathname.includes('admin.html')) {
+                if (typeof refreshAdminView === 'function') refreshAdminView();
+            } else {
+                if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
+                if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
+                if (typeof renderPlayerHub === 'function') renderPlayerHub();
+                if (typeof renderStandings === 'function') renderStandings();
+                if (typeof renderMatches === 'function') renderMatches();
+                if (typeof renderSchedule === 'function') renderSchedule(false);
+                if (typeof renderBrackets === 'function') renderBrackets();
+                if (typeof renderTicker === 'function') renderTicker();
+                if (typeof updateHeaderStats === 'function') updateHeaderStats();
+            }
         } catch (_) {}
     }
 });
@@ -4778,6 +5039,22 @@ if (typeof document !== 'undefined') {
         if (typeof initAdmin === 'function' && window.location.pathname.includes('admin.html')) {
             initAdmin();
             updateUndoButtonUI();
+            // Soporte de teclado (Flechas Izquierda/Derecha) para todas las pestañas del Admin
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+                const tabEl = ev.target && ev.target.closest ? ev.target.closest('[role="tab"]') : null;
+                if (!tabEl) return;
+                const tabList = tabEl.closest('[role="tablist"]');
+                if (!tabList) return;
+                const tabs = Array.from(tabList.querySelectorAll('[role="tab"]:not([disabled])'));
+                if (tabs.length < 2) return;
+                const idx = tabs.indexOf(tabEl);
+                if (idx === -1) return;
+                ev.preventDefault();
+                const nextIdx = ev.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+                tabs[nextIdx].focus();
+                tabs[nextIdx].click();
+            });
         }
         syncWithFirebase();
     });
@@ -5710,10 +5987,10 @@ function translateSubtree(root, lang) {
                 const parent = node.parentElement;
                 if (!parent) return NodeFilter.FILTER_REJECT;
                 const tag = parent.tagName;
-                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'SVG') {
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'SVG' || tag === 'SELECT' || tag === 'OPTION') {
                     return NodeFilter.FILTER_REJECT;
                 }
-                if (parent.closest('[data-i18n]') || parent.closest('#lang-toggle-btn')) {
+                if (parent.closest('[data-i18n]') || parent.closest('#lang-toggle-btn') || parent.closest('select')) {
                     return NodeFilter.FILTER_REJECT;
                 }
                 if (!node.nodeValue || !node.nodeValue.trim()) {

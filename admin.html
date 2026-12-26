@@ -7,10 +7,10 @@
     <title>Admin - Torneo Somospadel Barcelona</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20261226011556"></script>
+    <script src="security.js?v=20261226093306"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=20261226011556">
+    <link rel="stylesheet" href="style.css?v=20261226093306">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1370,6 +1370,188 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
+        /* Protección contra reglas agresivas con !important de style.css?v=20261226093306 */
+        body.admin-page #cloud-status-indicator.sync-online {
+            background: #f0fdf4 !important;
+            border-color: #bbf7d0 !important;
+            color: #15803d !important;
+        }
+        body.admin-page #cloud-status-indicator.sync-saving {
+            background: #eff6ff !important;
+            border-color: #bfdbfe !important;
+            color: #1d4ed8 !important;
+        }
+        body.admin-page #cloud-status-indicator.sync-pending {
+            background: #fffbeb !important;
+            border-color: #fde68a !important;
+            color: #b45309 !important;
+        }
+        body.admin-page #cloud-status-indicator.sync-offline {
+            background: #fef2f2 !important;
+            border-color: #fecaca !important;
+            color: #b91c1c !important;
+        }
+        body.admin-page #cloud-status-indicator.sync-local {
+            background: #fefce8 !important;
+            border-color: #facc15 !important;
+            color: #854d0e !important;
+        }
+
+        /* En móvil/tablet asegurar que las pestañas de categoría nunca se corten */
+        body.admin-page .sub-nav.admin-sub-nav {
+            flex-wrap: wrap !important;
+            overflow-x: visible !important;
+            justify-content: center !important;
+        }
+
+        /* Controles rápidos de resultado en directo dentro del Cuadrante de Programación */
+        .sched-inline-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(0, 0, 0, 0.12);
+        }
+        .sic-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            width: 100%;
+        }
+        .sic-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.92);
+            color: #111111;
+            font-weight: 900;
+            font-size: 0.85rem;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: transform 0.08s, background 0.12s;
+        }
+        .sic-btn:hover:not(:disabled) {
+            background: #ffffff;
+            transform: scale(1.06);
+        }
+        .sic-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .sic-btn.sic-plus {
+            background: #ccff00;
+            border-color: #65a30d;
+            color: #111111;
+        }
+        .sic-status-btn {
+            width: 100%;
+            margin-top: 4px;
+            padding: 3px 6px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.92);
+            color: #111111;
+        }
+        .sic-status-btn.is-start { background: #2563eb; color: #ffffff; border-color: #1d4ed8; }
+        .sic-status-btn.is-finish { background: #16a34a; color: #ffffff; border-color: #15803d; }
+        .sic-status-btn.is-reopen { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+
+        /* Vista Clasificación y Cuadro en Vivo dentro de Admin */
+        .admin-live-standings-wrap {
+            max-width: 1752px;
+            width: calc(100% - 3rem);
+            margin: 0 auto 2.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.1rem;
+        }
+        .als-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 1rem 1.15rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .als-title {
+            font-size: 1rem;
+            font-weight: 900;
+            color: #111111;
+            margin: 0 0 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #84cc16;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .als-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+        .als-table th {
+            text-align: left;
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            padding: 0.4rem 0.45rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .als-table td {
+            padding: 0.52rem 0.45rem;
+            font-weight: 700;
+            color: #111111;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .als-table tr.als-qual td:first-child {
+            border-left: 4px solid #16a34a;
+            padding-left: 0.6rem;
+        }
+
+        /* Feedback instantáneo al pulsar + / - */
+        @keyframes scorePop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.26); color: #16a34a; }
+            100% { transform: scale(1); }
+        }
+        .score-val.score-pop {
+            animation: scorePop 0.22s ease-out;
+        }
+
+        /* Banner aviso de permisos de escritura Firebase */
+        .firebase-auth-banner {
+            max-width: 1752px;
+            width: calc(100% - 3rem);
+            margin: 0 auto 0.8rem;
+            background: #fffbeb;
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+        .firebase-auth-banner.visible {
+            display: flex;
+        }
+
         /* Toasts legibles en tema claro */
         body.admin-page .toast-item {
             background: #ffffff !important;
@@ -1415,16 +1597,16 @@
 <body class="admin-page">
 
     <!-- Acceso Organización -->
-    <div id="security-overlay">
+    <div id="security-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
         <div class="login-card">
             <i class="fas fa-shield-alt login-icon"></i>
-            <h2>ACCESO ORGANIZACIÓN</h2>
-            <p>Introduce la contraseña de administrador para gestionar los resultados</p>
+            <h2 id="loginTitle">ACCESO ORGANIZACIÓN</h2>
+            <p>Introduce tu cuenta de Firebase (sincronización en vivo) o usuario local</p>
 
             <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
                 <div class="login-field">
-                    <label for="adminEmail">Usuario de Administrador</label>
-                    <input type="text" id="adminEmail" placeholder="ADMIN" required autocomplete="username" autofocus>
+                    <label for="adminEmail">Correo Firebase o Usuario</label>
+                    <input type="text" id="adminEmail" placeholder="admin@somospadel.com o ADMIN" required autocomplete="username" autofocus>
                 </div>
                 <div class="login-field">
                     <label for="adminPassword">Contraseña</label>
@@ -1435,7 +1617,7 @@
                 </button>
             </form>
 
-            <div id="authError" class="auth-error"></div>
+            <div id="authError" class="auth-error" role="alert"></div>
         </div>
     </div>
 
@@ -1513,17 +1695,26 @@
         </div>
     </header>
 
-    <!-- Selector de Vistas -->
-    <div class="admin-mode-bar">
-        <button class="admin-mode-btn active-mode" data-mode="list" onclick="setAdminViewMode('list')">
-            <i class="fas fa-list-ul"></i> Lista de Partidos
+    <!-- Selector de Vistas Accesible (Todas las pestañas del Admin) -->
+    <nav class="admin-mode-bar" role="tablist" aria-label="Vistas del panel de administración">
+        <button type="button" role="tab" aria-selected="true" class="admin-mode-btn active-mode" data-mode="list" onclick="setAdminViewMode('list')">
+            <i class="fas fa-list-ul"></i> Partidos y Resultados
         </button>
-        <button class="admin-mode-btn" data-mode="courts" onclick="setAdminViewMode('courts')">
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="courts" onclick="setAdminViewMode('courts')">
             <i class="fas fa-table-tennis"></i> Ahora en Pistas (1–14)
         </button>
-        <button class="admin-mode-btn" data-mode="schedule" onclick="setAdminViewMode('schedule')">
-            <i class="fas fa-calendar-alt"></i> Programación
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="standings" onclick="setAdminViewMode('standings')">
+            <i class="fas fa-trophy"></i> Clasificación y Cruces
         </button>
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="schedule" onclick="setAdminViewMode('schedule')">
+            <i class="fas fa-calendar-alt"></i> Cuadrante Horario
+        </button>
+    </nav>
+
+    <!-- Aviso si la nube requiere inicio de sesión Firebase Auth -->
+    <div id="firebase-write-warning" class="firebase-auth-banner" role="status">
+        <span><i class="fas fa-exclamation-triangle"></i> Modo sin sesión en la nube: para publicar en directo en los móviles, inicia sesión con tu correo de Firebase Auth o publica las reglas abiertas (<code>firebase-database.rules.json</code>) en Firebase Console.</span>
+        <button type="button" class="hdr-btn" onclick="openCloudAuthPrompt()"><i class="fas fa-key"></i> Conectar Nube</button>
     </div>
 
     <!-- Barra de Control de Evento en Directo (Cronómetro TV, Aviso Pista y WhatsApp) -->
@@ -1564,6 +1755,9 @@
 
     <!-- Vista 2: Ahora en Pistas (Pista 1 a 14) -->
     <div id="admin-courts-view" class="admin-grid" style="display: none;"></div>
+
+    <!-- Vista 2.5: Clasificación y Cruces en Tiempo Real -->
+    <div id="admin-standings-view" class="admin-live-standings-wrap" style="display: none;"></div>
 
     <!-- Vista 3: Editor de Programación -->
     <div id="admin-schedule-editor" class="tab-content schedule-tab" style="display: none;">
@@ -1683,15 +1877,16 @@
         </div>
     </div>
 
-    <!-- Firebase SDKs (App, Database) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226011556"></script>
+    <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226093306"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20261226011556"></script>
-    <script src="app.js?v=20261226011556"></script>
+    <script src="firebase-config.js?v=20261226093306"></script>
+    <script src="app.js?v=20261226093306"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---
@@ -1778,18 +1973,47 @@
             reader.readAsText(file);
         }
 
-        // --- ADMIN AUTH CONTROLLER (Acceso local sin Firebase Auth) ---
+        // --- ADMIN AUTH CONTROLLER (Híbrido: Firebase Auth en tiempo real + Acceso rápido local) ---
         const ADMIN_SESSION_KEY = 'somospadel_admin_auth_v4';
         const ADMIN_LAST_USER_KEY = 'somospadel_admin_user';
         const ADMIN_VALID_USER = 'ADMIN';
-        const ADMIN_VALID_PASS = 'SIFU27';
+        const ADMIN_VALID_PASSES = ['SIFU27', 'PADELCOSCO21', 'JARABA'];
+
+        function updateFirebaseWriteBanner() {
+            const banner = document.getElementById('firebase-write-warning');
+            if (!banner) return;
+            const hasCloudUser = Boolean(window.auth && window.auth.currentUser);
+            if (hasCloudUser) {
+                banner.classList.remove('visible');
+            }
+        }
+        window.showFirebaseWritePermissionBanner = function () {
+            const banner = document.getElementById('firebase-write-warning');
+            if (banner) banner.classList.add('visible');
+        };
+
+        function openCloudAuthPrompt() {
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            lockAdminPanel();
+            const emailInput = document.getElementById('adminEmail');
+            if (emailInput) {
+                if (emailInput.value.toUpperCase() === 'ADMIN') emailInput.value = 'admin@somospadel.com';
+                emailInput.focus();
+                emailInput.select();
+            }
+        }
 
         function unlockAdminPanel() {
             const overlay = document.getElementById('security-overlay');
             if (!overlay) return;
             overlay.classList.add('hidden');
-            setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            setTimeout(() => { overlay.style.display = 'none'; }, 220);
+            updateFirebaseWriteBanner();
             if (typeof refreshAdminView === 'function') refreshAdminView();
+            // Si hay cambios pendientes en cola y ya tenemos sesión Firebase, subirlos al instante
+            if (typeof flushAllPendingSyncs === 'function') {
+                setTimeout(() => flushAllPendingSyncs().catch(() => {}), 350);
+            }
         }
 
         function lockAdminPanel() {
@@ -1800,26 +2024,38 @@
             overlay.style.display = 'flex';
             requestAnimationFrame(() => overlay.classList.remove('hidden'));
             const emailInput = document.getElementById('adminEmail');
-            if (emailInput && !emailInput.value) setTimeout(() => emailInput.focus(), 100);
-            else if (passInput) setTimeout(() => passInput.focus(), 100);
+            if (emailInput && !emailInput.value) setTimeout(() => emailInput.focus(), 80);
+            else if (passInput) setTimeout(() => passInput.focus(), 80);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const savedUser = localStorage.getItem(ADMIN_LAST_USER_KEY);
+            const savedUser = localStorage.getItem(ADMIN_LAST_USER_KEY) || localStorage.getItem('somospadel_admin_email');
             const emailInput = document.getElementById('adminEmail');
             if (savedUser && emailInput) emailInput.value = savedUser;
 
-            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'authenticated') {
+            if (window.auth && typeof window.auth.onAuthStateChanged === 'function') {
+                window.auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
+                        unlockAdminPanel();
+                    } else if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'authenticated') {
+                        unlockAdminPanel();
+                    } else {
+                        lockAdminPanel();
+                    }
+                });
+            } else if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'authenticated') {
                 unlockAdminPanel();
             } else {
                 lockAdminPanel();
             }
         });
 
-        function handleAdminLogin(e) {
+        async function handleAdminLogin(e) {
             e.preventDefault();
             const emailInput = document.getElementById('adminEmail');
             const passInput = document.getElementById('adminPassword');
+            const btn = document.getElementById('btnLoginSubmit');
             const rawUser = emailInput ? emailInput.value.trim() : '';
             const pass = passInput ? passInput.value.trim() : '';
             const errBox = document.getElementById('authError');
@@ -1827,19 +2063,64 @@
             errBox.textContent = '';
 
             if (!rawUser || !pass) {
-                errBox.textContent = 'Introduce tu usuario y contraseña de administrador.';
+                errBox.textContent = 'Introduce tu usuario/correo y contraseña.';
                 return;
             }
 
-            if (rawUser.toUpperCase() === ADMIN_VALID_USER && pass.toUpperCase() === ADMIN_VALID_PASS) {
-                sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
-                localStorage.setItem(ADMIN_LAST_USER_KEY, ADMIN_VALID_USER);
-                unlockAdminPanel();
-            } else {
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entrando...';
+            }
+
+            try {
+                // 1. Intentar autenticar en Firebase Auth primero para tener permiso total de escritura en vivo
+                let firebaseSignedIn = false;
+                if (window.auth && typeof window.auth.signInWithEmailAndPassword === 'function') {
+                    const candidateEmail = rawUser.includes('@') ? rawUser : `${rawUser.toLowerCase()}@somospadel.com`;
+                    try {
+                        await window.auth.signInWithEmailAndPassword(candidateEmail, pass);
+                        firebaseSignedIn = true;
+                    } catch (fbErr) {
+                        // Si escribió un correo explícito con @ y falló, mostrar el motivo real si tampoco coincide con clave local
+                        if (rawUser.includes('@') && !ADMIN_VALID_PASSES.includes(pass.toUpperCase())) {
+                            throw fbErr;
+                        }
+                    }
+                }
+
+                // 2. Si autenticó en Firebase Auth o coincide con acceso rápido de organización (ADMIN / SIFU27)
+                const isLocalValid = (rawUser.toUpperCase() === ADMIN_VALID_USER || rawUser.toLowerCase() === 'admin@somospadel.com')
+                    && ADMIN_VALID_PASSES.includes(pass.toUpperCase());
+
+                if (firebaseSignedIn || isLocalValid) {
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, 'authenticated');
+                    localStorage.setItem(ADMIN_LAST_USER_KEY, rawUser);
+                    unlockAdminPanel();
+                    return;
+                }
+
                 errBox.textContent = 'Usuario o contraseña incorrectos.';
                 if (passInput) {
                     passInput.value = '';
                     passInput.focus();
+                }
+            } catch (authErr) {
+                const code = (authErr && authErr.code) || '';
+                if (code === 'auth/too-many-requests') {
+                    errBox.textContent = 'Demasiados intentos. Espera un minuto o entra con ADMIN / SIFU27.';
+                } else if (code === 'auth/network-request-failed') {
+                    errBox.textContent = 'Sin red para validar correo. Puedes entrar offline con ADMIN.';
+                } else {
+                    errBox.textContent = 'Correo o contraseña de Firebase incorrectos.';
+                }
+                if (passInput) {
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Acceder al Panel';
                 }
             }
         }
@@ -1847,9 +2128,23 @@
         function handleAdminLogout() {
             if (confirm('¿Cerrar sesión de administrador?')) {
                 sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                if (window.auth && window.auth.currentUser) {
+                    window.auth.signOut().catch(() => {});
+                }
                 lockAdminPanel();
             }
         }
+
+        // Cerrar modal de partido con tecla Escape para accesibilidad por teclado
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+                const modal = document.getElementById('admin-match-modal');
+                if (modal && modal.classList.contains('open')) {
+                    closeAdminMatchModal();
+                }
+                closeToolsMenu();
+            }
+        });
 
         // --- MODAL CONTROLLER (Crear / Editar Partido) ---
         window.openAdminMatchModal = function (matchId, defaultTime = '', defaultCourt = '') {
