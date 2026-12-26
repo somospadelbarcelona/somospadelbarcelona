@@ -4129,15 +4129,39 @@ function renderPlayerHub() {
         const qualSlots = catGroupsCount === 1 ? 4 : 2;
 
         const inPlayoffs = myMatches.some(m => m.stage && m.stage !== 'group');
+        const myGroupMatches = myMatches.filter(m => !m.stage || m.stage === 'group');
+        const myGroupPending = myGroupMatches.filter(m => m.status !== 'finished').length;
+        const allGroupPending = allMatches.filter(m => m.category === teamMeta.category && m.group === teamMeta.group && (!m.stage || m.stage === 'group') && m.status !== 'finished').length;
+
         let qualBadge = '';
+        let qualCalcText = '';
         if (inPlayoffs) {
             qualBadge = '<span class="hub-qual-pill qual-ok"><i class="fas fa-trophy"></i> ¡En Eliminatorias!</span>';
+            qualCalcText = '🏆 ¡Ya estáis clasificados en el cuadro final de Eliminatorias!';
         } else if (pos > 0 && pos <= qualSlots) {
             qualBadge = '<span class="hub-qual-pill qual-ok"><i class="fas fa-check-circle"></i> En zona de clasificación</span>';
+            if (allGroupPending === 0) {
+                qualCalcText = `✅ ¡Clasificados matemáticamente como ${pos}º de grupo!`;
+            } else if (myGroupPending > 0) {
+                qualCalcText = `✅ Ahora mismo pasáis (${pos}º de grupo). Ganando el próximo partido aseguráis el pase${pos === 1 ? ' como 1º' : ''}.`;
+            } else {
+                qualCalcText = `✅ Habéis terminado vuestros grupos en ${pos}º lugar. A la espera de los últimos partidos del grupo.`;
+            }
         } else if (myStats) {
-            const cutoffPts = standings[qualSlots - 1] ? standings[qualSlots - 1].points : 0;
+            const cutoffTeam = standings[qualSlots - 1];
+            const cutoffPts = cutoffTeam ? cutoffTeam.points : 0;
             const gap = Math.max(0, cutoffPts - myStats.points);
             qualBadge = `<span class="hub-qual-pill qual-warn"><i class="fas fa-bolt"></i> ${gap > 0 ? `A ${gap} pts del ${qualSlots}º` : `Empatados a puntos con el ${qualSlots}º`}</span>`;
+            if (myGroupPending === 0 && allGroupPending === 0) {
+                qualCalcText = `📊 Fase de grupos completada (${pos}º lugar). ¡Gracias por competir en el 5º Open SomosPádel BCN!`;
+            } else if (myGroupPending > 0) {
+                const diffNeeded = cutoffTeam ? Math.max(1, (cutoffTeam.diff - myStats.diff) + 1) : 1;
+                qualCalcText = gap > 0
+                    ? `⚡ Os quedan ${myGroupPending} partido(s): necesitáis ganar para recortar ${gap} pts al ${qualSlots}º.`
+                    : `⚡ Empatados a puntos con el ${qualSlots}º: ganando y mejorando el diferencial (+${diffNeeded} juegos) entráis en clasificación.`;
+            } else {
+                qualCalcText = `📊 Sin partidos pendientes en grupo (${pos}º). Dependéis de los resultados restantes del grupo.`;
+            }
         }
 
         // Bloque Hero MATCHDAY con detección automática de la pareja rival + scouting + probabilidad IA
@@ -4155,12 +4179,14 @@ function renderPlayerHub() {
             const rival = nextMatch.teamA === fav ? nextMatch.teamB : nextMatch.teamA;
             const isNowLive = nextMatch.status === 'live';
             let countdown = '';
+            let isUrgentCountdown = false;
             if (!isNowLive && nextMatch.time && nextMatch.time.includes(':')) {
                 const [nh, nm] = nextMatch.time.split(':').map(Number);
                 const now = new Date();
                 const diff = (nh * 60 + nm) - (now.getHours() * 60 + now.getMinutes());
-                if (diff > 0 && diff <= 180) countdown = `En ${diff} min`;
-                else if (diff <= 0 && diff >= -25) countdown = '¡A pista ya!';
+                if (diff > 10 && diff <= 180) countdown = `Empiezas en ${diff} min`;
+                else if (diff > 0 && diff <= 10) { countdown = `¡EN ${diff} MIN · A PISTA!`; isUrgentCountdown = true; }
+                else if (diff <= 0 && diff >= -25) { countdown = '¡A PISTA YA!'; isUrgentCountdown = true; }
             }
             const stageLabel = nextMatch.stage && nextMatch.stage !== 'group'
                 ? (nextMatch.matchName || nextMatch.stage.toUpperCase())
@@ -4194,15 +4220,15 @@ function renderPlayerHub() {
             } catch (_) {}
 
             heroMatchHtml = `
-                <div class="hub-matchday-box ${isNowLive ? 'is-live' : ''}">
+                <div class="hub-matchday-box ${isNowLive ? 'is-live' : ''} ${isUrgentCountdown ? 'is-urgent' : ''}">
                     <div class="hub-next-top">
                         <span class="hub-next-tag">${isNowLive ? '🔴 EN JUEGO AHORA' : '⚡ PRÓXIMO DUELO'} · ${safeHtml(stageLabel)}</span>
-                        ${countdown ? `<span class="hub-countdown-pill">${countdown}</span>` : ''}
+                        ${countdown ? `<span class="hub-countdown-pill ${isUrgentCountdown ? 'is-urgent' : ''}">${countdown}</span>` : ''}
                     </div>
 
-                    <div class="hub-court-strip">
-                        <div class="hcs-pill"><i class="fas fa-map-marker-alt"></i> ${safeHtml(nextMatch.court || 'Pista ?')}</div>
-                        <div class="hcs-pill"><i class="fas fa-clock"></i> ${safeHtml(nextMatch.time || 'TBD')}</div>
+                    <div class="hub-court-strip hub-court-strip-xl">
+                        <div class="hcs-pill hcs-court-xl"><i class="fas fa-map-marker-alt"></i> ${safeHtml(nextMatch.court || 'Pista ?')}</div>
+                        <div class="hcs-pill hcs-time-xl"><i class="fas fa-clock"></i> ${safeHtml(nextMatch.time || 'TBD')}</div>
                         ${isNowLive ? `<div class="hcs-pill hcs-live">MARCADOR ${nextMatch.scoreA ?? 0} - ${nextMatch.scoreB ?? 0}</div>` : ''}
                     </div>
 
@@ -4222,16 +4248,19 @@ function renderPlayerHub() {
                     ${winProbHtml}
 
                     <div class="hub-matchday-actions">
+                        <button type="button" class="hma-btn hma-wa" onclick="notifyMyPartnerWhatsApp(${nextMatch.id})">
+                            <i class="fab fa-whatsapp"></i> Avisar a mi pareja
+                        </button>
                         <button type="button" class="hma-btn" onclick="openMatchDetailSheet(${nextMatch.id})">
-                            <i class="fas fa-info-circle"></i> Ficha del partido
+                            <i class="fas fa-info-circle"></i> Ficha
                         </button>
                         ${!isNowLive && nextMatch.time && nextMatch.time !== 'TBD' ? `
                         <button type="button" class="hma-btn hma-cal" onclick="downloadMatchCalendarReminder(${nextMatch.id})">
-                            <i class="far fa-calendar-plus"></i> Recordatorio móvil
+                            <i class="far fa-calendar-plus"></i> Calendario
                         </button>
                         ` : ''}
                         <button type="button" class="hma-btn hma-notif ${isPlayerAlertsEnabled() ? 'is-on' : ''}" onclick="togglePlayerLiveAlerts()">
-                            <i class="fas ${isPlayerAlertsEnabled() ? 'fa-bell' : 'fa-bell-slash'}"></i> ${isPlayerAlertsEnabled() ? 'Avisos activos' : 'Avísame al jugar'}
+                            <i class="fas ${isPlayerAlertsEnabled() ? 'fa-bell' : 'fa-bell-slash'}"></i> ${isPlayerAlertsEnabled() ? 'Avisos ON' : 'Avísame'}
                         </button>
                     </div>
                 </div>
@@ -4310,6 +4339,7 @@ function renderPlayerHub() {
                         ${qualBadge}
                     </div>
                 </div>
+                ${qualCalcText ? `<div class="hub-qual-calc">${qualCalcText}</div>` : ''}
                 ` : ''}
 
                 <div class="hub-quick-actions">
@@ -8459,4 +8489,127 @@ window.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    // --- ENLACE DIRECTO ?team=... Y ONBOARDING ULTRA-RÁPIDO PARA JUGADORES ---
+    if (!window.location.pathname.includes('admin.html')) {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const urlTeam = params.get('team');
+            if (urlTeam && urlTeam.trim()) {
+                localStorage.removeItem('somospadel_spectator_mode');
+                localStorage.setItem('somospadel_my_team', urlTeam.trim());
+                setTimeout(() => {
+                    if (typeof renderPlayerHub === 'function') renderPlayerHub();
+                    if (typeof syncTabsToFavoriteTeam === 'function') syncTabsToFavoriteTeam(true);
+                }, 400);
+            } else {
+                const hasTeam = !!localStorage.getItem('somospadel_my_team');
+                const isSpec = localStorage.getItem('somospadel_spectator_mode') === '1';
+                const dismissed = sessionStorage.getItem('somospadel_onboard_seen') === '1';
+                if (!hasTeam && !isSpec && !dismissed) {
+                    setTimeout(openQuickOnboardingModal, 900);
+                }
+            }
+        } catch (_) {}
+    }
 });
+
+// =========================================================================
+// EXPERIENCIA JUGADOR PRO: WHATSAPP A MI PAREJA + ONBOARDING 5 SEGUNDOS
+// =========================================================================
+function notifyMyPartnerWhatsApp(matchId) {
+    const matches = (window.tournamentData && window.tournamentData.matches) || [];
+    const m = matches.find(x => String(x.id) === String(matchId));
+    if (!m) return;
+    const fav = localStorage.getItem('somospadel_my_team') || m.teamA;
+    const rival = m.teamA === fav ? m.teamB : m.teamA;
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = `${baseUrl}?team=${encodeURIComponent(fav)}`;
+    const msg = `🎾 ¡Nos toca jugar en el *5º OPEN SOMOSPÁDEL BCN*!\n⏰ Hora: *${m.time || 'Por confirmar'}*\n📍 Pista: *${m.court || 'Por confirmar'}*\n🆚 Rivales: *${rival}*\n📲 Sigue nuestros partidos en directo: ${shareUrl}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+window.notifyMyPartnerWhatsApp = notifyMyPartnerWhatsApp;
+
+function openQuickOnboardingModal() {
+    if (document.getElementById('sp-onboard-modal')) return;
+    const teams = typeof getAllUniqueTeams === 'function' ? getAllUniqueTeams() : [];
+    if (!teams.length) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'sp-onboard-modal';
+    modal.className = 'sp-onboard-backdrop';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Encuentra tu pareja');
+    modal.innerHTML = `
+        <div class="sp-onboard-card">
+            <div class="sp-onboard-badge">🎾 5º OPEN SOMOSPÁDEL BCN</div>
+            <h3>¿Juegas hoy? Encuentra tu pista en 3 segundos</h3>
+            <p>Escribe tu nombre o el de tu pareja para ver tus horarios, pistas y clasificación al instante.</p>
+            <div class="sp-onboard-input-wrap">
+                <i class="fas fa-search"></i>
+                <input type="search" id="sp-onboard-input" placeholder="Ej: Alex, Marta, Carlos..." autocomplete="off" />
+            </div>
+            <div id="sp-onboard-results" class="sp-onboard-results"></div>
+            <div class="sp-onboard-footer">
+                <button type="button" class="sp-onboard-spec-btn" onclick="dismissQuickOnboarding(true)">
+                    <i class="fas fa-eye"></i> Solo mirar (Modo Espectador)
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+
+    const input = document.getElementById('sp-onboard-input');
+    const results = document.getElementById('sp-onboard-results');
+
+    const renderList = (q) => {
+        const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const nq = norm(q).trim();
+        const filtered = nq
+            ? teams.filter(t => norm(t.name).includes(nq) || norm(t.category).includes(nq)).slice(0, 6)
+            : teams.slice(0, 5);
+        if (!filtered.length) {
+            results.innerHTML = '<div class="sp-onboard-empty">No encontramos ninguna pareja con ese nombre.</div>';
+            return;
+        }
+        results.innerHTML = filtered.map(t => `
+            <button type="button" class="sp-onboard-item" onclick="selectOnboardingTeam('${safeHtml(t.name).replace(/'/g, "\\'")}')">
+                <div>
+                    <strong>${safeHtml(t.name)}</strong>
+                    <span>${safeHtml(t.category)}${t.group ? ` · Grupo ${safeHtml(t.group)}` : ''}</span>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        `).join('');
+    };
+
+    input.addEventListener('input', (e) => renderList(e.target.value));
+    renderList('');
+    setTimeout(() => input && input.focus(), 120);
+}
+window.openQuickOnboardingModal = openQuickOnboardingModal;
+
+function selectOnboardingTeam(teamName) {
+    sessionStorage.setItem('somospadel_onboard_seen', '1');
+    const modal = document.getElementById('sp-onboard-modal');
+    if (modal) modal.remove();
+    if (typeof selectMyFavoriteTeam === 'function') {
+        selectMyFavoriteTeam(teamName);
+    } else {
+        localStorage.removeItem('somospadel_spectator_mode');
+        localStorage.setItem('somospadel_my_team', teamName);
+        if (typeof renderPlayerHub === 'function') renderPlayerHub();
+    }
+}
+window.selectOnboardingTeam = selectOnboardingTeam;
+
+function dismissQuickOnboarding(asSpectator = false) {
+    sessionStorage.setItem('somospadel_onboard_seen', '1');
+    const modal = document.getElementById('sp-onboard-modal');
+    if (modal) modal.remove();
+    if (asSpectator && typeof setSpectatorMode === 'function') {
+        setSpectatorMode();
+    }
+}
+window.dismissQuickOnboarding = dismissQuickOnboarding;
