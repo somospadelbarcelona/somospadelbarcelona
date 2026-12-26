@@ -868,19 +868,74 @@
             border: 1.5px solid #e5e7eb;
             border-bottom: 4px solid var(--volt-border);
             border-radius: 18px;
-            padding: 1.35rem;
-            height: 155px;
+            padding: 1rem 1.1rem 0.9rem;
+            min-height: 175px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            gap: 0.55rem;
             box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+        }
+
+        .tv-sponsor-logo-box {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 92px;
         }
 
         .tv-sponsor-card img {
             max-width: 100%;
-            max-height: 112px;
+            max-height: 92px;
             object-fit: contain;
+        }
+
+        .tv-sponsor-meta {
+            width: 100%;
+            text-align: center;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .tv-sponsor-name {
+            font-size: clamp(0.88rem, 1.05vw, 1.05rem);
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.15;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tv-sponsor-handle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: clamp(0.75rem, 0.9vw, 0.9rem);
+            font-weight: 800;
+            color: #2563eb;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 0.16rem 0.6rem;
+            border-radius: 999px;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tv-sponsor-handle.is-ig {
+            color: #be185d;
+            background: #fdf2f8;
+            border-color: #fbcfe8;
         }
 
         .tv-sponsors-cta {
@@ -1555,16 +1610,53 @@
         }
 
         .tv-sponsors-strip img {
-            height: 62px;
-            min-width: 135px;
-            max-width: 185px;
+            height: 46px;
+            max-width: 110px;
             object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .tv-strip-colab {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            height: 62px;
             background: #ffffff;
             border: 1.5px solid #cbd5e1;
-            padding: 7px 16px;
+            border-left: 4px solid #84cc16;
+            padding: 6px 14px 6px 10px;
             border-radius: 14px;
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
             flex-shrink: 0;
+        }
+
+        .tv-strip-colab-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            line-height: 1.15;
+            min-width: 0;
+        }
+
+        .tv-strip-colab-name {
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .tv-strip-colab-url {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #2563eb;
+            white-space: nowrap;
+        }
+
+        .tv-strip-colab-url.is-ig {
+            color: #be185d;
         }
 
         @keyframes tvSponsorsMarquee {
@@ -1637,6 +1729,312 @@
         @keyframes tvPulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.65; }
+        }
+
+        /* =========================================================
+           BIG DATA BROADCAST SLIDES (PRO TV TELEMETRY)
+           ========================================================= */
+        .tv-slide-badge.badge-bigdata {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ccff00;
+            border: 2px solid #ccff00;
+        }
+
+        .tv-bd-header-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0.65rem 1.25rem;
+            background: linear-gradient(90deg, #0f172a 0%, #1e293b 65%, #14532d 100%);
+            border-radius: 14px;
+            color: #ffffff;
+            border-left: 6px solid #ccff00;
+        }
+
+        .tv-bd-header-strip h2 {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .tv-bd-header-strip h2 i {
+            color: #ccff00;
+        }
+
+        .tv-bd-live-tag {
+            background: rgba(204, 255, 0, 0.16);
+            color: #ccff00;
+            border: 1px solid rgba(204, 255, 0, 0.5);
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            letter-spacing: 0.08em;
+        }
+
+        .tv-bd-grid-3 {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 0.95fr;
+            gap: 1.15rem;
+            height: calc(100% - 68px);
+        }
+
+        .tv-bd-panel {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.15rem 1.25rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            overflow: hidden;
+        }
+
+        .tv-bd-panel-title {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .tv-bd-power-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding: 0.6rem 0.8rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .tv-bd-power-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .tv-bd-power-name {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 900;
+            font-size: 1rem;
+            color: #0f172a;
+        }
+
+        .tv-bd-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #ccff00;
+            font-size: 0.85rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tv-bd-rank.r1 { background: #f59e0b; color: #0f172a; }
+        .tv-bd-rank.r2 { background: #94a3b8; color: #ffffff; }
+        .tv-bd-rank.r3 { background: #b45309; color: #ffffff; }
+
+        .tv-bd-score-pill {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: #15803d;
+            background: #dcfce7;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .tv-bd-bar-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .tv-bd-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #16a34a 0%, #84cc16 100%);
+        }
+
+        .tv-bd-power-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .tv-bd-record-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 0.75rem 0.9rem;
+            border-left: 5px solid #2563eb;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .tv-bd-record-lbl {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .tv-bd-record-val {
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tv-bd-record-sub {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #15803d;
+        }
+
+        .tv-bd-kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .tv-bd-kpi-box {
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 0.9rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 4px solid #ccff00;
+        }
+
+        .tv-bd-kpi-num {
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1.05;
+            color: #ccff00;
+        }
+
+        .tv-bd-kpi-txt {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Pronósticos IA Grid */
+        .tv-bd-pred-layout {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 1.15rem;
+            height: calc(100% - 68px);
+        }
+
+        .tv-bd-pred-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.95rem;
+            align-content: stretch;
+        }
+
+        .tv-bd-pred-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1rem 1.15rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.65rem;
+            border-top: 5px solid #0f172a;
+        }
+
+        .tv-bd-pred-card.is-hot {
+            border-top-color: #f59e0b;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%);
+        }
+
+        .tv-bd-pred-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #475569;
+        }
+
+        .tv-bd-hot-tag {
+            background: #f59e0b;
+            color: #0f172a;
+            padding: 0.16rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+
+        .tv-bd-pred-teams {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .tv-bd-pred-team-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .tv-bd-prob-bar {
+            display: flex;
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #e2e8f0;
+            gap: 2px;
+        }
+
+        .tv-bd-prob-a {
+            background: linear-gradient(90deg, #15803d, #22c55e);
+        }
+
+        .tv-bd-prob-b {
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
         }
     </style>
 </head>
@@ -1720,11 +2118,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226125349"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226134429"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226125349"></script>
-    <script src="firebase-config.js?v=20261226125349"></script>
-    <script src="app.js?v=20261226125349"></script>
+    <script src="security.js?v=20261226134429"></script>
+    <script src="firebase-config.js?v=20261226134429"></script>
+    <script src="app.js?v=20261226134429"></script>
 
     <script>
         /* =========================================================
@@ -1903,6 +2301,15 @@
                 });
             }
 
+            // 5B. BIG DATA BROADCAST · RADAR DE RENDIMIENTO Y RÉCORDS
+            slides.push({
+                type: 'bigdata_power',
+                title: 'BIG DATA · RADAR DE RENDIMIENTO',
+                icon: 'fa-microchip',
+                badgeClass: 'badge-bigdata',
+                duration: 16000
+            });
+
             const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
 
             // 6. CUADROS DE ELIMINATORIAS
@@ -1956,6 +2363,17 @@
             // 8. PROGRAMACIÓN (segunda aparición habitual en ciclos largos, 40s)
             slides.push(makeScheduleSlide());
 
+            // 8B. BIG DATA BROADCAST · PRONÓSTICOS IA Y DUELOS CLAVE
+            if (pending.length > 0 || live.length > 0) {
+                slides.push({
+                    type: 'bigdata_predictions',
+                    title: 'BIG DATA · PRONÓSTICOS IA Y DUELOS CLAVE',
+                    icon: 'fa-brain',
+                    badgeClass: 'badge-bigdata',
+                    duration: 16000
+                });
+            }
+
             // 9. MAPA DE PISTAS EN VIVO (Qué hay ahora y qué viene en cada pista)
             const courts = [...new Set(matches.map(m => m.court).filter(Boolean))]
                 .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
@@ -1979,13 +2397,45 @@
                 duration: 22000
             });
 
-            // 11. PATROCINADORES Y COLABORADORES OFICIALES
-            slides.push({
-                type: 'sponsors',
-                title: 'COLABORADORES OFICIALES',
-                icon: 'fa-handshake',
-                badgeClass: '',
-                duration: 12000
+            // 11. PATROCINADORES Y COLABORADORES OFICIALES (repartidos en 2 pantallas para que salgan TODOS)
+            const activeColabsForSlides = (typeof getCollaboratorsList === 'function')
+                ? getCollaboratorsList(true)
+                : [];
+            const allSponsors = activeColabsForSlides.length > 0
+                ? activeColabsForSlides
+                : [
+                    { name: 'Colaborador Oficial', logo: 'sponsor_0.png', url: '' },
+                    { name: 'Colaborador Oficial', logo: 'sponsor_1.png', url: '' },
+                    { name: 'Colaborador Oficial', logo: 'sponsor_2.png', url: '' },
+                    { name: 'Colaborador Oficial', logo: 'sponsor_3.png', url: '' },
+                    { name: 'Colaborador Oficial', logo: 'sponsor_4.png', url: '' },
+                    { name: 'Colaborador Oficial', logo: 'sponsor_5.png', url: '' },
+                    { name: 'Colaborador Oficial', logo: 'sponsor_6.png', url: '' },
+                    { name: 'Dormilona', logo: 'sponsor_dormilona.png', url: '' }
+                ];
+            const sponsorPages = [];
+            if (allSponsors.length <= 4) {
+                sponsorPages.push(allSponsors);
+            } else if (allSponsors.length <= 16) {
+                const half = Math.ceil(allSponsors.length / 2);
+                sponsorPages.push(allSponsors.slice(0, half));
+                sponsorPages.push(allSponsors.slice(half));
+            } else {
+                for (let i = 0; i < allSponsors.length; i += 8) {
+                    sponsorPages.push(allSponsors.slice(i, i + 8));
+                }
+            }
+            sponsorPages.forEach((page, idx) => {
+                slides.push({
+                    type: 'sponsors',
+                    title: `COLABORADORES OFICIALES${sponsorPages.length > 1 ? ` (${idx + 1}/${sponsorPages.length})` : ''}`,
+                    icon: 'fa-handshake',
+                    badgeClass: '',
+                    duration: 12000,
+                    data: page,
+                    pageNum: idx + 1,
+                    totalPages: sponsorPages.length
+                });
             });
 
             return slides;
@@ -2492,30 +2942,276 @@
                         </div>
                     </div>
                 `;
+            } else if (slide.type === 'bigdata_power') {
+                const matches = window.tournamentData.matches || [];
+                const finished = matches.filter(m => m.status === 'finished');
+                const teamMap = {};
+                let totalGames = 0;
+                let closeMatches = 0;
+                let longestMatch = null;
+                const courtCounts = {};
+
+                finished.forEach(m => {
+                    const sA = Number(m.scoreA || 0);
+                    const sB = Number(m.scoreB || 0);
+                    const sum = sA + sB;
+                    totalGames += sum;
+                    if (Math.abs(sA - sB) <= 2) closeMatches++;
+                    if (!longestMatch || sum > longestMatch.sum) {
+                        longestMatch = { m, sum };
+                    }
+                    if (m.court) courtCounts[m.court] = (courtCounts[m.court] || 0) + 1;
+
+                    const reg = (name, gf, ga, win) => {
+                        if (!name || name === 'TBD') return;
+                        const k = `${m.category}||${name}`;
+                        if (!teamMap[k]) {
+                            teamMap[k] = { name, cat: m.category, pj: 0, pg: 0, gf: 0, ga: 0, streak: 0, maxStreak: 0 };
+                        }
+                        const t = teamMap[k];
+                        t.pj++;
+                        t.gf += gf;
+                        t.ga += ga;
+                        if (win) {
+                            t.pg++;
+                            t.streak++;
+                            if (t.streak > t.maxStreak) t.maxStreak = t.streak;
+                        } else {
+                            t.streak = 0;
+                        }
+                    };
+                    reg(m.teamA, sA, sB, sA > sB);
+                    reg(m.teamB, sB, sA, sB > sA);
+                });
+
+                const teams = Object.values(teamMap).map(t => {
+                    const winRate = t.pj ? (t.pg / t.pj) : 0;
+                    const diff = t.gf - t.ga;
+                    const avgDiff = t.pj ? (diff / t.pj) : 0;
+                    const power = Math.max(10, Math.min(99, Math.round(winRate * 65 + Math.max(-15, Math.min(25, avgDiff * 4.5)) + Math.min(10, t.pj * 2.5))));
+                    return { ...t, diff, avgGf: t.pj ? (t.gf / t.pj) : 0, avgGa: t.pj ? (t.ga / t.pj) : 0, power };
+                });
+
+                const topPower = [...teams].sort((a, b) => b.power - a.power || b.diff - a.diff || b.pg - a.pg).slice(0, 5);
+                const bestAttack = [...teams].sort((a, b) => b.avgGf - a.avgGf || b.gf - a.gf)[0];
+                const bestDefense = [...teams].filter(t => t.pj >= 1).sort((a, b) => a.avgGa - b.avgGa || b.pj - a.pj)[0];
+                const bestStreak = [...teams].sort((a, b) => b.maxStreak - a.maxStreak || b.diff - a.diff)[0];
+                const avgGamesPerMatch = finished.length ? (totalGames / finished.length).toFixed(1) : '0.0';
+                const tensionPct = finished.length ? Math.round((closeMatches / finished.length) * 100) : 0;
+                const fastestCourt = Object.entries(courtCounts).sort((a, b) => b[1] - a[1])[0];
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="height:100%;">
+                        <div class="tv-bd-header-strip">
+                            <h2><i class="fas fa-microchip"></i> SOMOSPÁDEL DATA LAB · TELEMETRÍA EN DIRECTO</h2>
+                            <span class="tv-bd-live-tag"><i class="fas fa-satellite-dish"></i> ${finished.length} PARTIDOS ANALIZADOS</span>
+                        </div>
+                        <div class="tv-bd-grid-3">
+                            <div class="tv-bd-panel">
+                                <div class="tv-bd-panel-title"><i class="fas fa-bolt" style="color:#f59e0b;"></i> POWER INDEX · TOP 5 DOMINIO</div>
+                                ${topPower.length ? topPower.map((t, i) => `
+                                    <div class="tv-bd-power-row">
+                                        <div class="tv-bd-power-top">
+                                            <div class="tv-bd-power-name">
+                                                <span class="tv-bd-rank r${i + 1}">${i + 1}</span>
+                                                <span>${window.escapeHtml(t.name)}</span>
+                                            </div>
+                                            <span class="tv-bd-score-pill">IDX ${t.power}</span>
+                                        </div>
+                                        <div class="tv-bd-bar-track">
+                                            <div class="tv-bd-bar-fill" style="width:${t.power}%;"></div>
+                                        </div>
+                                        <div class="tv-bd-power-meta">
+                                            <span>${window.escapeHtml(t.cat)}</span>
+                                            <span>${t.pg}/${t.pj} PG · DIF ${t.diff > 0 ? '+' + t.diff : t.diff}${t.pg === t.pj && t.pj >= 2 ? ' · 🔥 INVICTA' : ''}</span>
+                                        </div>
+                                    </div>
+                                `).join('') : '<div style="color:#64748b;font-weight:700;margin:auto;">Esperando los primeros resultados para calcular el Power Index...</div>'}
+                            </div>
+
+                            <div class="tv-bd-panel">
+                                <div class="tv-bd-panel-title"><i class="fas fa-medal" style="color:#16a34a;"></i> RÉCORDS DEL TORNEO HOY</div>
+                                <div class="tv-bd-record-card" style="border-left-color:#dc2626;">
+                                    <div class="tv-bd-record-lbl"><i class="fas fa-fire" style="color:#dc2626;"></i> Rodillo Ofensivo (Media juegos a favor)</div>
+                                    <div class="tv-bd-record-val">${bestAttack ? window.escapeHtml(bestAttack.name) : 'Por definir'}</div>
+                                    <div class="tv-bd-record-sub">${bestAttack ? `${bestAttack.avgGf.toFixed(1)} juegos/partido (${bestAttack.cat})` : 'Pendiente de datos'}</div>
+                                </div>
+                                <div class="tv-bd-record-card" style="border-left-color:#2563eb;">
+                                    <div class="tv-bd-record-lbl"><i class="fas fa-shield-alt" style="color:#2563eb;"></i> Muro Defensivo (Menos juegos encajados)</div>
+                                    <div class="tv-bd-record-val">${bestDefense ? window.escapeHtml(bestDefense.name) : 'Por definir'}</div>
+                                    <div class="tv-bd-record-sub">${bestDefense ? `Solo ${bestDefense.avgGa.toFixed(1)} encajados/partido (${bestDefense.cat})` : 'Pendiente de datos'}</div>
+                                </div>
+                                <div class="tv-bd-record-card" style="border-left-color:#f59e0b;">
+                                    <div class="tv-bd-record-lbl"><i class="fas fa-trophy" style="color:#f59e0b;"></i> Mayor Racha de Victorias</div>
+                                    <div class="tv-bd-record-val">${bestStreak ? window.escapeHtml(bestStreak.name) : 'Por definir'}</div>
+                                    <div class="tv-bd-record-sub">${bestStreak ? `${bestStreak.maxStreak} victorias consecutivas (${bestStreak.cat})` : 'Pendiente de datos'}</div>
+                                </div>
+                                <div class="tv-bd-record-card" style="border-left-color:#7c3aed;">
+                                    <div class="tv-bd-record-lbl"><i class="fas fa-stopwatch" style="color:#7c3aed;"></i> Partido Más Épico (Más juegos)</div>
+                                    <div class="tv-bd-record-val">${longestMatch ? `${window.escapeHtml(longestMatch.m.teamA)} vs ${window.escapeHtml(longestMatch.m.teamB)}` : 'Por definir'}</div>
+                                    <div class="tv-bd-record-sub">${longestMatch ? `${longestMatch.m.scoreA} - ${longestMatch.m.scoreB} (${longestMatch.sum} juegos · ${longestMatch.m.category})` : 'Pendiente de datos'}</div>
+                                </div>
+                            </div>
+
+                            <div class="tv-bd-panel">
+                                <div class="tv-bd-panel-title"><i class="fas fa-chart-pie" style="color:#2563eb;"></i> RADIOGRAFÍA DEL CLUB</div>
+                                <div class="tv-bd-kpi-grid">
+                                    <div class="tv-bd-kpi-box">
+                                        <div class="tv-bd-kpi-num">${totalGames}</div>
+                                        <div class="tv-bd-kpi-txt">Juegos Totales Hoy</div>
+                                    </div>
+                                    <div class="tv-bd-kpi-box">
+                                        <div class="tv-bd-kpi-num">${avgGamesPerMatch}</div>
+                                        <div class="tv-bd-kpi-txt">Media Juegos / Partido</div>
+                                    </div>
+                                    <div class="tv-bd-kpi-box">
+                                        <div class="tv-bd-kpi-num">${tensionPct}%</div>
+                                        <div class="tv-bd-kpi-txt">Partidos Ajustados (≤2)</div>
+                                    </div>
+                                    <div class="tv-bd-kpi-box">
+                                        <div class="tv-bd-kpi-num">${Object.keys(teamMap).length}</div>
+                                        <div class="tv-bd-kpi-txt">Parejas en Acción</div>
+                                    </div>
+                                </div>
+                                <div class="tv-bd-record-card" style="margin-top:auto; border-left-color:#16a34a; background:#f0fdf4;">
+                                    <div class="tv-bd-record-lbl"><i class="fas fa-bolt" style="color:#16a34a;"></i> Pista con Más Ritmo</div>
+                                    <div class="tv-bd-record-val">${fastestCourt ? window.escapeHtml(fastestCourt[0]) : 'Todas activas'}</div>
+                                    <div class="tv-bd-record-sub">${fastestCourt ? `${fastestCourt[1]} partidos completados hoy` : 'En marcha'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'bigdata_predictions') {
+                const matches = window.tournamentData.matches || [];
+                const finished = matches.filter(m => m.status === 'finished');
+                const statsByTeam = {};
+                finished.forEach(m => {
+                    const sA = Number(m.scoreA || 0), sB = Number(m.scoreB || 0);
+                    const add = (name, gf, ga, win) => {
+                        if (!name) return;
+                        if (!statsByTeam[name]) statsByTeam[name] = { pj: 0, pg: 0, diff: 0 };
+                        statsByTeam[name].pj++;
+                        if (win) statsByTeam[name].pg++;
+                        statsByTeam[name].diff += (gf - ga);
+                    };
+                    add(m.teamA, sA, sB, sA > sB);
+                    add(m.teamB, sB, sA, sB > sA);
+                });
+
+                const calcProbA = (m) => {
+                    const a = statsByTeam[m.teamA] || { pj: 0, pg: 0, diff: 0 };
+                    const b = statsByTeam[m.teamB] || { pj: 0, pg: 0, diff: 0 };
+                    const ratingA = a.pj ? (a.pg / a.pj) * 50 + (a.diff / a.pj) * 5 : 25;
+                    const ratingB = b.pj ? (b.pg / b.pj) * 50 + (b.diff / b.pj) * 5 : 25;
+                    const delta = ratingA - ratingB;
+                    const prob = Math.round(50 + Math.max(-35, Math.min(35, delta * 0.85)));
+                    return prob;
+                };
+
+                const upcomingForPred = matches
+                    .filter(m => (m.status === 'live' || m.status === 'pending') && m.teamA && m.teamB && m.teamA !== 'TBD' && m.teamB !== 'TBD')
+                    .sort((a, b) => (a.status === 'live' ? -1 : 1) - (b.status === 'live' ? -1 : 1) || parseTimeToMin(a.time) - parseTimeToMin(b.time))
+                    .slice(0, 4);
+
+                const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
+                const catRadar = categories.map(cat => {
+                    const cm = finished.filter(m => m.category === cat);
+                    const close = cm.filter(m => Math.abs(Number(m.scoreA || 0) - Number(m.scoreB || 0)) <= 2).length;
+                    const games = cm.reduce((acc, m) => acc + Number(m.scoreA || 0) + Number(m.scoreB || 0), 0);
+                    return {
+                        cat,
+                        played: cm.length,
+                        avgGames: cm.length ? (games / cm.length).toFixed(1) : '-',
+                        closePct: cm.length ? Math.round((close / cm.length) * 100) : 0
+                    };
+                });
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="height:100%;">
+                        <div class="tv-bd-header-strip">
+                            <h2><i class="fas fa-brain"></i> PRONÓSTICOS IA · PROBABILIDAD DE VICTORIA EN DIRECTO</h2>
+                            <span class="tv-bd-live-tag"><i class="fas fa-chart-line"></i> MODELO PREDICTIVO EN TIEMPO REAL</span>
+                        </div>
+                        <div class="tv-bd-pred-layout">
+                            <div class="tv-bd-pred-list">
+                                ${upcomingForPred.map(m => {
+                                    const pA = calcProbA(m);
+                                    const pB = 100 - pA;
+                                    const isHot = Math.abs(pA - pB) <= 12;
+                                    return `
+                                        <div class="tv-bd-pred-card ${isHot ? 'is-hot' : ''}">
+                                            <div class="tv-bd-pred-top">
+                                                <span>${window.escapeHtml(m.category)} · ${window.escapeHtml(m.court || '')} (${window.escapeHtml(m.time || '--:--')})</span>
+                                                ${isHot ? '<span class="tv-bd-hot-tag">🔥 DUELO PAREJO</span>' : (m.status === 'live' ? '<span class="tv-bd-hot-tag" style="background:#dc2626;color:#fff;">● LIVE</span>' : '')}
+                                            </div>
+                                            <div class="tv-bd-pred-teams">
+                                                <div class="tv-bd-pred-team-row">
+                                                    <span>${window.escapeHtml(m.teamA)}</span>
+                                                    <span style="color:#15803d;">${pA}%</span>
+                                                </div>
+                                                <div class="tv-bd-prob-bar">
+                                                    <div class="tv-bd-prob-a" style="width:${pA}%;"></div>
+                                                    <div class="tv-bd-prob-b" style="width:${pB}%;"></div>
+                                                </div>
+                                                <div class="tv-bd-pred-team-row">
+                                                    <span>${window.escapeHtml(m.teamB)}</span>
+                                                    <span style="color:#2563eb;">${pB}%</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div class="tv-bd-panel">
+                                <div class="tv-bd-panel-title"><i class="fas fa-layer-group" style="color:#7c3aed;"></i> RADAR DE INTENSIDAD POR CATEGORÍA</div>
+                                ${catRadar.map(c => `
+                                    <div class="tv-bd-power-row">
+                                        <div class="tv-bd-power-top">
+                                            <span style="font-weight:900;color:#0f172a;font-size:0.95rem;">${window.escapeHtml(c.cat)}</span>
+                                            <span class="tv-bd-score-pill" style="background:#eff6ff;color:#1d4ed8;">${c.played} fin. · Media ${c.avgGames} jg</span>
+                                        </div>
+                                        <div class="tv-bd-bar-track">
+                                            <div class="tv-bd-bar-fill" style="width:${Math.max(12, c.closePct)}%; background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+                                        </div>
+                                        <div class="tv-bd-power-meta">
+                                            <span>Índice de Igualdad (partidos ≤ 2 juegos)</span>
+                                            <span><strong>${c.closePct}%</strong></span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
             } else if (slide.type === 'sponsors') {
-                const activeColabs = (typeof getCollaboratorsList === 'function')
-                    ? getCollaboratorsList(true)
-                    : [];
-                const sponsorFiles = activeColabs.length > 0
-                    ? activeColabs
-                    : [
-                        { name: 'Colaborador Oficial', logo: 'sponsor_0.png' },
-                        { name: 'Colaborador Oficial', logo: 'sponsor_1.png' },
-                        { name: 'Colaborador Oficial', logo: 'sponsor_2.png' },
-                        { name: 'Colaborador Oficial', logo: 'sponsor_3.png' },
-                        { name: 'Colaborador Oficial', logo: 'sponsor_4.png' },
-                        { name: 'Colaborador Oficial', logo: 'sponsor_5.png' },
-                        { name: 'Colaborador Oficial', logo: 'sponsor_6.png' },
-                        { name: 'Dormilona', logo: 'sponsor_dormilona.png' }
-                    ];
+                const sponsorFiles = Array.isArray(slide.data) && slide.data.length > 0
+                    ? slide.data
+                    : ((typeof getCollaboratorsList === 'function') ? getCollaboratorsList(true) : []);
+                const fmtLink = (raw) => (typeof formatCollaboratorLink === 'function' ? formatCollaboratorLink(raw) : null);
                 container.innerHTML = `
                     <div class="tv-slide-anim">
                         <div class="tv-sponsors-hero">
-                            <h2>COLABORADORES Y PATROCINADORES OFICIALES</h2>
+                            <h2>COLABORADORES Y PATROCINADORES OFICIALES${slide.totalPages > 1 ? ` · BLOQUE ${slide.pageNum}/${slide.totalPages}` : ''}</h2>
                             <p>Gracias a las marcas que apoyan el pádel y hacen posible el 5º OPEN SOMOSPÁDEL BCN</p>
                         </div>
                         <div class="tv-sponsors-slide">
-                            ${sponsorFiles.map(c => `<div class="tv-sponsor-card"><img src="${c.logo}" alt="${c.name || 'Colaborador Oficial'}"></div>`).join('')}
+                            ${sponsorFiles.map(c => {
+                                const name = safeHtml(c.name || 'Colaborador Oficial');
+                                const link = fmtLink(c.url);
+                                return `
+                                    <div class="tv-sponsor-card">
+                                        <div class="tv-sponsor-logo-box">
+                                            <img src="${c.logo}" alt="${name}">
+                                        </div>
+                                        <div class="tv-sponsor-meta">
+                                            <div class="tv-sponsor-name">${name}</div>
+                                            ${link ? `<div class="tv-sponsor-handle ${link.isInstagram ? 'is-ig' : ''}"><i class="${link.icon}"></i> ${safeHtml(link.label)}</div>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                         <div class="tv-sponsors-cta">
                             <i class="fas fa-star" style="color:#ccff00;"></i>
@@ -2530,16 +3226,29 @@
             if (footerStrip && typeof getCollaboratorsList === 'function') {
                 const activeStrip = getCollaboratorsList(true);
                 if (activeStrip.length > 0) {
-                    const stripKey = activeStrip.map(c => c.id + ':' + c.logo.slice(0, 32)).join('|');
+                    const stripKey = activeStrip.map(c => c.id + ':' + (c.name || '') + ':' + (c.url || '') + ':' + c.logo.slice(0, 32)).join('|');
                     if (footerStrip.dataset.colabKey !== stripKey) {
                         footerStrip.dataset.colabKey = stripKey;
+                        const fmtLink = (raw) => (typeof formatCollaboratorLink === 'function' ? formatCollaboratorLink(raw) : null);
                         // Repetir lo suficiente para llenar pantallas anchas y duplicar para bucle infinito sin saltos
                         const repeatUnit = activeStrip.length < 6 ? Math.ceil(6 / activeStrip.length) : 1;
                         let halfHtml = '';
                         for (let r = 0; r < repeatUnit; r++) {
-                            halfHtml += activeStrip.map(c => `<img src="${c.logo}" alt="${c.name || 'Sponsor'}">`).join('');
+                            halfHtml += activeStrip.map(c => {
+                                const name = safeHtml(c.name || 'Colaborador');
+                                const link = fmtLink(c.url);
+                                return `
+                                    <div class="tv-strip-colab">
+                                        <img src="${c.logo}" alt="${name}">
+                                        <div class="tv-strip-colab-info">
+                                            <span class="tv-strip-colab-name">${name}</span>
+                                            ${link ? `<span class="tv-strip-colab-url ${link.isInstagram ? 'is-ig' : ''}"><i class="${link.icon}"></i> ${safeHtml(link.label)}</span>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
                         }
-                        const durationSec = Math.max(18, activeStrip.length * repeatUnit * 3.2);
+                        const durationSec = Math.max(22, activeStrip.length * repeatUnit * 4.2);
                         footerStrip.innerHTML = `<div class="tv-sponsors-track" style="animation-duration:${durationSec}s;">${halfHtml}${halfHtml}</div>`;
                     }
                 }

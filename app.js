@@ -439,18 +439,20 @@ function validateAndRepairData() {
             tournamentData.categories = [...new Set(tournamentData.categories)];
         }
 
-        // Aplicar renombrados persistentes guardados con el lápiz (si existen)
-        if (tournamentData.teamRenames && typeof tournamentData.teamRenames === 'object') {
+        // Normalizar y aplicar renombrados persistentes guardados con el lápiz (si existen)
+        tournamentData.teamRenames = normalizeTeamRenames(tournamentData.teamRenames);
+        if (tournamentData.teamRenames.length > 0) {
             tournamentData.matches.forEach(m => {
-                const scopedKeyA = `${m.category}||${m.group || '*'}||${m.teamA}`;
-                const catKeyA = `${m.category}||*||${m.teamA}`;
-                if (tournamentData.teamRenames[scopedKeyA]) m.teamA = tournamentData.teamRenames[scopedKeyA];
-                else if (tournamentData.teamRenames[catKeyA]) m.teamA = tournamentData.teamRenames[catKeyA];
+                const mGroup = m.group || '*';
+                const ruleA = tournamentData.teamRenames.find(r =>
+                    r.category === m.category && (r.group === mGroup || r.group === '*') && r.from === m.teamA
+                );
+                if (ruleA && ruleA.to) m.teamA = ruleA.to;
 
-                const scopedKeyB = `${m.category}||${m.group || '*'}||${m.teamB}`;
-                const catKeyB = `${m.category}||*||${m.teamB}`;
-                if (tournamentData.teamRenames[scopedKeyB]) m.teamB = tournamentData.teamRenames[scopedKeyB];
-                else if (tournamentData.teamRenames[catKeyB]) m.teamB = tournamentData.teamRenames[catKeyB];
+                const ruleB = tournamentData.teamRenames.find(r =>
+                    r.category === m.category && (r.group === mGroup || r.group === '*') && r.from === m.teamB
+                );
+                if (ruleB && ruleB.to) m.teamB = ruleB.to;
             });
         }
 
@@ -597,6 +599,47 @@ function updateCloudSyncIndicator(status, details = '') {
 }
 window.updateCloudSyncIndicator = updateCloudSyncIndicator;
 
+function normalizeTeamRenames(rawRenames) {
+    if (!rawRenames) return [];
+    const list = [];
+    if (Array.isArray(rawRenames)) {
+        rawRenames.forEach(item => {
+            if (item && typeof item === 'object' && item.from && item.to) {
+                list.push({
+                    category: String(item.category || ''),
+                    group: String(item.group || '*'),
+                    from: String(item.from),
+                    to: String(item.to)
+                });
+            }
+        });
+        return list;
+    }
+    if (typeof rawRenames === 'object') {
+        Object.entries(rawRenames).forEach(([k, v]) => {
+            if (v && typeof v === 'object' && v.from && v.to) {
+                list.push({
+                    category: String(v.category || ''),
+                    group: String(v.group || '*'),
+                    from: String(v.from),
+                    to: String(v.to)
+                });
+            } else if (typeof v === 'string' && v.trim()) {
+                const parts = k.split('||');
+                if (parts.length >= 3) {
+                    list.push({
+                        category: parts[0],
+                        group: parts[1] || '*',
+                        from: parts.slice(2).join('||'),
+                        to: v.trim()
+                    });
+                }
+            }
+        });
+    }
+    return list;
+}
+
 function normalizeCloudTournamentData(cloudData) {
     if (!cloudData || typeof cloudData !== 'object') return null;
     if (cloudData.matches && !Array.isArray(cloudData.matches)) {
@@ -607,6 +650,7 @@ function normalizeCloudTournamentData(cloudData) {
         cloudData.categories = Object.values(cloudData.categories).filter(Boolean);
     }
     if (!Array.isArray(cloudData.categories)) cloudData.categories = [];
+    cloudData.teamRenames = normalizeTeamRenames(cloudData.teamRenames);
     return cloudData;
 }
 
@@ -942,6 +986,7 @@ function saveState() {
     return new Promise((resolve, reject) => {
         if (tournamentData && typeof tournamentData === 'object') {
             tournamentData.editionVersion = APP_VERSION;
+            tournamentData.teamRenames = normalizeTeamRenames(tournamentData.teamRenames);
         }
         if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
 
@@ -961,29 +1006,37 @@ function saveState() {
         // PUSH TO FIREBASE (Full state sync en nodo aislado de la edición actual, con permiso directo)
         if (window.isFirebaseActive && window.db) {
             updateCloudSyncIndicator('saving');
-            window.db.ref(FIREBASE_STATE_ROOT).set({
-                ts: Date.now(),
-                editionVersion: APP_VERSION,
-                state: tournamentData
-            })
-                .then(() => {
-                    pendingMatchSyncs = {};
-                    persistPendingSyncQueue();
-                    updateCloudSyncIndicator('online');
-                    console.log("✅ Sincronización completa con Firebase con éxito.");
-                    resolve();
+            try {
+                const firebaseSafeState = JSON.parse(dataStr);
+                window.db.ref(FIREBASE_STATE_ROOT).set({
+                    ts: Date.now(),
+                    editionVersion: APP_VERSION,
+                    state: firebaseSafeState
                 })
-                .catch(err => {
-                    console.error("Firebase Push Error:", err);
-                    updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
-                    if (err.code === 'PERMISSION_DENIED') {
-                        if (typeof window.showFirebaseWritePermissionBanner === 'function') window.showFirebaseWritePermissionBanner();
-                        showToast("Sin permisos para guardar en Firebase. Pulsa 'Conectar Nube' o publica las reglas de la DB.", "error", 6500);
-                    } else {
-                        showToast("Error Firebase: " + err.message, "error", 5000);
-                    }
-                    reject(err);
-                });
+                    .then(() => {
+                        pendingMatchSyncs = {};
+                        persistPendingSyncQueue();
+                        updateCloudSyncIndicator('online');
+                        console.log("✅ Sincronización completa con Firebase con éxito.");
+                        resolve();
+                    })
+                    .catch(err => {
+                        console.error("Firebase Push Error:", err);
+                        updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
+                        if (err.code === 'PERMISSION_DENIED') {
+                            if (typeof window.showFirebaseWritePermissionBanner === 'function') window.showFirebaseWritePermissionBanner();
+                            showToast("Sin permisos para guardar en Firebase. Pulsa 'Conectar Nube' o publica las reglas de la DB.", "error", 6500);
+                        } else {
+                            showToast("Error Firebase: " + err.message, "error", 5000);
+                        }
+                        reject(err);
+                    });
+            } catch (syncErr) {
+                console.error("Firebase Sync Exception:", syncErr);
+                updateCloudSyncIndicator(isFirebaseConnected ? 'pending' : 'offline');
+                showToast("Error al preparar datos para la nube: " + (syncErr.message || syncErr), "error", 5000);
+                reject(syncErr);
+            }
         } else {
             resolve();
         }
@@ -1269,14 +1322,30 @@ function renderTicker() {
             sponsorIdx++;
             const colabName = safeHtml(colab.name || 'Colaborador Oficial');
             const colabLogo = colab.logo || '';
-            htmlChunks.push(`
-                <div class="ticker-sponsor-card" aria-label="${colabName}" title="${colabName}">
-                    <span class="tsc-label">COLABORADOR</span>
-                    <div class="tsc-logo-wrap">
-                        <img src="${colabLogo}" alt="${colabName}" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
-                    </div>
+            const colabLink = typeof formatCollaboratorLink === 'function' ? formatCollaboratorLink(colab.url) : null;
+            const innerHtml = `
+                <span class="tsc-label">COLABORADOR</span>
+                <div class="tsc-logo-wrap">
+                    <img src="${colabLogo}" alt="${colabName}" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
                 </div>
-            `);
+                <div class="tsc-info">
+                    <span class="tsc-name">${colabName}</span>
+                    ${colabLink ? `<span class="tsc-url ${colabLink.isInstagram ? 'is-ig' : ''}"><i class="${colabLink.icon}"></i> ${safeHtml(colabLink.label)}</span>` : ''}
+                </div>
+            `;
+            if (colabLink) {
+                htmlChunks.push(`
+                    <a class="ticker-sponsor-card is-clickable" href="${safeHtml(colabLink.href)}" target="_blank" rel="noopener noreferrer" aria-label="${colabName}" title="Visitar ${colabName}">
+                        ${innerHtml}
+                    </a>
+                `);
+            } else {
+                htmlChunks.push(`
+                    <div class="ticker-sponsor-card" aria-label="${colabName}" title="${colabName}">
+                        ${innerHtml}
+                    </div>
+                `);
+            }
         }
     });
 
@@ -2318,6 +2387,7 @@ function updateUI() {
         if (typeof renderStatsCharts === 'function') renderStatsCharts();
     } catch (e) { console.error("Error rendering initial stats:", e); }
     renderTicker(); // Initialize ticker with results
+    renderPublicCollaborators(); // Render collaborators showcase
     initCarousel(); // Initialize sponsor carousel
     updateHeaderStats(); // Update header stats
 }
@@ -2572,6 +2642,71 @@ function getCollaboratorsList(onlyActive = false) {
     return onlyActive ? normalized.filter(c => c.active) : normalized;
 }
 window.getCollaboratorsList = getCollaboratorsList;
+
+function formatCollaboratorLink(rawUrl) {
+    const clean = String(rawUrl || '').trim();
+    if (!clean) return null;
+    if (clean.startsWith('@')) {
+        const handle = clean.replace(/^@+/, '').replace(/\/+$/, '');
+        if (!handle) return null;
+        return {
+            href: `https://instagram.com/${encodeURIComponent(handle)}`,
+            label: `@${handle}`,
+            icon: 'fab fa-instagram',
+            isInstagram: true
+        };
+    }
+    const lower = clean.toLowerCase();
+    const href = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+    if (lower.includes('instagram.com/')) {
+        const match = clean.match(/instagram\.com\/([^/?#]+)/i);
+        const label = match && match[1] ? `@${match[1]}` : clean.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+        return {
+            href,
+            label,
+            icon: 'fab fa-instagram',
+            isInstagram: true
+        };
+    }
+    const label = clean.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    return {
+        href,
+        label,
+        icon: 'fas fa-globe',
+        isInstagram: false
+    };
+}
+window.formatCollaboratorLink = formatCollaboratorLink;
+
+function renderPublicCollaborators() {
+    const grid = document.getElementById('app-collaborators-grid');
+    if (!grid) return;
+    const list = getCollaboratorsList(true);
+    const section = document.getElementById('app-collaborators-section');
+    if (list.length === 0) {
+        if (section) section.style.display = 'none';
+        return;
+    }
+    if (section) section.style.display = '';
+    grid.innerHTML = list.map(c => {
+        const name = safeHtml(c.name || 'Colaborador Oficial');
+        const link = formatCollaboratorLink(c.url);
+        const inner = `
+            <div class="app-colab-logo">
+                <img src="${c.logo}" alt="${name}" loading="lazy">
+            </div>
+            <div class="app-colab-body">
+                <div class="app-colab-name">${name}</div>
+                ${link ? `<div class="app-colab-link ${link.isInstagram ? 'is-ig' : ''}"><i class="${link.icon}"></i> <span>${safeHtml(link.label)}</span></div>` : ''}
+            </div>
+        `;
+        if (link) {
+            return `<a class="app-colab-card is-clickable" href="${safeHtml(link.href)}" target="_blank" rel="noopener noreferrer" title="Visitar ${name}">${inner}</a>`;
+        }
+        return `<div class="app-colab-card">${inner}</div>`;
+    }).join('');
+}
+window.renderPublicCollaborators = renderPublicCollaborators;
 
 function ensureCollaboratorsArray() {
     if (!tournamentData) return [];
@@ -5357,9 +5492,7 @@ function applyPersistentTeamRename(match, teamKey, rawNewName, options = {}) {
         return 1;
     }
 
-    if (!tournamentData.teamRenames || typeof tournamentData.teamRenames !== 'object') {
-        tournamentData.teamRenames = {};
-    }
+    tournamentData.teamRenames = normalizeTeamRenames(tournamentData.teamRenames);
 
     // Comprobar si el nombre anterior existe como pareja real en fase de grupos de esta categoría
     const matchingGroupMatches = tournamentData.matches.filter(m =>
@@ -5373,13 +5506,27 @@ function applyPersistentTeamRename(match, teamKey, rawNewName, options = {}) {
     if (!isPlaceholderTeamName(currentName) && (matchingGroupMatches.length > 0 || options.forceCategoryScope)) {
         // Determinar el grupo exacto de esa pareja para no alterar homónimos en otro grupo distinto
         const targetGroup = match.group || (matchingGroupMatches[0] && matchingGroupMatches[0].group) || '*';
-        tournamentData.teamRenames[`${match.category}||${targetGroup}||${currentName}`] = newName;
-        // Actualizar también cualquier cadena previa que apuntara a currentName
-        Object.keys(tournamentData.teamRenames).forEach(k => {
-            if (k.startsWith(`${match.category}||${targetGroup}||`) && tournamentData.teamRenames[k] === currentName) {
-                tournamentData.teamRenames[k] = newName;
+        // Guardar renombrado en formato Array (100% seguro para Firebase: sin "/" ni "." en claves)
+        let chained = false;
+        tournamentData.teamRenames.forEach(rule => {
+            if (rule.category === match.category && rule.group === targetGroup && rule.to === currentName) {
+                rule.to = newName;
+                chained = true;
             }
         });
+        const existingRule = tournamentData.teamRenames.find(rule =>
+            rule.category === match.category && rule.group === targetGroup && rule.from === currentName
+        );
+        if (existingRule) {
+            existingRule.to = newName;
+        } else if (!chained) {
+            tournamentData.teamRenames.push({
+                category: match.category,
+                group: targetGroup,
+                from: currentName,
+                to: newName
+            });
+        }
 
         tournamentData.matches.forEach(m => {
             if (m.category !== match.category) return;

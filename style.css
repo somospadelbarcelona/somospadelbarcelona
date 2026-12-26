@@ -9734,6 +9734,197 @@ select {
     border: 1px solid #e2e8f0;
 }
 
+.results-ticker .ticker-sponsor-card.is-clickable {
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.results-ticker .ticker-sponsor-card.is-clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16) !important;
+    border-color: #93c5fd !important;
+}
+
+.results-ticker .tsc-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.18;
+    min-width: 0;
+    padding-right: 4px;
+}
+
+.results-ticker .tsc-name {
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.results-ticker .tsc-url {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #2563eb;
+    white-space: nowrap;
+}
+
+.results-ticker .tsc-url.is-ig {
+    color: #be185d;
+}
+
+/* ==========================================================================
+   SECCIÓN OFICIAL DE COLABORADORES EN LA APP (SINCRONIZADA CON ADMIN)
+   ========================================================================== */
+.app-collaborators-section {
+    max-width: 1380px;
+    margin: 1.75rem auto 0.5rem;
+    padding: 0 1rem;
+}
+
+.app-collaborators-inner {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1.5px solid #e2e8f0;
+    border-top: 4px solid #84cc16;
+    border-radius: 20px;
+    padding: 1.35rem 1.25rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.app-collaborators-header {
+    text-align: center;
+    margin-bottom: 1.1rem;
+}
+
+.app-collaborators-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #ecfccb;
+    color: #365314;
+    border: 1px solid #a3e635;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+}
+
+.app-collaborators-header h3 {
+    margin: 0.45rem 0 0;
+    font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.app-collaborators-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 0.85rem;
+}
+
+.app-colab-card {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-bottom: 3px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 0.85rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.app-colab-card.is-clickable:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+    border-color: #93c5fd;
+    border-bottom-color: #2563eb;
+}
+
+.app-colab-logo {
+    width: 100%;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-colab-logo img {
+    max-width: 100%;
+    max-height: 66px;
+    object-fit: contain;
+}
+
+.app-colab-body {
+    width: 100%;
+    text-align: center;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.app-colab-name {
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-colab-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.app-colab-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-colab-link.is-ig {
+    color: #be185d;
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+}
+
+@media (max-width: 640px) {
+    .app-collaborators-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.65rem;
+    }
+    .app-colab-logo {
+        height: 56px;
+    }
+    .app-colab-logo img {
+        max-height: 52px;
+    }
+}
+
 /* ==========================================================================
    TARJETAS DE PARTIDOS — COLOR PRONUNCIADO E INCONFUNDIBLE POR CATEGORÍA
    ========================================================================== */
