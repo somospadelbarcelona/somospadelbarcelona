@@ -52,7 +52,10 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.1.0-PRO";
+const APP_VERSION = "4.2.0-NAVIDAD-2026";
+const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
+const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
+const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
 console.log(`🚀 SOMOSPADEL Dashboard v${APP_VERSION} ready.`);
 
 // Helper global para sumar minutos a una hora HH:MM
@@ -127,7 +130,10 @@ function initLiveUsersGadget() {
         });
 
         presenceListRef.on('value', (snap) => {
-            const count = snap.numChildren();
+            let count = 0;
+            snap.forEach(child => {
+                if (child.key && !child.key.startsWith('__')) count++;
+            });
             el.textContent = count > 0 ? count : 1;
         });
     } else {
@@ -707,13 +713,14 @@ function flushMatchSync(matchId) {
         }
 
         const updates = {};
-        updates[`tournament_state/matches/${matchIdx}`] = tournamentData.matches[matchIdx];
+        updates[`${FIREBASE_STATE_ROOT}/ts`] = Date.now();
+        updates[`${FIREBASE_STATE_PATH}/matches/${matchIdx}`] = tournamentData.matches[matchIdx];
 
         // Incluir siempre los cruces de eliminatorias actualizados para mantener consistencia total
         tournamentData.matches.forEach((m, idx) => {
             if (m.stage && m.stage !== 'group') {
-                updates[`tournament_state/matches/${idx}/teamA`] = m.teamA;
-                updates[`tournament_state/matches/${idx}/teamB`] = m.teamB;
+                updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamA`] = m.teamA;
+                updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamB`] = m.teamB;
             }
         });
 
@@ -765,6 +772,7 @@ function flushAllPendingSyncs() {
     if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
 
     const updates = {};
+    updates[`${FIREBASE_STATE_ROOT}/ts`] = Date.now();
     const sentTimestamps = {};
 
     ids.forEach(id => {
@@ -773,7 +781,7 @@ function flushAllPendingSyncs() {
         const idx = tournamentData.matches.findIndex(m => String(m.id) === String(id));
         if (idx !== -1) {
             tournamentData.matches[idx] = entry.match;
-            updates[`tournament_state/matches/${idx}`] = entry.match;
+            updates[`${FIREBASE_STATE_PATH}/matches/${idx}`] = entry.match;
             sentTimestamps[id] = entry.updatedAt;
             inFlightMatchIds.add(String(id));
         }
@@ -782,8 +790,8 @@ function flushAllPendingSyncs() {
     if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
     tournamentData.matches.forEach((m, idx) => {
         if (m.stage && m.stage !== 'group') {
-            updates[`tournament_state/matches/${idx}/teamA`] = m.teamA;
-            updates[`tournament_state/matches/${idx}/teamB`] = m.teamB;
+            updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamA`] = m.teamA;
+            updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamB`] = m.teamB;
         }
     });
 
@@ -830,10 +838,14 @@ function saveState() {
         if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
         if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
 
-        // PUSH TO FIREBASE (Full state sync)
+        // PUSH TO FIREBASE (Full state sync en nodo aislado de la edición actual, con permiso directo)
         if (window.isFirebaseActive && window.db) {
             updateCloudSyncIndicator('saving');
-            window.db.ref('tournament_state').set(tournamentData)
+            window.db.ref(FIREBASE_STATE_ROOT).set({
+                ts: Date.now(),
+                editionVersion: APP_VERSION,
+                state: tournamentData
+            })
                 .then(() => {
                     pendingMatchSyncs = {};
                     persistPendingSyncQueue();
@@ -880,14 +892,9 @@ function saveMatchResult(matchName, resultado) {
         saveState();
     }
 
-    // 2. Guardar en Firebase bajo la ruta específica solicitada
+    // 2. Guardar estado actualizado en Firebase
     if (window.isFirebaseActive && window.db) {
-        window.db.ref('tournament_state/' + matchName).set(resultado)
-            .then(() => console.log(`✓ Resultado de "${matchName}" guardado en Firebase.`))
-            .catch(err => {
-                console.error("Error guardando resultado:", err);
-                // Silent fail for UX
-            });
+        saveState().catch(() => {});
     }
 }
 
@@ -946,48 +953,16 @@ function syncWithFirebase() {
         }
     });
 
-    // 2. Escuchar cambios en tiempo real con merge seguro (nunca pisa clics locales en vuelo)
-    window.db.ref('tournament_state').on('value', (snapshot) => {
+    // 2. Escuchar cambios en tiempo real del nodo EXCLUSIVO de esta edición (ignora resultados del torneo pasado)
+    window.db.ref(FIREBASE_STATE_PATH).on('value', (snapshot) => {
         const rawCloudData = snapshot.val();
         const cloudData = normalizeCloudTournamentData(rawCloudData);
 
-        if (cloudData) {
-            // Si Firebase tiene datos válidos con partidos, los usamos SIEMPRE en tiempo real
-            // sin descartarlos por diferencia de APP_VERSION (para que los partidos EN JUEGO nunca desaparezcan).
-            const hasValidCloudMatches = Array.isArray(cloudData.matches) && cloudData.matches.length > 0;
-            if (!hasValidCloudMatches && cloudData.editionVersion !== APP_VERSION) {
-                console.warn(`⚠️ Nube sin partidos (${cloudData.editionVersion || 'empty'}). Inicializando ${APP_VERSION}...`);
-                tournamentData = generateInitialData();
-                if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
-                localStorage.setItem('tournamentData', JSON.stringify(tournamentData));
-                if (window.location.pathname.includes('admin.html')) {
-                    window.db.ref('tournament_state').set(tournamentData)
-                        .then(() => updateCloudSyncIndicator('online'))
-                        .catch(err => {
-                            if (err && err.code === 'PERMISSION_DENIED' && typeof window.showFirebaseWritePermissionBanner === 'function') {
-                                window.showFirebaseWritePermissionBanner();
-                            }
-                            updateCloudSyncIndicator(isFirebaseConnected ? 'online' : 'offline');
-                        });
-                }
-                if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
-                if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
-                if (typeof renderPlayerHub === 'function') renderPlayerHub();
-                if (typeof renderStandings === 'function') renderStandings();
-                if (typeof renderMatches === 'function') renderMatches();
-                if (typeof renderSchedule === 'function') renderSchedule(false);
-                if (typeof renderBrackets === 'function') renderBrackets();
-                if (typeof renderTicker === 'function') renderTicker();
-                if (typeof updateHeaderStats === 'function') updateHeaderStats();
-                if (typeof refreshAdminView === 'function' && window.location.pathname.includes('admin.html')) refreshAdminView();
-                return;
-            }
-            if (hasValidCloudMatches && (!Array.isArray(cloudData.categories) || cloudData.categories.length === 0)) {
+        if (cloudData && cloudData.editionVersion === APP_VERSION && Array.isArray(cloudData.matches) && cloudData.matches.length > 0) {
+            if (!Array.isArray(cloudData.categories) || cloudData.categories.length === 0) {
                 cloudData.categories = [...new Set(cloudData.matches.map(m => m.category).filter(Boolean))];
             }
-            if (hasValidCloudMatches) {
-                cloudData.categories = [...new Set(cloudData.categories)];
-            }
+            cloudData.categories = [...new Set(cloudData.categories)];
             const now = Date.now();
             const isAdminPage = window.location.pathname.includes('admin.html');
             let mergedLocalPending = false;
@@ -1062,14 +1037,32 @@ function syncWithFirebase() {
             }
             window.lastSyncTimestamp = now;
         } else {
-            updateCloudSyncIndicator('online');
-            console.warn("⚠️ La ruta 'tournament_state' está vacía en Firebase.");
-            if (window.location.pathname.includes('admin.html')) {
-                if (!sessionStorage.getItem('sync_warning_shown')) {
-                    showToast("Nube vacía: usa Herramientas → Forzar Sincro Nube para subir el torneo inicial.", "warning", 6000);
-                    sessionStorage.setItem('sync_warning_shown', 'true');
-                }
+            // Si el nodo de la nueva edición está vacío, inicializar automáticamente con el nuevo cuadro limpio
+            console.log(`🆕 Inicializando torneo limpio ${APP_VERSION} en la nube...`);
+            if (!tournamentData || tournamentData.editionVersion !== APP_VERSION) {
+                tournamentData = generateInitialData();
+                if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+                localStorage.setItem('tournamentData', JSON.stringify(tournamentData));
             }
+            window.db.ref(FIREBASE_STATE_ROOT).set({
+                ts: Date.now(),
+                editionVersion: APP_VERSION,
+                state: tournamentData
+            }).then(() => {
+                updateCloudSyncIndicator('online');
+            }).catch(() => {
+                updateCloudSyncIndicator(isFirebaseConnected ? 'online' : 'offline');
+            });
+            if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
+            if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
+            if (typeof renderPlayerHub === 'function') renderPlayerHub();
+            if (typeof renderStandings === 'function') renderStandings();
+            if (typeof renderMatches === 'function') renderMatches();
+            if (typeof renderSchedule === 'function') renderSchedule(false);
+            if (typeof renderBrackets === 'function') renderBrackets();
+            if (typeof renderTicker === 'function') renderTicker();
+            if (typeof updateHeaderStats === 'function') updateHeaderStats();
+            if (typeof refreshAdminView === 'function' && window.location.pathname.includes('admin.html')) refreshAdminView();
         }
     }, (error) => {
         console.error("❌ Error de sincronización Firebase:", error);
@@ -1601,11 +1594,10 @@ function switchDashboardTab(tabName, updateHash = true) {
         } catch (_) {}
     }
 
-    // En todas las pestañas mostramos la barra compacta de Pareja / Espectador (salvo si en hub ya tiene pareja activa)
+    // Ocultar el banner persistente en la pestaña Inicio (ya tiene su propio bloque Hero / Espectador / Pareja)
     const myTeamBanner = document.getElementById('my-team-banner');
     if (myTeamBanner) {
-        const hasActiveTeam = Boolean(localStorage.getItem('somospadel_my_team')) && !isSpectatorMode();
-        myTeamBanner.style.display = (tabName === 'hub' && hasActiveTeam) ? 'none' : 'block';
+        myTeamBanner.style.display = tabName === 'hub' ? 'none' : 'block';
     }
 
     try {
@@ -1727,12 +1719,12 @@ function updateUI() {
     renderMatches();
     renderSchedule();
     renderBrackets();
-    // Ocultar banner superior solo si en Inicio ya hay una pareja seleccionada (para no duplicar su tarjeta)
+    // Ocultar banner superior en Inicio para no duplicar la tarjeta de Pareja / Modo Espectador
     const hubTab = document.getElementById('hub-tab');
     const myTeamBanner = document.getElementById('my-team-banner');
-    if (hubTab && myTeamBanner && hubTab.style.display !== 'none') {
-        const hasActiveTeam = Boolean(localStorage.getItem('somospadel_my_team')) && !isSpectatorMode();
-        myTeamBanner.style.display = hasActiveTeam ? 'none' : 'block';
+    if (hubTab && myTeamBanner) {
+        const isHubActive = hubTab.classList.contains('active-tab') && hubTab.style.display !== 'none';
+        myTeamBanner.style.display = isHubActive ? 'none' : 'block';
     }
     try {
         if (typeof renderStatsCharts === 'function') renderStatsCharts();
@@ -2727,7 +2719,8 @@ function setSpectatorMode() {
     const hubTab = document.getElementById('hub-tab');
     const myTeamBanner = document.getElementById('my-team-banner');
     if (myTeamBanner && hubTab) {
-        myTeamBanner.style.display = 'block';
+        const isHubActive = hubTab.classList.contains('active-tab') && hubTab.style.display !== 'none';
+        myTeamBanner.style.display = isHubActive ? 'none' : 'block';
     }
 
     refreshAllCategoryTabsUI();
@@ -2875,8 +2868,12 @@ function clearMyFavoriteTeam(openFinder = false) {
     const filterBar = document.getElementById('schedule-filter-bar');
     if (filterBar) delete filterBar.dataset.initialized;
 
+    const hubTab = document.getElementById('hub-tab');
     const myTeamBanner = document.getElementById('my-team-banner');
-    if (myTeamBanner) myTeamBanner.style.display = 'block';
+    if (myTeamBanner && hubTab) {
+        const isHubActive = hubTab.classList.contains('active-tab') && hubTab.style.display !== 'none';
+        myTeamBanner.style.display = isHubActive ? 'none' : 'block';
+    }
 
     refreshAllCategoryTabsUI();
     renderMyTeamBanner();
@@ -3341,6 +3338,11 @@ function renderMyTeamBanner() {
     const container = document.getElementById('my-team-banner');
     if (!container || !tournamentData) return;
 
+    const hubTab = document.getElementById('hub-tab');
+    if (hubTab && hubTab.classList.contains('active-tab') && hubTab.style.display !== 'none') {
+        container.style.display = 'none';
+    }
+
     const spectatorNow = isSpectatorMode();
     const fav = spectatorNow ? '' : localStorage.getItem('somospadel_my_team');
     const allTeams = getAllUniqueTeams();
@@ -3577,7 +3579,7 @@ function renderStandings() {
 
                 html += `
                     <tr class="${rankClass} ${highlightClass} ${favRowClass} pro-standings-row" data-pick-team="${safeHtml(team.name)}" title="Toca para fijar como tu pareja">
-                        <td><span class="st-rank-num">${index + 1}º</span> ${isFav ? '⭐ ' : ''}${safeHtml(team.name)} ${isFav ? '<span class="tu-pareja-chip">TU PAREJA</span>' : ''}</td>
+                        <td>${isFav ? '⭐ ' : ''}${safeHtml(team.name)} ${isFav ? '<span class="tu-pareja-chip">TU PAREJA</span>' : ''}</td>
                         <td style="background: rgba(0,0,0,0.03);">${team.points}</td>
                         <td>${team.played}</td>
                         <td>${team.won}</td>
@@ -5639,7 +5641,7 @@ function pushEventTimer(state) {
     adminTimerState = state;
     renderAdminTimerDisplay();
     if (window.isFirebaseActive && window.db) {
-        window.db.ref('tournament_event/timer').set(state).catch(err => {
+        window.db.ref(FIREBASE_EVENT_ROOT).update({ ts: Date.now(), timer: state }).catch(err => {
             console.error('Error sincronizando cronómetro TV:', err);
         });
     }
@@ -5697,12 +5699,12 @@ function renderAdminTimerDisplay() {
 setInterval(renderAdminTimerDisplay, 500);
 
 function sendTvAnnouncement() {
-    const text = prompt('Escribe el aviso para mostrar en grande en la TV de la Carpa Central:\nEj: ATENCIÓN PISTA 5 — Yoana/Andrea vs Berta/Gemma');
+    const text = prompt('Escribe el aviso para mostrar en grande en la TV de la Carpa Central:\nEj: ATENCIÓN PISTA 5 — Sonia/Cristina vs Marta/Carla');
     if (!text || !text.trim()) return;
     if (window.isFirebaseActive && window.db) {
-        window.db.ref('tournament_event/announcement').set({
-            text: text.trim(),
-            ts: Date.now()
+        window.db.ref(FIREBASE_EVENT_ROOT).update({
+            ts: Date.now(),
+            announcement: { text: text.trim(), ts: Date.now() }
         }).then(() => showToast('Aviso publicado en la TV', 'success', 2500))
           .catch(() => showToast('Error publicando aviso en TV', 'error'));
     } else {
@@ -5712,7 +5714,7 @@ function sendTvAnnouncement() {
 
 function clearTvAnnouncement() {
     if (window.isFirebaseActive && window.db) {
-        window.db.ref('tournament_event/announcement').remove()
+        window.db.ref(FIREBASE_EVENT_ROOT).update({ ts: Date.now(), announcement: null })
             .then(() => showToast('Aviso retirado de la TV', 'info', 2000));
     }
 }
@@ -6240,10 +6242,10 @@ function manualForceRefresh() {
     triggerHaptic(15);
     if (window.isFirebaseActive && window.db) {
         updateCloudSyncIndicator('connecting', 'Actualizando...');
-        window.db.ref('tournament_state').once('value')
+        window.db.ref(FIREBASE_STATE_PATH).once('value')
             .then(snap => {
                 const d = normalizeCloudTournamentData(snap.val());
-                if (d && Array.isArray(d.matches) && d.matches.length > 0) {
+                if (d && d.editionVersion === APP_VERSION && Array.isArray(d.matches) && d.matches.length > 0) {
                     if (!Array.isArray(d.categories) || !d.categories.length) {
                         d.categories = [...new Set(d.matches.map(m => m.category).filter(Boolean))];
                     }
@@ -6724,16 +6726,16 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (window.isFirebaseActive && window.db) {
         if (window.location.pathname.includes('admin.html')) {
-            window.db.ref('tournament_event/timer').on('value', snap => {
+            window.db.ref(`${FIREBASE_EVENT_ROOT}/timer`).on('value', snap => {
                 adminTimerState = snap.val();
                 renderAdminTimerDisplay();
             });
         } else {
-            window.db.ref('tournament_event/timer').on('value', snap => {
+            window.db.ref(`${FIREBASE_EVENT_ROOT}/timer`).on('value', snap => {
                 playerTimerState = snap.val();
                 renderPlayerTimerBar();
             });
-            window.db.ref('tournament_event/announcement').on('value', snap => {
+            window.db.ref(`${FIREBASE_EVENT_ROOT}/announcement`).on('value', snap => {
                 const ann = snap.val();
                 const el = document.getElementById('player-live-announcement');
                 if (!el) return;

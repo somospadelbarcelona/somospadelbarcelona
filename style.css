@@ -13672,3 +13672,95 @@ body:not(.admin-page) .bracket-node.po-node-wow .node-team-row {
     gap: 0.6rem !important;
     align-items: center !important;
 }
+
+/* 4. CONTRASTE MÁXIMO Y TIPOGRAFÍA NÍTIDA (CERO TEXTO AMARILLO/BLANCO SOBRE FONDO CLARO + CABECERA LIMPIA) */
+body:not(.admin-page) .search-highlight,
+body:not(.admin-page) tr.search-highlight,
+body:not(.admin-page) tr.search-highlight.rank-1,
+body:not(.admin-page) tr.search-highlight.rank-2,
+body:not(.admin-page) .premium-table tbody tr.is-my-team-row {
+    background: #fef9c3 !important;
+    transform: none !important;
+    box-shadow: inset 4px 0 0 #0284c7 !important;
+}
+
+body:not(.admin-page) .search-highlight td,
+body:not(.admin-page) tr.search-highlight.rank-1 td,
+body:not(.admin-page) tr.search-highlight.rank-2 td,
+body:not(.admin-page) .premium-table tbody tr.is-my-team-row td,
+body:not(.admin-page) .premium-table tbody tr td {
+    color: #0f172a !important;
+    text-shadow: none !important;
+    font-weight: 800 !important;
+    font-size: 0.94rem !important;
+    line-height: 1.32 !important;
+    letter-spacing: 0 !important;
+}
+
+body:not(.admin-page) .search-highlight td:first-child,
+body:not(.admin-page) tr.search-highlight.rank-1 td:first-child,
+body:not(.admin-page) tr.search-highlight.rank-2 td:first-child,
+body:not(.admin-page) .premium-table tbody tr.is-my-team-row td:first-child {
+    color: #0f172a !important;
+    text-shadow: none !important;
+    font-weight: 900 !important;
+    text-transform: none !important;
+}
+
+/* Eliminar el icono de lupa fantasma amarillo de .search-highlight */
+body:not(.admin-page) .search-highlight td:first-child::after {
+    content: none !important;
+    display: none !important;
+}
+
+body:not(.admin-page) .tu-pareja-chip {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border: 1px solid #0369a1 !important;
+    font-weight: 900 !important;
+    font-size: 0.66rem !important;
+    padding: 0.14rem 0.52rem !important;
+    box-shadow: 0 2px 5px rgba(2, 132, 199, 0.22) !important;
+}
+
+/* Cabecera limpia: evitar solapamiento entre "TORNEO SOMOS" y "PADEL" y compactar barra Sincronizado */
+body:not(.admin-page) .main-header .brand-title,
+body:not(.admin-page) .main-header.xmas-header .brand-title {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.28rem !important;
+    color: #0f172a !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.01em !important;
+    text-shadow: none !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+body:not(.admin-page) .main-header .brand-title span {
+    display: inline-block !important;
+    background: #dcfce7 !important;
+    color: #14532d !important;
+    border: 1.5px solid #22c55e !important;
+    padding: 0.06rem 0.42rem !important;
+    border-radius: 7px !important;
+    margin-left: 0.1rem !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+}
+
+body:not(.admin-page) .main-header .brand-subtitle {
+    color: #334155 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+}
+
+@media (max-width: 768px) {
+    body:not(.admin-page) #cloud-status-indicator {
+        position: static !important;
+        width: auto !important;
+        display: inline-flex !important;
+        padding: 0.2rem 0.55rem !important;
+        font-size: 0.64rem !important;
+        border-radius: 999px !important;
+    }
+}
