@@ -42,10 +42,10 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261226174855"></script>
+    <script src="security.js?v=20261226194357"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261226174855">
-    <link rel="stylesheet" href="mascot-style.css?v=20261226174855">
+    <link rel="stylesheet" href="style.css?v=20261226194357">
+    <link rel="stylesheet" href="mascot-style.css?v=20261226194357">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -898,6 +898,40 @@
                 <span class="app-collaborators-badge"><i class="fas fa-handshake"></i> COLABORADORES OFICIALES</span>
                 <h3>Gracias a las marcas que hacen posible el 5º OPEN SOMOSPÁDEL BCN</h3>
             </div>
+            <!-- Banner Promocional Fijo LIT -->
+            <div class="lit-promo-banner" id="lit-promo-banner">
+                <div class="lit-promo-visual" onclick="openLitPromoModal()" role="button" tabindex="0" aria-label="Ver detalles de la oferta LIT">
+                    <div class="lit-promo-mini-flyer">
+                        <span class="lit-mini-top">COLABORADOR OFICIAL</span>
+                        <img src="logos-colaboradores/lit.avif" alt="LIT" class="lit-mini-logo">
+                        <div class="lit-mini-amount">10 €</div>
+                        <div class="lit-mini-sub">DE DESCUENTO</div>
+                        <span class="lit-mini-cta"><i class="fas fa-search-plus"></i> VER OFERTA</span>
+                    </div>
+                </div>
+                <div class="lit-promo-content">
+                    <div class="lit-promo-badges">
+                        <span class="lit-badge-neon"><i class="fas fa-bolt"></i> COLABORADOR OFICIAL</span>
+                        <span class="lit-badge-dto"><i class="fas fa-ticket-alt"></i> -10 € DTO</span>
+                    </div>
+                    <h4 class="lit-promo-title">LIT · 10 € de descuento exclusivo</h4>
+                    <p class="lit-promo-terms">Sin compra mínima · Compras únicas · No acumulable</p>
+                    <button type="button" class="lit-promo-code-box" onclick="copyLitPromoCode(false)" title="Pulsa para copiar el código">
+                        <span class="lit-code-label">Código:</span>
+                        <strong class="lit-code-value">LITXSomosPádelBCN</strong>
+                        <i class="far fa-copy lit-code-icon"></i>
+                    </button>
+                    <div class="lit-promo-actions">
+                        <button type="button" class="lit-btn-primary" onclick="copyLitPromoCode(true)">
+                            <i class="far fa-copy"></i> Copiar código de descuento
+                        </button>
+                        <button type="button" class="lit-btn-wa" onclick="shareLitPromoWhatsApp()" aria-label="Compartir descuento LIT por WhatsApp" title="Compartir por WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div class="app-collaborators-grid" id="app-collaborators-grid">
                 <!-- Populated by JS -->
             </div>
@@ -1068,6 +1102,43 @@
         </div>
     </div>
 
+    <!-- Pop-up Promocional Comunidad: Descuento Exclusivo LIT -->
+    <div id="lit-promo-modal" class="lit-modal-backdrop" onclick="if(event.target===this) closeLitPromoModal()" aria-hidden="true">
+        <div class="lit-modal-card" role="dialog" aria-modal="true" aria-labelledby="lit-modal-title">
+            <button type="button" class="lit-modal-close" onclick="closeLitPromoModal()" aria-label="Cerrar promoción">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="lit-modal-glow" aria-hidden="true"></div>
+            <div class="lit-modal-header">
+                <div class="lit-promo-badges">
+                    <span class="lit-badge-neon"><i class="fas fa-bolt"></i> COLABORADOR OFICIAL</span>
+                    <span class="lit-badge-dto"><i class="fas fa-ticket-alt"></i> -10 € DTO</span>
+                </div>
+                <div class="lit-modal-logo-wrap">
+                    <img src="logos-colaboradores/lit.avif" alt="LIT">
+                </div>
+                <h3 id="lit-modal-title" class="lit-modal-title">10 € de descuento exclusivo</h3>
+                <p class="lit-modal-subtitle">Regalo especial de <strong>LIT</strong> para nuestra comunidad de <strong>Somos Pádel BCN</strong></p>
+                <p class="lit-promo-terms">Sin compra mínima · Compras únicas · No acumulable</p>
+            </div>
+            <div class="lit-modal-body">
+                <button type="button" class="lit-promo-code-box is-modal" onclick="copyLitPromoCode(false)" title="Pulsa para copiar el código">
+                    <span class="lit-code-label">Código:</span>
+                    <strong class="lit-code-value">LITXSomosPádelBCN</strong>
+                    <i class="far fa-copy lit-code-icon"></i>
+                </button>
+                <div class="lit-promo-actions">
+                    <button type="button" class="lit-btn-primary" onclick="copyLitPromoCode(true)">
+                        <i class="far fa-copy"></i> Copiar código de descuento
+                    </button>
+                    <button type="button" class="lit-btn-wa" onclick="shareLitPromoWhatsApp()" aria-label="Compartir descuento LIT por WhatsApp" title="Compartir por WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <style>
         /* --- CONFETTI ANIMATION --- */
         .confetti-container {
@@ -1107,9 +1178,9 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226174855"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226194357"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261226174855"></script>
+    <script src="firebase-config.js?v=20261226194357"></script>
 
     <!-- jsPDF + AutoTable + QRCode for Official PDF Downloads -->
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1120,14 +1191,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261226174855"></script>
-    <script src="ai-predictor.js?v=20261226174855"></script>
-    <script src="stats-integration.js?v=20261226174855"></script>
+    <script src="analytics.js?v=20261226194357"></script>
+    <script src="ai-predictor.js?v=20261226194357"></script>
+    <script src="stats-integration.js?v=20261226194357"></script>
 
-    <script src="app.js?v=20261226174855"></script>
+    <script src="app.js?v=20261226194357"></script>
     <script src="pdf-logo-data.js?v=20261226123500"></script>
     <script src="pdf-export.js?v=20261226123500"></script>
-    <script src="mascot-bot.js?v=20261226174855"></script>
+    <script src="mascot-bot.js?v=20261226194357"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

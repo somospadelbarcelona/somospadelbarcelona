@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.0-NAVIDAD-2026";
+const APP_VERSION = "4.2.1-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -149,7 +149,7 @@ const RAW_TEAMS = {
     },
     "3ª Masculina": {
         "A": ["Luis Pino", "Pol Berenguer", "Xavi Perea", "Edgar", "JM Tena Crazy", "Pablo Kellerman", "Aitor Dava", "Izak Dava"],
-        "B": ["Falta Pareja 3", "Falta Pareja 4", "Alex Espi", "Falta Pareja 5", "Izan", "Otin", "Diego Valdes", "Diego Perea"]
+        "B": ["Iberio", "Pablo Brun", "Alex Espinosa", "Nil Espinosa", "Izan Tinoco", "David Otin", "Diego Valdes", "Diego Perea"]
     },
     "4ª Masculina": {
         "A": ["Berni", "Pol Tregon", "Sergio Albert", "Joan Bernard", "Oscar Cosco", "Ness Rodera", "Miguel Muñoz", "Alberto Muñoz"],
@@ -159,7 +159,7 @@ const RAW_TEAMS = {
         "A": ["Sonia Lopez", "Toni Millan", "Mario Sanz", "Sobrina Sonia", "Carlota", "Jordi Seuba", "Angel Naranjo", "Anna Soler"],
         "B": ["Alex Cuadra", "Pili Jorques", "Natalia", "Javier Frauca", "Vlady", "Gemma Saveedra", "Tere", "Roberto"],
         "C": ["Montse", "Lorenzo", "Lola Caro", "Ant Navajas", "Jordi Diaz", "Mari Carmen", "Ntalia Madrig", "Miguel Alegria"],
-        "D": ["Coral", "Amigo Coral", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Falta Pareja 1", "Falta Pareja 2"]
+        "D": ["Coral", "Amigo Coral", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Maria Lluisa", "Enrique Fontoba"]
     }
 };
 
@@ -2616,7 +2616,72 @@ function refreshAdminView() {
 // =========================================================
 // GESTIÓN DE COLABORADORES Y LOGOS (ADMIN + WEB + TV)
 // =========================================================
-const DEFAULT_COLLABORATORS = [];
+const DEFAULT_COLLABORATORS = [
+    {
+        id: 'fixed_somos_padel',
+        name: 'Somos Pádel Barcelona',
+        logo: 'logos-colaboradores/somos-padel-barcelona.jpg',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_lit',
+        name: 'LIT',
+        logo: 'logos-colaboradores/lit.avif',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_padel_prat',
+        name: 'Padel Barcelona - el Prat',
+        logo: 'logos-colaboradores/padel-barcelona-el-prat.png',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_impro_show',
+        name: 'Impro Show!',
+        logo: 'logos-colaboradores/impro-show.jpg',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_dori_dori',
+        name: "Dori Dori l'Obrador",
+        logo: 'logos-colaboradores/dori-dori-lobrador.png',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_kiromasalva',
+        name: 'Kiromasalva',
+        logo: 'logos-colaboradores/kiromasalva.webp',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_sanytol',
+        name: 'Sanytol',
+        logo: 'logos-colaboradores/sanytol.png',
+        url: '',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_lensa',
+        name: 'Lensa',
+        logo: 'logos-colaboradores/lensa.jpg',
+        url: '',
+        active: true,
+        fixed: true
+    }
+];
 
 const LEGACY_SPONSOR_REGEX = /(?:^|\/)sponsor_(?:[0-6]|dormilona)\.png(?:$|\?)/i;
 const LEGACY_SPONSOR_NAME_REGEX = /^(?:colaborador\s*[1-7]|dormilona)$/i;
@@ -2635,11 +2700,29 @@ function isLegacyCollaborator(c) {
 let colabPreviewDarkBg = false;
 
 function getCollaboratorsList(onlyActive = false) {
-    const raw = (tournamentData && Array.isArray(tournamentData.collaborators))
-        ? tournamentData.collaborators
-        : DEFAULT_COLLABORATORS;
-    const normalized = raw
-        .filter(c => c && typeof c === 'object' && c.logo && !isLegacyCollaborator(c))
+    const saved = (tournamentData && Array.isArray(tournamentData.collaborators))
+        ? tournamentData.collaborators.filter(c => c && typeof c === 'object' && c.logo && !isLegacyCollaborator(c))
+        : [];
+
+    const fixedIds = new Set(DEFAULT_COLLABORATORS.map(c => c.id));
+    const fixedLogos = new Set(DEFAULT_COLLABORATORS.map(c => c.logo));
+
+    // Mantener siempre fijos los colaboradores oficiales (permitiendo editar URL/nombre desde Admin)
+    const fixedMerged = DEFAULT_COLLABORATORS.map(def => {
+        const override = saved.find(s => s.id === def.id || s.logo === def.logo);
+        return {
+            id: def.id,
+            name: (override && override.name) ? override.name : def.name,
+            logo: def.logo,
+            url: (override && typeof override.url === 'string') ? override.url : def.url,
+            active: override ? override.active !== false : true,
+            fixed: true
+        };
+    });
+
+    // Añadir cualquier colaborador extra guardado en Admin que no duplique a los fijos
+    const extras = saved
+        .filter(s => !fixedIds.has(s.id) && !fixedLogos.has(s.logo))
         .map((c, idx) => ({
             id: c.id || `colab_${idx}`,
             name: c.name || `Colaborador ${idx + 1}`,
@@ -2647,6 +2730,8 @@ function getCollaboratorsList(onlyActive = false) {
             url: c.url || '',
             active: c.active !== false
         }));
+
+    const normalized = [...fixedMerged, ...extras];
     return onlyActive ? normalized.filter(c => c.active) : normalized;
 }
 window.getCollaboratorsList = getCollaboratorsList;
@@ -2718,11 +2803,7 @@ window.renderPublicCollaborators = renderPublicCollaborators;
 
 function ensureCollaboratorsArray() {
     if (!tournamentData) return [];
-    if (!Array.isArray(tournamentData.collaborators)) {
-        tournamentData.collaborators = [];
-    } else {
-        tournamentData.collaborators = tournamentData.collaborators.filter(c => !isLegacyCollaborator(c));
-    }
+    tournamentData.collaborators = getCollaboratorsList(false);
     return tournamentData.collaborators;
 }
 
@@ -2869,11 +2950,11 @@ async function deleteCollaborator(id) {
 window.deleteCollaborator = deleteCollaborator;
 
 async function resetDefaultCollaborators() {
-    if (!confirm('¿Vaciar la lista de colaboradores?')) return;
-    tournamentData.collaborators = [];
+    if (!confirm('¿Restaurar los colaboradores oficiales fijos?')) return;
+    tournamentData.collaborators = DEFAULT_COLLABORATORS.map(c => ({ ...c }));
     await saveState();
     renderAdminCollaboratorsView();
-    showToast('Lista de colaboradores vaciada.', 'success');
+    showToast('Colaboradores oficiales restaurados.', 'success');
 }
 window.resetDefaultCollaborators = resetDefaultCollaborators;
 
@@ -9036,3 +9117,127 @@ function downloadChronicleInstagramImage() {
     a.download = 'cronica-somospadel-bcn-story.png';
     a.click();
 }
+
+
+// =========================================================
+// POP-UP Y BANNER PROMOCIONAL COMUNIDAD: LIT (-10€ DTO)
+// =========================================================
+const LIT_PROMO_CODE = 'LITXSomosPádelBCN';
+const LIT_PROMO_LAST_SHOWN_KEY = 'lit_promo_last_shown_ts_v2';
+const LIT_PROMO_RESULTS_VISITS_KEY = 'lit_promo_results_visits_v2';
+const LIT_PROMO_COOLDOWN_MS = 45 * 60 * 1000; // Mínimo 45 minutos entre apariciones
+
+function openLitPromoModal() {
+    const modal = document.getElementById('lit-promo-modal');
+    if (!modal) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    try {
+        localStorage.setItem(LIT_PROMO_LAST_SHOWN_KEY, String(Date.now()));
+    } catch (_) {}
+}
+window.openLitPromoModal = openLitPromoModal;
+
+function closeLitPromoModal() {
+    const modal = document.getElementById('lit-promo-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    try {
+        localStorage.setItem(LIT_PROMO_LAST_SHOWN_KEY, String(Date.now()));
+    } catch (_) {}
+}
+window.closeLitPromoModal = closeLitPromoModal;
+
+async function copyLitPromoCode(fromMainBtn = false) {
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(LIT_PROMO_CODE);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = LIT_PROMO_CODE;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+        }
+        if (typeof showToast === 'function') {
+            showToast(`Código ${LIT_PROMO_CODE} copiado (-10 € en LIT)`, 'success', 3200);
+        } else {
+            alert(`Código copiado: ${LIT_PROMO_CODE}`);
+        }
+    } catch (_) {
+        if (typeof showToast === 'function') {
+            showToast(`Tu código LIT: ${LIT_PROMO_CODE}`, 'info', 4000);
+        }
+    }
+
+    if (fromMainBtn) {
+        // Si en Admin se configura una URL para LIT, la abrimos automáticamente
+        const litColab = getCollaboratorsList(false).find(c => c.id === 'fixed_lit');
+        const link = litColab && litColab.url ? formatCollaboratorLink(litColab.url) : null;
+        if (link && link.href) {
+            window.open(link.href, '_blank', 'noopener,noreferrer');
+        }
+    }
+}
+window.copyLitPromoCode = copyLitPromoCode;
+
+function shareLitPromoWhatsApp() {
+    const text = `🎾 ¡10 € de descuento exclusivo en LIT para la comunidad Somos Pádel BCN!\n\nSin compra mínima · Compras únicas · No acumulable\n🔑 Código: ${LIT_PROMO_CODE}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+}
+window.shareLitPromoWhatsApp = shareLitPromoWhatsApp;
+
+let litPromoTimer = null;
+
+function maybeTriggerLitPromoInResults() {
+    if (!document.getElementById('lit-promo-modal')) return;
+    if (litPromoTimer) clearTimeout(litPromoTimer);
+
+    let lastShown = 0;
+    let visits = 0;
+    try {
+        lastShown = Number(localStorage.getItem(LIT_PROMO_LAST_SHOWN_KEY) || 0);
+        visits = Number(localStorage.getItem(LIT_PROMO_RESULTS_VISITS_KEY) || 0) + 1;
+        localStorage.setItem(LIT_PROMO_RESULTS_VISITS_KEY, String(visits));
+    } catch (_) {}
+
+    // No salir de golpe la primera vez ni antes de 45 min desde la última vez
+    if (Date.now() - lastShown < LIT_PROMO_COOLDOWN_MS) return;
+
+    // Mostrar de vez en cuando (p. ej. cada 2 visitas a Resultados o 45% de probabilidad)
+    if (visits > 1 && visits % 2 !== 0 && Math.random() > 0.45) return;
+
+    litPromoTimer = setTimeout(() => {
+        const matchesSection = document.getElementById('tab-matches');
+        if (matchesSection && !matchesSection.classList.contains('active')) return;
+        openLitPromoModal();
+    }, 1400);
+}
+
+// Configurar cierre con Escape y disparo ocasional solo al entrar en la pestaña Resultados
+(function initLitPromoInResults() {
+    if (!document.getElementById('lit-promo-modal')) return;
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLitPromoModal();
+    });
+
+    if (typeof window.switchDashboardTab === 'function' && !window.switchDashboardTab._litWrapped) {
+        const originalSwitch = window.switchDashboardTab;
+        const wrappedSwitch = function(tabName) {
+            const res = originalSwitch.apply(this, arguments);
+            if (tabName === 'matches') {
+                maybeTriggerLitPromoInResults();
+            } else if (litPromoTimer) {
+                clearTimeout(litPromoTimer);
+                litPromoTimer = null;
+            }
+            return res;
+        };
+        wrappedSwitch._litWrapped = true;
+        window.switchDashboardTab = wrappedSwitch;
+    }
+})();
