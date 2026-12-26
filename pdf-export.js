@@ -8,10 +8,12 @@
     'use strict';
 
     const BRAND_NAVY = [15, 23, 42];
+    const BRAND_VOLT = [204, 255, 0];
     const BRAND_SKY = [2, 132, 199];
     const BRAND_GREEN = [21, 128, 61];
     const BRAND_SLATE = [71, 85, 105];
     const BRAND_LIGHT = [241, 245, 249];
+    const OFFICIAL_APP_URL = 'https://somospadelbarcelona.github.io/somospadelbarcelona/';
 
     const OFFICIAL_RULES = [
         {
@@ -147,15 +149,63 @@
         });
     }
 
+    function getOfficialAppUrl() {
+        try {
+            if (window.location && /^https?:$/i.test(window.location.protocol)) {
+                const host = window.location.hostname || '';
+                if (host && host !== 'localhost' && host !== '127.0.0.1') {
+                    return window.location.origin + window.location.pathname;
+                }
+            }
+        } catch (e) { /* fallback */ }
+        return OFFICIAL_APP_URL;
+    }
+
     function loadLogoDataUrl() {
+        // 1. Usar el logo embebido en base64 (infalible incluso offline o en file://)
+        if (typeof window.SOMOSPADEL_LOGO_DATA_URL === 'string' && window.SOMOSPADEL_LOGO_DATA_URL.startsWith('data:image/')) {
+            return Promise.resolve(window.SOMOSPADEL_LOGO_DATA_URL);
+        }
+        // 2. Fallback via fetch -> Blob -> FileReader
+        return fetch('logo-somospadel-bcn.png')
+            .then(r => r.ok ? r.blob() : null)
+            .then(blob => {
+                if (!blob) return null;
+                return new Promise((res) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => res(reader.result || null);
+                    reader.onerror = () => res(null);
+                    reader.readAsDataURL(blob);
+                });
+            })
+            .catch(() => new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.naturalWidth || 160;
+                        canvas.height = img.naturalHeight || 160;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch (e) {
+                        resolve(null);
+                    }
+                };
+                img.onerror = () => resolve(null);
+                img.src = 'logo-somospadel-bcn.png';
+            }));
+    }
+
+    function loadQrFallbackImage(url) {
         return new Promise((resolve) => {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
                 try {
                     const canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth || 120;
-                    canvas.height = img.naturalHeight || 120;
+                    canvas.width = img.naturalWidth || 180;
+                    canvas.height = img.naturalHeight || 180;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0);
                     resolve(canvas.toDataURL('image/png'));
@@ -164,8 +214,54 @@
                 }
             };
             img.onerror = () => resolve(null);
-            img.src = 'logo-somospadel-bcn.png';
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=1&data=${encodeURIComponent(url)}`;
         });
+    }
+
+    async function drawHeaderQr(doc, url, x, y, boxSize) {
+        // Fondo blanco redondeado con borde Volt de la marca
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(...BRAND_VOLT);
+        doc.setLineWidth(0.6);
+        doc.roundedRect(x, y, boxSize, boxSize, 2, 2, 'FD');
+
+        const pad = 1.6;
+        const inner = boxSize - pad * 2;
+        let drawn = false;
+
+        if (typeof window.qrcode === 'function') {
+            try {
+                const qr = window.qrcode(0, 'M');
+                qr.addData(url);
+                qr.make();
+                const count = qr.getModuleCount();
+                const cell = inner / count;
+                doc.setFillColor(...BRAND_NAVY);
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (qr.isDark(r, c)) {
+                            doc.rect(x + pad + c * cell, y + pad + r * cell, cell + 0.03, cell + 0.03, 'F');
+                        }
+                    }
+                }
+                drawn = true;
+            } catch (e) {
+                drawn = false;
+            }
+        }
+
+        if (!drawn) {
+            const qrImg = await loadQrFallbackImage(url);
+            if (qrImg) {
+                doc.addImage(qrImg, 'PNG', x + pad, y + pad, inner, inner);
+            }
+        }
+
+        // Etiqueta bajo el QR
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.2);
+        doc.setTextColor(...BRAND_VOLT);
+        doc.text('ESCANEA LA APP', x + boxSize / 2, y + boxSize + 3.4, { align: 'center' });
     }
 
     function formatStageLabel(m) {
@@ -194,9 +290,9 @@
         return 'vs';
     }
 
-    function ensureSpace(doc, y, needed) {
+    function ensureSpace(doc, y, needed, bottomReserve = 18) {
         const pageHeight = doc.internal.pageSize.getHeight();
-        if (y + needed > pageHeight - 18) {
+        if (y + needed > pageHeight - bottomReserve) {
             doc.addPage();
             return 20;
         }
@@ -208,10 +304,13 @@
         const pageWidth = doc.internal.pageSize.getWidth();
         doc.setFillColor(...BRAND_NAVY);
         doc.roundedRect(14, y, pageWidth - 28, 9, 1.8, 1.8, 'F');
+        // Acento lateral izquierdo con el Volt oficial de Somospadel
+        doc.setFillColor(...BRAND_VOLT);
+        doc.roundedRect(14, y, 3.2, 9, 1.2, 1.2, 'F');
         doc.setTextColor(255, 255, 255);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10.5);
-        doc.text(title.toUpperCase(), 18, y + 6.2);
+        doc.text(title.toUpperCase(), 20, y + 6.2);
         doc.setTextColor(15, 23, 42);
         return y + 13;
     }
@@ -220,28 +319,114 @@
         y = ensureSpace(doc, y, 12);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
-        doc.setTextColor(...BRAND_SKY);
+        doc.setTextColor(...BRAND_GREEN);
         doc.text(title, 14, y);
-        doc.setDrawColor(...BRAND_SKY);
-        doc.setLineWidth(0.3);
-        doc.line(14, y + 1.5, doc.internal.pageSize.getWidth() - 14, y + 1.5);
+        doc.setDrawColor(...BRAND_VOLT);
+        doc.setLineWidth(0.7);
+        doc.line(14, y + 1.6, doc.internal.pageSize.getWidth() - 14, y + 1.6);
         doc.setTextColor(15, 23, 42);
         return y + 6;
     }
 
-    function addFooters(doc) {
+    function loadImageForCanvas(src) {
+        return new Promise((resolve) => {
+            if (!src) return resolve(null);
+            const img = new Image();
+            if (!String(src).startsWith('data:')) {
+                img.crossOrigin = 'anonymous';
+            }
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = src;
+        });
+    }
+
+    async function buildDynamicSponsorsStripDataUrl() {
+        let activeList = [];
+        if (typeof window.getCollaboratorsList === 'function') {
+            activeList = window.getCollaboratorsList(true);
+        } else if (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.collaborators)) {
+            activeList = tournamentData.collaborators.filter(c => c && c.logo && c.active !== false);
+        }
+        if (!activeList || activeList.length === 0) return null;
+
+        const loaded = (await Promise.all(activeList.map(c => loadImageForCanvas(c.logo)))).filter(Boolean);
+        if (loaded.length === 0) return null;
+
+        const canvasW = 1800;
+        const canvasH = 170;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasW;
+        canvas.height = canvasH;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        const padX = 30;
+        const padY = 16;
+        const usableW = canvasW - padX * 2;
+        const maxH = canvasH - padY * 2;
+        const slotW = usableW / loaded.length;
+        const maxLogoW = Math.min(slotW - 24, 240);
+
+        loaded.forEach((img, idx) => {
+            const natW = img.naturalWidth || img.width || 1;
+            const natH = img.naturalHeight || img.height || 1;
+            const ratio = Math.min(maxLogoW / natW, maxH / natH);
+            const drawW = natW * ratio;
+            const drawH = natH * ratio;
+            const x = padX + idx * slotW + (slotW - drawW) / 2;
+            const y = (canvasH - drawH) / 2;
+            ctx.drawImage(img, x, y, drawW, drawH);
+        });
+
+        try {
+            return canvas.toDataURL('image/png');
+        } catch (e) {
+            console.warn('No se pudo generar la tira dinámica de colaboradores para PDF:', e);
+            return null;
+        }
+    }
+
+    function addFooters(doc, logoData, sponsorsStrip) {
         const totalPages = doc.internal.getNumberOfPages();
-        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageWidth = doc.internal.getWidth ? doc.internal.getWidth() : doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
+
         for (let i = 1; i <= totalPages; i++) {
             doc.setPage(i);
-            doc.setDrawColor(226, 232, 240);
-            doc.setLineWidth(0.25);
-            doc.line(14, pageHeight - 12, pageWidth - 14, pageHeight - 12);
+
+            if (sponsorsStrip) {
+                const stripW = pageWidth - 28;
+                const stripH = 16.5;
+                const boxY = pageHeight - 34.5;
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(14, boxY, stripW, stripH + 4, 1.5, 1.5, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.2);
+                doc.setTextColor(...BRAND_SLATE);
+                doc.text('COLABORADORES OFICIALES', pageWidth / 2, boxY + 3, { align: 'center' });
+
+                doc.addImage(sponsorsStrip, 'PNG', 15, boxY + 3.6, stripW - 2, stripH);
+            }
+
+            doc.setDrawColor(...BRAND_VOLT);
+            doc.setLineWidth(0.5);
+            doc.line(14, pageHeight - 13, pageWidth - 14, pageHeight - 13);
+            let footerTextX = 14;
+            if (logoData) {
+                doc.addImage(logoData, 'PNG', 14, pageHeight - 11, 6, 6);
+                footerTextX = 22;
+            }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.8);
+            doc.setTextColor(...BRAND_NAVY);
+            doc.text('5º OPEN SOMOSPÁDEL BCN', footerTextX, pageHeight - 7);
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8);
             doc.setTextColor(100, 116, 139);
-            doc.text('Torneo Somospadel Barcelona · Documento Oficial', 14, pageHeight - 7);
+            doc.text(' · Documento Oficial · App en directo', footerTextX + 39, pageHeight - 7);
             doc.text(`Página ${i} de ${totalPages}`, pageWidth - 14, pageHeight - 7, { align: 'right' });
         }
     }
@@ -272,35 +457,49 @@
             });
 
             const logoData = await loadLogoDataUrl();
+            const appUrl = getOfficialAppUrl();
 
-            // --- PORTADA / CABECERA OFICIAL ---
+            // --- PORTADA / CABECERA OFICIAL CON MARCA, LOGO Y QR ---
             doc.setFillColor(...BRAND_NAVY);
-            doc.rect(0, 0, pageWidth, 34, 'F');
+            doc.rect(0, 0, pageWidth, 38, 'F');
+            // Franja oficial Volt (#ccff00) + línea sutil azul
+            doc.setFillColor(...BRAND_VOLT);
+            doc.rect(0, 38, pageWidth, 2.2, 'F');
             doc.setFillColor(...BRAND_SKY);
-            doc.rect(0, 34, pageWidth, 2, 'F');
+            doc.rect(0, 40.2, pageWidth, 0.6, 'F');
 
             if (logoData) {
-                doc.addImage(logoData, 'PNG', 14, 5, 24, 24);
+                doc.addImage(logoData, 'PNG', 12, 6, 26, 26);
             }
 
-            const titleX = logoData ? 43 : 14;
+            // QR de la App en la esquina superior derecha
+            const qrBoxSize = 23;
+            const qrX = pageWidth - 12 - qrBoxSize;
+            await drawHeaderQr(doc, appUrl, qrX, 5.5, qrBoxSize);
+
+            const titleX = logoData ? 42 : 14;
+            const maxTitleWidth = qrX - titleX - 4;
             doc.setTextColor(255, 255, 255);
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(16);
-            doc.text('TORNEO SOMOSPADEL BARCELONA', titleX, 14);
+            doc.setFontSize(15);
+            doc.text('5º OPEN SOMOSPÁDEL BCN', titleX, 14.5, { maxWidth: maxTitleWidth });
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.setTextColor(...BRAND_VOLT);
+            doc.text(options.subtitle || 'Informe Oficial del Torneo', titleX, 22, { maxWidth: maxTitleWidth });
 
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(10);
+            doc.setFontSize(8.2);
             doc.setTextColor(203, 213, 225);
-            doc.text(options.subtitle || 'Informe Oficial del Torneo', titleX, 21);
-
-            doc.setFontSize(8.5);
-            doc.setTextColor(148, 163, 184);
             const catLabel = options.category === 'ALL' ? 'Todas las categorías' : `Categoría: ${options.category}`;
             const teamLabel = options.teamFilter ? `  ·  Pareja: ${options.teamFilter}` : '';
-            doc.text(`${catLabel}${teamLabel}  ·  Generado: ${nowStr}`, titleX, 28);
+            doc.text(`${catLabel}${teamLabel}  ·  Generado: ${nowStr}`, titleX, 29, { maxWidth: maxTitleWidth });
 
-            let y = 44;
+            let y = 48;
+            const includeSponsorsFooter = !!(options.sections.standings || options.sections.results || options.sections.playoffs);
+            const dynamicSponsorsStrip = includeSponsorsFooter ? await buildDynamicSponsorsStripDataUrl() : null;
+            const tableMargin = { left: 14, right: 14, bottom: dynamicSponsorsStrip ? 37 : 16 };
 
             const allMatches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches))
                 ? tournamentData.matches
@@ -349,7 +548,7 @@
                         styles: { fontSize: 7.8, cellPadding: 2.2, textColor: [15, 23, 42] },
                         headStyles: { fillColor: BRAND_SKY, textColor: 255, fontStyle: 'bold' },
                         alternateRowStyles: { fillColor: BRAND_LIGHT },
-                        margin: { left: 14, right: 14 }
+                        margin: tableMargin
                     });
                     y = doc.lastAutoTable.finalY + 10;
                 }
@@ -404,7 +603,7 @@
                             },
                             headStyles: { fillColor: BRAND_NAVY, textColor: 255, fontStyle: 'bold' },
                             alternateRowStyles: { fillColor: BRAND_LIGHT },
-                            margin: { left: 14, right: 14 }
+                            margin: tableMargin
                         });
                         y = doc.lastAutoTable.finalY + 7;
                     });
@@ -446,7 +645,7 @@
                         },
                         headStyles: { fillColor: BRAND_SKY, textColor: 255, fontStyle: 'bold' },
                         alternateRowStyles: { fillColor: BRAND_LIGHT },
-                        margin: { left: 14, right: 14 }
+                        margin: tableMargin
                     });
                     y = doc.lastAutoTable.finalY + 10;
                 }
@@ -488,7 +687,7 @@
                         },
                         headStyles: { fillColor: BRAND_NAVY, textColor: 255, fontStyle: 'bold' },
                         alternateRowStyles: { fillColor: BRAND_LIGHT },
-                        margin: { left: 14, right: 14 }
+                        margin: tableMargin
                     });
                     y = doc.lastAutoTable.finalY + 10;
                 }
@@ -592,7 +791,7 @@
                 });
             }
 
-            addFooters(doc);
+            addFooters(doc, logoData, dynamicSponsorsStrip);
 
             const dateSlug = new Date().toISOString().slice(0, 10);
             const teamSlug = options.teamFilter ? `_${options.teamFilter.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 24)}` : '';

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'somospadel-v20261226122044';
+const CACHE_NAME = 'somospadel-v20261226125349';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -7,6 +7,8 @@ const STATIC_ASSETS = [
     './style.css',
     './mascot-style.css',
     './app.js',
+    './pdf-logo-data.js',
+    './pdf-export.js',
     './firebase-config.js',
     './security.js',
     './analytics.js',

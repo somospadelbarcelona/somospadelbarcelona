@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#0284c7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Somospadel Barcelona">
+    <meta name="apple-mobile-web-app-title" content="5º OPEN SOMOSPÁDEL BCN">
     <link rel="apple-touch-icon" href="logo-somospadel-bcn.png">
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
 
     <!-- Link Preview Meta (WhatsApp, Facebook, etc.) -->
-    <meta property="og:title" content="Torneo Somospadel Barcelona">
+    <meta property="og:title" content="5º OPEN SOMOSPÁDEL BCN">
     <meta property="og:description" content="Resultados en vivo y clasificación oficial del torneo.">
     <meta property="og:image"
         content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-somospadel-bcn.png">
@@ -33,19 +33,19 @@
     <!-- Meta -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>Torneo Somospadel Barcelona</title>
+    <title>5º OPEN SOMOSPÁDEL BCN</title>
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Torneo Somospadel Barcelona">
+    <meta name="twitter:title" content="5º OPEN SOMOSPÁDEL BCN">
     <meta name="twitter:image" content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-somospadel-bcn.png">
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261226122044"></script>
+    <script src="security.js?v=20261226125349"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261226122044">
-    <link rel="stylesheet" href="mascot-style.css?v=20261226122044">
+    <link rel="stylesheet" href="style.css?v=20261226125349">
+    <link rel="stylesheet" href="mascot-style.css?v=20261226125349">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -143,12 +143,12 @@
                         <rect x="8" y="27" width="42" height="9" rx="4.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
                         <circle cx="54" cy="16" r="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
                     </svg>
-                    <img src="logo-somospadel-bcn.png" alt="Torneo Somospadel Barcelona" class="logo-event"
+                    <img src="logo-somospadel-bcn.png" alt="5º OPEN SOMOSPÁDEL BCN" class="logo-event"
                         onerror="this.src='https://via.placeholder.com/60?text=SP'">
                 </div>
                 <div class="brand-details">
                     <div class="brand-title-row">
-                        <div class="brand-title">TORNEO SOMOS<span>PADEL</span></div>
+                        <div class="brand-title">5º OPEN SOMOS<span>PÁDEL</span> BCN</div>
                         <span class="xmas-navidad-pill">🎄 NAVIDAD</span>
                     </div>
                     <div class="brand-subtitle">Barcelona · Edición Especial Navidad</div>
@@ -698,13 +698,19 @@
             </div>
         </section>
 
-        <!-- Stats Tab -->
+        <!-- Stats Tab - SOMOSPADEL DATA LAB -->
         <section id="stats-tab" class="tab-content" style="display: none;">
-            <div class="section-pdf-bar">
-                <h2 class="category-header" style="margin:0;"><i class="fas fa-chart-line"></i> ESTADÍSTICAS DEL TORNEO</h2>
-                <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('stats')">
-                    <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
-                </button>
+            <div class="datalab-hero">
+                <div class="datalab-hero-left">
+                    <span class="datalab-live-pill"><span class="datalab-pulse"></span> SOMOSPADEL DATA LAB · BIG DATA EN VIVO</span>
+                    <h2 class="datalab-title"><i class="fas fa-chart-line"></i> INTELIGENCIA &amp; ANALÍTICA DEL TORNEO</h2>
+                    <p class="datalab-subtitle">Power Index, Radar 6D, Simulador Cara a Cara IA, Dificultad de Rivales (SoS) y Probabilidades Monte Carlo en tiempo real.</p>
+                </div>
+                <div class="datalab-hero-actions">
+                    <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('stats')">
+                        <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Category Filter for Stats -->
@@ -713,12 +719,12 @@
             </div>
 
             <!-- KPI Cards -->
-            <div class="kpi-cards-container">
+            <div class="kpi-cards-container datalab-kpis">
                 <div class="kpi-card">
                     <div class="kpi-icon"><i class="fas fa-trophy"></i></div>
                     <div class="kpi-content">
                         <div class="kpi-value" id="kpi-total-matches">–</div>
-                        <div class="kpi-label">Total Partidos</div>
+                        <div class="kpi-label">Partidos Categoría</div>
                     </div>
                 </div>
                 <div class="kpi-card">
@@ -736,15 +742,114 @@
                     </div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-icon"><i class="fas fa-star"></i></div>
+                    <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="kpi-close-rate">–</div>
+                        <div class="kpi-label">Partidos Apretados</div>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-card-mvp">
+                    <div class="kpi-icon"><i class="fas fa-crown"></i></div>
                     <div class="kpi-content">
                         <div class="kpi-value" id="kpi-top-team">-</div>
-                        <div class="kpi-label">Mejor Pareja</div>
+                        <div class="kpi-label">MVP Power Index</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Charts Grid -->
+            <!-- MÓDULO 1: HALL OF FAME & RÉCORDS EN VIVO -->
+            <div class="datalab-section">
+                <div class="datalab-section-header">
+                    <h3><i class="fas fa-award"></i> HALL OF FAME &amp; RÉCORDS BIG DATA</h3>
+                    <span class="datalab-tag">Actualizado con cada resultado</span>
+                </div>
+                <div id="datalab-records-grid" class="datalab-records-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- MÓDULO 2: SIMULADOR CARA A CARA IA (HEAD-TO-HEAD) -->
+            <div class="datalab-section datalab-h2h-card">
+                <div class="datalab-section-header">
+                    <h3><i class="fas fa-crosshairs"></i> SIMULADOR CARA A CARA IA &amp; RADAR 6D</h3>
+                    <span class="datalab-tag">Compara cualquier pareja de la categoría</span>
+                </div>
+                <div class="h2h-selectors">
+                    <div class="h2h-select-group h2h-team-a">
+                        <label for="h2h-select-a">PAREJA A</label>
+                        <select id="h2h-select-a" class="h2h-select"></select>
+                    </div>
+                    <div class="h2h-vs-badge">VS</div>
+                    <div class="h2h-select-group h2h-team-b">
+                        <label for="h2h-select-b">PAREJA B</label>
+                        <select id="h2h-select-b" class="h2h-select"></select>
+                    </div>
+                </div>
+                <div class="h2h-body">
+                    <div class="h2h-radar-wrap">
+                        <canvas id="chart-h2h-radar"></canvas>
+                    </div>
+                    <div id="h2h-comparison-panel" class="h2h-comparison-panel">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 3: POWER RANKING BIG DATA + MONTE CARLO -->
+            <div class="datalab-section">
+                <div class="datalab-section-header">
+                    <h3><i class="fas fa-ranking-star"></i> POWER RANKING BIG DATA &amp; PROBABILIDAD DE CLASIFICACIÓN</h3>
+                    <span class="datalab-tag">Simulación Monte Carlo + Fuerza del Rival (SoS)</span>
+                </div>
+                <div class="datalab-table-wrap">
+                    <table class="datalab-ranking-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Pareja &amp; DNA</th>
+                                <th title="Índice compuesto Big Data (0-100)">Power</th>
+                                <th title="Rating Elo dinámico">Elo</th>
+                                <th>V-D</th>
+                                <th title="Últimos partidos">Forma</th>
+                                <th title="Victorias en partidos ajustados (dif ≤ 2)">Clutch</th>
+                                <th title="Fuerza media de rivales enfrentados">SoS</th>
+                                <th title="Probabilidad simulada de clasificar">Clasif. %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="datalab-power-ranking-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MÓDULO 4: GRUPO DE LA MUERTE + ORÁCULO -->
+            <div class="stats-grid datalab-two-col">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-skull-crossbones"></i> TERMÓMETRO DE GRUPOS (GRUPO DE LA MUERTE)</h3>
+                        <p class="oracle-disclaimer">Mide paridad, partidos apretados e intensidad media por grupo</p>
+                    </div>
+                    <div id="datalab-groups-intensity" class="datalab-groups-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- AI Predictions -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-brain"></i> 🔮 EL ORÁCULO SOMOSPADEL</h3>
+                        <p class="oracle-disclaimer" data-i18n="oracle_disclaimer">Predicción orientativa solo por diversión · ¡Los partidos se ganan en pista!</p>
+                    </div>
+                    <div class="chart-container" id="predictions-container">
+                        <div class="predictions-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 5: GRÁFICOS VISUALES AVANZADOS -->
             <div class="stats-grid">
                 <!-- Chart 1: Top Teams by Games For -->
                 <div class="chart-card">
@@ -753,16 +858,6 @@
                     </div>
                     <div class="chart-container">
                         <canvas id="chart-top-teams"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Victory Distribution -->
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <h3><i class="fas fa-chart-pie"></i> Distribución por Categoría</h3>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="chart-distribution"></canvas>
                     </div>
                 </div>
 
@@ -796,16 +891,23 @@
                     </div>
                 </div>
 
-                <!-- Chart 6: AI Predictions -->
+                <!-- Chart 2: Victory Distribution -->
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h3><i class="fas fa-brain"></i> 🔮 EL ORÁCULO SOMOSPADEL</h3>
-                        <p class="oracle-disclaimer" data-i18n="oracle_disclaimer">Predicción orientativa solo por diversión · ¡Los partidos se ganan en pista!</p>
+                        <h3><i class="fas fa-chart-pie"></i> Distribución por Categoría</h3>
                     </div>
-                    <div class="chart-container" id="predictions-container">
-                        <div class="predictions-list">
-                            <!-- Populated by JS -->
-                        </div>
+                    <div class="chart-container">
+                        <canvas id="chart-distribution"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 7: Court Analytics -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-table-tennis-paddle-ball"></i> Analítica de Pistas (Intensidad)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-courts"></canvas>
                     </div>
                 </div>
             </div>
@@ -816,8 +918,8 @@
     <footer class="pro-footer">
         <div class="pro-footer-inner">
             <div class="pro-footer-brand">
-                <img src="logo-somospadel-bcn.png" alt="Torneo Somospadel Barcelona">
-                <span><strong>TORNEO SOMOSPADEL BARCELONA</strong> · Oficial</span>
+                <img src="logo-somospadel-bcn.png" alt="5º OPEN SOMOSPÁDEL BCN">
+                <span><strong>5º OPEN SOMOSPÁDEL BCN</strong> · Oficial</span>
             </div>
             <div class="pro-footer-links">
                 <a href="tv.html" target="_blank" class="pro-footer-link"><i class="fas fa-tv"></i> Pantalla TV</a>
@@ -899,7 +1001,7 @@
                     <span class="pdf-modal-icon"><i class="fas fa-file-pdf"></i></span>
                     <div>
                         <h3 id="pdf-modal-title">Descargar Informe PDF</h3>
-                        <p class="pdf-modal-sub">Torneo Somospadel Barcelona · Documento oficial</p>
+                        <p class="pdf-modal-sub">5º OPEN SOMOSPÁDEL BCN · Documento oficial</p>
                     </div>
                 </div>
                 <button type="button" class="pdf-modal-close" onclick="closePdfExportModal()" aria-label="Cerrar">&times;</button>
@@ -1016,25 +1118,27 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226122044"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226125349"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261226122044"></script>
+    <script src="firebase-config.js?v=20261226125349"></script>
 
-    <!-- jsPDF + AutoTable for Official PDF Downloads -->
+    <!-- jsPDF + AutoTable + QRCode for Official PDF Downloads -->
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261226122044"></script>
-    <script src="ai-predictor.js?v=20261226122044"></script>
-    <script src="stats-integration.js?v=20261226122044"></script>
+    <script src="analytics.js?v=20261226125349"></script>
+    <script src="ai-predictor.js?v=20261226125349"></script>
+    <script src="stats-integration.js?v=20261226125349"></script>
 
-    <script src="app.js?v=20261226122044"></script>
-    <script src="pdf-export.js?v=20261226120000"></script>
-    <script src="mascot-bot.js?v=20261226122044"></script>
+    <script src="app.js?v=20261226125349"></script>
+    <script src="pdf-logo-data.js?v=20261226123500"></script>
+    <script src="pdf-export.js?v=20261226123500"></script>
+    <script src="mascot-bot.js?v=20261226125349"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

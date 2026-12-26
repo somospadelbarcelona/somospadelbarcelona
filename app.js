@@ -3839,7 +3839,7 @@ function goToMyPlayoffs(category) {
 function shareMyTournamentLink(teamName) {
     const baseUrl = window.location.origin + window.location.pathname;
     const url = `${baseUrl}?pareja=${encodeURIComponent(teamName)}`;
-    const text = `🎾 Sigue mis partidos en directo en el Torneo Somospadel Barcelona (${teamName}):`;
+    const text = `🎾 Sigue mis partidos en directo en el 5º OPEN SOMOSPÁDEL BCN (${teamName}):`;
     if (navigator.share) {
         navigator.share({ title: `Mi Torneo - ${teamName}`, text, url }).catch(() => {});
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4342,36 +4342,60 @@ function renderMyTeamBanner() {
         `;
     }
 
+    const isExpanded = localStorage.getItem('somospadel_banner_expanded') === 'true';
+    const compactStats = myStats ? `<span class="mta-mini-pill">${posIdx + 1}º · ${myStats.points} pts</span>` : '';
+
+    container.classList.add('mta-sticky-host');
     container.innerHTML = `
-        <div class="my-team-active-card">
-            <div class="mta-info">
-                <div class="mta-badge-row">
-                    <span class="mta-badge"><i class="fas fa-star"></i> MI PAREJA · ${safeHtml(teamMeta.category)} · G.${safeHtml(teamMeta.group)}</span>
-                    ${bannerCourtPillsHtml}
+        <div class="my-team-active-card ${isExpanded ? 'is-expanded' : 'is-collapsed'}">
+            <div class="mta-compact-bar" onclick="toggleMyTeamBanner()" role="button" tabindex="0" aria-expanded="${isExpanded}">
+                <div class="mta-compact-left">
+                    <span class="mta-compact-star"><i class="fas fa-star"></i></span>
+                    <span class="mta-compact-name">${safeHtml(fav)}</span>
+                    ${compactStats}
                 </div>
-                <div class="mta-name">${safeHtml(fav)}</div>
-            </div>
-            <div class="mta-next">
-                <div class="mta-label">${liveMatch ? 'AHORA MISMO' : 'PRÓXIMO PARTIDO'}</div>
-                ${nextHtml}
-            </div>
-            ${myStats ? `
-            <div class="mta-stats">
-                <div class="mta-stat-box"><span class="v">${posIdx + 1}º</span><span class="l">POS</span></div>
-                <div class="mta-stat-box"><span class="v">${myStats.points}</span><span class="l">PTS</span></div>
-                <div class="mta-stat-box"><span class="v">${myStats.diff >= 0 ? '+' : ''}${myStats.diff}</span><span class="l">DIF</span></div>
-            </div>` : ''}
-            <div style="display:flex; gap:0.35rem; align-items:center;">
-                <button class="mta-clear-btn" onclick="setSpectatorMode()" title="Pasar a Modo Espectador">
-                    <i class="fas fa-eye"></i>
+                <button type="button" class="mta-toggle-btn" onclick="event.stopPropagation(); toggleMyTeamBanner()" title="${isExpanded ? 'Minimizar' : 'Ampliar'}" aria-label="${isExpanded ? 'Minimizar' : 'Ampliar'}">
+                    <span>${isExpanded ? 'Minimizar' : 'Ver'}</span>
+                    <i class="fas fa-chevron-${isExpanded ? 'up' : 'down'}"></i>
                 </button>
-                <button class="mta-clear-btn" onclick="clearMyFavoriteTeam(true)" title="Cambiar pareja">
-                    <i class="fas fa-exchange-alt"></i>
-                </button>
+            </div>
+            <div class="mta-expanded-body">
+                <div class="mta-info">
+                    <div class="mta-badge-row">
+                        <span class="mta-badge"><i class="fas fa-star"></i> MI PAREJA · ${safeHtml(teamMeta.category)} · G.${safeHtml(teamMeta.group)}</span>
+                        ${bannerCourtPillsHtml}
+                    </div>
+                    <div class="mta-name">${safeHtml(fav)}</div>
+                </div>
+                <div class="mta-next">
+                    <div class="mta-label">${liveMatch ? 'AHORA MISMO' : 'PRÓXIMO PARTIDO'}</div>
+                    ${nextHtml}
+                </div>
+                ${myStats ? `
+                <div class="mta-stats">
+                    <div class="mta-stat-box"><span class="v">${posIdx + 1}º</span><span class="l">POS</span></div>
+                    <div class="mta-stat-box"><span class="v">${myStats.points}</span><span class="l">PTS</span></div>
+                    <div class="mta-stat-box"><span class="v">${myStats.diff >= 0 ? '+' : ''}${myStats.diff}</span><span class="l">DIF</span></div>
+                </div>` : ''}
+                <div style="display:flex; gap:0.35rem; align-items:center;">
+                    <button class="mta-clear-btn" onclick="setSpectatorMode()" title="Pasar a Modo Espectador">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="mta-clear-btn" onclick="clearMyFavoriteTeam(true)" title="Cambiar pareja">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                </div>
             </div>
         </div>
     `;
 }
+
+function toggleMyTeamBanner() {
+    const current = localStorage.getItem('somospadel_banner_expanded') === 'true';
+    localStorage.setItem('somospadel_banner_expanded', current ? 'false' : 'true');
+    renderMyTeamBanner();
+}
+window.toggleMyTeamBanner = toggleMyTeamBanner;
 
 function renderStandings() {
     const container = document.getElementById('groups-container');
@@ -6950,7 +6974,7 @@ async function shareMatchCard(matchId) {
         await shareOrDownloadCanvas(
             canvas,
             `somospadel_story_${match.id}.png`,
-            `Resultado Torneo Somospadel Barcelona - ${match.category}`,
+            `Resultado 5º OPEN SOMOSPÁDEL BCN - ${match.category}`,
             `${match.teamA} ${sA} - ${sB} ${match.teamB} (${match.category})`,
             'Tarjeta Stories 9:16 descargada (lista para Instagram / WhatsApp)'
         );
@@ -7012,7 +7036,7 @@ async function shareChampionCard(category) {
         ctx.textAlign = 'center';
         ctx.fillStyle = '#facc15';
         ctx.font = '900 44px Outfit, sans-serif';
-        ctx.fillText('TORNEO SOMOSPADEL BARCELONA', 540, 355);
+        ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 540, 355);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 120px Outfit, sans-serif';
@@ -7074,7 +7098,7 @@ async function shareChampionCard(category) {
         await shareOrDownloadCanvas(
             canvas,
             `somospadel_campeones_${category.replace(/\s+/g, '_')}.png`,
-            `¡Campeones ${category} - Torneo Somospadel Barcelona!`,
+            `¡Campeones ${category} - 5º OPEN SOMOSPÁDEL BCN!`,
             `🏆 Campeones ${category}: ${champion} (${scoreText} vs ${runnerUp})`,
             'Tarjeta de Campeones 9:16 descargada'
         );
@@ -7187,7 +7211,7 @@ function copyNextTurnWhatsApp() {
         .sort((a, b) => (parseInt((a.court || '').replace(/\D/g, '')) || 99) - (parseInt((b.court || '').replace(/\D/g, '')) || 99));
 
     const lines = [
-        `🎾 *TORNEO SOMOSPADEL BARCELONA — PRÓXIMO TURNO (${nextTime})*`,
+        `🎾 *5º OPEN SOMOSPÁDEL BCN — PRÓXIMO TURNO (${nextTime})*`,
         `Por favor, id acercándoos a vuestra pista 👇`,
         ``
     ];
@@ -7324,7 +7348,7 @@ const CA_PHRASE_REPLACEMENTS = [
     ['Centro de Descargas PDF', 'Centre de Descàrregues PDF'],
     ['Descargar PDF del Torneo', 'Descarregar PDF del Torneig'],
     ['Descargar Informe PDF', 'Descarregar Informe PDF'],
-    ['Torneo Somospadel Barcelona · Documento oficial', 'Torneig Somospadel Barcelona · Document oficial'],
+    ['5º OPEN SOMOSPÁDEL BCN · Documento oficial', '5è OPEN SOMOSPÀDEL BCN · Document oficial'],
     ['Todas las categorías', 'Totes les categories'],
     ['Secciones a incluir', 'Seccions a incloure'],
     ['Solo Normativa', 'Només Normativa'],
@@ -7419,7 +7443,7 @@ const CA_PHRASE_REPLACEMENTS = [
 
     // Cabecera y avisos globales
     ['Barcelona · Edición Especial Navidad', 'Barcelona · Edició Especial Nadal'],
-    ['TORNEO SOMOS', 'TORNEIG SOMOS'],
+    ['5º OPEN SOMOS', '5è OPEN SOMOS'],
     ['🎄 NAVIDAD', '🎄 NADAL'],
     ['SINCRONIZADO', 'SINCRONITZAT'],
     ['Sincronizado', 'Sincronitzat'],
@@ -7881,7 +7905,7 @@ function downloadMatchCalendarReminder(matchId) {
 
     const stageLabel = match.stage && match.stage !== 'group' ? (match.matchName || match.stage.toUpperCase()) : `Grupo ${match.group}`;
     const title = `🎾 Pádel (${match.court}): ${match.teamA} vs ${match.teamB}`;
-    const desc = `Torneo Somospadel Barcelona - ${match.category} (${stageLabel}). Presentarse en ${match.court} 5 min antes.`;
+    const desc = `5º OPEN SOMOSPÁDEL BCN - ${match.category} (${stageLabel}). Presentarse en ${match.court} 5 min antes.`;
 
     const ics = [
         'BEGIN:VCALENDAR',
@@ -8193,9 +8217,9 @@ window.closeMatchDetailSheet = closeMatchDetailSheet;
 function shareOfficialApp() {
     triggerHaptic(12);
     const url = window.location.origin + window.location.pathname;
-    const text = '🎾 Sigue los horarios, pistas y resultados en vivo del Torneo Somospadel Barcelona desde el móvil:';
+    const text = '🎾 Sigue los horarios, pistas y resultados en vivo del 5º OPEN SOMOSPÁDEL BCN desde el móvil:';
     if (navigator.share) {
-        navigator.share({ title: 'Torneo Somospadel Barcelona', text, url }).catch(() => {});
+        navigator.share({ title: '5º OPEN SOMOSPÁDEL BCN', text, url }).catch(() => {});
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(`${text}\n${url}`)
             .then(() => showToast('Enlace oficial copiado para compartir por WhatsApp', 'success', 3000));

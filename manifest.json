@@ -1,8 +1,8 @@
 {
-    "name": "Torneo Somospadel Barcelona",
-    "short_name": "Somospadel BCN",
-    "name_en": "Torneo Somospadel Barcelona",
-    "description": "App oficial de horarios, pistas, cuadros y resultados en directo del Torneo Somospadel Barcelona",
+    "name": "5º OPEN SOMOSPÁDEL BCN",
+    "short_name": "5º Open SomosPádel",
+    "name_en": "5º OPEN SOMOSPÁDEL BCN",
+    "description": "App oficial de horarios, pistas, cuadros y resultados en directo del 5º OPEN SOMOSPÁDEL BCN",
     "start_url": "./index.html",
     "display": "standalone",
     "background_color": "#ffffff",
