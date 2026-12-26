@@ -520,6 +520,10 @@ let activeAdminCat = null;
 let activeAdminPhase = 'group';
 let activeAdminSort = 'time'; // 'time' (por defecto más práctico) or 'id'
 let activeAdminStatus = 'all'; // 'all' | 'live' | 'pending' | 'finished'
+let activeAdminGroup = 'ALL';  // 'ALL' | 'A' | 'B' | ...
+let activeAdminTime = 'ALL';   // 'ALL' | '13:30' | '14:00' | ...
+let activeMatchesGroup = 'ALL';
+let activeMatchesTime = 'ALL';
 
 // Historial de Deshacer (Undo) para Admin
 const adminUndoStack = [];
@@ -1787,6 +1791,7 @@ function setAdminViewMode(mode) {
     const editorView = document.getElementById('admin-schedule-editor');
     const catNav = document.getElementById('admin-categories');
     const phaseNav = document.getElementById('admin-phase-nav');
+    const subFilters = document.getElementById('admin-subfilters-bar');
 
     if (listView) listView.style.display = mode === 'list' ? 'grid' : 'none';
     if (courtsView) courtsView.style.display = mode === 'courts' ? 'grid' : 'none';
@@ -1794,6 +1799,7 @@ function setAdminViewMode(mode) {
     if (editorView) editorView.style.display = mode === 'schedule' ? 'block' : 'none';
     if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
     if (phaseNav) phaseNav.style.display = mode === 'list' ? 'flex' : 'none';
+    if (subFilters) subFilters.style.display = mode === 'list' ? 'flex' : 'none';
 
     document.querySelectorAll('.admin-mode-btn').forEach(b => {
         const isCurrent = b.dataset.mode === mode;
@@ -3795,33 +3801,117 @@ function renderMatches() {
         });
         container.appendChild(mySection);
 
-        // BLOQUE SECUNDARIO: RESTO DE PARTIDOS DE LA CATEGORÍA SELECCIONADA
+        // BLOQUE SECUNDARIO: RESTO DE PARTIDOS DE LA CATEGORÍA SELECCIONADA (con filtro por Grupo y Hora)
         if (categoryMatches.length > 0) {
+            const availGroups = [...new Set(categoryMatches.map(m => m.group).filter(Boolean))].sort();
+            const availTimes = [...new Set(categoryMatches.map(m => m.time).filter(Boolean))].sort((a, b) => {
+                if (a === 'TBD') return 1;
+                if (b === 'TBD') return -1;
+                return a.localeCompare(b);
+            });
+            if (activeMatchesGroup !== 'ALL' && !availGroups.includes(activeMatchesGroup)) activeMatchesGroup = 'ALL';
+            if (activeMatchesTime !== 'ALL' && !availTimes.includes(activeMatchesTime)) activeMatchesTime = 'ALL';
+
+            let filteredCatMatches = categoryMatches;
+            if (activeMatchesGroup !== 'ALL') filteredCatMatches = filteredCatMatches.filter(m => m.group === activeMatchesGroup);
+            if (activeMatchesTime !== 'ALL') filteredCatMatches = filteredCatMatches.filter(m => m.time === activeMatchesTime);
+
+            let filterBarHtml = '';
+            if (availGroups.length > 1 || availTimes.length > 1) {
+                let fHtml = '';
+                if (availGroups.length > 1) {
+                    fHtml += `<div class="msb-group"><span class="msb-label"><i class="fas fa-layer-group"></i> Grupo:</span>`;
+                    fHtml += `<button type="button" class="msb-chip ${activeMatchesGroup === 'ALL' ? 'active' : ''}" onclick="setPublicMatchesGroup('ALL')">Todos</button>`;
+                    availGroups.forEach(g => {
+                        fHtml += `<button type="button" class="msb-chip ${activeMatchesGroup === g ? 'active' : ''}" onclick="setPublicMatchesGroup('${safeHtml(g)}')">Grupo ${safeHtml(g)}</button>`;
+                    });
+                    fHtml += `</div>`;
+                }
+                if (availTimes.length > 1) {
+                    fHtml += `<div class="msb-group"><span class="msb-label"><i class="far fa-clock"></i> Hora:</span>`;
+                    fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === 'ALL' ? 'active' : ''}" onclick="setPublicMatchesTime('ALL')">Todas</button>`;
+                    availTimes.forEach(t => {
+                        fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === t ? 'active' : ''}" onclick="setPublicMatchesTime('${safeHtml(t)}')">${safeHtml(t)}</button>`;
+                    });
+                    fHtml += `</div>`;
+                }
+                filterBarHtml = `<div class="matches-subfilter-bar" style="margin-bottom:0.85rem;">${fHtml}</div>`;
+            }
+
             const otherSection = document.createElement('div');
             otherSection.className = 'other-matches-section';
             const isSameCat = favMeta && favMeta.category === cat;
             otherSection.innerHTML = `
                 <div class="oms-header">
                     <h4><i class="fas fa-users"></i> ${isSameCat ? `Resto de partidos de ${safeHtml(cat)} (tu grupo primero)` : `Partidos de ${safeHtml(cat)}`}</h4>
-                    <span>${categoryMatches.length} partidos</span>
+                    <span>${filteredCatMatches.length} partidos</span>
                 </div>
+                ${filterBarHtml}
                 <div class="matches-grid oms-grid"></div>
             `;
             const otherGrid = otherSection.querySelector('.oms-grid');
-            categoryMatches.forEach(match => {
-                otherGrid.appendChild(buildMatchCardElement(match, favTeam, false));
-            });
+            if (filteredCatMatches.length === 0) {
+                otherGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 1.5rem; color: #475569; font-weight: 800;">No hay partidos en este grupo y horario. <button type="button" class="msb-chip active" style="margin-left:0.5rem;" onclick="setPublicMatchesGroup('ALL'); setPublicMatchesTime('ALL');">Ver todos</button></div>`;
+            } else {
+                filteredCatMatches.forEach(match => {
+                    otherGrid.appendChild(buildMatchCardElement(match, favTeam, false));
+                });
+            }
             container.appendChild(otherSection);
         }
     } else {
         container.classList.remove('matches-has-sections');
-        const stdMatches = tournamentData.matches
+        let stdMatches = tournamentData.matches
             .filter(m => m.category === cat && (!m.stage || m.stage === 'group'))
             .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (a.court || '').localeCompare(b.court || ''));
 
-        stdMatches.forEach(match => {
-            container.appendChild(buildMatchCardElement(match, favTeam, false));
+        const availGroups = [...new Set(stdMatches.map(m => m.group).filter(Boolean))].sort();
+        const availTimes = [...new Set(stdMatches.map(m => m.time).filter(Boolean))].sort((a, b) => {
+            if (a === 'TBD') return 1;
+            if (b === 'TBD') return -1;
+            return a.localeCompare(b);
         });
+        if (activeMatchesGroup !== 'ALL' && !availGroups.includes(activeMatchesGroup)) activeMatchesGroup = 'ALL';
+        if (activeMatchesTime !== 'ALL' && !availTimes.includes(activeMatchesTime)) activeMatchesTime = 'ALL';
+
+        if (availGroups.length > 1 || availTimes.length > 1) {
+            const filterRow = document.createElement('div');
+            filterRow.className = 'matches-subfilter-bar';
+            filterRow.style.gridColumn = '1 / -1';
+            let fHtml = '';
+            if (availGroups.length > 1) {
+                fHtml += `<div class="msb-group"><span class="msb-label"><i class="fas fa-layer-group"></i> Grupo:</span>`;
+                fHtml += `<button type="button" class="msb-chip ${activeMatchesGroup === 'ALL' ? 'active' : ''}" onclick="setPublicMatchesGroup('ALL')">Todos</button>`;
+                availGroups.forEach(g => {
+                    fHtml += `<button type="button" class="msb-chip ${activeMatchesGroup === g ? 'active' : ''}" onclick="setPublicMatchesGroup('${safeHtml(g)}')">Grupo ${safeHtml(g)}</button>`;
+                });
+                fHtml += `</div>`;
+            }
+            if (availTimes.length > 1) {
+                fHtml += `<div class="msb-group"><span class="msb-label"><i class="far fa-clock"></i> Hora:</span>`;
+                fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === 'ALL' ? 'active' : ''}" onclick="setPublicMatchesTime('ALL')">Todas</button>`;
+                availTimes.forEach(t => {
+                    fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === t ? 'active' : ''}" onclick="setPublicMatchesTime('${safeHtml(t)}')">${safeHtml(t)}</button>`;
+                });
+                fHtml += `</div>`;
+            }
+            filterRow.innerHTML = fHtml;
+            container.appendChild(filterRow);
+        }
+
+        if (activeMatchesGroup !== 'ALL') stdMatches = stdMatches.filter(m => m.group === activeMatchesGroup);
+        if (activeMatchesTime !== 'ALL') stdMatches = stdMatches.filter(m => m.time === activeMatchesTime);
+
+        if (stdMatches.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.style.cssText = 'grid-column: 1 / -1; text-align:center; padding: 1.8rem; color: #475569; font-weight: 800;';
+            emptyMsg.innerHTML = `No hay partidos en este grupo y horario. <button type="button" class="msb-chip active" style="margin-left:0.5rem;" onclick="setPublicMatchesGroup('ALL'); setPublicMatchesTime('ALL');">Ver todos</button>`;
+            container.appendChild(emptyMsg);
+        } else {
+            stdMatches.forEach(match => {
+                container.appendChild(buildMatchCardElement(match, favTeam, false));
+            });
+        }
     }
 }
 
@@ -4001,6 +4091,8 @@ function initAdmin() {
 
     renderCategoryTabs('admin-categories', activeAdminCat, (cat) => {
         activeAdminCat = cat;
+        activeAdminGroup = 'ALL';
+        activeAdminTime = 'ALL';
         initAdmin();
     });
 
@@ -4029,6 +4121,78 @@ function initAdmin() {
         } else {
             baseList = baseList.filter(m => ['quarter', 'semi', 'final'].includes(m.stage));
         }
+    }
+
+    // --- NUEVA BARRA DE SUB-FILTROS POR GRUPO DE LA CATEGORÍA Y POR HORA ---
+    let subFiltersBar = document.getElementById('admin-subfilters-bar');
+    if (!subFiltersBar) {
+        subFiltersBar = document.createElement('div');
+        subFiltersBar.id = 'admin-subfilters-bar';
+        subFiltersBar.className = 'admin-subfilters-bar';
+        if (adminCatContainer && adminCatContainer.parentNode) {
+            adminCatContainer.parentNode.insertBefore(subFiltersBar, adminCatContainer.nextSibling);
+        }
+    }
+    subFiltersBar.style.display = (adminViewMode === 'list') ? 'flex' : 'none';
+
+    const availableGroups = activeAdminPhase === 'group'
+        ? [...new Set(baseList.map(m => m.group).filter(Boolean))].sort()
+        : [...new Set(baseList.map(m => m.matchName || m.stage).filter(Boolean))];
+    if (activeAdminGroup !== 'ALL' && !availableGroups.includes(activeAdminGroup)) {
+        activeAdminGroup = 'ALL';
+    }
+
+    const listAfterGroup = activeAdminGroup === 'ALL'
+        ? baseList
+        : baseList.filter(m => activeAdminPhase === 'group' ? m.group === activeAdminGroup : (m.matchName || m.stage) === activeAdminGroup);
+
+    const availableTimes = [...new Set(baseList.map(m => m.time || 'TBD').filter(Boolean))].sort((a, b) => {
+        if (a === 'TBD') return 1;
+        if (b === 'TBD') return -1;
+        return a.localeCompare(b);
+    });
+    if (activeAdminTime !== 'ALL' && !availableTimes.includes(activeAdminTime)) {
+        activeAdminTime = 'ALL';
+    }
+
+    const listAfterTimeOnly = activeAdminTime === 'ALL'
+        ? baseList
+        : baseList.filter(m => (m.time || 'TBD') === activeAdminTime);
+
+    const groupLabelTitle = activeAdminPhase === 'group' ? 'GRUPO:' : 'RONDA:';
+    let subHtml = '';
+    if (availableGroups.length > 0) {
+        subHtml += `<div class="asf-group"><span class="asf-label"><i class="fas fa-layer-group"></i> ${groupLabelTitle}</span>`;
+        subHtml += `<button type="button" class="asf-chip ${activeAdminGroup === 'ALL' ? 'is-active' : ''}" onclick="setAdminGroupFilter('ALL')">Todos (${listAfterTimeOnly.length})</button>`;
+        availableGroups.forEach(g => {
+            const cnt = listAfterTimeOnly.filter(m => activeAdminPhase === 'group' ? m.group === g : (m.matchName || m.stage) === g).length;
+            const chipTxt = activeAdminPhase === 'group' ? `Grupo ${safeHtml(g)}` : safeHtml(g);
+            subHtml += `<button type="button" class="asf-chip ${activeAdminGroup === g ? 'is-active' : ''}" onclick="setAdminGroupFilter('${safeHtml(g).replace(/'/g, "\\'")}')">${chipTxt} <span>(${cnt})</span></button>`;
+        });
+        subHtml += `</div>`;
+    }
+
+    if (availableTimes.length > 0) {
+        subHtml += `<div class="asf-group"><span class="asf-label"><i class="far fa-clock"></i> HORA:</span>`;
+        subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === 'ALL' ? 'is-active' : ''}" onclick="setAdminTimeFilter('ALL')">Todas (${listAfterGroup.length})</button>`;
+        availableTimes.forEach(t => {
+            const cnt = listAfterGroup.filter(m => (m.time || 'TBD') === t).length;
+            subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === t ? 'is-active' : ''}" onclick="setAdminTimeFilter('${safeHtml(t).replace(/'/g, "\\'")}')">${safeHtml(t)} <span>(${cnt})</span></button>`;
+        });
+        subHtml += `</div>`;
+    }
+
+    if (activeAdminGroup !== 'ALL' || activeAdminTime !== 'ALL') {
+        subHtml += `<button type="button" class="asf-reset-btn" onclick="resetAdminSubFilters()"><i class="fas fa-times-circle"></i> Quitar filtro</button>`;
+    }
+    subFiltersBar.innerHTML = subHtml;
+
+    // Aplicar filtro de Grupo y Hora sobre baseList antes de calcular contadores de estado
+    if (activeAdminGroup !== 'ALL') {
+        baseList = baseList.filter(m => activeAdminPhase === 'group' ? m.group === activeAdminGroup : (m.matchName || m.stage) === activeAdminGroup);
+    }
+    if (activeAdminTime !== 'ALL') {
+        baseList = baseList.filter(m => (m.time || 'TBD') === activeAdminTime);
     }
 
     // Actualizar contadores en chips de estado
@@ -4168,6 +4332,37 @@ function setAdminStatusFilter(status) {
 }
 window.setAdminStatusFilter = setAdminStatusFilter;
 
+function setAdminGroupFilter(grp) {
+    activeAdminGroup = grp || 'ALL';
+    initAdmin();
+}
+window.setAdminGroupFilter = setAdminGroupFilter;
+
+function setAdminTimeFilter(time) {
+    activeAdminTime = time || 'ALL';
+    initAdmin();
+}
+window.setAdminTimeFilter = setAdminTimeFilter;
+
+function resetAdminSubFilters() {
+    activeAdminGroup = 'ALL';
+    activeAdminTime = 'ALL';
+    initAdmin();
+}
+window.resetAdminSubFilters = resetAdminSubFilters;
+
+function setPublicMatchesGroup(grp) {
+    activeMatchesGroup = grp || 'ALL';
+    renderMatches();
+}
+window.setPublicMatchesGroup = setPublicMatchesGroup;
+
+function setPublicMatchesTime(time) {
+    activeMatchesTime = time || 'ALL';
+    renderMatches();
+}
+window.setPublicMatchesTime = setPublicMatchesTime;
+
 function editTeamName(matchId, teamKey) {
     const match = tournamentData.matches.find(m => m.id === matchId);
     if (!match) return;
@@ -4232,6 +4427,8 @@ function getTimeClass(time) {
 
 function setAdminPhase(phase) {
     activeAdminPhase = phase;
+    activeAdminGroup = 'ALL';
+    activeAdminTime = 'ALL';
     initAdmin();
 }
 
