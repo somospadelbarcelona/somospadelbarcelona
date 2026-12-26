@@ -4,7 +4,7 @@
 <head>
     <!-- PWA Settings -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0b111d">
+    <meta name="theme-color" content="#0284c7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Somospadel Barcelona">
@@ -42,10 +42,10 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=404"></script>
+    <script src="security.js?v=20261226011556"></script>
 
-    <link rel="stylesheet" href="style.css?v=202612260059">
-    <link rel="stylesheet" href="mascot-style.css?v=202612260059">
+    <link rel="stylesheet" href="style.css?v=20261226011556">
+    <link rel="stylesheet" href="mascot-style.css?v=20261226011556">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -799,210 +799,7 @@
     </div>
 
     <style>
-        /* ELITE TICKER DESIGN - BROADCAST DARK EFFECT */
-        .results-ticker {
-            background: linear-gradient(120deg, #090d16 0%, #111827 35%, #172554 68%, #090d16 100%);
-            background-size: 240% 240%;
-            animation: ticker-bg-flow 14s ease infinite;
-            border-top: 2px solid var(--brand-volt);
-            height: 90px;
-            display: flex;
-            align-items: center;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            overflow: hidden;
-            backdrop-filter: blur(20px);
-            z-index: 10001;
-            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.38);
-        }
-
-        @keyframes ticker-bg-flow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .ticker-header {
-            background: linear-gradient(135deg, #d9ff26 0%, #a3e635 100%);
-            color: #090d16;
-            height: 100%;
-            padding: 0 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-width: 145px;
-            box-shadow: 10px 0 28px rgba(0, 0, 0, 0.55);
-            z-index: 20;
-            position: relative;
-        }
-
-        .ticker-header .ticker-title {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.82rem;
-            font-weight: 900;
-            letter-spacing: 0.4px;
-            margin-bottom: 2px;
-            white-space: nowrap;
-        }
-
-        .ticker-header .ticker-subtitle {
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            opacity: 0.95;
-            white-space: nowrap;
-        }
-
-        .ticker-header i {
-            font-size: 1.1rem;
-        }
-
-        .ticker-content-wrapper {
-            flex: 1;
-            overflow: hidden;
-            height: 100%;
-            display: flex;
-            align-items: center;
-        }
-
-        .ticker-results {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 40px;
-            animation: scroll-ticker-elite 80s linear infinite;
-            will-change: transform;
-        }
-
-        @keyframes scroll-ticker-elite {
-            0% {
-                transform: translateX(0);
-            }
-
-            100% {
-                transform: translateX(-50%);
-            }
-        }
-
-        .ticker-results:hover {
-            animation-play-state: paused;
-        }
-
-        /* Ticker Card Styles (Glass Broadcast) */
-        .ticker-card {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 10px;
-            min-width: 230px;
-            padding: 8px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-        }
-
-        .ticker-card:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(204, 255, 0, 0.65);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-        }
-
-        .ticker-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .ticker-cat-label {
-            font-size: 0.75rem;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            color: white;
-            letter-spacing: 0.4px;
-        }
-
-        .ticker-status-live {
-            color: #f87171;
-            font-size: 0.76rem;
-            font-weight: 900;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .ticker-status-live .dot {
-            width: 6px;
-            height: 6px;
-            background: #ef4444;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #ef4444;
-            animation: blink 1s infinite;
-        }
-
-        .ticker-status-upcoming {
-            color: #fde047;
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
-
-        .ticker-status-finished {
-            color: #4ade80;
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
-
-        .ticker-teams {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .ticker-team-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .ticker-team-row .name {
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: #cbd5e1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 185px;
-        }
-
-        .ticker-team-row .score {
-            font-family: var(--font-nums);
-            font-weight: 900;
-            font-size: 0.98rem;
-            color: #e2e8f0;
-        }
-
-        .ticker-team-row.winner .name {
-            color: #ffffff;
-            font-weight: 800;
-        }
-
-        .ticker-team-row.winner .score {
-            color: #ccff00;
-            text-shadow: 0 0 10px rgba(204, 255, 0, 0.35);
-        }
-
-        /* --- PREMIUM CONFETTI --- */
+        /* --- CONFETTI ANIMATION --- */
         .confetti-container {
             position: fixed;
             top: 0;
@@ -1013,7 +810,6 @@
             z-index: 99999;
             overflow: hidden;
             display: none;
-            /* Active via JS */
         }
 
         .confetti-piece {
@@ -1038,41 +834,23 @@
                 opacity: 0;
             }
         }
-
-        /* --- PREMIUM INTERACTIONS --- */
-        .nav-btn {
-            background: #f3f4f6;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            padding: 10px 20px;
-            border-radius: 12px;
-            color: #111111;
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226011556"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js"></script>
+    <script src="firebase-config.js?v=20261226011556"></script>
 
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=402"></script>
-    <script src="ai-predictor.js?v=202612260059"></script>
-    <script src="stats-integration.js?v=202612260059"></script>
+    <script src="analytics.js?v=20261226011556"></script>
+    <script src="ai-predictor.js?v=20261226011556"></script>
+    <script src="stats-integration.js?v=20261226011556"></script>
 
-    <script src="app.js?v=202612260059"></script>
-    <script src="mascot-bot.js?v=202612260059"></script>
+    <script src="app.js?v=20261226011556"></script>
+    <script src="mascot-bot.js?v=20261226011556"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

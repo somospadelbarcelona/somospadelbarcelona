@@ -12298,788 +12298,893 @@ button, a, [role="button"], .sched-card, .match-card, .hub-tl-item, .ticker-card
 }
 
 
+
 /* ==========================================================================
-   SOMOSPADEL BARCELONA — TEMA EQUILIBRADO DE ALTO CONTRASTE (v435)
-   Elimina el efecto "todo blanco" usando:
-   - Fondo general gris-azulado suave (#e8eef5 -> #eef3f9) para que cada tarjeta destaque
-   - Cabecera, barras de filtro y cabeceras de tabla en Azul Noche (#0b111d / #0f172a)
-   - Detalles e indicadores clave en Amarillo Pelota SomosPadel (#ccff00) y Azul Pista (#0284c7)
-   - Tarjetas blancas con bordes definidos, sombras limpias y códigos por categoría
+   SOMOSPADEL BARCELONA — DISEÑO ULTRA-LEGIBLE EN PISTA (v440)
+   - Fondo 100% BLANCO (#ffffff) y texto NEGRO (#000000 / #111827) de máximo contraste
+   - Menú VIVO deportivo en Azul Pista Eléctrico (#0369a1 -> #1d4ed8 -> #0d9488)
+     con pestaña activa en Amarillo Pelota SomosPadel (#ccff00) + letra negra
+   - Cabecera, tarjetas, tablas y horarios limpios, bien separados y fáciles de leer
    ========================================================================== */
 
 :root {
-    --sp-navy-deep: #070d18;
-    --sp-navy: #0b111d;
-    --sp-navy-mid: #131e32;
-    --sp-navy-soft: #1e293b;
-    --sp-canvas: #e6edf5;
-    --sp-canvas-top: #dce6f2;
-    --sp-surface: #ffffff;
-    --sp-surface-alt: #f1f5f9;
-    --sp-border: #cbd5e1;
-    --sp-border-strong: #94a3b8;
+    --sp-white: #ffffff;
+    --sp-black: #000000;
+    --sp-ink: #111827;
+    --sp-ink-secondary: #1f2937;
     --sp-volt: #ccff00;
-    --sp-volt-dark: #84cc16;
-    --sp-court-blue: #0284c7;
+    --sp-volt-border: #65a30d;
+    --sp-green-vivid: #15803d;
+    --sp-court-vivid: #0284c7;
+    --sp-royal-vivid: #1d4ed8;
+    --sp-menu-gradient: linear-gradient(95deg, #0369a1 0%, #1d4ed8 52%, #0f766e 100%);
+    --sp-border-clean: #cbd5e1;
+    --sp-border-strong: #94a3b8;
 }
 
-/* 1. LIENZO GENERAL: Gris-azulado deportivo suave en lugar de blanco puro */
+/* 1. FONDO BLANCO PURO Y TEXTO NEGRO NÍTIDO EN TODA LA APP */
 html:not(:has(body.admin-page)),
 body:not(.admin-page) {
-    background-color: var(--sp-canvas) !important;
-    background-image:
-        radial-gradient(circle at 12% 0%, rgba(2, 132, 199, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 88% 4%, rgba(163, 230, 53, 0.12) 0%, transparent 40%),
-        linear-gradient(180deg, var(--sp-canvas-top) 0%, var(--sp-canvas) 260px, #edf2f8 100%) !important;
-    background-attachment: fixed !important;
-    color: #0f172a !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* 2. CABECERA PRINCIPAL EN AZUL NOCHE SOMOSPADEL (Contraste inmediato arriba) */
+/* Garantizar que nombres de jugadores, rivales, horas y textos secundarios nunca se vean grises apagados */
+body:not(.admin-page) .team-name,
+body:not(.admin-page) .sched-sb-name,
+body:not(.admin-page) .sched-team-row,
+body:not(.admin-page) .premium-table td,
+body:not(.admin-page) .hub-my-name-dark,
+body:not(.admin-page) .hvs-team strong,
+body:not(.admin-page) .htl-rival,
+body:not(.admin-page) .htr-teams,
+body:not(.admin-page) .hlp-row,
+body:not(.admin-page) .mds-team-info strong,
+body:not(.admin-page) .qsm-item-main strong,
+body:not(.admin-page) .rcp-content h3,
+body:not(.admin-page) .rcp-list p,
+body:not(.admin-page) .kpi-value,
+body:not(.admin-page) .chart-header h3 {
+    color: #000000 !important;
+}
+
+/* 2. CABECERA PRINCIPAL BLANCA LIMPIA CON TEXTO NEGRO Y TOQUES VIVOS SOMOSPADEL */
 body:not(.admin-page) .main-header,
 body:not(.admin-page) .main-header.xmas-header {
-    background: linear-gradient(180deg, #09101d 0%, #0f1a2e 100%) !important;
-    border-bottom: 2px solid rgba(204, 255, 0, 0.35) !important;
-    box-shadow: 0 8px 26px rgba(7, 13, 24, 0.28) !important;
+    background: #ffffff !important;
+    border-bottom: none !important;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.12) !important;
 }
 
 body:not(.admin-page) .header-top-row {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
 }
 
 body:not(.admin-page) .main-header .brand-title,
 body:not(.admin-page) .main-header.xmas-header .brand-title {
-    color: #ffffff !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    color: #000000 !important;
+    text-shadow: none !important;
 }
 
 body:not(.admin-page) .main-header .brand-title span {
-    color: var(--sp-volt) !important;
+    color: #15803d !important;
+    background: #ecfccb;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid #a3e635;
 }
 
 body:not(.admin-page) .main-header .brand-subtitle {
-    color: #cbd5e1 !important;
+    color: #1f2937 !important;
+    font-weight: 700 !important;
 }
 
-/* Contadores superiores oscuros y nítidos */
-body:not(.admin-page) .header-stats .stat-card,
-body:not(.admin-page) .header-stats .live-users-card {
-    background: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+/* Contadores de cabecera sobre blanco: texto negro grande y borde de color vivo */
+body:not(.admin-page) .header-stats .stat-card {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-bottom: 3px solid #0284c7 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
 }
 
 body:not(.admin-page) .header-stats .stat-card.live-stat {
-    background: rgba(220, 38, 38, 0.18) !important;
-    border-color: rgba(248, 113, 113, 0.45) !important;
+    background: #fff1f2 !important;
+    border-color: #fda4af !important;
+    border-bottom: 3px solid #dc2626 !important;
 }
 
-body:not(.admin-page) .header-stats .stat-value {
-    color: #ffffff !important;
+body:not(.admin-page) .header-stats .live-users-card {
+    background: #f7fee7 !important;
+    border-color: #bef264 !important;
+    border-bottom: 3px solid #65a30d !important;
 }
 
+body:not(.admin-page) .header-stats .stat-value,
 body:not(.admin-page) .header-stats .live-users-card .stat-value {
-    color: var(--sp-volt) !important;
+    color: #000000 !important;
+    text-shadow: none !important;
 }
 
 body:not(.admin-page) .header-stats .stat-card.live-stat .stat-value {
-    color: #fecaca !important;
+    color: #b91c1c !important;
 }
 
 body:not(.admin-page) .header-stats .stat-label {
-    color: #cbd5e1 !important;
+    color: #111827 !important;
+    font-weight: 800 !important;
 }
 
 body:not(.admin-page) .header-stats .stat-icon {
-    color: var(--sp-volt) !important;
+    color: #0284c7 !important;
 }
 
 body:not(.admin-page) .header-stats .stat-card.live-stat .stat-icon {
-    color: #f87171 !important;
+    color: #dc2626 !important;
 }
 
-body:not(.admin-page) .header-stats .user-location-feed {
-    color: #e2e8f0 !important;
+body:not(.admin-page) .header-stats .live-users-card .stat-icon {
+    color: #15803d !important;
 }
 
-/* Botones de cabecera sobre fondo azul noche */
+/* Botones superiores (Buscar, Idioma, Online, Menú 3 rayas) vivos y nítidos */
 body:not(.admin-page) .quick-search-trigger {
-    background: rgba(204, 255, 0, 0.14) !important;
-    border: 1.5px solid rgba(204, 255, 0, 0.55) !important;
-    color: var(--sp-volt) !important;
+    background: #0284c7 !important;
+    border: 1.5px solid #0369a1 !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25) !important;
 }
 
 body:not(.admin-page) .quick-search-trigger:hover {
-    background: var(--sp-volt) !important;
-    border-color: var(--sp-volt) !important;
-    color: #0b111d !important;
+    background: #ccff00 !important;
+    border-color: #65a30d !important;
+    color: #000000 !important;
 }
 
 body:not(.admin-page) .lang-toggle-btn {
-    background: rgba(255, 255, 255, 0.10) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
-    color: #ffffff !important;
+    background: #ffffff !important;
+    border: 1.5px solid #64748b !important;
+    color: #000000 !important;
+    font-weight: 900 !important;
 }
 
 body:not(.admin-page) .lang-toggle-btn:hover {
-    background: var(--sp-volt) !important;
-    border-color: var(--sp-volt) !important;
-    color: #0b111d !important;
+    background: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
 }
 
 body:not(.admin-page) #cloud-status-indicator {
-    background: rgba(34, 197, 94, 0.16) !important;
-    border: 1px solid rgba(74, 222, 128, 0.45) !important;
-    color: #86efac !important;
+    background: #dcfce7 !important;
+    border: 1.5px solid #22c55e !important;
+    color: #14532d !important;
+    font-weight: 900 !important;
 }
 
 body:not(.admin-page) .mobile-menu-btn {
-    background: rgba(255, 255, 255, 0.10) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.26) !important;
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+    border: 1.5px solid #1e40af !important;
     color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.26) !important;
 }
 
 body:not(.admin-page) .mobile-menu-btn.menu-open {
-    background: var(--sp-volt) !important;
-    border-color: var(--sp-volt) !important;
-    color: #0b111d !important;
+    background: #ccff00 !important;
+    border-color: #65a30d !important;
+    color: #000000 !important;
 }
 
-/* Menú lateral móvil (Drawer) con cabecera oscura SomosPadel y cuerpo gris suave */
+/* 3. MENÚ PRINCIPAL VIVO Y DEPORTIVO (ESCRITORIO + BARRA INFERIOR MÓVIL + MENÚ LATERAL) */
+/* Escritorio: Azul Pista Eléctrico Vivo + Botón Activo Amarillo Pelota SomosPadel */
+body:not(.admin-page) .main-nav {
+    background: var(--sp-menu-gradient) !important;
+    border-top: 3px solid #ccff00 !important;
+    border-bottom: 2px solid #075985 !important;
+    padding: 0.62rem 1.25rem !important;
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22) !important;
+}
+
+body:not(.admin-page) .main-nav::before {
+    display: none !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.30) !important;
+    font-weight: 800 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+    box-shadow: none !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn i {
+    color: #ccff00 !important;
+    filter: none !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.28) !important;
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+body:not(.admin-page) .main-nav .nav-btn.active {
+    background: #ccff00 !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
+    font-weight: 900 !important;
+    text-shadow: none !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn.active i {
+    color: #000000 !important;
+    filter: none !important;
+}
+
+/* Barra Inferior Móvil: Azul Pista Eléctrico Vivo con pestaña activa Amarillo Pelota y texto Negro */
+@media (max-width: 768px) {
+    body:not(.admin-page) .mobile-bottom-nav {
+        background: var(--sp-menu-gradient) !important;
+        border-top: 3px solid #ccff00 !important;
+        box-shadow: 0 -6px 22px rgba(2, 132, 199, 0.28) !important;
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 4px !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav::before {
+        display: none !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item {
+        color: #ffffff !important;
+        border-radius: 12px !important;
+        font-weight: 800 !important;
+        opacity: 0.95;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item::before {
+        display: none !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item i {
+        color: #e0f2fe !important;
+        filter: none !important;
+        transform: none !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item span {
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open {
+        background: #ccff00 !important;
+        color: #000000 !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
+        opacity: 1;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active span,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open span {
+        color: #000000 !important;
+        text-shadow: none !important;
+        filter: none !important;
+        font-weight: 900 !important;
+    }
+}
+
+/* Menú Lateral Desplegable (Drawer Móvil): Cabecera Azul Vivo + Lista Blanca con Texto Negro */
 body:not(.admin-page) .mobile-drawer {
-    background: #eef3f8 !important;
+    background: #ffffff !important;
+    border-left: 2px solid #0284c7 !important;
+}
+
+body:not(.admin-page) .mobile-drawer::before {
+    background: linear-gradient(90deg, #ccff00 0%, #22c55e 50%, #0284c7 100%) !important;
+    height: 5px !important;
 }
 
 body:not(.admin-page) .mobile-drawer-header {
-    background: linear-gradient(135deg, #0b111d 0%, #162238 100%) !important;
+    background: var(--sp-menu-gradient) !important;
     color: #ffffff !important;
-    border-bottom: 2px solid var(--sp-volt) !important;
+    border-bottom: 3px solid #ccff00 !important;
 }
 
-body:not(.admin-page) .mobile-drawer-header strong {
+body:not(.admin-page) .mobile-drawer-header strong,
+body:not(.admin-page) .mobile-drawer-header strong span {
     color: #ffffff !important;
 }
 
 body:not(.admin-page) .mobile-drawer-header strong span {
-    color: var(--sp-volt) !important;
+    color: #ccff00 !important;
 }
 
 body:not(.admin-page) .mobile-drawer-close {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border-color: rgba(255, 255, 255, 0.24) !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1.5px solid #ffffff !important;
     color: #ffffff !important;
 }
 
 body:not(.admin-page) .mobile-drawer-list {
-    background: #eef3f8 !important;
+    background: #ffffff !important;
+}
+
+body:not(.admin-page) .drawer-item {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) .drawer-item i {
+    color: #0284c7 !important;
+}
+
+body:not(.admin-page) .drawer-item:hover {
+    background: #f0f9ff !important;
+    border-color: #0284c7 !important;
 }
 
 body:not(.admin-page) .drawer-item.active {
-    background: #0f172a !important;
-    color: var(--sp-volt) !important;
-    border-color: var(--sp-volt) !important;
+    background: #ccff00 !important;
+    color: #000000 !important;
+    border: 2px solid #65a30d !important;
+    font-weight: 900 !important;
 }
 
 body:not(.admin-page) .drawer-item.active i {
-    color: var(--sp-volt) !important;
+    color: #000000 !important;
 }
 
-/* 3. BARRA "MODO MI PAREJA" EN AZUL NOCHE CON ACENTO AMARILLO PELOTA */
+/* 4. SECCIÓN "MI TORNEO" Y BANNER "MI PAREJA": Fondo claro luminoso y letras 100% negras */
 body:not(.admin-page) .my-team-selector-bar {
-    background: linear-gradient(135deg, #0f172a 0%, #1b2a44 100%) !important;
-    border: 1.5px solid rgba(204, 255, 0, 0.55) !important;
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16) !important;
+    background: linear-gradient(135deg, #f0f9ff 0%, #f7fee7 100%) !important;
+    border: 2px solid #0284c7 !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.10) !important;
 }
 
 body:not(.admin-page) .mts-left {
-    color: #f8fafc !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
 }
 
 body:not(.admin-page) .mts-left i {
-    color: var(--sp-volt) !important;
+    color: #0284c7 !important;
 }
 
 body:not(.admin-page) .my-team-select {
     background: #ffffff !important;
-    color: #0f172a !important;
-    border: 2px solid var(--sp-volt) !important;
-    font-weight: 700 !important;
+    color: #000000 !important;
+    border: 2px solid #0284c7 !important;
+    font-weight: 800 !important;
 }
 
 body:not(.admin-page) .my-team-active-card {
-    background: linear-gradient(135deg, #0f172a 0%, #172554 100%) !important;
-    border: 2px solid var(--sp-volt) !important;
-    color: #ffffff !important;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.20) !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 55%, #f7fee7 100%) !important;
+    border: 2px solid #0284c7 !important;
+    border-left: 7px solid #65a30d !important;
+    color: #000000 !important;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.12) !important;
 }
 
 body:not(.admin-page) .my-team-active-card .mta-badge {
-    color: var(--sp-volt) !important;
+    color: #0369a1 !important;
+    font-weight: 900 !important;
 }
 
 body:not(.admin-page) .my-team-active-card .mta-name {
-    color: #ffffff !important;
+    color: #000000 !important;
 }
 
 body:not(.admin-page) .my-team-active-card .mta-label {
-    color: #94a3b8 !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mt-next-match {
-    background: rgba(255, 255, 255, 0.10) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mt-next-match:hover {
-    background: rgba(204, 255, 0, 0.16) !important;
-    border-color: var(--sp-volt) !important;
+    color: #1f2937 !important;
 }
 
 body:not(.admin-page) .my-team-active-card .mt-rival {
-    color: #f8fafc !important;
+    color: #000000 !important;
 }
 
-body:not(.admin-page) .my-team-active-card .mt-done {
-    color: #86efac !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mta-stat-box {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mta-stat-box .v {
-    color: var(--sp-volt) !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mta-stat-box .l {
-    color: #cbd5e1 !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mta-clear-btn {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
-    color: #ffffff !important;
-}
-
-body:not(.admin-page) .my-team-active-card .mta-clear-btn:hover {
-    background: var(--sp-volt) !important;
-    color: #0b111d !important;
-}
-
-/* 4. SECCIÓN "MI TORNEO" (INICIO): Tarjetas con cabeceras claras y separación real */
 body:not(.admin-page) .hub-hero-welcome,
 body:not(.admin-page) .hub-hero-active {
-    background:
-        radial-gradient(circle at 92% 10%, rgba(204, 255, 0, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 8% 92%, rgba(2, 132, 199, 0.22) 0%, transparent 48%),
-        linear-gradient(145deg, #0c1526 0%, #13223b 55%, #0f1c30 100%) !important;
-    color: #f8fafc !important;
-    border: 1.5px solid rgba(204, 255, 0, 0.42) !important;
-    box-shadow: 0 14px 32px rgba(11, 17, 29, 0.22) !important;
+    background: linear-gradient(145deg, #f0f9ff 0%, #ffffff 50%, #f7fee7 100%) !important;
+    color: #000000 !important;
+    border: 2px solid #0284c7 !important;
+    box-shadow: 0 10px 26px rgba(2, 132, 199, 0.12) !important;
 }
 
-body:not(.admin-page) .hub-hero-welcome h2,
-body:not(.admin-page) .hub-my-name-dark {
-    color: #ffffff !important;
-}
-
-body:not(.admin-page) .hub-my-name-dark span {
-    color: var(--sp-volt) !important;
+body:not(.admin-page) .hub-hero-welcome h2 {
+    color: #000000 !important;
 }
 
 body:not(.admin-page) .hub-hero-welcome p {
-    color: #cbd5e1 !important;
-}
-
-body:not(.admin-page) .hhw-badge,
-body:not(.admin-page) .hub-cat-pill-dark {
-    background: var(--sp-volt) !important;
-    color: #0b111d !important;
-    box-shadow: 0 4px 12px rgba(204, 255, 0, 0.25) !important;
-}
-
-body:not(.admin-page) .hub-ghost-btn {
-    background: rgba(255, 255, 255, 0.10) !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
-    color: #f8fafc !important;
-}
-
-body:not(.admin-page) .hub-ghost-btn:hover {
-    background: var(--sp-volt) !important;
-    border-color: var(--sp-volt) !important;
-    color: #0b111d !important;
+    color: #111827 !important;
+    font-weight: 600 !important;
 }
 
 body:not(.admin-page) .hub-card {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    border: 1.5px solid #94a3b8 !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;
 }
 
 body:not(.admin-page) .hub-section-title {
-    background: #0f172a !important;
+    background: var(--sp-menu-gradient) !important;
     color: #ffffff !important;
-    padding: 0.52rem 0.85rem !important;
+    padding: 0.55rem 0.9rem !important;
     border-radius: 10px !important;
     margin-bottom: 0.8rem !important;
-    letter-spacing: 0.04em !important;
+    font-weight: 900 !important;
 }
 
 body:not(.admin-page) .hub-section-title i {
-    color: var(--sp-volt) !important;
-}
-
-body:not(.admin-page) .hub-progress-card {
-    background: linear-gradient(135deg, #0f172a 0%, #172554 100%) !important;
-    border-color: #1e3a8a !important;
-}
-
-body:not(.admin-page) .hub-progress-card .hpc-top {
-    color: #f8fafc !important;
-}
-
-body:not(.admin-page) .hub-progress-card .hpc-top i,
-body:not(.admin-page) .hub-progress-card .hpc-top strong {
-    color: var(--sp-volt) !important;
-}
-
-body:not(.admin-page) .hub-progress-card .hpc-bar {
-    background: rgba(255, 255, 255, 0.16) !important;
-}
-
-body:not(.admin-page) .hub-turn-row {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
-}
-
-body:not(.admin-page) .hub-turn-row:hover {
-    background: #e0f2fe !important;
-    border-color: #38bdf8 !important;
+    color: #ccff00 !important;
 }
 
 body:not(.admin-page) .hub-full-btn {
-    background: #0f172a !important;
-    color: var(--sp-volt) !important;
-    border: 1px solid #0f172a !important;
+    background: var(--sp-menu-gradient) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 900 !important;
 }
 
-body:not(.admin-page) .hub-full-btn:hover {
-    background: #1e293b !important;
+/* Bloques destacados de "Tu Pareja en 1ª Plana" en claro para leer en negro sin esfuerzo */
+body:not(.admin-page) .my-focus-jump-bar,
+body:not(.admin-page) .my-matches-spotlight-section,
+body:not(.admin-page) .po-my-team-spotlight,
+body:not(.admin-page) .my-stats-spotlight-card {
+    background: linear-gradient(135deg, #fefce8 0%, #f0f9ff 100%) !important;
+    border: 2px solid #eab308 !important;
+    color: #000000 !important;
+    box-shadow: 0 8px 22px rgba(234, 179, 8, 0.16) !important;
 }
 
-/* 5. SUB-NAVEGACIÓN DE CATEGORÍAS Y BUSCADORES (Contenedores diferenciados) */
-body:not(.admin-page) .search-filter-controls {
-    background: #dbe5f0 !important;
+body:not(.admin-page) .my-focus-jump-bar .mfj-left,
+body:not(.admin-page) .my-focus-jump-bar .mfj-left strong,
+body:not(.admin-page) .mms-title,
+body:not(.admin-page) .pmts-left strong,
+body:not(.admin-page) .pmts-meta,
+body:not(.admin-page) .mSSC-name,
+body:not(.admin-page) .mSSC-kpi span {
+    color: #000000 !important;
+}
+
+body:not(.admin-page) .mms-eyebrow,
+body:not(.admin-page) .pmts-badge,
+body:not(.admin-page) .mSSC-badge {
+    background: #fef08a !important;
+    color: #713f12 !important;
+    border-color: #eab308 !important;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+body:not(.admin-page) .mms-cat-chip,
+body:not(.admin-page) .mSSC-cat {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+body:not(.admin-page) .mms-stat,
+body:not(.admin-page) .mSSC-kpi {
+    background: #ffffff !important;
     border: 1.5px solid #cbd5e1 !important;
-    border-radius: 14px !important;
-    padding: 0.75rem 1rem !important;
-    margin-bottom: 1rem !important;
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    color: #000000 !important;
 }
 
+body:not(.admin-page) .mSSC-kpi strong {
+    color: #0369a1 !important;
+}
+
+body:not(.admin-page) .mms-header {
+    border-bottom: 1.5px solid #cbd5e1 !important;
+}
+
+/* 5. PESTAÑAS DE CATEGORÍAS (SUB-NAV) VIVAS Y MUY FÁCILES DE DISTINGUIR */
+body:not(.admin-page) .search-filter-controls,
 body:not(.admin-page) .sub-nav {
-    background: #dbe5f0 !important;
+    background: #f1f5f9 !important;
     border: 1.5px solid #cbd5e1 !important;
-    padding: 0.5rem 0.65rem !important;
     border-radius: 14px !important;
-    margin-bottom: 1.25rem !important;
+    padding: 0.55rem 0.75rem !important;
 }
 
 body:not(.admin-page) .sub-nav-btn {
     background: #ffffff !important;
-    color: #1e293b !important;
-    border: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    color: #000000 !important;
+    border: 1.5px solid #94a3b8 !important;
+    font-weight: 800 !important;
 }
+
+body:not(.admin-page) .sub-nav-btn.cat-tab-4a-femenina { border-left: 6px solid var(--cat-4fem) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-4a-mixta    { border-left: 6px solid #eab308 !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-4a-masculina{ border-left: 6px solid var(--cat-4masc) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3a-mixta    { border-left: 6px solid var(--cat-3mix) !important; }
+body:not(.admin-page) .sub-nav-btn.cat-tab-3a-masculina{ border-left: 6px solid var(--cat-3masc) !important; }
 
 body:not(.admin-page) .sub-nav-btn:hover:not(.active) {
-    background: #f8fafc !important;
-    border-color: #64748b !important;
-    color: #0f172a !important;
+    background: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    color: #000000 !important;
 }
-
-/* Indicador de color por categoría en las pestañas y estado activo nítido */
-body:not(.admin-page) .sub-nav-btn.cat-tab-4a-femenina { border-left: 5px solid var(--cat-4fem) !important; }
-body:not(.admin-page) .sub-nav-btn.cat-tab-4a-mixta    { border-left: 5px solid #eab308 !important; }
-body:not(.admin-page) .sub-nav-btn.cat-tab-4a-masculina{ border-left: 5px solid var(--cat-4masc) !important; }
-body:not(.admin-page) .sub-nav-btn.cat-tab-3a-mixta    { border-left: 5px solid var(--cat-3mix) !important; }
-body:not(.admin-page) .sub-nav-btn.cat-tab-3a-masculina{ border-left: 5px solid var(--cat-3masc) !important; }
 
 body:not(.admin-page) .sub-nav-btn.active {
-    background: #0b111d !important;
-    color: var(--sp-volt) !important;
-    border-color: #0b111d !important;
-    box-shadow: 0 4px 14px rgba(11, 17, 29, 0.25) !important;
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    border-color: #1e40af !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.30) !important;
 }
 
-/* 6. CLASIFICACIÓN Y GRUPOS (Fin del blanco sobre blanco: cabecera oscura, zebra y puntos destacados) */
+/* 6. TABLAS DE CLASIFICACIÓN: CABECERA VIVA AZUL, FILAS BLANCAS Y TEXTO NEGRO PURO */
 body:not(.admin-page) .group-card-container {
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 2px solid #cbd5e1 !important;
     border-radius: 18px !important;
-    padding: 1.15rem !important;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09) !important;
+    padding: 1.1rem !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07) !important;
 }
 
 body:not(.admin-page) .group-card-container > h3.category-header {
-    background: linear-gradient(135deg, #0b111d 0%, #172554 100%) !important;
+    background: var(--sp-menu-gradient) !important;
     color: #ffffff !important;
-    padding: 0.75rem 1rem !important;
+    padding: 0.7rem 1rem !important;
     border-radius: 12px !important;
-    border-bottom: 3px solid var(--sp-volt) !important;
-    margin-bottom: 0.9rem !important;
+    border-bottom: 3px solid #ccff00 !important;
+    margin-bottom: 0.85rem !important;
+}
+
+body:not(.admin-page) .my-priority-ribbon {
+    background: linear-gradient(90deg, #fef08a 0%, #fde047 100%) !important;
+    color: #000000 !important;
+    border-bottom: 2px solid #eab308 !important;
+}
+
+body:not(.admin-page) .my-priority-ribbon .mpr-pill {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ca8a04;
 }
 
 body:not(.admin-page) .table-container {
-    border: 1px solid #cbd5e1 !important;
+    border: 1.5px solid #cbd5e1 !important;
     border-radius: 12px !important;
     overflow: hidden;
 }
 
 body:not(.admin-page) .premium-table thead th {
-    background: #1e293b !important;
-    color: #e2e8f0 !important;
-    border-bottom: 2px solid #0f172a !important;
-    letter-spacing: 0.04em;
-}
-
-body:not(.admin-page) .premium-table thead th:nth-child(2) {
-    color: var(--sp-volt) !important;
-}
-
-/* Filas alternas (zebra) para leer sin perder la línea */
-body:not(.admin-page) .premium-table tbody tr:nth-child(even) td {
-    background-color: #f8fafc;
+    background: #e0f2fe !important;
+    color: #0c4a6e !important;
+    font-weight: 900 !important;
+    border-bottom: 2px solid #0284c7 !important;
 }
 
 body:not(.admin-page) .premium-table tbody tr:nth-child(odd) td {
     background-color: #ffffff;
 }
 
-/* Zona de clasificación (Top 2 / Top 4) bien diferenciada en verde lima suave */
+body:not(.admin-page) .premium-table tbody tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
 body:not(.admin-page) .premium-table tbody tr.winner-highlight td {
     background-color: #f0fdf4 !important;
-    border-bottom-color: #bbf7d0 !important;
+    border-bottom-color: #86efac !important;
 }
 
 body:not(.admin-page) .premium-table tbody tr.rank-1.winner-highlight td {
     background-color: #ecfccb !important;
-    border-bottom-color: #bef264 !important;
+    border-bottom-color: #a3e635 !important;
 }
 
 body:not(.admin-page) .premium-table tbody tr.is-my-team-row td {
     background-color: #fef9c3 !important;
-    border-bottom-color: #facc15 !important;
+    border-bottom-color: #eab308 !important;
 }
 
-/* Columna PTS destacada con mayor peso visual */
 body:not(.admin-page) .premium-table tbody td:nth-child(2) {
     font-weight: 900 !important;
-    color: #0b111d !important;
-    background-color: rgba(15, 23, 42, 0.05) !important;
-}
-
-body:not(.admin-page) .premium-table tbody tr:hover td {
-    background-color: #e0f2fe !important;
+    color: #000000 !important;
+    background-color: rgba(2, 132, 199, 0.08) !important;
 }
 
 body:not(.admin-page) .table-legend-footer {
-    background: #f1f5f9;
-    margin-top: 0.7rem;
-    padding: 0.5rem 0.75rem !important;
-    border-radius: 9px;
-    border: 1px solid #e2e8f0;
-    color: #334155 !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
 }
 
-/* 7. TARJETAS DE PARTIDOS: Más profundidad, marcador contrastado y pie diferenciado */
+/* 7. TARJETAS DE PARTIDOS Y HORARIOS: TEXTO NEGRO GRANDE Y MARCADORES MUY CLAROS */
 body:not(.admin-page) .match-card {
     background: #ffffff !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09) !important;
-}
-
-body:not(.admin-page) .match-card .card-body {
-    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
 }
 
 body:not(.admin-page) .match-card .team-row {
-    padding: 0.42rem 0.6rem;
+    padding: 0.45rem 0.65rem;
     border-radius: 10px;
     background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
 }
 
 body:not(.admin-page) .match-card .team-row.winner {
-    background: linear-gradient(90deg, #f0fdf4 0%, #ecfccb 100%) !important;
-    border-color: #84cc16 !important;
-}
-
-body:not(.admin-page) .match-card .team-row.winner .team-name {
-    color: #052e16 !important;
-    text-shadow: none !important;
+    background: #ecfccb !important;
+    border: 1.5px solid #65a30d !important;
 }
 
 body:not(.admin-page) .match-card .team-score {
-    background: #e2e8f0 !important;
-    color: #0f172a !important;
-    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1.5px solid #94a3b8 !important;
     box-shadow: none !important;
 }
 
 body:not(.admin-page) .match-card .team-row.winner .team-score {
     background: #15803d !important;
-    border-color: #166534 !important;
+    border-color: #14532d !important;
     color: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.28) !important;
 }
 
 body:not(.admin-page) .match-card .card-footer {
-    background: #f1f5f9 !important;
+    background: #f8fafc !important;
     border-top: 1px solid #e2e8f0 !important;
 }
 
-/* 8. PROGRAMACIÓN / HORARIOS: Barra de filtros, chips sticky y cuadrante con contraste */
+/* Programación / Horarios */
 body:not(.admin-page) .schedule-header-premium {
-    background: linear-gradient(135deg, #0b111d 0%, #172554 100%);
-    padding: 0.9rem 1.2rem;
+    background: var(--sp-menu-gradient) !important;
+    padding: 0.85rem 1.15rem;
     border-radius: 16px;
-    border-bottom: 3px solid var(--sp-volt);
+    border-bottom: 3px solid #ccff00 !important;
     margin-bottom: 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
-    box-shadow: 0 8px 22px rgba(11, 17, 29, 0.16);
 }
 
 body:not(.admin-page) .schedule-header-premium .category-header {
     color: #ffffff !important;
     border-bottom: none !important;
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 body:not(.admin-page) .schedule-header-premium .category-header i {
-    color: var(--sp-volt) !important;
+    color: #ccff00 !important;
 }
 
 body:not(.admin-page) .schedule-header-premium .legend-item {
-    color: #e2e8f0 !important;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 0.25rem 0.6rem;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0.24rem 0.65rem;
     border-radius: 999px;
+    font-weight: 800 !important;
     font-size: 0.8rem;
-    font-weight: 700;
 }
 
 body:not(.admin-page) .schedule-filter-bar {
-    background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #94a3b8 !important;
     border-radius: 16px !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
 }
 
 body:not(.admin-page) .schedule-view-switcher {
-    background: #0f172a !important;
-    border-color: #0f172a !important;
-    padding: 4px !important;
+    background: #e0f2fe !important;
+    border: 1.5px solid #7dd3fc !important;
+    padding: 3px !important;
 }
 
 body:not(.admin-page) .sched-view-btn {
-    color: #cbd5e1 !important;
-}
-
-body:not(.admin-page) .sched-view-btn:hover:not(.active) {
-    color: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
 }
 
 body:not(.admin-page) .sched-view-btn.active {
-    background: var(--sp-volt) !important;
-    color: #0b111d !important;
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28) !important;
 }
 
-body:not(.admin-page) .schedule-sticky-chips-wrap {
-    background: rgba(230, 237, 245, 0.95) !important;
-    border-bottom: 1px solid #cbd5e1;
-    padding: 0.35rem 0.25rem;
-    border-radius: 12px;
+body:not(.admin-page) .sched-section-header {
+    background: var(--sp-menu-gradient) !important;
+    color: #ffffff !important;
+    border-left: 5px solid #ccff00 !important;
+}
+
+body:not(.admin-page) .sched-section-count {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
 }
 
 body:not(.admin-page) .sched-card {
-    border: 1.5px solid #cbd5e1 !important;
-    border-left-width: 6px !important;
-    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07) !important;
-}
-
-body:not(.admin-page) .sched-sb-row {
-    background: #f1f5f9 !important;
-    border-color: #e2e8f0 !important;
-}
-
-body:not(.admin-page) .sched-sb-row.is-winner {
-    background: #ecfccb !important;
-    border-color: #84cc16 !important;
-}
-
-/* Cuadrante clásico en escritorio: cabeceras oscuras y celdas alternas */
-body:not(.admin-page) .schedule-grid-container:not(.is-agenda-mode) {
     background: #ffffff !important;
     border: 1.5px solid #cbd5e1 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09) !important;
+    border-left-width: 6px !important;
 }
 
 body:not(.admin-page) .grid-header-cell,
 body:not(.admin-page) .schedule-header-cell {
-    background: #0f172a !important;
-    color: var(--sp-volt) !important;
-    border-color: #1e293b !important;
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0369a1 !important;
 }
 
-body:not(.admin-page) .time-cell,
-body:not(.admin-page) .schedule-time-cell {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-    font-weight: 900 !important;
-    border-color: #cbd5e1 !important;
-}
-
-/* 9. ESTADÍSTICAS, NORMATIVA Y FOOTER CON IDENTIDAD SOMOSPADEL */
+/* 8. ESTADÍSTICAS, NORMATIVA, FOOTER Y TICKER EN FONDO BLANCO + TEXTO NEGRO */
 body:not(.admin-page) #playoffs-tab > h2.category-header,
 body:not(.admin-page) #stats-tab > h2.category-header {
-    background: linear-gradient(135deg, #0b111d 0%, #172554 100%);
-    color: #ffffff !important;
-    padding: 0.75rem 1.2rem;
-    border-radius: 14px;
-    border-bottom: 3px solid var(--sp-volt) !important;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    box-shadow: 0 6px 18px rgba(11, 17, 29, 0.15);
+    color: #000000 !important;
+    border-bottom: 4px solid #0284c7 !important;
 }
 
-body:not(.admin-page) #stats-tab > h2.category-header i {
-    color: var(--sp-volt) !important;
-}
-
-body:not(.admin-page) .kpi-card {
-    background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-top: 4px solid #0f172a !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
-}
-
-body:not(.admin-page) .kpi-card:nth-child(1) { border-top-color: #84cc16 !important; }
-body:not(.admin-page) .kpi-card:nth-child(2) { border-top-color: #0284c7 !important; }
-body:not(.admin-page) .kpi-card:nth-child(3) { border-top-color: #f59e0b !important; }
-body:not(.admin-page) .kpi-card:nth-child(4) { border-top-color: #d900c7 !important; }
-
-body:not(.admin-page) .chart-card {
-    background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
-}
-
-body:not(.admin-page) .chart-header {
-    background: #f1f5f9;
-    margin: -1.5rem -1.5rem 1.1rem -1.5rem;
-    padding: 0.9rem 1.25rem;
-    border-bottom: 1.5px solid #e2e8f0;
-    border-radius: 14px 14px 0 0;
-}
-
-body:not(.admin-page) .rules-hero {
-    background: linear-gradient(135deg, #0b111d 0%, #172554 100%) !important;
-    border: 2px solid rgba(204, 255, 0, 0.45) !important;
-    box-shadow: 0 10px 26px rgba(11, 17, 29, 0.18) !important;
-}
-
-body:not(.admin-page) .rules-hero .category-header {
-    color: #ffffff !important;
-    border-bottom-color: var(--sp-volt) !important;
-}
-
-body:not(.admin-page) .rules-hero .category-header i {
-    color: var(--sp-volt) !important;
-}
-
-body:not(.admin-page) .rules-hero .rules-subtitle {
-    color: #cbd5e1 !important;
-}
-
+body:not(.admin-page) .kpi-card,
+body:not(.admin-page) .chart-card,
 body:not(.admin-page) .rule-card-premium {
     background: #ffffff !important;
     border: 1.5px solid #cbd5e1 !important;
-    border-top: 4px solid #0f172a !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+    border-top: 4px solid #0284c7 !important;
 }
 
-body:not(.admin-page) .rcp-icon-box {
-    background: #0f172a !important;
-    color: var(--sp-volt) !important;
-    border-color: #1e293b !important;
+body:not(.admin-page) .kpi-label,
+body:not(.admin-page) .oracle-disclaimer,
+body:not(.admin-page) .rules-subtitle {
+    color: #1f2937 !important;
+    font-weight: 700 !important;
 }
 
-body:not(.admin-page) .rcp-list li {
-    background: #f1f5f9 !important;
-    border: 1px solid #cbd5e1 !important;
-}
-
-/* Footer y Ticker inferior en Azul Noche SomosPadel para enmarcar la app */
 body:not(.admin-page) .pro-footer {
-    background: #0b111d !important;
-    border-top: 2px solid rgba(204, 255, 0, 0.35) !important;
-    color: #e2e8f0 !important;
+    background: #f8fafc !important;
+    border-top: 2px solid #cbd5e1 !important;
+    color: #000000 !important;
 }
 
 body:not(.admin-page) .pro-footer-brand {
-    color: #f8fafc !important;
+    color: #000000 !important;
 }
 
 body:not(.admin-page) .pro-footer-link {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.20) !important;
-    color: var(--sp-volt) !important;
+    background: #0284c7 !important;
+    border-color: #0369a1 !important;
+    color: #ffffff !important;
 }
 
 body:not(.admin-page) .pro-footer-link:hover {
-    background: var(--sp-volt) !important;
-    border-color: var(--sp-volt) !important;
-    color: #0b111d !important;
+    background: #ccff00 !important;
+    border-color: #65a30d !important;
+    color: #000000 !important;
+}
+
+/* Ticker inferior blanco limpio con letras negras (vence al <style> inline de index.html) */
+body:not(.admin-page) .results-ticker {
+    background: #ffffff !important;
+    border-top: 3px solid #0284c7 !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.10) !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-team-row .name {
+    color: #000000 !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-team-row .score {
+    color: #000000 !important;
+}
+
+/* Geometría y animación base del Ticker inferior sobre fondo blanco + texto negro */
+@keyframes scroll-ticker-elite {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
 }
 
 body:not(.admin-page) .results-ticker {
-    background: #0f172a !important;
-    box-shadow: 0 -8px 28px rgba(7, 13, 24, 0.32) !important;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    z-index: 10001;
 }
 
-body:not(.admin-page) .results-ticker .ticker-toggle-btn {
-    background: #1e293b !important;
-    color: var(--sp-volt) !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+body:not(.admin-page) .results-ticker .ticker-header {
+    height: 100%;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 140px;
+    z-index: 20;
+    position: relative;
 }
 
-body:not(.admin-page) .results-ticker .ticker-toggle-btn:hover {
-    background: var(--sp-volt) !important;
-    color: #0b111d !important;
+body:not(.admin-page) .results-ticker .ticker-header .ticker-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    margin-bottom: 2px;
+    white-space: nowrap;
 }
 
-/* Ajustes móviles específicos para mantener legibilidad total en la cabecera oscura */
-@media (max-width: 768px) {
-    body:not(.admin-page) #cloud-status-indicator {
-        background: rgba(34, 197, 94, 0.16) !important;
-        border: 1px solid rgba(74, 222, 128, 0.42) !important;
-        color: #86efac !important;
-    }
+body:not(.admin-page) .results-ticker .ticker-header .ticker-subtitle {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
 
-    body:not(.admin-page) .chart-header {
-        margin: -0.85rem -0.85rem 0.85rem -0.85rem;
-        padding: 0.75rem 0.95rem;
-    }
+body:not(.admin-page) .results-ticker .ticker-content-wrapper {
+    flex: 1;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
 
-    body:not(.admin-page) .group-card-container > h3.category-header {
-        padding: 0.55rem 0.75rem !important;
-    }
+body:not(.admin-page) .results-ticker .ticker-results {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 36px;
+    animation: scroll-ticker-elite 80s linear infinite;
+    will-change: transform;
+}
+
+body:not(.admin-page) .results-ticker .ticker-results:hover {
+    animation-play-state: paused;
+}
+
+body:not(.admin-page) .results-ticker .ticker-card {
+    min-width: 225px;
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body:not(.admin-page) .results-ticker .ticker-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+body:not(.admin-page) .results-ticker .ticker-cat-label {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    text-transform: uppercase;
+}
+
+body:not(.admin-page) .results-ticker .ticker-teams {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+body:not(.admin-page) .results-ticker .ticker-team-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+body:not(.admin-page) .results-ticker .ticker-team-row .name {
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 175px;
 }
