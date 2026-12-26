@@ -726,15 +726,6 @@ function saveMatchAtomic(matchId, options = {}) {
     const immediate = options.immediate !== false;
 
     return new Promise((resolve, reject) => {
-        if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
-
-        const dataStr = JSON.stringify(tournamentData);
-        localStorage.setItem('tournamentData', dataStr);
-        localStorage.setItem('dataTimestamp', Date.now().toString());
-        if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
-        if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
-        notifyLocalTabsInstant();
-
         const matchIdx = tournamentData.matches.findIndex(m => m.id === matchId);
         if (matchIdx === -1) {
             resolve();
@@ -744,22 +735,35 @@ function saveMatchAtomic(matchId, options = {}) {
         const nowTs = Date.now();
         lastLocalWriteTs = nowTs;
         pendingMatchSyncs[matchId] = {
-            match: JSON.parse(JSON.stringify(tournamentData.matches[matchIdx])),
+            match: { ...tournamentData.matches[matchIdx] },
             updatedAt: nowTs
         };
-        persistPendingSyncQueue();
 
-        if (typeof renderTicker === 'function') renderTicker();
-        if (typeof updateHeaderStats === 'function') updateHeaderStats();
-
-        if (!window.isFirebaseActive || !window.db) {
-            updateCloudSyncIndicator('offline');
-            resolve();
-            return;
-        }
-
-        const executeFlush = () => {
+        const runHeavyLocalAndCloudSync = () => {
             delete matchSyncTimers[matchId];
+
+            if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+
+            try {
+                const dataStr = JSON.stringify(tournamentData);
+                localStorage.setItem('tournamentData', dataStr);
+                localStorage.setItem('dataTimestamp', Date.now().toString());
+            } catch (_) {}
+
+            if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
+            if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
+            persistPendingSyncQueue();
+            notifyLocalTabsInstant();
+
+            if (typeof renderTicker === 'function') renderTicker();
+            if (typeof updateHeaderStats === 'function') updateHeaderStats();
+
+            if (!window.isFirebaseActive || !window.db) {
+                updateCloudSyncIndicator('offline');
+                resolve();
+                return;
+            }
+
             flushMatchSync(matchId).then(resolve).catch(reject);
         };
 
@@ -768,10 +772,11 @@ function saveMatchAtomic(matchId, options = {}) {
         }
 
         if (immediate) {
-            executeFlush();
+            runHeavyLocalAndCloudSync();
         } else {
             updateCloudSyncIndicator('saving');
-            matchSyncTimers[matchId] = setTimeout(executeFlush, 150);
+            // Debounce de 450ms: permite pulsar + / - muy rápido sin bloquear el hilo principal ni saturar Firebase
+            matchSyncTimers[matchId] = setTimeout(runHeavyLocalAndCloudSync, 450);
         }
     });
 }
@@ -1121,10 +1126,15 @@ function syncWithFirebase() {
                 updateCloudSyncIndicator('online');
             }
 
-            refreshAllLiveViews(isAdminPage);
+            // En Admin: NO re-renderizar todo el DOM si el evento es eco de nuestra propia edición rápida
+            // (evita bloqueos y pérdida de clics al pulsar + / - rápido)
+            const isRecentOwnWrite = (now - lastLocalWriteTs) < 2500;
+            const hasLocalEditsInProgress = Object.keys(pendingMatchSyncs).length > 0 || inFlightMatchIds.size > 0;
+            if (!isAdminPage || (!isRecentOwnWrite && !hasLocalEditsInProgress)) {
+                refreshAllLiveViews(isAdminPage);
+            }
 
             // Mostrar notificación solo si el cambio llegó desde otro dispositivo/usuario
-            const isRecentOwnWrite = (now - lastLocalWriteTs) < 2500;
             if (!isRecentOwnWrite && window.lastSyncTimestamp && (now - window.lastSyncTimestamp) > 2500) {
                 showToast('Resultados actualizados en tiempo real', 'success', 2200);
             }
@@ -1206,15 +1216,17 @@ function renderTicker() {
     }
 
     // Intercalar colaboradores oficiales cada 3 partidos en el ticker de última hora
-    const sponsorLogos = [
-        'sponsor_0.png',
-        'sponsor_1.png',
-        'sponsor_2.png',
-        'sponsor_3.png',
-        'sponsor_4.png',
-        'sponsor_dormilona.png',
-        'sponsor_6.png'
-    ];
+    const activeCollaborators = typeof getCollaboratorsList === 'function'
+        ? getCollaboratorsList(true)
+        : [
+            { name: 'Colaborador Oficial', logo: 'sponsor_0.png' },
+            { name: 'Colaborador Oficial', logo: 'sponsor_1.png' },
+            { name: 'Colaborador Oficial', logo: 'sponsor_2.png' },
+            { name: 'Colaborador Oficial', logo: 'sponsor_3.png' },
+            { name: 'Colaborador Oficial', logo: 'sponsor_4.png' },
+            { name: 'Dormilona', logo: 'sponsor_dormilona.png' },
+            { name: 'Colaborador Oficial', logo: 'sponsor_6.png' }
+        ];
     let sponsorIdx = 0;
     const htmlChunks = [];
 
@@ -1252,14 +1264,16 @@ function renderTicker() {
         `);
 
         // Insertar un colaborador cada 3 resultados
-        if ((idx + 1) % 3 === 0) {
-            const logo = sponsorLogos[sponsorIdx % sponsorLogos.length];
+        if ((idx + 1) % 3 === 0 && activeCollaborators.length > 0) {
+            const colab = activeCollaborators[sponsorIdx % activeCollaborators.length];
             sponsorIdx++;
+            const colabName = safeHtml(colab.name || 'Colaborador Oficial');
+            const colabLogo = colab.logo || '';
             htmlChunks.push(`
-                <div class="ticker-sponsor-card" aria-label="Colaborador Oficial">
+                <div class="ticker-sponsor-card" aria-label="${colabName}" title="${colabName}">
                     <span class="tsc-label">COLABORADOR</span>
                     <div class="tsc-logo-wrap">
-                        <img src="${logo}" alt="Colaborador Oficial" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
+                        <img src="${colabLogo}" alt="${colabName}" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
                     </div>
                 </div>
             `);
@@ -2350,7 +2364,7 @@ let activeScheduleStatus = 'ALL'; // 'ALL' | 'live' | 'pending' | 'finished'
 let scheduleOnlyMyTeam = false;
 let scheduleViewMode = (typeof window !== 'undefined' && window.innerWidth <= 900) ? 'time' : 'grid'; // 'time' | 'court' | 'grid'
 let isAdminScheduleMode = false;
-let adminViewMode = 'list'; // 'list' | 'courts' | 'standings' | 'schedule'
+let adminViewMode = 'list'; // 'list' | 'courts' | 'standings' | 'schedule' | 'collaborators'
 
 function setAdminViewMode(mode) {
     adminViewMode = mode;
@@ -2359,6 +2373,7 @@ function setAdminViewMode(mode) {
     const courtsView = document.getElementById('admin-courts-view');
     const standingsView = document.getElementById('admin-standings-view');
     const editorView = document.getElementById('admin-schedule-editor');
+    const collaboratorsView = document.getElementById('admin-collaborators-view');
     const catNav = document.getElementById('admin-categories');
     const phaseNav = document.getElementById('admin-phase-nav');
     const subFilters = document.getElementById('admin-subfilters-bar');
@@ -2367,6 +2382,7 @@ function setAdminViewMode(mode) {
     if (courtsView) courtsView.style.display = mode === 'courts' ? 'grid' : 'none';
     if (standingsView) standingsView.style.display = mode === 'standings' ? 'grid' : 'none';
     if (editorView) editorView.style.display = mode === 'schedule' ? 'block' : 'none';
+    if (collaboratorsView) collaboratorsView.style.display = mode === 'collaborators' ? 'block' : 'none';
     if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
     if (phaseNav) phaseNav.style.display = mode === 'list' ? 'flex' : 'none';
     if (subFilters) subFilters.style.display = mode === 'list' ? 'flex' : 'none';
@@ -2516,11 +2532,313 @@ function refreshAdminView() {
         renderAdminCourtsView();
     } else if (adminViewMode === 'standings') {
         renderAdminStandingsView();
+    } else if (adminViewMode === 'collaborators') {
+        renderAdminCollaboratorsView();
     } else {
         initAdmin();
     }
     updateUndoButtonUI();
 }
+
+// =========================================================
+// GESTIÓN DE COLABORADORES Y LOGOS (ADMIN + WEB + TV)
+// =========================================================
+const DEFAULT_COLLABORATORS = [
+    { id: 'def_0', name: 'Colaborador 1', logo: 'sponsor_0.png', url: '', active: true },
+    { id: 'def_1', name: 'Colaborador 2', logo: 'sponsor_1.png', url: '', active: true },
+    { id: 'def_2', name: 'Colaborador 3', logo: 'sponsor_2.png', url: '', active: true },
+    { id: 'def_3', name: 'Colaborador 4', logo: 'sponsor_3.png', url: '', active: true },
+    { id: 'def_4', name: 'Colaborador 5', logo: 'sponsor_4.png', url: '', active: true },
+    { id: 'def_5', name: 'Colaborador 6', logo: 'sponsor_5.png', url: '', active: true },
+    { id: 'def_6', name: 'Colaborador 7', logo: 'sponsor_6.png', url: '', active: true },
+    { id: 'def_dormilona', name: 'Dormilona', logo: 'sponsor_dormilona.png', url: '', active: true }
+];
+
+let colabPreviewDarkBg = false;
+
+function getCollaboratorsList(onlyActive = false) {
+    const raw = (tournamentData && Array.isArray(tournamentData.collaborators))
+        ? tournamentData.collaborators
+        : DEFAULT_COLLABORATORS;
+    const normalized = raw
+        .filter(c => c && typeof c === 'object' && c.logo)
+        .map((c, idx) => ({
+            id: c.id || `colab_${idx}`,
+            name: c.name || `Colaborador ${idx + 1}`,
+            logo: c.logo,
+            url: c.url || '',
+            active: c.active !== false
+        }));
+    return onlyActive ? normalized.filter(c => c.active) : normalized;
+}
+window.getCollaboratorsList = getCollaboratorsList;
+
+function ensureCollaboratorsArray() {
+    if (!tournamentData) return [];
+    if (!Array.isArray(tournamentData.collaborators)) {
+        tournamentData.collaborators = DEFAULT_COLLABORATORS.map(c => ({ ...c }));
+    }
+    return tournamentData.collaborators;
+}
+
+function optimizeLogoImageFile(file, maxDim = 480) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Formato de imagen no válido'));
+            img.onload = () => {
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                if (w > maxDim || h > maxDim) {
+                    const ratio = Math.min(maxDim / w, maxDim / h);
+                    w = Math.max(1, Math.round(w * ratio));
+                    h = Math.max(1, Math.round(h * ratio));
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                // Usar WebP si está soportado (mantiene transparencia y pesa mucho menos), con fallback a PNG
+                let dataUrl = canvas.toDataURL('image/webp', 0.88);
+                if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+                    dataUrl = canvas.toDataURL('image/png');
+                }
+                resolve(dataUrl);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleCollaboratorFilesUpload(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) {
+        showToast('Selecciona uno o varios archivos de imagen (PNG, JPG, WebP, SVG).', 'warning');
+        return;
+    }
+
+    const list = ensureCollaboratorsArray();
+    let addedCount = 0;
+
+    for (const file of files) {
+        try {
+            const dataUrl = await optimizeLogoImageFile(file, 480);
+            const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || `Colaborador ${list.length + 1}`;
+            list.push({
+                id: 'colab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: cleanName,
+                logo: dataUrl,
+                url: '',
+                active: true
+            });
+            addedCount++;
+        } catch (err) {
+            console.error('Error procesando logo:', file.name, err);
+            showToast(`No se pudo cargar "${file.name}".`, 'error');
+        }
+    }
+
+    if (addedCount > 0) {
+        await saveState();
+        renderAdminCollaboratorsView();
+        showToast(addedCount === 1 ? 'Logo de colaborador añadido y sincronizado.' : `${addedCount} logos añadidos y sincronizados.`, 'success');
+    }
+}
+window.handleCollaboratorFilesUpload = handleCollaboratorFilesUpload;
+
+async function addCollaboratorByUrl() {
+    const nameInput = document.getElementById('colab-new-name');
+    const logoInput = document.getElementById('colab-new-logo-url');
+    const urlInput = document.getElementById('colab-new-web-url');
+    const logo = (logoInput?.value || '').trim();
+    if (!logo) {
+        showToast('Introduce la URL o ruta del logo.', 'warning');
+        return;
+    }
+    const list = ensureCollaboratorsArray();
+    const name = (nameInput?.value || '').trim() || `Colaborador ${list.length + 1}`;
+    const url = (urlInput?.value || '').trim();
+
+    list.push({
+        id: 'colab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        logo,
+        url,
+        active: true
+    });
+
+    await saveState();
+    renderAdminCollaboratorsView();
+    showToast(`Colaborador "${name}" añadido.`, 'success');
+}
+window.addCollaboratorByUrl = addCollaboratorByUrl;
+
+async function updateCollaboratorField(id, field, value) {
+    const list = ensureCollaboratorsArray();
+    const item = list.find(c => c.id === id);
+    if (!item) return;
+    item[field] = String(value || '').trim();
+    await saveState();
+    showToast('Colaborador actualizado.', 'success', 1800);
+}
+window.updateCollaboratorField = updateCollaboratorField;
+
+async function toggleCollaboratorActive(id) {
+    const list = ensureCollaboratorsArray();
+    const item = list.find(c => c.id === id);
+    if (!item) return;
+    item.active = item.active === false ? true : false;
+    await saveState();
+    renderAdminCollaboratorsView();
+    showToast(item.active ? `"${item.name}" visible.` : `"${item.name}" oculto.`, 'info', 2000);
+}
+window.toggleCollaboratorActive = toggleCollaboratorActive;
+
+async function moveCollaborator(id, direction) {
+    const list = ensureCollaboratorsArray();
+    const idx = list.findIndex(c => c.id === id);
+    const targetIdx = idx + direction;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+    const [moved] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, moved);
+    await saveState();
+    renderAdminCollaboratorsView();
+}
+window.moveCollaborator = moveCollaborator;
+
+async function deleteCollaborator(id) {
+    const list = ensureCollaboratorsArray();
+    const item = list.find(c => c.id === id);
+    if (!item) return;
+    if (!confirm(`¿Eliminar el colaborador "${item.name}"?`)) return;
+    tournamentData.collaborators = list.filter(c => c.id !== id);
+    await saveState();
+    renderAdminCollaboratorsView();
+    showToast(`Colaborador "${item.name}" eliminado.`, 'info');
+}
+window.deleteCollaborator = deleteCollaborator;
+
+async function resetDefaultCollaborators() {
+    if (!confirm('¿Restaurar los logos de colaboradores por defecto? Se reemplazarán los actuales.')) return;
+    tournamentData.collaborators = DEFAULT_COLLABORATORS.map(c => ({ ...c }));
+    await saveState();
+    renderAdminCollaboratorsView();
+    showToast('Logos por defecto restaurados.', 'success');
+}
+window.resetDefaultCollaborators = resetDefaultCollaborators;
+
+function toggleCollaboratorPreviewBg() {
+    colabPreviewDarkBg = !colabPreviewDarkBg;
+    renderAdminCollaboratorsView();
+}
+window.toggleCollaboratorPreviewBg = toggleCollaboratorPreviewBg;
+
+function renderAdminCollaboratorsView() {
+    const container = document.getElementById('admin-collaborators-view');
+    if (!container) return;
+
+    const list = getCollaboratorsList(false);
+    const activeCount = list.filter(c => c.active).length;
+
+    container.innerHTML = `
+        <div class="colab-header-card">
+            <div>
+                <h2><i class="fas fa-handshake" style="color:#2563eb;"></i> COLABORADORES Y PATROCINADORES</h2>
+                <p>Sube todos los logos de tus colaboradores. Se sincronizan automáticamente en la app, el ticker en directo, las tarjetas compartibles y el Modo TV. <strong>(${activeCount} visibles de ${list.length})</strong></p>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="hdr-btn" onclick="toggleCollaboratorPreviewBg()">
+                    <i class="fas fa-${colabPreviewDarkBg ? 'sun' : 'moon'}"></i> Fondo ${colabPreviewDarkBg ? 'Claro' : 'Oscuro'}
+                </button>
+                <button type="button" class="hdr-btn" onclick="resetDefaultCollaborators()">
+                    <i class="fas fa-undo"></i> Restaurar por defecto
+                </button>
+            </div>
+        </div>
+
+        <div class="colab-upload-panel" id="colab-dropzone"
+             onclick="document.getElementById('colab-file-input').click()"
+             ondragover="event.preventDefault(); this.classList.add('drag-over');"
+             ondragleave="this.classList.remove('drag-over');"
+             ondrop="event.preventDefault(); this.classList.remove('drag-over'); handleCollaboratorFilesUpload(event.dataTransfer.files);">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h3>Arrastra aquí tus logos o haz clic para subir</h3>
+            <p>Puedes seleccionar varios archivos a la vez (PNG con fondo transparente, JPG, WebP o SVG). Se optimizan automáticamente.</p>
+            <span class="hdr-btn hdr-btn-primary" style="pointer-events:none;">
+                <i class="fas fa-plus"></i> Seleccionar Logos
+            </span>
+            <input type="file" id="colab-file-input" accept="image/*" multiple style="display:none;"
+                   onchange="if(this.files && this.files.length) { handleCollaboratorFilesUpload(this.files); this.value=''; }">
+        </div>
+
+        <div class="colab-url-bar">
+            <div class="colab-field">
+                <label for="colab-new-name">Nombre del colaborador</label>
+                <input type="text" id="colab-new-name" placeholder="Ej: Estrella Damm">
+            </div>
+            <div class="colab-field">
+                <label for="colab-new-logo-url">URL o archivo del logo</label>
+                <input type="text" id="colab-new-logo-url" placeholder="https://... o sponsor_nuevo.png">
+            </div>
+            <div class="colab-field">
+                <label for="colab-new-web-url">Web / Instagram (opcional)</label>
+                <input type="text" id="colab-new-web-url" placeholder="https://instagram.com/...">
+            </div>
+            <button type="button" class="hdr-btn hdr-btn-primary" onclick="addCollaboratorByUrl()" style="height:38px;">
+                <i class="fas fa-link"></i> Añadir por URL
+            </button>
+        </div>
+
+        ${list.length === 0 ? `
+            <div style="text-align:center; padding:3rem 1rem; color:#6b7280; background:#f9fafb; border:1px solid #e5e7eb; border-radius:14px;">
+                <i class="fas fa-images" style="font-size:2.2rem; margin-bottom:0.5rem; display:block; color:#9ca3af;"></i>
+                No hay colaboradores añadidos todavía. Sube tus logos arriba para empezar.
+            </div>
+        ` : `
+            <div class="colab-grid">
+                ${list.map((c, idx) => `
+                    <div class="colab-card ${c.active ? '' : 'is-hidden-colab'}">
+                        <div class="colab-logo-preview ${colabPreviewDarkBg ? 'dark-bg' : ''}">
+                            <span class="colab-order-badge">#${idx + 1}</span>
+                            <span class="colab-status-badge ${c.active ? 'active' : 'hidden-badge'}">${c.active ? 'Visible' : 'Oculto'}</span>
+                            <img src="${safeHtml(c.logo)}" alt="${safeHtml(c.name)}" onerror="this.style.opacity='0.25'">
+                        </div>
+                        <div class="colab-card-body">
+                            <input type="text" value="${safeHtml(c.name)}" placeholder="Nombre del colaborador"
+                                   onchange="updateCollaboratorField('${c.id}', 'name', this.value)">
+                            <input type="text" class="colab-url-input" value="${safeHtml(c.url || '')}" placeholder="Web o Instagram (opcional)"
+                                   onchange="updateCollaboratorField('${c.id}', 'url', this.value)">
+                        </div>
+                        <div class="colab-card-actions">
+                            <div style="display:flex; gap:0.3rem;">
+                                <button type="button" class="colab-icon-btn" title="Mover antes" ${idx === 0 ? 'disabled' : ''} onclick="moveCollaborator('${c.id}', -1)">
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                                <button type="button" class="colab-icon-btn" title="Mover después" ${idx === list.length - 1 ? 'disabled' : ''} onclick="moveCollaborator('${c.id}', 1)">
+                                    <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                            <div style="display:flex; gap:0.3rem;">
+                                <button type="button" class="colab-icon-btn" title="${c.active ? 'Ocultar' : 'Mostrar'}" onclick="toggleCollaboratorActive('${c.id}')">
+                                    <i class="fas fa-${c.active ? 'eye-slash' : 'eye'}"></i> ${c.active ? 'Ocultar' : 'Mostrar'}
+                                </button>
+                                <button type="button" class="colab-icon-btn danger" title="Eliminar" onclick="deleteCollaborator('${c.id}')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `}
+    `;
+}
+window.renderAdminCollaboratorsView = renderAdminCollaboratorsView;
 
 function getCategoryColorVar(cat) {
     const slug = typeof getCategoryClass === 'function' ? getCategoryClass(cat) : '';
@@ -6476,7 +6794,10 @@ function loadCanvasImage(src) {
 }
 
 async function drawSponsorsFooterOnCanvas(ctx, width, yTop) {
-    const sponsorFiles = ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png'];
+    const activeColabs = typeof getCollaboratorsList === 'function' ? getCollaboratorsList(true) : [];
+    const sponsorFiles = activeColabs.length > 0
+        ? activeColabs.map(c => c.logo)
+        : ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png'];
     const imgs = (await Promise.all(sponsorFiles.map(loadCanvasImage))).filter(Boolean);
     if (!imgs.length) return;
 
@@ -6961,12 +7282,12 @@ const APP_I18N = {
         stat_pending: 'Pendientes',
         nav_home: 'Inicio',
         nav_standings: 'Clasificación',
-        nav_standings_short: 'Grupos',
+        nav_standings_short: 'Clasificación',
         nav_matches: 'Partidos',
         nav_schedule: 'Programación',
-        nav_schedule_short: 'Programación',
+        nav_schedule_short: 'Resultados',
         nav_playoffs: 'Eliminatorias',
-        nav_playoffs_short: 'Cuadros',
+        nav_playoffs_short: 'Eliminatorias',
         nav_stats: 'Estadísticas',
         nav_stats_short: 'Stats',
         nav_rules: 'Normativa',
@@ -6980,12 +7301,12 @@ const APP_I18N = {
         stat_pending: 'Pendents',
         nav_home: 'Inici',
         nav_standings: 'Classificació',
-        nav_standings_short: 'Grups',
+        nav_standings_short: 'Classificació',
         nav_matches: 'Partits',
         nav_schedule: 'Programació',
-        nav_schedule_short: 'Programació',
+        nav_schedule_short: 'Resultats',
         nav_playoffs: 'Eliminatòries',
-        nav_playoffs_short: 'Quadres',
+        nav_playoffs_short: 'Eliminatòries',
         nav_stats: 'Estadístiques',
         nav_stats_short: 'Stats',
         nav_rules: 'Normativa',
@@ -6998,6 +7319,61 @@ const APP_I18N = {
 // Reemplazos ordenados de frases más largas a más cortas (solo texto visible, sin tocar datos internos)
 const CA_PHRASE_REPLACEMENTS = [
     // Normativa Oficial (frases largas primero para evitar reemplazos parciales)
+    ['Reglamento Oficial, Protocolos Deportivos y Estándares de Competición · Somospadel Barcelona', 'Reglament Oficial, Protocols Esportius i Estàndards de Competició · Somospadel Barcelona'],
+    ['Descargar Normativa en PDF', 'Descarregar Normativa en PDF'],
+    ['Centro de Descargas PDF', 'Centre de Descàrregues PDF'],
+    ['Descargar PDF del Torneo', 'Descarregar PDF del Torneig'],
+    ['Descargar Informe PDF', 'Descarregar Informe PDF'],
+    ['Torneo Somospadel Barcelona · Documento oficial', 'Torneig Somospadel Barcelona · Document oficial'],
+    ['Todas las categorías', 'Totes les categories'],
+    ['Secciones a incluir', 'Seccions a incloure'],
+    ['Solo Normativa', 'Només Normativa'],
+    ['Generar PDF', 'Generar PDF'],
+    ['Máximo 3 minutos previos al inicio del primer partido en pista para garantizar la puntualidad de los turnos.', 'Màxim 3 minuts previs a l\'inici del primer partit a pista per garantir la puntualitat dels torns.'],
+    ['previos al inicio del primer partido en pista para garantizar la puntualidad de los turnos.', 'previs a l\'inici del primer partit a pista per garantir la puntualitat dels torns.'],
+    ['Todos los juegos se deciden mediante', 'Tots els jocs es decideixen mitjançant'],
+    ['La pareja restadora elige el lado del resto (en categoría mixta, saca jugador al jugador del mismo sexo si así lo acuerda la organización).', 'La parella restadora tria el costat del resta (en categoria mixta, serveix jugador al jugador del mateix sexe si així ho acorda l\'organització).'],
+    ['Los partidos de fase de grupos se disputan a', 'Els partits de fase de grups es disputen a'],
+    ['Al sonar la bocina, el juego en curso', 'En sonar la botzina, el joc en curs'],
+    ['si el marcador está empatado a juegos (ej. 3-3), el punto en curso (o un punto decisivo si aún no había comenzado) determinará el ganador del partido.', 'si el marcador està empatat a jocs (ex. 3-3), el punt en curs (o un punt decisiu si encara no havia començat) determinarà el guanyador del partit.'],
+    ['Los jugadores deberán estar en la zona de pistas antes de su turno. Pasados', 'Els jugadors hauran d\'estar a la zona de pistes abans del seu torn. Passats'],
+    ['5 minutos de cortesía', '5 minuts de cortesia'],
+    ['desde el aviso por megafonía sin presentarse la pareja, se aplicará', 'des de l\'avís per megafonia sense presentar-se la parella, s\'aplicarà'],
+    ['(partido perdido).', '(partit perdut).'],
+    ['En caso de lesión durante un partido, la pareja dispondrá de un máximo de', 'En cas de lesió durant un partit, la parella disposarà d\'un màxim de'],
+    ['de atención. Si no puede continuar, se dará el partido por finalizado adjudicando la victoria a la pareja rival.', 'd\'atenció. Si no pot continuar, es donarà el partit per finalitzat adjudicant la victòria a la parella rival.'],
+    ['Solo se permitirán sustituciones por lesión justificada antes del inicio de la fase eliminatoria y siempre con autorización expresa de la Dirección del Torneo (jugador de nivel equivalente o inferior).', 'Només es permetran substitucions per lesió justificada abans de l\'inici de la fase eliminatòria i sempre amb autorització expressa de la Direcció del Torneig (jugador de nivell equivalent o inferior).'],
+    ['Mejor diferencia general de juegos en el grupo (Juegos a favor − Juegos en contra).', 'Millor diferència general de jocs al grup (Jocs a favor − Jocs en contra).'],
+    ['Ganador del duelo directo (o mini-tabla exclusiva entre las parejas implicadas si empatan 3 o más).', 'Guanyador del duel directe (o mini-taula exclusiva entre les parelles implicades si empaten 3 o més).'],
+    ['Mayor número total de juegos ganados (GF) en la fase de grupos.', 'Major nombre total de jocs guanyats (GF) a la fase de grups.'],
+    ['Únicamente si persiste empate técnico absoluto en los cuatro criterios anteriores.', 'Únicament si persisteix empat tècnic absolut en els quatre criteris anteriors.'],
+    ['Acceden a cuartos/semifinales las mejores parejas de cada grupo según la clasificación oficial publicada en la app y en carpa central.', 'Accedeixen a quarts/semifinals les millors parelles de cada grup segons la classificació oficial publicada a l\'app i a la carpa central.'],
+    ['Cuartos y Semifinales', 'Quarts i Semifinals'],
+    ['se disputan a', 'es disputen a'],
+    ['y la Final a', 'i la Final a'],
+    ['1 set o 40 minutos', '1 set o 40 minuts'],
+    ['En fase eliminatoria no existe el empate: en caso de igualdad al finalizar el tiempo o el set, se disputará un', 'En fase eliminatòria no existeix l\'empat: en cas d\'igualtat en finalitzar el temps o el set, es disputarà un'],
+    ['tie-break decisivo', 'tie-break decisiu'],
+    ['(o punto de oro según indique la Dirección del Torneo en pista).', '(o punt d\'or segons indiqui la Direcció del Torneig a pista).'],
+    ['Se habilitarán unas pistas —que se avisarán a través de la app— para que quien quiera pueda seguir jugando una vez quede eliminado.', 'S\'habilitaran unes pistes —que s\'avisaran a través de l\'app— perquè qui vulgui pugui continuar jugant un cop quedi eliminat.'],
+    ['Los partidos se rigen por autoarbitraje y máxima deportividad. Ante cualquier duda razonable en una bola dudosa,', 'Els partits es regeixen per autoarbitratge i màxima esportivitat. Davant qualsevol dubte raonable en una pilota dubtosa,'],
+    ['se repite el punto sin discusión.', 'es repeteix el punt sense discussió.'],
+    ['Al finalizar el partido, la', 'En finalitzar el partit, la'],
+    ['pareja ganadora', 'parella guanyadora'],
+    ['debe comunicar inmediatamente el marcador en la carpa central y verificar que aparezca correctamente en la app.', 'ha de comunicar immediatament el marcador a la carpa central i verificar que aparegui correctament a l\'app.'],
+    ['Los turnos y sorteos se anuncian por megafonía y WhatsApp. Cualquier conducta antideportiva grave podrá ser sancionada por la organización incluso con la descalificación.', 'Els torns i sorteigs s\'anuncien per megafonia i WhatsApp. Qualsevol conducta antiesportiva greu podrà ser sancionada per l\'organització fins i tot amb la desqualificació.'],
+    ['La organización se reserva el derecho de modificar horarios, pistas o formato por causas de fuerza mayor (climatología o incidencias). La decisión del Director del Torneo será', 'L\'organització es reserva el dret de modificar horaris, pistes o format per causes de força major (climatologia o incidències). La decisió del Director del Torneig serà'],
+    ['definitiva e inapelable.', 'definitiva i inapel·lable.'],
+    ['Los participantes otorgan su consentimiento y autorización a', 'Els participants atorguen el seu consentiment i autorització a'],
+    ['para captar y publicar fotografías y vídeos del evento en sus redes sociales y medios oficiales.', 'per captar i publicar fotografies i vídeos de l\'esdeveniment a les seves xarxes socials i mitjans oficials.'],
+    ['Cada participante declara encontrarse en condiciones físicas aptas para la práctica deportiva y se hace responsable de sus pertenencias en el recinto.', 'Cada participant declara trobar-se en condicions físiques aptes per a la pràctica esportiva i es fa responsable de les seves pertinences al recinte.'],
+    ['La organización proporciona botes de bolas nuevas oficiales para el desarrollo del torneo.', 'L\'organització proporciona pots de pilotes noves oficials per al desenvolupament del torneig.'],
+    ['Agua disponible para todos los jugadores durante toda la jornada del torneo.', 'Aigua disponible per a tots els jugadors durant tota la jornada del torneig.'],
+    ['Acceso a vestuarios, lavabos y zonas comunes del club junto a las pistas.', 'Accés a vestidors, lavabos i zones comunes del club al costat de les pistes.'],
+    ['Pack de bienvenida sorpresa para todos los participantes inscritos en el torneo.', 'Pack de benvinguda sorpresa per a tots els participants inscrits al torneig.'],
+    ['Paletilla de jamón', 'Espatlla de pernil'],
+    ['para los grandes campeones del torneo y premios para finalistas!', 'per als grans campions del torneig i premis per a finalistes!'],
+    ['Premios especiales en la Americana de Consolación y sorteos de patrocinadores durante la entrega de trofeos.', 'Premis especials a l\'Americana de Consolació i sorteigs de patrocinadors durant l\'entrega de trofeus.'],
     ['Si hay empate a juegos (ej. 2-2), el tanto del juego inacabado servirá para desempatar el partido.', 'Si hi ha empat a jocs (ex. 2-2), el punt del joc inacabat servirà per desempatar el partit.'],
     ['Todos los juegos se deciden con punto de oro en 40-40.', "Tots els jocs es decideixen amb punt d'or a 40-40."],
     ['Ante cualquier desacuerdo en una bola, se repite el punto.', 'Davant qualsevol desacord en una pilota, es repeteix el punt.'],
@@ -7162,6 +7538,37 @@ const CA_PHRASE_REPLACEMENTS = [
     ['INICIO', 'INICI'],
 
     // Normativa Oficial (títulos y etiquetas cortas)
+    ['FORMATO Y SISTEMA DE JUEGO', 'FORMAT I SISTEMA DE JOC'],
+    ['PUNTUALIDAD, W.O. Y LESIONES', 'PUNTUALITAT, W.O. I LESIONS'],
+    ['PUNTUACIÓN Y DESEMPATES', 'PUNTUACIÓ I DESEMPATS'],
+    ['ELIMINATORIAS Y CONSOLACIÓN', 'ELIMINATÒRIES I CONSOLACIÓ'],
+    ['PROTOCOLO Y FAIR PLAY', 'PROTOCOL I FAIR PLAY'],
+    ['ORGANIZACIÓN Y DERECHOS', 'ORGANITZACIÓ I DRETS'],
+    ['EQUIPAMIENTO Y SERVICIOS', 'EQUIPAMENT I SERVEIS'],
+    ['PREMIOS Y EVENTO', 'PREMIS I ESDEVENIMENT'],
+    ['CALENTAMIENTO:', 'ESCALFAMENT:'],
+    ['PUNTO DE ORO (40-40):', "PUNT D'OR (40-40):"],
+    ['DURACIÓN Y BOCINA:', 'DURADA I BOTZINA:'],
+    ['CORTESÍA Y W.O. (WALKOVER):', 'CORTESIA I W.O. (WALKOVER):'],
+    ['LESIÓN O RETIRADA:', 'LESIÓ O RETIRADA:'],
+    ['SUSTITUCIONES:', 'SUBSTITUCIONS:'],
+    ['2º DIFERENCIA DE JUEGOS:', '2n DIFERÈNCIA DE JOCS:'],
+    ['3º ENFRENTAMIENTO DIRECTO:', '3r ENFRONTAMENT DIRECTE:'],
+    ['4º JUEGOS A FAVOR:', '4t JOCS A FAVOR:'],
+    ['5º SORTEO TÉCNICO:', '5è SORTEIG TÈCNIC:'],
+    ['CLASIFICACIÓN A CUADRO FINAL:', 'CLASSIFICACIÓ A QUADRE FINAL:'],
+    ['FORMATO DE ELIMINATORIAS Y FINAL:', 'FORMAT D\'ELIMINATÒRIES I FINAL:'],
+    ['AUTOARBITRAJE (DUDA = REPETICIÓN):', 'AUTOARBITRATGE (DUBTE = REPETICIÓ):'],
+    ['ENTREGA DE RESULTADOS:', 'ENTREGA DE RESULTATS:'],
+    ['AVISOS Y CONDUCTA:', 'AVISOS I CONDUCTA:'],
+    ['DIRECCIÓN DEL TORNEO:', 'DIRECCIÓ DEL TORNEIG:'],
+    ['DERECHOS DE IMAGEN:', 'DRETS D\'IMATGE:'],
+    ['RESPONSABILIDAD:', 'RESPONSABILITAT:'],
+    ['BOLAS OFICIALES:', 'PILOTES OFICIALS:'],
+    ['HIDRATACIÓN:', 'HIDRATACIÓ:'],
+    ['INSTALACIONES:', 'INSTAL·LACIONS:'],
+    ['CAMPEONES:', 'CAMPIONS:'],
+    ['SORTEOS Y CONSOLACIÓN:', 'SORTEIGS I CONSOLACIÓ:'],
     ['Reglas, Protocolos y Estándares del Torneo', 'Regles, Protocols i Estàndards del Torneig'],
     ['SISTEMA DE JUEGO', 'SISTEMA DE JOC'],
     ['PUNTO DE ORO:', "PUNT D'OR:"],

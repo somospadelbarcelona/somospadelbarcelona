@@ -190,6 +190,34 @@
             box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
         }
 
+        .tv-slide-badge.badge-courts {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            border-color: #0369a1;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+        }
+
+        .tv-slide-badge.badge-qr {
+            background: linear-gradient(135deg, #111111 0%, #1f2937 100%);
+            color: #ccff00;
+            border-color: #65a30d;
+            box-shadow: 0 4px 14px rgba(17, 17, 17, 0.25);
+        }
+
+        .tv-slide-badge.badge-stats {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #111111;
+            border-color: #b45309;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+
+        .tv-slide-badge.badge-schedule {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #1e40af;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+        }
+
         .tv-slide-badge.badge-cat-4fem { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: #fff; border-color: #be185d; }
         .tv-slide-badge.badge-cat-3masc { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #fff; border-color: #b91c1c; }
         .tv-slide-badge.badge-cat-4masc { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #fff; border-color: #1d4ed8; }
@@ -806,11 +834,30 @@
             margin-top: 2px;
         }
 
-        /* ================= PATROCINADORES ================= */
+        /* ================= PATROCINADORES Y COLABORADORES ================= */
+        .tv-sponsors-hero {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .tv-sponsors-hero h2 {
+            font-size: clamp(1.25rem, 1.9vw, 1.8rem);
+            font-weight: 900;
+            color: #111111;
+            letter-spacing: -0.01em;
+        }
+
+        .tv-sponsors-hero p {
+            font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+            font-weight: 600;
+            color: #4b5563;
+            margin-top: 0.25rem;
+        }
+
         .tv-sponsors-slide {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 1.35rem;
+            gap: 1.2rem;
             align-items: center;
             flex: 1;
             align-content: center;
@@ -819,19 +866,530 @@
         .tv-sponsor-card {
             background: #ffffff;
             border: 1.5px solid #e5e7eb;
+            border-bottom: 4px solid var(--volt-border);
             border-radius: 18px;
-            padding: 1.4rem;
+            padding: 1.35rem;
             height: 155px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
         }
 
         .tv-sponsor-card img {
             max-width: 100%;
-            max-height: 115px;
+            max-height: 112px;
             object-fit: contain;
+        }
+
+        .tv-sponsors-cta {
+            margin-top: 1rem;
+            background: linear-gradient(90deg, #111111 0%, #1f2937 100%);
+            color: #ffffff;
+            padding: 0.75rem 1.5rem;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+            font-weight: 800;
+        }
+
+        .tv-sponsors-cta span {
+            color: var(--volt);
+        }
+
+        /* ================= SLIDE GUÍA APP + QR GIGANTE ================= */
+        .tv-qr-slide {
+            display: grid;
+            grid-template-columns: minmax(280px, 380px) 1fr;
+            gap: clamp(1.5rem, 3vw, 3rem);
+            align-items: center;
+            flex: 1;
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tv-qr-giant-card {
+            background: #ffffff;
+            border: 3px solid #111111;
+            border-radius: 26px;
+            padding: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+        }
+
+        .tv-qr-giant-card img {
+            width: min(260px, 24vw);
+            height: min(260px, 24vw);
+            border-radius: 14px;
+            border: 2px solid #e5e7eb;
+            padding: 8px;
+            background: #ffffff;
+        }
+
+        .tv-qr-scan-pill {
+            margin-top: 1rem;
+            background: var(--volt);
+            color: #111111;
+            border: 1.5px solid var(--volt-border);
+            padding: 0.45rem 1.15rem;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+        }
+
+        .tv-qr-url {
+            margin-top: 0.5rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .tv-qr-steps-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tv-qr-steps-wrap h2 {
+            font-size: clamp(1.6rem, 2.5vw, 2.35rem);
+            font-weight: 900;
+            color: #111111;
+            line-height: 1.1;
+        }
+
+        .tv-qr-steps-wrap h2 span {
+            color: var(--volt-dark);
+        }
+
+        .tv-qr-step {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-left: 6px solid var(--volt-border);
+            border-radius: 16px;
+            padding: 1rem 1.3rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+
+        .tv-qr-step-num {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: #111111;
+            color: var(--volt);
+            font-size: 1.35rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tv-qr-step-text strong {
+            display: block;
+            font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+            font-weight: 900;
+            color: #111111;
+        }
+
+        .tv-qr-step-text span {
+            font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        /* ================= SLIDE MAPA DE PISTAS EN VIVO ================= */
+        .tv-courts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.1rem;
+            align-content: start;
+        }
+
+        .tv-court-box {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tv-court-box.has-live {
+            border-color: #ef4444;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.14);
+        }
+
+        .tv-court-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 1rem;
+            background: #111111;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.05rem;
+        }
+
+        .tv-court-box.has-live .tv-court-head {
+            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        .tv-court-now {
+            padding: 0.85rem 1rem;
+            border-bottom: 1.5px dashed #e5e7eb;
+        }
+
+        .tv-court-next {
+            padding: 0.7rem 1rem;
+            background: #f9fafb;
+        }
+
+        .tv-court-label {
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6b7280;
+            margin-bottom: 0.35rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tv-court-match-line {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #111111;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ================= SLIDE PROGRAMACIÓN (CUADRANTE OFICIAL COLORES SÓLIDOS) ================= */
+        .tv-schedule-legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .tv-legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #111111;
+            text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .tv-legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .tv-schedule-wrap {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .tv-schedule-scroll {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .tv-schedule-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tv-schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .tv-schedule-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: clamp(0.75rem, 0.95vw, 0.92rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 0.65rem 0.35rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .tv-schedule-table thead th:first-child {
+            width: 78px;
+            background: #0369a1;
+        }
+
+        .tv-schedule-table td {
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #f1f5f9;
+            padding: 0.32rem;
+            vertical-align: stretch;
+        }
+
+        .tv-schedule-time-cell {
+            background: #f8fafc;
+            text-align: center;
+            font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+            font-weight: 900;
+            color: #0284c7;
+            font-variant-numeric: tabular-nums;
+            border-right: 2px solid #e2e8f0 !important;
+            vertical-align: middle !important;
+        }
+
+        .tv-schedule-time-cell.is-current-slot {
+            background: #ecfccb;
+            color: #15803d;
+        }
+
+        /* Tarjetas con fondo SÓLIDO del color oficial de cada categoría */
+        .tv-sched-pill {
+            border-radius: 10px;
+            padding: 0.42rem 0.5rem;
+            background: #64748b;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 3px;
+            line-height: 1.15;
+            min-height: 68px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+        }
+
+        .tv-sched-pill.cat-4fem { background: #ec4899; color: #ffffff; }
+        .tv-sched-pill.cat-3masc { background: #ef4444; color: #ffffff; }
+        .tv-sched-pill.cat-4masc { background: #3b82f6; color: #ffffff; }
+        .tv-sched-pill.cat-3mix { background: #22c55e; color: #ffffff; }
+        .tv-sched-pill.cat-4mix { background: #fbbf24; color: #111111; }
+        .tv-sched-pill.cat-3fem { background: #8b5cf6; color: #ffffff; }
+
+        .tv-sched-pill.is-live {
+            box-shadow: 0 0 0 3px #111111, 0 4px 12px rgba(220, 38, 38, 0.35);
+        }
+
+        .tv-sched-pill.is-fin {
+            opacity: 0.88;
+        }
+
+        .tv-sched-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.66rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            opacity: 0.92;
+            gap: 4px;
+        }
+
+        .tv-sched-teams {
+            font-size: clamp(0.72rem, 0.85vw, 0.84rem);
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tv-sched-score-box {
+            margin-top: 2px;
+            background: rgba(0, 0, 0, 0.22);
+            color: #ffffff;
+            border-radius: 6px;
+            padding: 2px 6px;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-sched-pill.cat-4mix .tv-sched-score-box {
+            background: rgba(0, 0, 0, 0.14);
+            color: #111111;
+        }
+
+        /* ================= SLIDE ESTADÍSTICAS COMPLETAS ================= */
+        .tv-stats-full {
+            display: grid;
+            grid-template-columns: 320px 1fr 340px;
+            gap: 1.25rem;
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1280px) {
+            .tv-stats-full { grid-template-columns: 1fr 1fr; }
+        }
+
+        .tv-stats-panel {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 1.1rem 1.25rem;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .tv-stats-panel-title {
+            font-size: 1rem;
+            font-weight: 900;
+            color: #111111;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tv-cat-prog-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .tv-cat-prog-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #111111;
+        }
+
+        .tv-cat-prog-bar {
+            height: 10px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            overflow: hidden;
+        }
+
+        .tv-cat-prog-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .tv-highlight-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid #111111;
+            border-radius: 12px;
+            padding: 0.7rem 0.9rem;
+        }
+
+        .tv-highlight-card .hl-lbl {
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        .tv-highlight-card .hl-val {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #111111;
+            margin-top: 2px;
+        }
+
+        .tv-kpi-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .tv-kpi-card {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-left: 6px solid #111111;
+            border-radius: 16px;
+            padding: 1.1rem 1.35rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+
+        .tv-kpi-val {
+            font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+            font-weight: 900;
+            color: #111111;
+            line-height: 1;
+        }
+
+        .tv-kpi-lbl {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-top: 0.3rem;
+        }
+
+        .tv-top-teams-box {
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-top: 5px solid #f59e0b;
+            border-radius: 18px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tv-top-team-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem 0.9rem;
+            border-radius: 12px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            margin-top: 0.65rem;
+        }
+
+        .tv-top-team-row:first-of-type {
+            background: #fffbeb;
+            border-color: #fbbf24;
         }
 
         /* ================= ESTADO VACÍO ================= */
@@ -849,89 +1407,231 @@
 
         /* ================= FOOTER BROADCAST ================= */
         .tv-footer {
-            padding: 0.55rem 1.8rem;
-            border-top: 2px solid var(--border);
-            background: #ffffff;
+            position: relative;
+            padding: 0.85rem 2rem 0.9rem;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 35%, #eff6ff 70%, #f5f3ff 100%);
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.08);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 1.25rem;
+            gap: 1.6rem;
             flex-shrink: 0;
+        }
+
+        .tv-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ec4899 0%, #ef4444 18%, #f59e0b 36%, #ccff00 52%, #22c55e 68%, #3b82f6 84%, #8b5cf6 100%);
         }
 
         .tv-footer-stats {
             display: flex;
             flex-direction: column;
+            gap: 0.45rem;
             flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #e2e8f0;
+            border-left: 5px solid #16a34a;
+            border-radius: 14px;
+            padding: 0.6rem 1rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
         }
 
         .tv-footer-stats .stat-main {
-            font-size: 0.88rem;
+            font-size: 0.98rem;
             font-weight: 900;
-            color: #111111;
+            letter-spacing: 0.03em;
+            color: #0f172a;
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.55rem;
+        }
+
+        .tv-live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #16a34a;
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+            animation: tvLiveDot 1.8s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes tvLiveDot {
+            0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
         }
 
         .tv-footer-stats .stat-sub {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #4b5563;
-            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #475569;
+        }
+
+        .tv-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            border: 1.5px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tv-stat-pill strong {
+            font-weight: 900;
+            font-size: 0.9rem;
+        }
+
+        .tv-stat-pill.pill-fin {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #166534;
+        }
+
+        .tv-stat-pill.pill-live {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .tv-stat-pill.pill-pend {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .tv-sponsors-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tv-sponsors-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #16a34a, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .tv-sponsors-strip {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            padding: 0.25rem 0;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        }
+
+        .tv-sponsors-track {
             display: flex;
             align-items: center;
-            gap: 0.8rem;
-            overflow: hidden;
-            flex: 1;
-            justify-content: center;
+            gap: 1.15rem;
+            width: max-content;
+            animation: tvSponsorsMarquee 24s linear infinite;
+            will-change: transform;
+        }
+
+        .tv-sponsors-strip:hover .tv-sponsors-track {
+            animation-play-state: paused;
         }
 
         .tv-sponsors-strip img {
-            height: 36px;
-            max-width: 105px;
+            height: 62px;
+            min-width: 135px;
+            max-width: 185px;
             object-fit: contain;
             background: #ffffff;
-            border: 1px solid #e5e7eb;
-            padding: 4px 8px;
-            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            padding: 7px 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            flex-shrink: 0;
+        }
+
+        @keyframes tvSponsorsMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
         }
 
         .tv-qr-box {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            background: #f9fafb;
-            border: 1.5px solid #d1d5db;
-            padding: 0.3rem 0.75rem 0.3rem 0.35rem;
-            border-radius: 12px;
+            gap: 0.85rem;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #15803d 100%);
+            border: 2px solid #84cc16;
+            padding: 0.45rem 1.1rem 0.45rem 0.5rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18), 0 0 0 3px rgba(204, 255, 0, 0.25);
             flex-shrink: 0;
         }
 
         .tv-qr-box img {
-            width: 50px;
-            height: 50px;
-            border-radius: 6px;
+            width: 64px;
+            height: 64px;
+            border-radius: 10px;
             background: #ffffff;
-            padding: 2px;
-            border: 1px solid #e5e7eb;
+            padding: 4px;
+            border: 2px solid #ccff00;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         }
 
         .tv-qr-text {
             display: flex;
             flex-direction: column;
-            line-height: 1.15;
-            font-size: 0.76rem;
-            color: #4b5563;
+            gap: 0.15rem;
+            line-height: 1.2;
+            font-size: 0.84rem;
+            color: #e2e8f0;
+        }
+
+        .tv-qr-text .tv-qr-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            align-self: flex-start;
+            background: #ccff00;
+            color: #000000 !important;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            padding: 0.16rem 0.55rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .tv-qr-text .tv-qr-badge i {
+            color: #000000 !important;
         }
 
         .tv-qr-text strong {
-            color: #111111;
-            font-size: 0.84rem;
+            color: #ffffff;
+            font-size: 1rem;
             font-weight: 900;
+            letter-spacing: 0.02em;
+        }
+
+        .tv-qr-text span {
+            font-weight: 600;
+            color: #cbd5e1;
         }
 
         @keyframes tvPulse {
@@ -986,32 +1686,45 @@
 
     <footer class="tv-footer">
         <div class="tv-footer-stats">
-            <div class="stat-main"><i class="fas fa-broadcast-tower" style="color: #16a34a;"></i> RESULTADOS EN TIEMPO REAL</div>
+            <div class="stat-main"><span class="tv-live-dot"></span><i class="fas fa-broadcast-tower" style="color: #16a34a;"></i> RESULTADOS EN TIEMPO REAL</div>
             <div id="tv-stats-summary" class="stat-sub">Sincronizando datos del torneo...</div>
         </div>
-        <div class="tv-sponsors-strip" aria-label="Patrocinadores">
-            <img src="sponsor_0.png" alt="Sponsor">
-            <img src="sponsor_1.png" alt="Sponsor">
-            <img src="sponsor_2.png" alt="Sponsor">
-            <img src="sponsor_3.png" alt="Sponsor">
-            <img src="sponsor_4.png" alt="Sponsor">
-            <img src="sponsor_5.png" alt="Sponsor">
-            <img src="sponsor_6.png" alt="Sponsor">
+        <div class="tv-sponsors-zone">
+            <div class="tv-sponsors-label"><i class="fas fa-star"></i> Patrocinadores Oficiales</div>
+            <div class="tv-sponsors-strip" aria-label="Patrocinadores">
+                <div class="tv-sponsors-track">
+                    <img src="sponsor_0.png" alt="Sponsor">
+                    <img src="sponsor_1.png" alt="Sponsor">
+                    <img src="sponsor_2.png" alt="Sponsor">
+                    <img src="sponsor_3.png" alt="Sponsor">
+                    <img src="sponsor_4.png" alt="Sponsor">
+                    <img src="sponsor_5.png" alt="Sponsor">
+                    <img src="sponsor_6.png" alt="Sponsor">
+                    <img src="sponsor_0.png" alt="Sponsor">
+                    <img src="sponsor_1.png" alt="Sponsor">
+                    <img src="sponsor_2.png" alt="Sponsor">
+                    <img src="sponsor_3.png" alt="Sponsor">
+                    <img src="sponsor_4.png" alt="Sponsor">
+                    <img src="sponsor_5.png" alt="Sponsor">
+                    <img src="sponsor_6.png" alt="Sponsor">
+                </div>
+            </div>
         </div>
         <div class="tv-qr-box">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App SomosPadel">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App SomosPadel">
             <div class="tv-qr-text">
+                <span class="tv-qr-badge"><i class="fas fa-mobile-alt"></i> APP EN VIVO</span>
                 <strong>SIGUE TUS PARTIDOS</strong>
                 <span>Escanea el QR en tu móvil</span>
             </div>
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226112531"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226122044"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226112531"></script>
-    <script src="firebase-config.js?v=20261226112531"></script>
-    <script src="app.js?v=20261226112531"></script>
+    <script src="security.js?v=20261226122044"></script>
+    <script src="firebase-config.js?v=20261226122044"></script>
+    <script src="app.js?v=20261226122044"></script>
 
     <script>
         /* =========================================================
@@ -1149,7 +1862,31 @@
                 });
             }
 
-            // 3. ÚLTIMOS RESULTADOS FINALIZADOS (si hay finalizados)
+            // Helper para insertar QR frecuente (30s mínimo) y Programación (40s)
+            const makeQrSlide = () => ({
+                type: 'qr_guide',
+                title: 'LLEVA EL TORNEO EN TU MÓVIL',
+                icon: 'fa-qrcode',
+                badgeClass: 'badge-qr',
+                duration: 30000
+            });
+
+            const makeScheduleSlide = () => ({
+                type: 'schedule',
+                title: 'PROGRAMACIÓN DEL TORNEO · HORARIOS Y PISTAS',
+                icon: 'fa-calendar-alt',
+                badgeClass: 'badge-schedule',
+                duration: 40000,
+                nowMin
+            });
+
+            // 3. PROGRAMACIÓN COMPLETA (40s — siempre muy visible al principio del ciclo)
+            slides.push(makeScheduleSlide());
+
+            // 4. GUÍA APP + QR (30s — primera aparición habitual)
+            slides.push(makeQrSlide());
+
+            // 5. ÚLTIMOS RESULTADOS FINALIZADOS (si hay finalizados)
             const finished = matches
                 .filter(m => m.status === 'finished')
                 .sort((a, b) => parseTimeToMin(b.time) - parseTimeToMin(a.time))
@@ -1161,14 +1898,14 @@
                     title: `ÚLTIMOS RESULTADOS`,
                     icon: 'fa-check-circle',
                     badgeClass: 'badge-finished',
-                    duration: 10000,
+                    duration: 12000,
                     data: finished
                 });
             }
 
             const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
 
-            // 4. CUADROS DE ELIMINATORIAS (prioridad alta cuando toca fase final)
+            // 6. CUADROS DE ELIMINATORIAS
             const buildPlayoffSlides = () => {
                 categories.forEach(cat => {
                     const catPlayoffs = matches.filter(m => m.category === cat && m.stage && m.stage !== 'group');
@@ -1180,14 +1917,14 @@
                             badgeClass: 'badge-playoff',
                             category: cat,
                             catKey: getCatKey(cat),
-                            duration: 14000,
+                            duration: 15000,
                             data: catPlayoffs
                         });
                     }
                 });
             };
 
-            // 5. CLASIFICACIONES POR CATEGORÍA (con colores del Admin)
+            // 7. CLASIFICACIONES POR CATEGORÍA (con colores del Admin)
             const buildStandingsSlides = () => {
                 categories.forEach(cat => {
                     const hasGroups = matches.some(m => m.category === cat && (!m.stage || m.stage === 'group'));
@@ -1200,7 +1937,7 @@
                             badgeClass: catKey !== 'all' ? `badge-cat-${catKey}` : '',
                             category: cat,
                             catKey,
-                            duration: 12000
+                            duration: 13000
                         });
                     }
                 });
@@ -1208,19 +1945,47 @@
 
             if (phase.prioritizePlayoffs) {
                 buildPlayoffSlides();
+                slides.push(makeQrSlide()); // QR frecuente (30s)
                 buildStandingsSlides();
             } else {
                 buildStandingsSlides();
-                if (phase.showPlayoffs) buildPlayoffSlides();
+                slides.push(makeQrSlide()); // QR frecuente (30s)
+                buildPlayoffSlides();
             }
 
-            // 6. PATROCINADORES OFICIALES
+            // 8. PROGRAMACIÓN (segunda aparición habitual en ciclos largos, 40s)
+            slides.push(makeScheduleSlide());
+
+            // 9. MAPA DE PISTAS EN VIVO (Qué hay ahora y qué viene en cada pista)
+            const courts = [...new Set(matches.map(m => m.court).filter(Boolean))]
+                .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+            if (courts.length > 0 && (live.length > 0 || pending.length > 0)) {
+                slides.push({
+                    type: 'courts',
+                    title: 'ESTADO DE PISTAS EN VIVO',
+                    icon: 'fa-th-large',
+                    badgeClass: 'badge-courts',
+                    duration: 14000,
+                    courts
+                });
+            }
+
+            // 10. ESTADÍSTICAS COMPLETAS DEL TORNEO (siempre visible)
+            slides.push({
+                type: 'stats',
+                title: 'ESTADÍSTICAS Y LÍDERES DEL TORNEO',
+                icon: 'fa-chart-bar',
+                badgeClass: 'badge-stats',
+                duration: 22000
+            });
+
+            // 11. PATROCINADORES Y COLABORADORES OFICIALES
             slides.push({
                 type: 'sponsors',
-                title: 'PATROCINADORES OFICIALES',
+                title: 'COLABORADORES OFICIALES',
                 icon: 'fa-handshake',
                 badgeClass: '',
-                duration: 8500
+                duration: 12000
             });
 
             return slides;
@@ -1313,7 +2078,11 @@
                 const fin = m.filter(x => x.status === 'finished').length;
                 const live = m.filter(x => x.status === 'live').length;
                 const pend = m.filter(x => x.status === 'pending').length;
-                summary.textContent = `Finalizados: ${fin}/${m.length} · En Pista: ${live} · Pendientes: ${pend}`;
+                summary.innerHTML = `
+                    <span class="tv-stat-pill pill-fin"><i class="fas fa-check-circle"></i> Finalizados <strong>${fin}/${m.length}</strong></span>
+                    <span class="tv-stat-pill pill-live"><i class="fas fa-fire"></i> En Pista <strong>${live}</strong></span>
+                    <span class="tv-stat-pill pill-pend"><i class="fas fa-clock"></i> Pendientes <strong>${pend}</strong></span>
+                `;
             }
 
             if (!tvSlides.length) {
@@ -1445,18 +2214,335 @@
                         </div>
                     </div>
                 `;
-            } else if (slide.type === 'sponsors') {
-                const sponsorFiles = ['sponsor_0.png', 'sponsor_1.png', 'sponsor_2.png', 'sponsor_3.png', 'sponsor_4.png', 'sponsor_5.png', 'sponsor_6.png', 'sponsor_dormilona.png'];
+            } else if (slide.type === 'schedule') {
+                const matches = window.tournamentData.matches || [];
+                const nowMin = slide.nowMin ?? getNowMin();
+                const allTimes = [...new Set(matches.map(m => m.time).filter(Boolean))]
+                    .sort((a, b) => parseTimeToMin(a) - parseTimeToMin(b));
+                const allCourts = [...new Set(matches.map(m => m.court).filter(Boolean))]
+                    .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+                const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
+                const catColors = {
+                    '4fem': '#ec4899', '3masc': '#ef4444', '4masc': '#3b82f6',
+                    '3mix': '#22c55e', '4mix': '#fbbf24', '3fem': '#8b5cf6', 'all': '#64748b'
+                };
+
                 container.innerHTML = `
                     <div class="tv-slide-anim">
-                        <div style="text-align:center; margin-bottom:1.1rem; color:#111111; font-size:1.25rem; font-weight:900; letter-spacing:0.02em;">
-                            GRACIAS A LAS MARCAS QUE HACEN POSIBLE EL TORNEO SOMOSPADEL BARCELONA
+                        <div class="tv-schedule-legend">
+                            ${categories.map(cat => `
+                                <span class="tv-legend-chip">
+                                    <span class="tv-legend-swatch" style="background:${catColors[getCatKey(cat)] || '#64748b'};"></span>
+                                    ${window.escapeHtml(cat)}
+                                </span>
+                            `).join('')}
                         </div>
-                        <div class="tv-sponsors-slide">
-                            ${sponsorFiles.map(img => `<div class="tv-sponsor-card"><img src="${img}" alt="Patrocinador Oficial"></div>`).join('')}
+                        <div class="tv-schedule-wrap">
+                            <div id="tv-schedule-scroll" class="tv-schedule-scroll">
+                                <table class="tv-schedule-table">
+                                    <thead>
+                                        <tr>
+                                            <th>HORA</th>
+                                            ${allCourts.map(c => `<th>${window.escapeHtml(c)}</th>`).join('')}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${allTimes.map(t => {
+                                            const tMin = parseTimeToMin(t);
+                                            const isCurrent = Math.abs(tMin - nowMin) <= 25;
+                                            return `
+                                                <tr>
+                                                    <td class="tv-schedule-time-cell ${isCurrent ? 'is-current-slot' : ''}">
+                                                        ${window.escapeHtml(t)}
+                                                        ${isCurrent ? '<div style="font-size:0.6rem;color:#15803d;">AHORA</div>' : ''}
+                                                    </td>
+                                                    ${allCourts.map(c => {
+                                                        const m = matches.find(x => x.time === t && x.court === c);
+                                                        if (!m) return '<td style="text-align:center;color:#cbd5e1;font-weight:700;">—</td>';
+                                                        const ck = getCatKey(m.category);
+                                                        const isLive = m.status === 'live';
+                                                        const isFin = m.status === 'finished';
+                                                        const stageLabel = m.group ? 'G.' + window.escapeHtml(m.group) : window.escapeHtml(m.matchName || '');
+                                                        return `
+                                                            <td>
+                                                                <div class="tv-sched-pill cat-${ck} ${isLive ? 'is-live' : ''} ${isFin ? 'is-fin' : ''}">
+                                                                    <div class="tv-sched-top">
+                                                                        <span>${window.escapeHtml(m.category)}</span>
+                                                                        <span>${stageLabel}</span>
+                                                                    </div>
+                                                                    <div class="tv-sched-teams">${window.escapeHtml(m.teamA)}</div>
+                                                                    <div class="tv-sched-teams">${window.escapeHtml(m.teamB)}</div>
+                                                                    ${(isLive || isFin) ? `<div class="tv-sched-score-box">${isLive ? '● ' : ''}${m.scoreA ?? 0} - ${m.scoreB ?? 0}</div>` : ''}
+                                                                </div>
+                                                            </td>
+                                                        `;
+                                                    }).join('')}
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 `;
+            } else if (slide.type === 'courts') {
+                const matches = window.tournamentData.matches || [];
+                const courts = slide.courts || [];
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-courts-grid">
+                            ${courts.slice(0, 8).map(court => {
+                                const liveM = matches.find(m => m.court === court && m.status === 'live');
+                                const nextM = matches
+                                    .filter(m => m.court === court && m.status === 'pending')
+                                    .sort((a, b) => parseTimeToMin(a.time) - parseTimeToMin(b.time))[0];
+                                return `
+                                    <div class="tv-court-box ${liveM ? 'has-live' : ''}">
+                                        <div class="tv-court-head">
+                                            <span><i class="fas fa-map-marker-alt"></i> ${window.escapeHtml(court)}</span>
+                                            <span style="font-size:0.78rem; opacity:0.95;">${liveM ? '● EN JUEGO' : 'DISPONIBLE / CAMBIO'}</span>
+                                        </div>
+                                        <div class="tv-court-now">
+                                            <div class="tv-court-label">
+                                                <span>AHORA EN PISTA</span>
+                                                <span>${liveM ? window.escapeHtml(liveM.category) : ''}</span>
+                                            </div>
+                                            ${liveM ? `
+                                                <div class="tv-court-match-line">
+                                                    <span>${window.escapeHtml(liveM.teamA)}</span>
+                                                    <strong style="color:#dc2626; font-size:1.3rem;">${liveM.scoreA ?? 0}</strong>
+                                                </div>
+                                                <div class="tv-court-match-line" style="margin-top:4px;">
+                                                    <span>${window.escapeHtml(liveM.teamB)}</span>
+                                                    <strong style="color:#dc2626; font-size:1.3rem;">${liveM.scoreB ?? 0}</strong>
+                                                </div>
+                                            ` : `<div style="color:#6b7280; font-weight:700; font-size:0.95rem;">Sin partido activo en este momento</div>`}
+                                        </div>
+                                        <div class="tv-court-next">
+                                            <div class="tv-court-label">
+                                                <span><i class="far fa-clock"></i> SIGUIENTE TURNO</span>
+                                                <span>${nextM ? window.escapeHtml(nextM.time || '') : ''}</span>
+                                            </div>
+                                            ${nextM ? `
+                                                <div style="font-size:0.9rem; font-weight:800; color:#111111;">
+                                                    ${window.escapeHtml(nextM.teamA)} <span style="color:#6b7280;">vs</span> ${window.escapeHtml(nextM.teamB)}
+                                                </div>
+                                                <div style="font-size:0.76rem; font-weight:700; color:#4b5563; margin-top:2px;">
+                                                    ${window.escapeHtml(nextM.category)} ${nextM.group ? '· Grupo ' + window.escapeHtml(nextM.group) : (nextM.matchName ? '· ' + window.escapeHtml(nextM.matchName) : '')}
+                                                </div>
+                                            ` : `<div style="color:#9ca3af; font-weight:700; font-size:0.85rem;">Sin más turnos programados</div>`}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'stats') {
+                const matches = window.tournamentData.matches || [];
+                const finished = matches.filter(m => m.status === 'finished');
+                const liveCount = matches.filter(m => m.status === 'live').length;
+                const pendCount = matches.filter(m => m.status === 'pending').length;
+                const pct = matches.length ? Math.round((finished.length / matches.length) * 100) : 0;
+                const totalGames = finished.reduce((acc, m) => acc + Number(m.scoreA || 0) + Number(m.scoreB || 0), 0);
+
+                // Top 5 parejas más en forma
+                const teamMap = {};
+                let closestMatch = null;
+                let biggestWin = null;
+                finished.forEach(m => {
+                    const sA = Number(m.scoreA || 0);
+                    const sB = Number(m.scoreB || 0);
+                    const diffAbs = Math.abs(sA - sB);
+                    if (!closestMatch || diffAbs < closestMatch.diffAbs || (diffAbs === closestMatch.diffAbs && (sA + sB) > closestMatch.total)) {
+                        closestMatch = { m, diffAbs, total: sA + sB };
+                    }
+                    if (!biggestWin || diffAbs > biggestWin.diffAbs) {
+                        biggestWin = { m, diffAbs };
+                    }
+                    [
+                        { name: m.teamA, cat: m.category, gf: sA, gc: sB, win: sA > sB },
+                        { name: m.teamB, cat: m.category, gf: sB, gc: sA, win: sB > sA }
+                    ].forEach(t => {
+                        if (!t.name || t.name.includes('Ganador') || t.name.includes('1º') || t.name.includes('2º')) return;
+                        const k = `${t.cat}__${t.name}`;
+                        if (!teamMap[k]) teamMap[k] = { name: t.name, cat: t.cat, won: 0, played: 0, diff: 0 };
+                        teamMap[k].played += 1;
+                        if (t.win) teamMap[k].won += 1;
+                        teamMap[k].diff += (t.gf - t.gc);
+                    });
+                });
+                const topTeams = Object.values(teamMap)
+                    .sort((a, b) => (b.won - a.won) || (b.diff - a.diff))
+                    .slice(0, 5);
+
+                const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
+                const catColors = {
+                    '4fem': '#ec4899', '3masc': '#ef4444', '4masc': '#3b82f6',
+                    '3mix': '#22c55e', '4mix': '#f59e0b', '3fem': '#8b5cf6', 'all': '#111111'
+                };
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-stats-full">
+                            <div class="tv-stats-panel">
+                                <div class="tv-stats-panel-title"><i class="fas fa-tachometer-alt" style="color:#16a34a;"></i> RESUMEN EN VIVO</div>
+                                <div class="tv-kpi-card" style="border-left-color:#16a34a; padding:0.85rem 1rem;">
+                                    <div class="tv-kpi-val">${pct}%</div>
+                                    <div class="tv-kpi-lbl">Torneo Completado (${finished.length}/${matches.length})</div>
+                                </div>
+                                <div class="tv-kpi-card" style="border-left-color:#2563eb; padding:0.85rem 1rem;">
+                                    <div class="tv-kpi-val">${totalGames}</div>
+                                    <div class="tv-kpi-lbl">Juegos Disputados</div>
+                                </div>
+                                <div class="tv-kpi-card" style="border-left-color:#dc2626; padding:0.85rem 1rem;">
+                                    <div class="tv-kpi-val">${liveCount} <span style="font-size:1rem;color:#6b7280;">/ ${pendCount} pend.</span></div>
+                                    <div class="tv-kpi-lbl">Partidos En Pista Ahora</div>
+                                </div>
+                                ${closestMatch ? `
+                                    <div class="tv-highlight-card" style="border-left-color:#f59e0b;">
+                                        <div class="hl-lbl"><i class="fas fa-bolt" style="color:#f59e0b;"></i> Partido más igualado</div>
+                                        <div class="hl-val">${window.escapeHtml(closestMatch.m.teamA)} (${closestMatch.m.scoreA}-${closestMatch.m.scoreB}) ${window.escapeHtml(closestMatch.m.teamB)}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="tv-stats-panel" style="border-top:5px solid #f59e0b;">
+                                <div class="tv-stats-panel-title"><i class="fas fa-fire" style="color:#f59e0b;"></i> TOP 5 PAREJAS MÁS EN FORMA</div>
+                                ${topTeams.length ? topTeams.map((t, idx) => `
+                                    <div class="tv-top-team-row" style="margin-top:0.2rem; padding:0.65rem 0.85rem;">
+                                        <div style="display:flex; align-items:center; gap:0.75rem;">
+                                            <span class="pos-badge" style="${idx === 0 ? 'background:#f59e0b;color:#111;' : ''}">${idx + 1}</span>
+                                            <div>
+                                                <div style="font-size:1.05rem; font-weight:900; color:#111111;">${window.escapeHtml(t.name)}</div>
+                                                <div style="font-size:0.78rem; font-weight:700; color:#4b5563;">${window.escapeHtml(t.cat)}</div>
+                                            </div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <div style="font-size:1.05rem; font-weight:900; color:#15803d;">${t.won} PG / ${t.played} PJ</div>
+                                            <div style="font-size:0.8rem; font-weight:800; color:#4b5563;">DIF ${t.diff > 0 ? '+' + t.diff : t.diff}</div>
+                                        </div>
+                                    </div>
+                                `).join('') : '<div style="color:#6b7280;font-weight:700;margin:auto;">Los líderes aparecerán en cuanto finalicen los primeros partidos.</div>'}
+                            </div>
+
+                            <div class="tv-stats-panel">
+                                <div class="tv-stats-panel-title"><i class="fas fa-layer-group" style="color:#2563eb;"></i> PROGRESO POR CATEGORÍA</div>
+                                ${categories.map(cat => {
+                                    const cm = matches.filter(m => m.category === cat);
+                                    const cf = cm.filter(m => m.status === 'finished').length;
+                                    const cpct = cm.length ? Math.round((cf / cm.length) * 100) : 0;
+                                    const color = catColors[getCatKey(cat)] || '#111111';
+                                    return `
+                                        <div class="tv-cat-prog-item">
+                                            <div class="tv-cat-prog-head">
+                                                <span>${window.escapeHtml(cat)}</span>
+                                                <span style="color:${color};">${cf}/${cm.length} (${cpct}%)</span>
+                                            </div>
+                                            <div class="tv-cat-prog-bar">
+                                                <div class="tv-cat-prog-fill" style="width:${cpct}%; background:${color};"></div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                                ${biggestWin ? `
+                                    <div class="tv-highlight-card" style="margin-top:auto; border-left-color:#16a34a;">
+                                        <div class="hl-lbl"><i class="fas fa-trophy" style="color:#16a34a;"></i> Victoria más amplia</div>
+                                        <div class="hl-val">${window.escapeHtml(biggestWin.m.teamA)} (${biggestWin.m.scoreA}-${biggestWin.m.scoreB}) ${window.escapeHtml(biggestWin.m.teamB)}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'qr_guide') {
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-qr-slide">
+                            <div class="tv-qr-giant-card">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App Torneo SomosPadel">
+                                <div class="tv-qr-scan-pill"><i class="fas fa-camera"></i> ESCANEA CON TU CÁMARA</div>
+                                <div class="tv-qr-url">somospadelbarcelona.github.io/somospadelbarcelona</div>
+                            </div>
+                            <div class="tv-qr-steps-wrap">
+                                <h2>SIGUE TUS PARTIDOS EN <span>TIEMPO REAL</span> DESDE TU MÓVIL</h2>
+                                <div class="tv-qr-step">
+                                    <div class="tv-qr-step-num">1</div>
+                                    <div class="tv-qr-step-text">
+                                        <strong>Abre la cámara de tu móvil y apunta al QR</strong>
+                                        <span>No necesitas descargar nada de la App Store ni Google Play.</span>
+                                    </div>
+                                </div>
+                                <div class="tv-qr-step">
+                                    <div class="tv-qr-step-num">2</div>
+                                    <div class="tv-qr-step-text">
+                                        <strong>Busca tu nombre o selecciona tu categoría</strong>
+                                        <span>Consulta al instante tus horarios, pistas asignadas y rivales.</span>
+                                    </div>
+                                </div>
+                                <div class="tv-qr-step">
+                                    <div class="tv-qr-step-num">3</div>
+                                    <div class="tv-qr-step-text">
+                                        <strong>Mira clasificaciones, cruces y resultados en vivo</strong>
+                                        <span>Consejo: pulsa "Añadir a pantalla de inicio" para tenerla como App.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'sponsors') {
+                const activeColabs = (typeof getCollaboratorsList === 'function')
+                    ? getCollaboratorsList(true)
+                    : [];
+                const sponsorFiles = activeColabs.length > 0
+                    ? activeColabs
+                    : [
+                        { name: 'Colaborador Oficial', logo: 'sponsor_0.png' },
+                        { name: 'Colaborador Oficial', logo: 'sponsor_1.png' },
+                        { name: 'Colaborador Oficial', logo: 'sponsor_2.png' },
+                        { name: 'Colaborador Oficial', logo: 'sponsor_3.png' },
+                        { name: 'Colaborador Oficial', logo: 'sponsor_4.png' },
+                        { name: 'Colaborador Oficial', logo: 'sponsor_5.png' },
+                        { name: 'Colaborador Oficial', logo: 'sponsor_6.png' },
+                        { name: 'Dormilona', logo: 'sponsor_dormilona.png' }
+                    ];
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-sponsors-hero">
+                            <h2>COLABORADORES Y PATROCINADORES OFICIALES</h2>
+                            <p>Gracias a las marcas que apoyan el pádel y hacen posible el Torneo Somospadel Barcelona</p>
+                        </div>
+                        <div class="tv-sponsors-slide">
+                            ${sponsorFiles.map(c => `<div class="tv-sponsor-card"><img src="${c.logo}" alt="${c.name || 'Colaborador Oficial'}"></div>`).join('')}
+                        </div>
+                        <div class="tv-sponsors-cta">
+                            <i class="fas fa-star" style="color:#ccff00;"></i>
+                            ¡Pásate por la zona de colaboradores y descubre los <span>premios, sorteos y descuentos</span> exclusivos del torneo!
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Sincronizar también la franja inferior de patrocinadores en el footer TV (carrusel infinito)
+            const footerStrip = document.querySelector('.tv-sponsors-strip');
+            if (footerStrip && typeof getCollaboratorsList === 'function') {
+                const activeStrip = getCollaboratorsList(true);
+                if (activeStrip.length > 0) {
+                    const stripKey = activeStrip.map(c => c.id + ':' + c.logo.slice(0, 32)).join('|');
+                    if (footerStrip.dataset.colabKey !== stripKey) {
+                        footerStrip.dataset.colabKey = stripKey;
+                        // Repetir lo suficiente para llenar pantallas anchas y duplicar para bucle infinito sin saltos
+                        const repeatUnit = activeStrip.length < 6 ? Math.ceil(6 / activeStrip.length) : 1;
+                        let halfHtml = '';
+                        for (let r = 0; r < repeatUnit; r++) {
+                            halfHtml += activeStrip.map(c => `<img src="${c.logo}" alt="${c.name || 'Sponsor'}">`).join('');
+                        }
+                        const durationSec = Math.max(18, activeStrip.length * repeatUnit * 3.2);
+                        footerStrip.innerHTML = `<div class="tv-sponsors-track" style="animation-duration:${durationSec}s;">${halfHtml}${halfHtml}</div>`;
+                    }
+                }
             }
         }
 
@@ -1526,12 +2612,21 @@
         });
         requestWakeLock();
 
-        // Bucle autónomo de progreso
+        // Bucle autónomo de progreso + auto-scroll suave en Programación (40s)
         setInterval(() => {
             if (tvPaused) return;
             tvElapsed += 200;
             const pct = Math.min(100, (tvElapsed / tvCurrentDuration) * 100);
             document.getElementById('tv-progress-bar').style.width = pct + '%';
+
+            const schedScroll = document.getElementById('tv-schedule-scroll');
+            if (schedScroll && schedScroll.scrollHeight > schedScroll.clientHeight) {
+                const maxScroll = schedScroll.scrollHeight - schedScroll.clientHeight;
+                // Pausa los primeros 10% (4s) arriba, baja suavemente hasta el 88%, pausa abajo el resto
+                const scrollProgress = Math.max(0, Math.min(1, (pct - 10) / 78));
+                schedScroll.scrollTop = maxScroll * scrollProgress;
+            }
+
             if (tvElapsed >= tvCurrentDuration) {
                 nextTvSlide();
             }

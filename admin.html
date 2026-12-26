@@ -7,10 +7,10 @@
     <title>Admin - Torneo Somospadel Barcelona</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20261226112531"></script>
+    <script src="security.js?v=20261226122044"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=20261226112531">
+    <link rel="stylesheet" href="style.css?v=20261226122044">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1122,6 +1122,277 @@
             margin-bottom: 0.35rem;
         }
 
+        /* Sección Colaboradores en Admin */
+        body.admin-page #admin-collaborators-view {
+            padding: 0.5rem 1.5rem 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .colab-header-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .colab-header-card h2 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #111111;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .colab-header-card p {
+            margin: 0;
+            color: #4b5563;
+            font-size: 0.9rem;
+        }
+
+        .colab-upload-panel {
+            background: #f9fafb;
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.25rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .colab-upload-panel:hover,
+        .colab-upload-panel.drag-over {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .colab-upload-panel i {
+            font-size: 2rem;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .colab-upload-panel h3 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #111111;
+        }
+
+        .colab-upload-panel p {
+            margin: 0 0 0.9rem 0;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .colab-url-bar {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: 1.2fr 1.6fr 1.2fr auto;
+            gap: 0.75rem;
+            align-items: end;
+        }
+
+        @media (max-width: 900px) {
+            .colab-url-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .colab-field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.35rem;
+        }
+
+        .colab-field input {
+            width: 100%;
+            padding: 0.55rem 0.8rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: #111111;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
+
+        .colab-field input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .colab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .colab-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        }
+
+        .colab-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .colab-card.is-hidden-colab {
+            opacity: 0.58;
+            border-style: dashed;
+        }
+
+        .colab-logo-preview {
+            height: 135px;
+            background: repeating-conic-gradient(#f3f4f6 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .colab-logo-preview.dark-bg {
+            background: #111827;
+        }
+
+        .colab-logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .colab-order-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(17, 24, 39, 0.8);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.18rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .colab-status-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.18rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        .colab-status-badge.active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .colab-status-badge.hidden-badge {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .colab-card-body {
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            flex: 1;
+        }
+
+        .colab-card-body input {
+            width: 100%;
+            padding: 0.42rem 0.65rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #111111;
+            box-sizing: border-box;
+        }
+
+        .colab-card-body input.colab-url-input {
+            font-weight: 400;
+            font-size: 0.78rem;
+            color: #4b5563;
+        }
+
+        .colab-card-actions {
+            display: flex;
+            gap: 0.35rem;
+            padding: 0.65rem 0.85rem;
+            background: #f9fafb;
+            border-top: 1px solid #f3f4f6;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .colab-icon-btn {
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #374151;
+            border-radius: 7px;
+            padding: 0.38rem 0.55rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: all 0.15s;
+        }
+
+        .colab-icon-btn:hover:not(:disabled) {
+            background: #f3f4f6;
+            color: #111111;
+        }
+
+        .colab-icon-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .colab-icon-btn.danger {
+            color: #dc2626;
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        .colab-icon-btn.danger:hover {
+            background: #fee2e2;
+        }
+
         /* Login Overlay en Tema Claro */
         #security-overlay {
             position: fixed;
@@ -1423,7 +1694,7 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
-        /* Protección contra reglas agresivas con !important de style.css?v=20261226112531 */
+        /* Protección contra reglas agresivas con !important de style.css?v=20261226122044 */
         body.admin-page #cloud-status-indicator.sync-online {
             background: #f0fdf4 !important;
             border-color: #bbf7d0 !important;
@@ -1765,6 +2036,9 @@
         <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="schedule" onclick="setAdminViewMode('schedule')">
             <i class="fas fa-calendar-alt"></i> Cuadrante Horario
         </button>
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="collaborators" onclick="setAdminViewMode('collaborators')">
+            <i class="fas fa-handshake"></i> Colaboradores
+        </button>
     </nav>
 
     <!-- Aviso si la nube requiere inicio de sesión Firebase Auth -->
@@ -1826,6 +2100,9 @@
         </div>
         <div id="admin-schedule-grid-container" class="schedule-grid-container"></div>
     </div>
+
+    <!-- Vista 4: Gestión de Colaboradores y Logos -->
+    <div id="admin-collaborators-view" style="display: none;"></div>
 
     <!-- Modal Crear / Editar Partido -->
     <div id="admin-match-modal" class="modal-backdrop" onclick="if(event.target === this) closeAdminMatchModal()">
@@ -1937,15 +2214,15 @@
     </div>
 
     <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226112531"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226122044"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20261226112531"></script>
-    <script src="app.js?v=20261226112531"></script>
+    <script src="firebase-config.js?v=20261226122044"></script>
+    <script src="app.js?v=20261226122044"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---

@@ -14673,3 +14673,319 @@ body:not(.admin-page) .bracket-node.po-node-wow .node-score-box.is-live-score {
         justify-content: flex-end;
     }
 }
+
+
+/* ============================================================
+   PDF EXPORT MODAL & BUTTONS (SOMOSPADEL BARCELONA)
+   ============================================================ */
+.pdf-header-btn {
+    color: #dc2626 !important;
+}
+
+.pdf-header-btn:hover {
+    background: rgba(220, 38, 38, 0.12) !important;
+    border-color: rgba(220, 38, 38, 0.35) !important;
+}
+
+.pdf-quick-rules-btn,
+.pdf-quick-full-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    border: none;
+}
+
+.pdf-quick-rules-btn {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+}
+
+.pdf-quick-rules-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.38);
+}
+
+.pdf-quick-full-btn {
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+}
+
+.pdf-quick-full-btn:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+.pdf-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.pdf-modal-card {
+    width: 100%;
+    max-width: 480px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+    animation: pdfModalIn 0.2s ease-out;
+}
+
+@keyframes pdfModalIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pdf-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.25rem;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #ffffff;
+}
+
+.pdf-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pdf-modal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(220, 38, 38, 0.2);
+    color: #f87171;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.pdf-modal-header h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.pdf-modal-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+}
+
+.pdf-modal-close {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #ffffff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pdf-modal-body {
+    padding: 1.2rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.pdf-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.pdf-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pdf-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pdf-quick-links {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.pdf-quick-links button {
+    background: none;
+    border: none;
+    color: #0284c7;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+}
+
+.pdf-select {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0f172a;
+    background: #f8fafc;
+}
+
+.pdf-sections-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.55rem;
+}
+
+.pdf-check-card {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #1e293b;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pdf-check-card:has(input:checked) {
+    border-color: #0284c7;
+    background: #eff6ff;
+    color: #0369a1;
+}
+
+.pdf-check-card input {
+    accent-color: #0284c7;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.pdf-check-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pdf-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.95rem 1.25rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.pdf-btn-secondary,
+.pdf-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.68rem 1rem;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border: none;
+}
+
+.pdf-btn-secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.pdf-btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.pdf-btn-primary:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+@media (max-width: 480px) {
+    .pdf-sections-grid {
+        grid-template-columns: 1fr;
+    }
+    .pdf-modal-footer {
+        flex-direction: column-reverse;
+    }
+    .pdf-btn-secondary,
+    .pdf-btn-primary {
+        width: 100%;
+    }
+}
+
+
+/* Barra de cabecera con botón PDF por sección */
+.section-pdf-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+}
+
+.section-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+}
+
+.section-pdf-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.34);
+}

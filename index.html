@@ -42,10 +42,10 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261226112531"></script>
+    <script src="security.js?v=20261226122044"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261226112531">
-    <link rel="stylesheet" href="mascot-style.css?v=20261226112531">
+    <link rel="stylesheet" href="style.css?v=20261226122044">
+    <link rel="stylesheet" href="mascot-style.css?v=20261226122044">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -245,6 +245,10 @@
                     </div>
                 </div>
 
+                <button type="button" id="pdf-export-trigger" class="quick-search-trigger pdf-header-btn" onclick="openPdfExportModal()" title="Descargar PDF (Resultados, Clasificación, Eliminatorias, Estadísticas, Programación y Normativa)" aria-label="Descargar informe PDF">
+                    <i class="fas fa-file-pdf"></i>
+                </button>
+
                 <button type="button" id="quick-search-trigger" class="quick-search-trigger" onclick="openQuickPlayerSearch()" title="Buscar jugador, pista o partido" aria-label="Buscar jugador, pista o partido">
                     <i class="fas fa-search"></i>
                 </button>
@@ -313,6 +317,9 @@
                 <i class="fas fa-book-open"></i> <span data-i18n="nav_rules">Normativa</span>
             </button>
             <div class="drawer-divider"></div>
+            <button type="button" class="drawer-item" onclick="closeMobileMenu(); openPdfExportModal();">
+                <i class="fas fa-file-pdf" style="color:#dc2626;"></i> <span>Descargar PDF del Torneo</span>
+            </button>
             <button type="button" class="drawer-item" onclick="closeMobileMenu(); shareOfficialApp();">
                 <i class="fas fa-qrcode"></i> <span>Compartir App / Código QR</span>
             </button>
@@ -370,6 +377,12 @@
 
         <!-- Standings Tab -->
         <section id="standings-tab" class="tab-content" style="display: none;">
+            <div class="section-pdf-bar">
+                <h2 class="category-header" style="margin:0;"><i class="fas fa-list-ol"></i> CLASIFICACIÓN</h2>
+                <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('standings')">
+                    <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
+                </button>
+            </div>
             <div class="search-filter-controls">
                 <div class="search-input-wrapper">
                     <div class="search-icon"><i class="fas fa-search"></i></div>
@@ -388,6 +401,12 @@
 
         <!-- Matches Tab -->
         <section id="matches-tab" class="tab-content" style="display: none;">
+            <div class="section-pdf-bar">
+                <h2 class="category-header" style="margin:0;"><i class="fas fa-table-tennis"></i> RESULTADOS</h2>
+                <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('results')">
+                    <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
+                </button>
+            </div>
             <div class="search-filter-controls">
                 <div class="search-input-wrapper">
                     <div class="search-icon"><i class="fas fa-search"></i></div>
@@ -406,7 +425,12 @@
         <!-- Schedule Tab (Public Grid) -->
         <section id="schedule-tab" class="tab-content" style="display: none;">
             <div class="schedule-header-premium">
-                <h2 class="category-header"><i class="fas fa-calendar-alt"></i> PROGRAMACIÓN COMPLETA</h2>
+                <div class="section-pdf-bar" style="width:100%;">
+                    <h2 class="category-header" style="margin:0;"><i class="fas fa-calendar-alt"></i> PROGRAMACIÓN COMPLETA</h2>
+                    <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('schedule')">
+                        <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
+                    </button>
+                </div>
                 <div class="schedule-legend">
                     <span class="legend-item"><i class="fas fa-square" style="color: var(--cat-4fem);"></i> 4ª
                         Fem</span>
@@ -429,7 +453,12 @@
 
         <!-- Playoffs Tab -->
         <section id="playoffs-tab" class="tab-content" style="display: none;">
-            <h2 class="category-header">Fase Eliminatoria</h2>
+            <div class="section-pdf-bar">
+                <h2 class="category-header" style="margin:0;"><i class="fas fa-trophy"></i> ELIMINATORIAS</h2>
+                <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('playoffs')">
+                    <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
+                </button>
+            </div>
             <div id="playoffs-categories" class="sub-nav">
                 <!-- Injected via JS -->
             </div>
@@ -446,75 +475,80 @@
             <div class="rules-hero">
                 <div class="rules-hero-content">
                     <h2 class="category-header"><i class="fas fa-book-open"></i> NORMATIVA OFICIAL</h2>
-                    <p class="rules-subtitle">Reglas, Protocolos y Estándares del Torneo</p>
+                    <p class="rules-subtitle">Reglamento Oficial, Protocolos Deportivos y Estándares de Competición · Somospadel Barcelona</p>
+                    <div class="rules-hero-actions" style="margin-top: 1rem; display:flex; flex-wrap:wrap; gap:0.65rem; justify-content:center;">
+                        <button type="button" class="pdf-quick-rules-btn" onclick="downloadNormativaPdfOnly()">
+                            <i class="fas fa-file-pdf"></i> Descargar Normativa en PDF
+                        </button>
+                        <button type="button" class="pdf-quick-full-btn" onclick="openPdfExportModal()">
+                            <i class="fas fa-download"></i> Centro de Descargas PDF
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <div class="rules-container-premium">
-                <!-- Card 1: Gameplay -->
+                <!-- Card 1: Formato y Sistema de Juego -->
                 <div class="rule-card-premium">
                     <div class="rcp-icon-box">
                         <i class="fas fa-table-tennis"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>SISTEMA DE JUEGO</h3>
+                        <h3>FORMATO Y SISTEMA DE JUEGO</h3>
                         <ul class="rcp-list">
                             <li>
-                                <span class="highlight"><i class="fas fa-coins"></i> PUNTO DE ORO:</span>
-                                <p>Todos los juegos se deciden con punto de oro en 40-40.</p>
+                                <span class="highlight"><i class="fas fa-fire"></i> CALENTAMIENTO:</span>
+                                <p>Máximo <strong>3 minutos</strong> previos al inicio del primer partido en pista para garantizar la puntualidad de los turnos.</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-redo"></i> DUDA = REPETICIÓN:</span>
-                                <p>Ante cualquier desacuerdo en una bola, se repite el punto.</p>
+                                <span class="highlight"><i class="fas fa-coins"></i> PUNTO DE ORO (40-40):</span>
+                                <p>Todos los juegos se deciden mediante <strong>Punto de Oro</strong>. La pareja restadora elige el lado del resto (en categoría mixta, saca jugador al jugador del mismo sexo si así lo acuerda la organización).</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-stopwatch"></i> FIN DE TIEMPO:</span>
-                                <p>El juego en curso <strong>no puntúa</strong> al sonar la bocina.
-                                    <strong>Excepción:</strong> Si hay empate a juegos (ej. 2-2), el tanto del juego
-                                    inacabado servirá para desempatar el partido.
-                                </p>
+                                <span class="highlight"><i class="fas fa-stopwatch"></i> DURACIÓN Y BOCINA:</span>
+                                <p>Los partidos de fase de grupos se disputan a <strong>30 minutos</strong>. Al sonar la bocina, el juego en curso <strong>no puntúa</strong>. <strong>Excepción:</strong> si el marcador está empatado a juegos (ej. 3-3), el punto en curso (o un punto decisivo si aún no había comenzado) determinará el ganador del partido.</p>
                             </li>
                         </ul>
                     </div>
                     <div class="rcp-bg-number">01</div>
                 </div>
 
-                <!-- Card 2: Protocol -->
+                <!-- Card 2: Puntualidad, W.O. y Lesiones -->
                 <div class="rule-card-premium">
                     <div class="rcp-icon-box">
-                        <i class="fas fa-hand-holding-heart"></i>
+                        <i class="fas fa-clock"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>PROTOCOLO Y ÉTICA</h3>
+                        <h3>PUNTUALIDAD, W.O. Y LESIONES</h3>
                         <ul class="rcp-list">
                             <li>
-                                <span class="highlight"><i class="fas fa-clipboard-check"></i> RESULTADOS:</span>
-                                <p>El ganador debe comunicar el resultado en la carpa central.</p>
+                                <span class="highlight"><i class="fas fa-user-clock"></i> CORTESÍA Y W.O. (WALKOVER):</span>
+                                <p>Los jugadores deberán estar en la zona de pistas antes de su turno. Pasados <strong>5 minutos de cortesía</strong> desde el aviso por megafonía sin presentarse la pareja, se aplicará <strong>W.O.</strong> (partido perdido).</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-bullhorn"></i> SORTEOS:</span>
-                                <p>Se anunciarán por megafonía y WhatsApp. ¡Atentos!</p>
+                                <span class="highlight"><i class="fas fa-first-aid"></i> LESIÓN O RETIRADA:</span>
+                                <p>En caso de lesión durante un partido, la pareja dispondrá de un máximo de <strong>5 minutos</strong> de atención. Si no puede continuar, se dará el partido por finalizado adjudicando la victoria a la pareja rival.</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-user-check"></i> FAIR PLAY:</span>
-                                <p>Se exige máxima deportividad y puntualidad en pista.</p>
+                                <span class="highlight"><i class="fas fa-exchange-alt"></i> SUSTITUCIONES:</span>
+                                <p>Solo se permitirán sustituciones por lesión justificada antes del inicio de la fase eliminatoria y siempre con autorización expresa de la Dirección del Torneo (jugador de nivel equivalente o inferior).</p>
                             </li>
                         </ul>
                     </div>
                     <div class="rcp-bg-number">02</div>
                 </div>
 
-                <!-- Card 3: Tiebreakers (Complete) -->
+                <!-- Card 3: Puntuación y Criterios de Desempate -->
                 <div class="rule-card-premium">
                     <div class="rcp-icon-box">
                         <i class="fas fa-sort-amount-down"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>CRITERIOS DESEMPATE</h3>
+                        <h3>PUNTUACIÓN Y DESEMPATES</h3>
                         <ul class="rcp-list">
                             <li>
                                 <span class="highlight"><i class="fas fa-star"></i> 1º PUNTOS:</span>
-                                <p>Victoria = 3 pts, Empate = 1 pt, Derrota = 0 pts (si suena bocina con empate a juegos, el punto en curso decide los 3 pts).</p>
+                                <p>Victoria = <strong>3 pts</strong> · Empate = <strong>1 pt</strong> · Derrota = <strong>0 pts</strong> (si suena la bocina con empate a juegos, el punto decisivo otorga los 3 pts).</p>
                             </li>
                             <li>
                                 <span class="highlight"><i class="fas fa-plus-minus"></i> 2º DIFERENCIA DE JUEGOS:</span>
@@ -537,82 +571,141 @@
                     <div class="rcp-bg-number">03</div>
                 </div>
 
-                <!-- Card 4: Organization -->
+                <!-- Card 4: Fase Final y Consolación -->
                 <div class="rule-card-premium">
                     <div class="rcp-icon-box">
-                        <i class="fas fa-user-shield"></i>
+                        <i class="fas fa-trophy"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>ORGANIZACIÓN</h3>
+                        <h3>ELIMINATORIAS Y CONSOLACIÓN</h3>
                         <ul class="rcp-list">
                             <li>
-                                <span class="highlight"><i class="fas fa-clock"></i> AUTORIDAD:</span>
-                                <p>La organización puede modificar horarios por fuerza mayor.</p>
+                                <span class="highlight"><i class="fas fa-sitemap"></i> CLASIFICACIÓN A CUADRO FINAL:</span>
+                                <p>Acceden a cuartos/semifinales las mejores parejas de cada grupo según la clasificación oficial publicada en la app y en carpa central.</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-gavel"></i> DECISIÓN FINAL:</span>
-                                <p>Cualquier imprevisto será resuelto por el Director del Torneo.</p>
+                                <span class="highlight"><i class="fas fa-medal"></i> FORMATO DE ELIMINATORIAS Y FINAL:</span>
+                                <p><strong>Cuartos y Semifinales</strong> se disputan a <strong>30 minutos</strong>, y la <strong>Final</strong> a <strong>1 set o 40 minutos</strong>. En fase eliminatoria no existe el empate: en caso de igualdad al finalizar el tiempo o el set, se disputará un <strong>tie-break decisivo</strong> (o punto de oro según indique la Dirección del Torneo en pista).</p>
+                            </li>
+                            <li>
+                                <span class="highlight"><i class="fas fa-sync-alt"></i> CONSOLACIÓN:</span>
+                                <p>Se habilitarán unas pistas —que se avisarán a través de la app— para que quien quiera pueda seguir jugando una vez quede eliminado.</p>
                             </li>
                         </ul>
                     </div>
                     <div class="rcp-bg-number">04</div>
                 </div>
 
-                <!-- Card 5: Equipment & Facilities -->
+                <!-- Card 5: Protocolo en Pista, Autoarbitraje y Fair Play -->
                 <div class="rule-card-premium">
                     <div class="rcp-icon-box">
-                        <i class="fas fa-dumbbell"></i>
+                        <i class="fas fa-hand-holding-heart"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>EQUIPAMIENTO</h3>
+                        <h3>PROTOCOLO Y FAIR PLAY</h3>
                         <ul class="rcp-list">
                             <li>
-                                <span class="highlight"><i class="fas fa-volleyball-ball"></i> BOLAS NUEVAS:</span>
-                                <p>Se proporcionarán botes de bolas nuevas para el torneo.</p>
+                                <span class="highlight"><i class="fas fa-redo"></i> AUTOARBITRAJE (DUDA = REPETICIÓN):</span>
+                                <p>Los partidos se rigen por autoarbitraje y máxima deportividad. Ante cualquier duda razonable en una bola dudosa, <strong>se repite el punto sin discusión</strong>.</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-tint"></i> AGUA:</span>
-                                <p>Agua disponible durante todo el torneo para los jugadores.</p>
+                                <span class="highlight"><i class="fas fa-clipboard-check"></i> ENTREGA DE RESULTADOS:</span>
+                                <p>Al finalizar el partido, la <strong>pareja ganadora</strong> debe comunicar inmediatamente el marcador en la carpa central y verificar que aparezca correctamente en la app.</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-restroom"></i> LAVABOS:</span>
-                                <p>Disponibilidad de lavabos en la zona de pistas.</p>
+                                <span class="highlight"><i class="fas fa-bullhorn"></i> AVISOS Y CONDUCTA:</span>
+                                <p>Los turnos y sorteos se anuncian por megafonía y WhatsApp. Cualquier conducta antideportiva grave podrá ser sancionada por la organización incluso con la descalificación.</p>
                             </li>
                         </ul>
                     </div>
                     <div class="rcp-bg-number">05</div>
                 </div>
 
-                <!-- Card 6: Prizes & Event -->
+                <!-- Card 6: Organización, Fuerza Mayor y Derechos de Imagen -->
+                <div class="rule-card-premium">
+                    <div class="rcp-icon-box">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="rcp-content">
+                        <h3>ORGANIZACIÓN Y DERECHOS</h3>
+                        <ul class="rcp-list">
+                            <li>
+                                <span class="highlight"><i class="fas fa-gavel"></i> DIRECCIÓN DEL TORNEO:</span>
+                                <p>La organización se reserva el derecho de modificar horarios, pistas o formato por causas de fuerza mayor (climatología o incidencias). La decisión del Director del Torneo será <strong>definitiva e inapelable</strong>.</p>
+                            </li>
+                            <li>
+                                <span class="highlight"><i class="fas fa-camera"></i> DERECHOS DE IMAGEN:</span>
+                                <p>Los participantes otorgan su consentimiento y autorización a <strong>Somospadel Barcelona</strong> para captar y publicar fotografías y vídeos del evento en sus redes sociales y medios oficiales.</p>
+                            </li>
+                            <li>
+                                <span class="highlight"><i class="fas fa-shield-alt"></i> RESPONSABILIDAD:</span>
+                                <p>Cada participante declara encontrarse en condiciones físicas aptas para la práctica deportiva y se hace responsable de sus pertenencias en el recinto.</p>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="rcp-bg-number">06</div>
+                </div>
+
+                <!-- Card 7: Equipamiento y Servicios -->
+                <div class="rule-card-premium">
+                    <div class="rcp-icon-box">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="rcp-content">
+                        <h3>EQUIPAMIENTO Y SERVICIOS</h3>
+                        <ul class="rcp-list">
+                            <li>
+                                <span class="highlight"><i class="fas fa-volleyball-ball"></i> BOLAS OFICIALES:</span>
+                                <p>La organización proporciona botes de bolas nuevas oficiales para el desarrollo del torneo.</p>
+                            </li>
+                            <li>
+                                <span class="highlight"><i class="fas fa-tint"></i> HIDRATACIÓN:</span>
+                                <p>Agua disponible para todos los jugadores durante toda la jornada del torneo.</p>
+                            </li>
+                            <li>
+                                <span class="highlight"><i class="fas fa-restroom"></i> INSTALACIONES:</span>
+                                <p>Acceso a vestuarios, lavabos y zonas comunes del club junto a las pistas.</p>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="rcp-bg-number">07</div>
+                </div>
+
+                <!-- Card 8: Premios y Evento -->
                 <div class="rule-card-premium">
                     <div class="rcp-icon-box">
                         <i class="fas fa-gift"></i>
                     </div>
                     <div class="rcp-content">
-                        <h3>PREMIOS & EVENTO</h3>
+                        <h3>PREMIOS Y EVENTO</h3>
                         <ul class="rcp-list">
                             <li>
-                                <span class="highlight"><i class="fas fa-shopping-bag"></i> BIENVENIDA:</span>
-                                <p>Un pack de bienvenida sorpresa para todos los participantes.</p>
+                                <span class="highlight"><i class="fas fa-shopping-bag"></i> WELCOME PACK:</span>
+                                <p>Pack de bienvenida sorpresa para todos los participantes inscritos en el torneo.</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-award"></i> GANADORES:</span>
-                                <p>¡Paletilla de jamón para los grandes ganadores del torneo!</p>
+                                <span class="highlight"><i class="fas fa-award"></i> CAMPEONES:</span>
+                                <p>¡<strong>Paletilla de jamón</strong> para los grandes campeones del torneo y premios para finalistas!</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-trophy"></i> CONSOLACIÓN:</span>
-                                <p>Americana final de consolación con premios especiales.</p>
+                                <span class="highlight"><i class="fas fa-gifts"></i> SORTEOS Y CONSOLACIÓN:</span>
+                                <p>Premios especiales en la Americana de Consolación y sorteos de patrocinadores durante la entrega de trofeos.</p>
                             </li>
                         </ul>
                     </div>
-                    <div class="rcp-bg-number">06</div>
+                    <div class="rcp-bg-number">08</div>
                 </div>
             </div>
         </section>
 
         <!-- Stats Tab -->
         <section id="stats-tab" class="tab-content" style="display: none;">
-            <h2 class="category-header"><i class="fas fa-chart-line"></i> ESTADÍSTICAS DEL TORNEO</h2>
+            <div class="section-pdf-bar">
+                <h2 class="category-header" style="margin:0;"><i class="fas fa-chart-line"></i> ESTADÍSTICAS DEL TORNEO</h2>
+                <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('stats')">
+                    <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
+                </button>
+            </div>
 
             <!-- Category Filter for Stats -->
             <div id="stats-categories" class="sub-nav">
@@ -759,15 +852,15 @@
         </button>
         <button class="mbn-item" data-tab="schedule" type="button" role="tab" aria-selected="false" onclick="switchDashboardTab('schedule')">
             <i class="fas fa-calendar-check"></i>
-            <span data-i18n="nav_schedule_short">Programación</span>
+            <span data-i18n="nav_schedule_short">Resultados</span>
         </button>
         <button class="mbn-item" data-tab="standings" type="button" role="tab" aria-selected="false" onclick="switchDashboardTab('standings')">
             <i class="fas fa-list-ol"></i>
-            <span data-i18n="nav_standings_short">Grupos</span>
+            <span data-i18n="nav_standings_short">Clasificación</span>
         </button>
         <button class="mbn-item" data-tab="playoffs" type="button" role="tab" aria-selected="false" onclick="switchDashboardTab('playoffs')">
             <i class="fas fa-trophy"></i>
-            <span data-i18n="nav_playoffs_short">Cuadros</span>
+            <span data-i18n="nav_playoffs_short">Eliminatorias</span>
         </button>
         <button class="mbn-item" data-tab="stats" type="button" role="tab" aria-selected="false" onclick="switchDashboardTab('stats')">
             <i class="fas fa-chart-pie"></i>
@@ -795,6 +888,84 @@
                 <button type="button" id="qsm-clear" class="qsm-clear-btn" onclick="clearQuickSearchInput()" aria-label="Limpiar texto" style="display:none;">&times;</button>
             </div>
             <div id="qsm-results" class="qsm-results"></div>
+        </div>
+    </div>
+
+    <!-- Modal Centro de Descargas PDF -->
+    <div id="pdf-export-modal" class="pdf-modal-backdrop" onclick="if(event.target===this) closePdfExportModal()" aria-hidden="true" style="display:none;">
+        <div class="pdf-modal-card" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+            <div class="pdf-modal-header">
+                <div class="pdf-modal-title-wrap">
+                    <span class="pdf-modal-icon"><i class="fas fa-file-pdf"></i></span>
+                    <div>
+                        <h3 id="pdf-modal-title">Descargar Informe PDF</h3>
+                        <p class="pdf-modal-sub">Torneo Somospadel Barcelona · Documento oficial</p>
+                    </div>
+                </div>
+                <button type="button" class="pdf-modal-close" onclick="closePdfExportModal()" aria-label="Cerrar">&times;</button>
+            </div>
+
+            <div class="pdf-modal-body">
+                <div class="pdf-field-group">
+                    <label for="pdf-category-select" class="pdf-label"><i class="fas fa-layer-group"></i> Categoría</label>
+                    <select id="pdf-category-select" class="pdf-select">
+                        <option value="ALL">Todas las categorías</option>
+                    </select>
+                </div>
+
+                <div class="pdf-field-group" id="pdf-team-filter-wrap" style="display:none;">
+                    <label class="pdf-check-card" style="width:100%;">
+                        <input type="checkbox" id="pdf-only-my-team">
+                        <span class="pdf-check-ui"><i class="fas fa-star" style="color:#f59e0b;"></i> <span id="pdf-only-my-team-label">Filtrar solo por mi pareja</span></span>
+                    </label>
+                </div>
+
+                <div class="pdf-field-group">
+                    <div class="pdf-label-row">
+                        <span class="pdf-label"><i class="fas fa-list-check"></i> Secciones a incluir</span>
+                        <div class="pdf-quick-links">
+                            <button type="button" onclick="toggleAllPdfSections(true)">Todas</button>
+                            <span>·</span>
+                            <button type="button" onclick="toggleAllPdfSections(false)">Ninguna</button>
+                        </div>
+                    </div>
+                    <div class="pdf-sections-grid">
+                        <label class="pdf-check-card">
+                            <input type="checkbox" id="pdf-sec-schedule" checked>
+                            <span class="pdf-check-ui"><i class="fas fa-calendar-check"></i> Programación</span>
+                        </label>
+                        <label class="pdf-check-card">
+                            <input type="checkbox" id="pdf-sec-standings" checked>
+                            <span class="pdf-check-ui"><i class="fas fa-list-ol"></i> Clasificación</span>
+                        </label>
+                        <label class="pdf-check-card">
+                            <input type="checkbox" id="pdf-sec-results" checked>
+                            <span class="pdf-check-ui"><i class="fas fa-table-tennis"></i> Resultados</span>
+                        </label>
+                        <label class="pdf-check-card">
+                            <input type="checkbox" id="pdf-sec-playoffs" checked>
+                            <span class="pdf-check-ui"><i class="fas fa-trophy"></i> Eliminatorias</span>
+                        </label>
+                        <label class="pdf-check-card">
+                            <input type="checkbox" id="pdf-sec-stats" checked>
+                            <span class="pdf-check-ui"><i class="fas fa-chart-pie"></i> Estadísticas</span>
+                        </label>
+                        <label class="pdf-check-card">
+                            <input type="checkbox" id="pdf-sec-rules" checked>
+                            <span class="pdf-check-ui"><i class="fas fa-book-open"></i> Normativa</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pdf-modal-footer">
+                <button type="button" class="pdf-btn-secondary" onclick="downloadNormativaPdfOnly()">
+                    <i class="fas fa-book-open"></i> Solo Normativa
+                </button>
+                <button type="button" id="pdf-generate-btn" class="pdf-btn-primary" onclick="generateTournamentPdf()">
+                    <i class="fas fa-download"></i> Generar PDF
+                </button>
+            </div>
         </div>
     </div>
 
@@ -845,20 +1016,25 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226112531"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226122044"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261226112531"></script>
+    <script src="firebase-config.js?v=20261226122044"></script>
+
+    <!-- jsPDF + AutoTable for Official PDF Downloads -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261226112531"></script>
-    <script src="ai-predictor.js?v=20261226112531"></script>
-    <script src="stats-integration.js?v=20261226112531"></script>
+    <script src="analytics.js?v=20261226122044"></script>
+    <script src="ai-predictor.js?v=20261226122044"></script>
+    <script src="stats-integration.js?v=20261226122044"></script>
 
-    <script src="app.js?v=20261226112531"></script>
-    <script src="mascot-bot.js?v=20261226112531"></script>
+    <script src="app.js?v=20261226122044"></script>
+    <script src="pdf-export.js?v=20261226120000"></script>
+    <script src="mascot-bot.js?v=20261226122044"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
