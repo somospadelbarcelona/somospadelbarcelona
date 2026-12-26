@@ -439,7 +439,22 @@ function validateAndRepairData() {
             tournamentData.categories = [...new Set(tournamentData.categories)];
         }
 
-        // Ensure all matches have necessary fields and perform Title Case Migration
+        // Aplicar renombrados persistentes guardados con el lápiz (si existen)
+        if (tournamentData.teamRenames && typeof tournamentData.teamRenames === 'object') {
+            tournamentData.matches.forEach(m => {
+                const scopedKeyA = `${m.category}||${m.group || '*'}||${m.teamA}`;
+                const catKeyA = `${m.category}||*||${m.teamA}`;
+                if (tournamentData.teamRenames[scopedKeyA]) m.teamA = tournamentData.teamRenames[scopedKeyA];
+                else if (tournamentData.teamRenames[catKeyA]) m.teamA = tournamentData.teamRenames[catKeyA];
+
+                const scopedKeyB = `${m.category}||${m.group || '*'}||${m.teamB}`;
+                const catKeyB = `${m.category}||*||${m.teamB}`;
+                if (tournamentData.teamRenames[scopedKeyB]) m.teamB = tournamentData.teamRenames[scopedKeyB];
+                else if (tournamentData.teamRenames[catKeyB]) m.teamB = tournamentData.teamRenames[catKeyB];
+            });
+        }
+
+        // Ensure all matches have necessary fields without mutating user-edited team names
         tournamentData.matches.forEach(m => {
             if (!m.id) m.id = Math.floor(Math.random() * 100000);
             if (!m.status) m.status = 'pending';
@@ -447,11 +462,6 @@ function validateAndRepairData() {
             if (m.scoreB === undefined) m.scoreB = null;
             if (!m.time) m.time = 'TBD';
             if (!m.court) m.court = 'Pista ?';
-
-            // Universal Title Case (for visual clean up)
-            const toTitleCase = (str) => str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
-            if (m.teamA && m.teamA === m.teamA.toUpperCase()) m.teamA = toTitleCase(m.teamA);
-            if (m.teamB && m.teamB === m.teamB.toUpperCase()) m.teamB = toTitleCase(m.teamB);
         });
 
         // Ensure playoffs exist
@@ -645,6 +655,72 @@ function undoLastAction() {
     updateUndoButtonUI();
 }
 
+// Canal instantáneo entre pestañas del mismo navegador (0ms Admin <-> Web <-> TV)
+const liveBroadcastChannel = (typeof BroadcastChannel !== 'undefined')
+    ? new BroadcastChannel('somospadel_realtime_sync_v4')
+    : null;
+
+function notifyLocalTabsInstant() {
+    if (!liveBroadcastChannel || !tournamentData) return;
+    try {
+        liveBroadcastChannel.postMessage({
+            ts: Date.now(),
+            editionVersion: APP_VERSION,
+            data: tournamentData
+        });
+    } catch (_) {}
+}
+
+function refreshAllLiveViews(isAdminPage = window.location.pathname.includes('admin.html')) {
+    if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+    if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
+    if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
+
+    if (isAdminPage) {
+        if (typeof refreshAdminView === 'function') refreshAdminView();
+        if (typeof renderTicker === 'function') renderTicker();
+        if (typeof updateHeaderStats === 'function') updateHeaderStats();
+        return;
+    }
+
+    if (typeof syncTabsToFavoriteTeam === 'function') syncTabsToFavoriteTeam(false);
+    if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
+    if (typeof checkMyTeamLiveTransitions === 'function') checkMyTeamLiveTransitions(tournamentData.matches);
+    if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
+    if (typeof renderPlayerHub === 'function') renderPlayerHub();
+    if (typeof renderStandings === 'function') renderStandings();
+    if (typeof renderMatches === 'function') renderMatches();
+    if (typeof renderSchedule === 'function') renderSchedule(false);
+    if (typeof renderBrackets === 'function') renderBrackets();
+    if (typeof renderTicker === 'function') renderTicker();
+    if (typeof updateHeaderStats === 'function') updateHeaderStats();
+    if (typeof renderLiveFeed === 'function') renderLiveFeed();
+    try {
+        const statsTab = document.getElementById('stats-tab');
+        if (statsTab && statsTab.style.display !== 'none' && typeof renderStatsCharts === 'function') {
+            renderStatsCharts();
+        }
+    } catch (e) { console.error("Error updating stats:", e); }
+
+    // Si el jugador tiene abierta la ficha en vivo de un partido, refrescarla también al instante
+    const detailModal = document.getElementById('match-detail-sheet');
+    if (detailModal && detailModal.classList.contains('open') && window.__openMatchDetailId) {
+        if (typeof openMatchDetailSheet === 'function') {
+            openMatchDetailSheet(window.__openMatchDetailId);
+        }
+    }
+}
+window.refreshAllLiveViews = refreshAllLiveViews;
+
+if (liveBroadcastChannel) {
+    liveBroadcastChannel.onmessage = (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || msg.editionVersion !== APP_VERSION || !msg.data || !Array.isArray(msg.data.matches)) return;
+        tournamentData = msg.data;
+        refreshAllLiveViews();
+    };
+}
+
 // Guardado atómico por partido con cola offline, debounce y protección contra sobrescrituras
 function saveMatchAtomic(matchId, options = {}) {
     const immediate = options.immediate !== false;
@@ -657,6 +733,7 @@ function saveMatchAtomic(matchId, options = {}) {
         localStorage.setItem('dataTimestamp', Date.now().toString());
         if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
         if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
+        notifyLocalTabsInstant();
 
         const matchIdx = tournamentData.matches.findIndex(m => m.id === matchId);
         if (matchIdx === -1) {
@@ -694,7 +771,7 @@ function saveMatchAtomic(matchId, options = {}) {
             executeFlush();
         } else {
             updateCloudSyncIndicator('saving');
-            matchSyncTimers[matchId] = setTimeout(executeFlush, 220);
+            matchSyncTimers[matchId] = setTimeout(executeFlush, 150);
         }
     });
 }
@@ -707,8 +784,10 @@ function flushMatchSync(matchId) {
             return;
         }
 
+        if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+
         const sentUpdatedAt = entry.updatedAt;
-        const matchIdx = tournamentData.matches.findIndex(m => m.id === Number(matchId) || m.id === matchId);
+        const matchIdx = tournamentData.matches.findIndex(m => String(m.id) === String(matchId));
         if (matchIdx === -1) {
             delete pendingMatchSyncs[matchId];
             persistPendingSyncQueue();
@@ -720,18 +799,28 @@ function flushMatchSync(matchId) {
         updates[`${FIREBASE_STATE_ROOT}/ts`] = Date.now();
         updates[`${FIREBASE_STATE_PATH}/matches/${matchIdx}`] = tournamentData.matches[matchIdx];
 
-        // Incluir siempre los cruces de eliminatorias actualizados para mantener consistencia total
+        // Incluir siempre TODOS los partidos de eliminatorias completos (saltando matchIdx para NUNCA solapar rutas padre/hijo en Firebase)
         tournamentData.matches.forEach((m, idx) => {
+            if (idx === matchIdx) return;
             if (m.stage && m.stage !== 'group') {
-                updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamA`] = m.teamA;
-                updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamB`] = m.teamB;
+                updates[`${FIREBASE_STATE_PATH}/matches/${idx}`] = m;
             }
         });
 
         inFlightMatchIds.add(String(matchId));
         updateCloudSyncIndicator('saving');
 
-        window.db.ref().update(updates)
+        let updatePromise;
+        try {
+            updatePromise = window.db.ref().update(updates);
+        } catch (syncErr) {
+            inFlightMatchIds.delete(String(matchId));
+            console.error("Firebase Sync Exception (fallback to full saveState):", syncErr);
+            saveState().then(resolve).catch(reject);
+            return;
+        }
+
+        updatePromise
             .then(() => {
                 inFlightMatchIds.delete(String(matchId));
                 recentSyncedMatchIds.set(String(matchId), Date.now());
@@ -773,40 +862,56 @@ function flushAllPendingSyncs() {
     if (ids.length === 0 || !window.isFirebaseActive || !window.db) return Promise.resolve();
 
     updateCloudSyncIndicator('saving');
-    if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
 
-    const updates = {};
-    updates[`${FIREBASE_STATE_ROOT}/ts`] = Date.now();
     const sentTimestamps = {};
+    const includedIndices = new Set();
 
     ids.forEach(id => {
         const entry = pendingMatchSyncs[id];
-        if (!entry) return;
+        if (!entry || !entry.match) return;
         const idx = tournamentData.matches.findIndex(m => String(m.id) === String(id));
         if (idx !== -1) {
             tournamentData.matches[idx] = entry.match;
-            updates[`${FIREBASE_STATE_PATH}/matches/${idx}`] = entry.match;
             sentTimestamps[id] = entry.updatedAt;
+            includedIndices.add(idx);
             inFlightMatchIds.add(String(id));
         }
     });
 
     if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+
+    const updates = {};
+    updates[`${FIREBASE_STATE_ROOT}/ts`] = Date.now();
+
+    includedIndices.forEach(idx => {
+        updates[`${FIREBASE_STATE_PATH}/matches/${idx}`] = tournamentData.matches[idx];
+    });
+
+    // Añadir eliminatorias recalculadas sin solapar jamás índices ya incluidos (evita error ancestor path)
     tournamentData.matches.forEach((m, idx) => {
+        if (includedIndices.has(idx)) return;
         if (m.stage && m.stage !== 'group') {
-            updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamA`] = m.teamA;
-            updates[`${FIREBASE_STATE_PATH}/matches/${idx}/teamB`] = m.teamB;
+            updates[`${FIREBASE_STATE_PATH}/matches/${idx}`] = m;
         }
     });
 
-    if (Object.keys(updates).length === 0) {
+    if (Object.keys(includedIndices).length === 0 && includedIndices.size === 0) {
         pendingMatchSyncs = {};
         persistPendingSyncQueue();
         updateCloudSyncIndicator('online');
         return Promise.resolve();
     }
 
-    return window.db.ref().update(updates)
+    let updatePromise;
+    try {
+        updatePromise = window.db.ref().update(updates);
+    } catch (syncErr) {
+        Object.keys(sentTimestamps).forEach(id => inFlightMatchIds.delete(String(id)));
+        console.error("Error síncrono en flushAllPendingSyncs, usando saveState completo:", syncErr);
+        return saveState();
+    }
+
+    return updatePromise
         .then(() => {
             Object.keys(sentTimestamps).forEach(id => {
                 inFlightMatchIds.delete(String(id));
@@ -827,7 +932,7 @@ function flushAllPendingSyncs() {
 }
 window.flushAllPendingSyncs = flushAllPendingSyncs;
 
-// Save function completo (para Reset, Simulación, Importación Excel o Forzar Sincro)
+// Save function completo (para Renombrados al Lápiz, Reset, Simulación, Importación Excel o Forzar Sincro)
 function saveState() {
     return new Promise((resolve, reject) => {
         if (tournamentData && typeof tournamentData === 'object') {
@@ -836,11 +941,17 @@ function saveState() {
         if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
 
         lastLocalWriteTs = Date.now();
+        // Al hacer un guardado completo del estado, vaciar cualquier cola vieja para que no pise nombres nuevos
+        pendingMatchSyncs = {};
+        inFlightMatchIds.clear();
+        persistPendingSyncQueue();
+
         const dataStr = JSON.stringify(tournamentData);
         localStorage.setItem('tournamentData', dataStr);
         localStorage.setItem('dataTimestamp', Date.now().toString());
         if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
         if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
+        notifyLocalTabsInstant();
 
         // PUSH TO FIREBASE (Full state sync en nodo aislado de la edición actual, con permiso directo)
         if (window.isFirebaseActive && window.db) {
@@ -993,13 +1104,13 @@ function syncWithFirebase() {
             }
 
             tournamentData = cloudData;
-            if (mergedLocalPending && typeof updatePlayoffCalculations === 'function') {
+            // Recalcular SIEMPRE con el motor Reloj Suizo al recibir datos en vivo
+            if (typeof updatePlayoffCalculations === 'function') {
                 updatePlayoffCalculations();
             }
+            window.__lastRealtimeSyncAt = new Date();
 
             localStorage.setItem('tournamentData', JSON.stringify(tournamentData));
-            if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
-            if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
 
             // Actualizar indicador de estado
             if (inFlightMatchIds.size > 0) {
@@ -1010,29 +1121,7 @@ function syncWithFirebase() {
                 updateCloudSyncIndicator('online');
             }
 
-            // Re-renderizar vistas activas sincronizando la pareja seleccionada si ya llegaron los datos de Firebase
-            if (typeof syncTabsToFavoriteTeam === 'function') syncTabsToFavoriteTeam(false);
-            if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
-            if (typeof checkMyTeamLiveTransitions === 'function') checkMyTeamLiveTransitions(tournamentData.matches);
-            if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
-            if (typeof renderPlayerHub === 'function') renderPlayerHub();
-            if (typeof renderStandings === 'function') renderStandings();
-            if (typeof renderMatches === 'function') renderMatches();
-            if (typeof renderSchedule === 'function') renderSchedule(false);
-            if (typeof renderBrackets === 'function') renderBrackets();
-            if (typeof renderTicker === 'function') renderTicker();
-            if (typeof updateHeaderStats === 'function') updateHeaderStats();
-            if (typeof renderLiveFeed === 'function') renderLiveFeed();
-            try {
-                const statsTab = document.getElementById('stats-tab');
-                if (statsTab && statsTab.style.display !== 'none' && typeof renderStatsCharts === 'function') {
-                    renderStatsCharts();
-                }
-            } catch (e) { console.error("Error updating stats:", e); }
-
-            if (typeof refreshAdminView === 'function' && isAdminPage) {
-                refreshAdminView();
-            }
+            refreshAllLiveViews(isAdminPage);
 
             // Mostrar notificación solo si el cambio llegó desde otro dispositivo/usuario
             const isRecentOwnWrite = (now - lastLocalWriteTs) < 2500;
@@ -1302,11 +1391,20 @@ function renderLiveFeed() {
     }).join('');
 }
 
-// --- CORE LOGIC ---
+// --- CORE LOGIC: MOTOR MATEMÁTICO "RELOJ SUIZO" & AUDITORÍA TRANSPARENTE DE DESEMPATES ---
 
-function getStandings(category, group) {
-    window.getStandings = getStandings; // Exponer para Chatbot
-    const matches = tournamentData.matches.filter(m =>
+function isPlaceholderTeamName(name) {
+    if (!name || typeof name !== 'string') return true;
+    const s = name.trim();
+    if (!s) return true;
+    return /^(TBD\b|Ganador\s+|Perdedor\s+|\d+º\s*Grupo\s+|Mejor\s*3º|3º\s*Mejor)/i.test(s);
+}
+window.isPlaceholderTeamName = isPlaceholderTeamName;
+
+function getStandings(category, group, options = {}) {
+    window.getStandings = getStandings; // Exponer para Chatbot y TV
+    const includeLive = options && options.includeLive === true;
+    const matches = (tournamentData.matches || []).filter(m =>
         m.category === category &&
         m.group === group &&
         (!m.stage || m.stage === 'group')
@@ -1315,17 +1413,46 @@ function getStandings(category, group) {
 
     matches.forEach(m => {
         [m.teamA, m.teamB].forEach(team => {
-            if (!stats[team]) stats[team] = { name: team, played: 0, won: 0, lost: 0, points: 0, gf: 0, ga: 0, diff: 0 };
+            if (!team) return;
+            if (!stats[team]) {
+                stats[team] = {
+                    name: team,
+                    played: 0,
+                    won: 0,
+                    tied: 0,
+                    lost: 0,
+                    points: 0,
+                    gf: 0,
+                    ga: 0,
+                    diff: 0,
+                    totalScheduled: 0,
+                    remaining: 0,
+                    maxPoints: 0,
+                    liveMatch: null
+                };
+            }
+            stats[team].totalScheduled++;
         });
     });
 
     matches.forEach(m => {
-        if (m.status === 'finished') {
+        const isFin = m.status === 'finished';
+        const isLive = m.status === 'live' || m.status === 'playing' || m.status === 'in-play';
+
+        if (isLive && stats[m.teamA] && stats[m.teamB]) {
+            const lA = parseInt(m.scoreA, 10) || 0;
+            const lB = parseInt(m.scoreB, 10) || 0;
+            stats[m.teamA].liveMatch = { id: m.id, rival: m.teamB, myScore: lA, rivalScore: lB, court: m.court, time: m.time };
+            stats[m.teamB].liveMatch = { id: m.id, rival: m.teamA, myScore: lB, rivalScore: lA, court: m.court, time: m.time };
+        }
+
+        if (isFin || (includeLive && isLive)) {
+            if (!stats[m.teamA] || !stats[m.teamB]) return;
             stats[m.teamA].played++;
             stats[m.teamB].played++;
 
-            const sA = parseInt(m.scoreA) || 0;
-            const sB = parseInt(m.scoreB) || 0;
+            const sA = parseInt(m.scoreA, 10) || 0;
+            const sB = parseInt(m.scoreB, 10) || 0;
 
             stats[m.teamA].gf += sA;
             stats[m.teamA].ga += sB;
@@ -1346,15 +1473,20 @@ function getStandings(category, group) {
             } else {
                 stats[m.teamA].points += 1;
                 stats[m.teamB].points += 1;
+                stats[m.teamA].tied++;
+                stats[m.teamB].tied++;
             }
         }
     });
 
-    // Orden oficial según normativa:
-    // 1º Puntos -> 2º Diferencia de juegos -> 3º Enfrentamiento directo (mini-tabla en empates múltiples) -> 4º Juegos a favor
     const teamList = Object.values(stats);
+    teamList.forEach(t => {
+        t.remaining = Math.max(0, t.totalScheduled - t.played);
+        t.maxPoints = t.points + (t.remaining * 3);
+    });
 
-    // Precalcular grupos de empate (mismos puntos y misma dif. de juegos) para resolver triples empates de forma transitiva
+    // Orden oficial según normativa:
+    // 1º Puntos -> 2º Diferencia de juegos -> 3º Enfrentamiento directo (mini-tabla en empates múltiples) -> 4º Juegos a favor -> 5º Sorteo
     const tieGroups = {};
     teamList.forEach(t => {
         const key = `${t.points}|${t.diff}`;
@@ -1366,12 +1498,15 @@ function getStandings(category, group) {
     Object.values(tieGroups).forEach(tiedNames => {
         if (tiedNames.length < 2) return;
         const nameSet = new Set(tiedNames);
-        tiedNames.forEach(n => { miniTable[n] = { pts: 0, diff: 0, gf: 0 }; });
+        tiedNames.forEach(n => { miniTable[n] = { pts: 0, diff: 0, gf: 0, played: 0 }; });
         matches.forEach(m => {
-            if (m.status !== 'finished') return;
+            const countThis = m.status === 'finished' || (includeLive && (m.status === 'live' || m.status === 'playing' || m.status === 'in-play'));
+            if (!countThis) return;
             if (!nameSet.has(m.teamA) || !nameSet.has(m.teamB)) return;
-            const sA = parseInt(m.scoreA) || 0;
-            const sB = parseInt(m.scoreB) || 0;
+            const sA = parseInt(m.scoreA, 10) || 0;
+            const sB = parseInt(m.scoreB, 10) || 0;
+            miniTable[m.teamA].played++;
+            miniTable[m.teamB].played++;
             miniTable[m.teamA].gf += sA;
             miniTable[m.teamA].diff += (sA - sB);
             miniTable[m.teamB].gf += sB;
@@ -1382,11 +1517,15 @@ function getStandings(category, group) {
         });
     });
 
+    teamList.forEach(t => {
+        t.h2h = miniTable[t.name] || null;
+    });
+
     return teamList.sort((a, b) => {
         if (b.points !== a.points) return b.points - a.points;
         if (b.diff !== a.diff) return b.diff - a.diff;
 
-        // 3º Enfrentamiento directo / mini-tabla entre empatados
+        // 3º Enfrentamiento directo / mini-tabla entre empatados a Puntos y Diferencia
         const mA = miniTable[a.name];
         const mB = miniTable[b.name];
         if (mA && mB) {
@@ -1395,127 +1534,558 @@ function getStandings(category, group) {
             if (mB.gf !== mA.gf) return mB.gf - mA.gf;
         }
 
-        // 4º Juegos a favor (antes de sorteo técnico)
+        // 4º Juegos a favor totales en el grupo
         if (b.gf !== a.gf) return b.gf - a.gf;
+
+        // 5º Priorizar a quien ya haya disputado partidos sobre quien aún lleve 0 PJ
+        if (b.played !== a.played) return b.played - a.played;
         return a.name.localeCompare(b.name);
     });
 }
 
-function updatePlayoffCalculations() {
-    tournamentData.categories.forEach(cat => {
-        const catMatches = tournamentData.matches.filter(m => m.category === cat && (!m.stage || m.stage === 'group'));
-        const groups = [...new Set(catMatches.map(m => m.group))].sort();
-        const standingsMap = {};
-        const groupStartedMap = {};
+// Analizador transparente de empates por grupo: explica exactamente qué criterio coloca a cada pareja delante
+function analyzeGroupTiebreakers(category, group, qualLimit = 2) {
+    const standings = getStandings(category, group);
+    const matches = (tournamentData.matches || []).filter(m =>
+        m.category === category &&
+        m.group === group &&
+        (!m.stage || m.stage === 'group')
+    );
+    const finishedCount = matches.filter(m => m.status === 'finished').length;
+    const isGroupClosed = matches.length > 0 && finishedCount === matches.length;
 
-        groups.forEach(g => {
-            standingsMap[g] = getStandings(cat, g);
-            const groupMatches = catMatches.filter(m => m.group === g);
-            groupStartedMap[g] = groupMatches.some(m => m.status === 'finished');
+    if (finishedCount === 0) return [];
+
+    // Agrupar bloques de parejas con los mismos puntos (cuando al menos una ya ha jugado)
+    const pointBuckets = new Map();
+    standings.forEach((team, idx) => {
+        const rank = idx + 1;
+        if (!pointBuckets.has(team.points)) pointBuckets.set(team.points, []);
+        pointBuckets.get(team.points).push({ ...team, rank });
+    });
+
+    const findDirectMatch = (team1, team2) => {
+        return matches.find(m =>
+            (m.teamA === team1 && m.teamB === team2) ||
+            (m.teamA === team2 && m.teamB === team1)
+        );
+    };
+
+    const tieReports = [];
+    pointBuckets.forEach((tiedTeams, pts) => {
+        if (tiedTeams.length < 2) return;
+        // No reportar empate irrelevante de parejas que aún no han debutado (0 PJ todas)
+        if (tiedTeams.every(t => t.played === 0)) return;
+
+        const ranks = tiedTeams.map(t => t.rank);
+        const minRank = Math.min(...ranks);
+        const maxRank = Math.max(...ranks);
+        const impactsCut = minRank <= qualLimit;
+        const crossesCutLine = minRank <= qualLimit && maxRank > qualLimit;
+
+        // Calcular mini-tabla H2H específica entre todas las parejas empatadas a estos puntos (para transparencia en triples empates)
+        const tiedSet = new Set(tiedTeams.map(t => t.name));
+        const h2hAmongTied = {};
+        tiedTeams.forEach(t => { h2hAmongTied[t.name] = { pts: 0, diff: 0, gf: 0, played: 0 }; });
+        matches.forEach(m => {
+            if (m.status !== 'finished') return;
+            if (!tiedSet.has(m.teamA) || !tiedSet.has(m.teamB)) return;
+            const sA = parseInt(m.scoreA, 10) || 0;
+            const sB = parseInt(m.scoreB, 10) || 0;
+            h2hAmongTied[m.teamA].played++;
+            h2hAmongTied[m.teamB].played++;
+            h2hAmongTied[m.teamA].gf += sA;
+            h2hAmongTied[m.teamA].diff += (sA - sB);
+            h2hAmongTied[m.teamB].gf += sB;
+            h2hAmongTied[m.teamB].diff += (sB - sA);
+            if (sA > sB || (sA === sB && m.tiebreakWinner === 'A')) h2hAmongTied[m.teamA].pts += 3;
+            else if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) h2hAmongTied[m.teamB].pts += 3;
+            else { h2hAmongTied[m.teamA].pts += 1; h2hAmongTied[m.teamB].pts += 1; }
         });
+
+        const explanations = [];
+        for (let i = 0; i < tiedTeams.length - 1; i++) {
+            const above = tiedTeams[i];
+            const below = tiedTeams[i + 1];
+            const fmtDiff = (d) => (d > 0 ? `+${d}` : `${d}`);
+            let stepNum = 2;
+            let stepTitle = '2º Criterio · Diferencia de Juegos';
+            let detail = '';
+            let isAbsoluteTie = false;
+
+            if (above.diff !== below.diff) {
+                stepNum = 2;
+                stepTitle = '2º Criterio · Diferencia de Juegos (GF − GC)';
+                detail = `${above.name} tiene ${fmtDiff(above.diff)} (${above.gf} GF − ${above.ga} GC) frente a ${fmtDiff(below.diff)} (${below.gf} GF − ${below.ga} GC) de ${below.name}.`;
+            } else {
+                // Empatan también en Diferencia de juegos general -> Criterio 3º Enfrentamiento directo / mini-tabla
+                const dm = findDirectMatch(above.name, below.name);
+                const hA = above.h2h;
+                const hB = below.h2h;
+                const resolvedByH2H = hA && hB && (hA.pts !== hB.pts || hA.diff !== hB.diff || hA.gf !== hB.gf);
+
+                if (resolvedByH2H) {
+                    stepNum = 3;
+                    if (tiedTeams.length === 2 && dm && dm.status === 'finished') {
+                        const s1 = dm.teamA === above.name ? (parseInt(dm.scoreA, 10) || 0) : (parseInt(dm.scoreB, 10) || 0);
+                        const s2 = dm.teamA === above.name ? (parseInt(dm.scoreB, 10) || 0) : (parseInt(dm.scoreA, 10) || 0);
+                        const tbNote = (s1 === s2 && dm.tiebreakWinner) ? ' (por tanto del juego en curso al sonar bocina)' : '';
+                        stepTitle = '3º Criterio · Enfrentamiento Directo';
+                        detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif. ${above.name} ganó ${s1} - ${s2}${tbNote} a ${below.name} en su duelo directo.`;
+                    } else {
+                        stepTitle = '3º Criterio · Mini-tabla Directa (Triple Empate)';
+                        detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif. En los duelos directos entre empatados: ${above.name} (${hA.pts} pts, ${fmtDiff(hA.diff)} dif, ${hA.gf} GF) supera a ${below.name} (${hB.pts} pts, ${fmtDiff(hB.diff)} dif, ${hB.gf} GF).`;
+                    }
+                } else if (above.gf !== below.gf) {
+                    stepNum = 4;
+                    stepTitle = '4º Criterio · Mayor nº de Juegos a Favor (GF)';
+                    const h2hPendingNote = (dm && dm.status !== 'finished')
+                        ? ' (su duelo directo aún está pendiente)'
+                        : ' (igualdad en duelos directos)';
+                    detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif${h2hPendingNote}. ${above.name} suma ${above.gf} juegos a favor frente a ${below.gf} GF de ${below.name}.`;
+                } else {
+                    stepNum = 5;
+                    isAbsoluteTie = true;
+                    if (!isGroupClosed) {
+                        stepTitle = 'Igualdad Técnica Provisional';
+                        detail = `${above.name} y ${below.name} están idénticos (${pts} pts, ${fmtDiff(above.diff)} dif, ${above.gf} GF). Se definirá con los partidos pendientes del grupo.`;
+                    } else {
+                        stepTitle = '5º Criterio · Sorteo Técnico (Empate Absoluto)';
+                        detail = `Igualdad total entre ${above.name} y ${below.name} (${pts} pts, ${fmtDiff(above.diff)} dif, duelo directo y ${above.gf} GF). Decide sorteo técnico de Organización.`;
+                    }
+                }
+            }
+
+            explanations.push({
+                aboveRank: above.rank,
+                belowRank: below.rank,
+                aboveName: above.name,
+                belowName: below.name,
+                stepNum,
+                stepTitle,
+                detail,
+                isAbsoluteTie
+            });
+        }
+
+        tieReports.push({
+            category,
+            group,
+            points: pts,
+            minRank,
+            maxRank,
+            impactsCut,
+            crossesCutLine,
+            isTripleOrMore: tiedTeams.length >= 3,
+            teams: tiedTeams.map(t => ({
+                rank: t.rank,
+                name: t.name,
+                points: t.points,
+                diff: t.diff,
+                gf: t.gf,
+                ga: t.ga,
+                played: t.played,
+                h2h: h2hAmongTied[t.name]
+            })),
+            explanations
+        });
+    });
+
+    return tieReports;
+}
+window.analyzeGroupTiebreakers = analyzeGroupTiebreakers;
+
+// Radiografía matemática en vivo de toda una categoría: quién está clasificado (matemático vs provisional), a qué cruce va y por qué
+function getCategoryQualificationReport(category) {
+    const catGroupMatches = (tournamentData.matches || []).filter(
+        m => m.category === category && (!m.stage || m.stage === 'group')
+    );
+    const groups = [...new Set(catGroupMatches.map(m => m.group).filter(Boolean))].sort();
+    const quarters = (tournamentData.matches || []).filter(m => m.category === category && m.stage === 'quarter');
+    const semis = (tournamentData.matches || []).filter(m => m.category === category && m.stage === 'semi');
+    const final = (tournamentData.matches || []).find(m => m.category === category && m.stage === 'final');
+
+    const numGroups = groups.length;
+    const directQualLimit = numGroups === 1 ? (semis.length === 2 ? 4 : 2) : 2;
+    const hasBestThirds = (quarters.length === 4 && numGroups === 3);
+
+    // Determinar a qué partido del cuadro va cada posición directa de grupo
+    const getDirectTargetLabel = (grp, rank) => {
+        if (quarters.length === 4 && numGroups === 4) {
+            const map4 = { 'A|1': 'Cuartos 1', 'D|2': 'Cuartos 1', 'B|1': 'Cuartos 2', 'C|2': 'Cuartos 2', 'C|1': 'Cuartos 3', 'B|2': 'Cuartos 3', 'D|1': 'Cuartos 4', 'A|2': 'Cuartos 4' };
+            return map4[`${grp}|${rank}`] || '';
+        }
+        if (quarters.length === 4 && numGroups === 3) {
+            const map3 = { 'A|1': 'Cuartos 1', 'B|2': 'Cuartos 2', 'C|2': 'Cuartos 2', 'B|1': 'Cuartos 3', 'C|1': 'Cuartos 4', 'A|2': 'Cuartos 4' };
+            if (rank === 3) return 'Ranking Mejores 3º';
+            return map3[`${grp}|${rank}`] || '';
+        }
+        if (semis.length === 2 && numGroups === 2) {
+            const map2 = { 'A|1': 'Semi 1', 'B|2': 'Semi 1', 'B|1': 'Semi 2', 'A|2': 'Semi 2' };
+            return map2[`${grp}|${rank}`] || '';
+        }
+        if (semis.length === 2 && numGroups === 1) {
+            const map1 = { 'A|1': 'Semi 1', 'A|4': 'Semi 1', 'A|2': 'Semi 2', 'A|3': 'Semi 2' };
+            return map1[`${grp}|${rank}`] || '';
+        }
+        if (!semis.length && final && numGroups === 1) {
+            return rank <= 2 ? 'Gran Final' : '';
+        }
+        return '';
+    };
+
+    const groupReports = {};
+    groups.forEach(g => {
+        const gMatches = catGroupMatches.filter(m => m.group === g);
+        const totalMatches = gMatches.length;
+        const finishedMatches = gMatches.filter(m => m.status === 'finished').length;
+        const liveMatches = gMatches.filter(m => m.status === 'live' || m.status === 'playing' || m.status === 'in-play').length;
+        const pendingMatches = totalMatches - finishedMatches - liveMatches;
+        const isClosed = totalMatches > 0 && finishedMatches === totalMatches;
+        const isStarted = finishedMatches > 0 || liveMatches > 0;
+
+        const standings = getStandings(category, g);
+        const liveProjectedStandings = liveMatches > 0 ? getStandings(category, g, { includeLive: true }) : standings;
+        const cutPoints = standings[directQualLimit - 1] ? standings[directQualLimit - 1].points : 0;
+
+        // Mapear si un equipo está implicado en algún empate a puntos
+        const ties = analyzeGroupTiebreakers(category, g, hasBestThirds ? 3 : directQualLimit);
+        const tieByTeam = {};
+        ties.forEach(tr => {
+            tr.teams.forEach(tt => {
+                tieByTeam[tt.name] = tr;
+            });
+        });
+
+        const enrichedStandings = standings.map((team, idx) => {
+            const rank = idx + 1;
+            const others = standings.filter(o => o.name !== team.name);
+            // ¿Cuántos rivales podrían alcanzar o superar sus puntos actuales ganando todo lo que les queda?
+            const rivalsWhoCanReachOrBeat = others.filter(o => o.maxPoints >= team.points).length;
+            const rivalsWhoCanStrictlyBeat = others.filter(o => o.maxPoints > team.points).length;
+            const mathematicallyTopCut = (isClosed && rank <= directQualLimit) ||
+                (team.played > 0 && rivalsWhoCanReachOrBeat < directQualLimit);
+            const exactRankLocked = isClosed || (team.played > 0 && rivalsWhoCanReachOrBeat === rank - 1 && others.filter(o => o.points > team.points).length === rank - 1);
+
+            // Comprobar si lleva 0 PJ y está empatado a 0 con otros sin debutar (evitar falsos clasificados alfabéticos)
+            const tiedUnplayedPeers = standings.filter(o => o.played === 0 && o.points === 0 && o.diff === 0);
+            const isUndecidedUnplayedSlot = !isClosed && team.played === 0 && tiedUnplayedPeers.length > 1 && (standings.length - tiedUnplayedPeers.length) < rank;
+
+            let qualStatus = 'contender'; // 'locked' | 'provisional' | 'best3_candidate' | 'unplayed' | 'contender' | 'eliminated'
+            if (rank <= directQualLimit) {
+                if (mathematicallyTopCut) {
+                    qualStatus = 'locked';
+                } else if (isUndecidedUnplayedSlot && !team.liveMatch) {
+                    qualStatus = 'unplayed';
+                } else if (isStarted && (team.played > 0 || team.liveMatch)) {
+                    qualStatus = 'provisional';
+                } else {
+                    qualStatus = 'unplayed';
+                }
+            } else if (hasBestThirds && rank === 3 && (team.played > 0 || isClosed)) {
+                qualStatus = 'best3_candidate';
+            } else {
+                // Fuera de plazas directas: comprobar si matemáticamente ya está eliminado
+                const canStillReachCut = !isClosed && team.maxPoints >= cutPoints && rivalsWhoCanStrictlyBeat < standings.length;
+                // Más preciso: ¿cuántos rivales YA tienen más puntos actuales que el máximo posible de este equipo?
+                const rivalsAlreadyUnreachable = others.filter(o => o.points > team.maxPoints).length;
+                const effectiveCut = hasBestThirds ? 3 : directQualLimit;
+                if (isClosed || rivalsAlreadyUnreachable >= effectiveCut) {
+                    qualStatus = 'eliminated';
+                } else if (!isStarted && team.played === 0) {
+                    qualStatus = 'unplayed';
+                } else {
+                    qualStatus = canStillReachCut ? 'contender' : 'eliminated';
+                }
+            }
+
+            const liveRankIdx = liveProjectedStandings.findIndex(x => x.name === team.name);
+
+            return {
+                ...team,
+                rank,
+                liveProjectedRank: liveRankIdx !== -1 ? liveRankIdx + 1 : rank,
+                qualStatus,
+                exactRankLocked,
+                targetSlot: getDirectTargetLabel(g, rank),
+                tieInfo: tieByTeam[team.name] || null
+            };
+        });
+
+        groupReports[g] = {
+            group: g,
+            qualLimit: directQualLimit,
+            totalMatches,
+            finishedMatches,
+            liveMatches,
+            pendingMatches,
+            isClosed,
+            isStarted,
+            standings: enrichedStandings,
+            liveProjectedStandings,
+            ties
+        };
+    });
+
+    // Ranking transparente de Mejores 3º (si aplica: 3 grupos -> 4 cuartos)
+    let bestThirdsReport = null;
+    if (hasBestThirds) {
+        const allGroupsClosed = groups.every(g => groupReports[g] && groupReports[g].isClosed);
+        const thirds = [];
+        groups.forEach(g => {
+            const gr = groupReports[g];
+            if (gr && gr.standings.length >= 3) {
+                const t3 = gr.standings[2];
+                thirds.push({
+                    ...t3,
+                    group: g,
+                    hasData: gr.finishedMatches > 0 && t3.played > 0,
+                    groupClosed: gr.isClosed
+                });
+            }
+        });
+
+        thirds.sort((a, b) => {
+            if (b.points !== a.points) return b.points - a.points;
+            if (b.diff !== a.diff) return b.diff - a.diff;
+            if (b.gf !== a.gf) return b.gf - a.gf;
+            if (b.won !== a.won) return b.won - a.won;
+            return a.name.localeCompare(b.name);
+        });
+
+        let slotQ1 = thirds[0] || null;
+        let slotQ3 = thirds[1] || null;
+        let antiRematchSwapped = false;
+
+        if (slotQ1 && slotQ3) {
+            const currentConflicts = (slotQ1.group === 'A' ? 1 : 0) + (slotQ3.group === 'B' ? 1 : 0);
+            const swapConflicts = (slotQ3.group === 'A' ? 1 : 0) + (slotQ1.group === 'B' ? 1 : 0);
+            if (swapConflicts < currentConflicts) {
+                [slotQ1, slotQ3] = [slotQ3, slotQ1];
+                antiRematchSwapped = true;
+            }
+        }
+
+        bestThirdsReport = {
+            allGroupsClosed,
+            antiRematchSwapped,
+            ranking: thirds.map((t, i) => ({
+                ...t,
+                thirdRank: i + 1,
+                qualifies: i < 2 && t.hasData,
+                qualStatus: i < 2 ? (t.hasData ? (allGroupsClosed ? 'locked' : 'provisional') : 'unplayed') : (allGroupsClosed ? 'eliminated' : 'contender'),
+                assignedQuarter: (t === slotQ1 && i < 2) ? 'Cuartos 1 (vs 1º G.A)' : ((t === slotQ3 && i < 2) ? 'Cuartos 3 (vs 1º G.B)' : 'Fuera de corte')
+            })),
+            slotQ1,
+            slotQ3
+        };
+    }
+
+    const totalCatGroupMatches = catGroupMatches.length;
+    const finishedCatGroupMatches = catGroupMatches.filter(m => m.status === 'finished').length;
+    const liveCatGroupMatches = catGroupMatches.filter(m => m.status === 'live' || m.status === 'playing' || m.status === 'in-play').length;
+
+    return {
+        category,
+        groups,
+        numGroups,
+        directQualLimit,
+        hasBestThirds,
+        totalGroupMatches: totalCatGroupMatches,
+        finishedGroupMatches: finishedCatGroupMatches,
+        liveGroupMatches: liveCatGroupMatches,
+        allGroupsClosed: totalCatGroupMatches > 0 && finishedCatGroupMatches === totalCatGroupMatches,
+        anyGroupStarted: finishedCatGroupMatches > 0 || liveCatGroupMatches > 0,
+        groupReports,
+        bestThirdsReport
+    };
+}
+window.getCategoryQualificationReport = getCategoryQualificationReport;
+
+function updatePlayoffCalculations() {
+    if (!tournamentData || !Array.isArray(tournamentData.categories) || !Array.isArray(tournamentData.matches)) return;
+
+    tournamentData.categories.forEach(cat => {
+        const report = getCategoryQualificationReport(cat);
+        const groups = report.groups;
 
         const quarters = tournamentData.matches.filter(m => m.category === cat && m.stage === 'quarter');
         const semis = tournamentData.matches.filter(m => m.category === cat && m.stage === 'semi');
         const final = tournamentData.matches.find(m => m.category === cat && m.stage === 'final');
 
-        // Helper seguro: nunca sobrescribir parejas de una eliminatoria que ya esté EN JUEGO o FINALIZADA
-        const assignIfPending = (matchObj, tA, tB) => {
-            if (!matchObj) return;
-            if (matchObj.status === 'live' || matchObj.status === 'finished') return;
-            matchObj.teamA = tA;
-            matchObj.teamB = tB;
-        };
-
-        const getTeam = (group, pos) => {
-            if (!groupStartedMap[group]) return `${pos}º Grupo ${group}`;
-
-            if (standingsMap[group] && standingsMap[group][pos - 1]) return standingsMap[group][pos - 1].name;
-            return `TBD (Group ${group})`;
-        };
-
-        const getWinner = (stageMatchName) => {
-            const m = tournamentData.matches.find(match => match.category === cat && match.matchName === stageMatchName);
-            if (m && m.status === 'finished') {
-                const sA = parseInt(m.scoreA || 0);
-                const sB = parseInt(m.scoreB || 0);
-                if (sA > sB || (sA === sB && m.tiebreakWinner === 'A')) return m.teamA;
-                if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) return m.teamB;
+        // Resolver clasificado de grupo con máxima precisión (nunca mete alfabéticos con 0 PJ, pero proyecta en vivo)
+        const resolveGroupSeed = (group, pos) => {
+            const seedLabel = `${pos}º G.${group}`;
+            const placeholder = `${pos}º Grupo ${group}`;
+            const gr = report.groupReports[group];
+            if (!gr || !gr.isStarted) {
+                return { name: placeholder, seedLabel, state: 'waiting', isPlaceholder: true, projected: '' };
             }
-            return `Ganador ${stageMatchName}`;
+
+            const team = gr.standings[pos - 1];
+            if (!team) {
+                return { name: placeholder, seedLabel, state: 'waiting', isPlaceholder: true, projected: '' };
+            }
+
+            // Si ya jugó partidos oficiales (o el grupo terminó), entra directamente en la llave con su estado real
+            if (team.qualStatus === 'locked' || team.qualStatus === 'provisional') {
+                let liveNote = '';
+                if (team.liveMatch) {
+                    liveNote = `En pista: ${team.liveMatch.myScore}-${team.liveMatch.rivalScore}`;
+                }
+                return {
+                    name: team.name,
+                    seedLabel,
+                    state: team.qualStatus === 'locked' ? 'confirmed' : 'provisional',
+                    isPlaceholder: false,
+                    projected: liveNote,
+                    statsSummary: `${team.points} pts · ${team.diff >= 0 ? '+' + team.diff : team.diff} dif`
+                };
+            }
+
+            // Si aún lleva 0 PJ oficiales pero hay un partido EN JUEGO en ese grupo, mostrar quién lidera virtualmente en pista
+            if (gr.liveMatches > 0 && gr.liveProjectedStandings[pos - 1]) {
+                const liveCand = gr.liveProjectedStandings[pos - 1];
+                if (liveCand && liveCand.played > 0) {
+                    return {
+                        name: placeholder,
+                        seedLabel,
+                        state: 'live_projected',
+                        isPlaceholder: true,
+                        projected: `${liveCand.name} (${liveCand.points} pts virtual en juego)`
+                    };
+                }
+            }
+
+            return { name: placeholder, seedLabel, state: 'waiting', isPlaceholder: true, projected: '' };
+        };
+
+        // Resolver ganador de una eliminatoria previa (Cuartos -> Semis, Semis -> Final) en tiempo real
+        const resolveStageWinner = (stageMatchName, shortSeed) => {
+            const m = tournamentData.matches.find(match => match.category === cat && match.matchName === stageMatchName);
+            const placeholder = `Ganador ${stageMatchName}`;
+            const seedLabel = shortSeed || placeholder;
+            if (!m) {
+                return { name: placeholder, seedLabel, state: 'waiting', isPlaceholder: true, projected: '' };
+            }
+
+            const sA = parseInt(m.scoreA, 10) || 0;
+            const sB = parseInt(m.scoreB, 10) || 0;
+
+            if (m.status === 'finished') {
+                if (sA > sB || (sA === sB && m.tiebreakWinner === 'A')) {
+                    return { name: m.teamA, seedLabel, state: 'confirmed', isPlaceholder: isPlaceholderTeamName(m.teamA), projected: '', fromScore: `${sA}-${sB}` };
+                }
+                if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) {
+                    return { name: m.teamB, seedLabel, state: 'confirmed', isPlaceholder: isPlaceholderTeamName(m.teamB), projected: '', fromScore: `${sB}-${sA}` };
+                }
+            }
+
+            // Si la eliminatoria previa está EN JUEGO ahora mismo, proyectar en vivo quién va por delante en la siguiente ronda
+            if (m.status === 'live' || m.status === 'playing' || m.status === 'in-play') {
+                if (sA > sB && !isPlaceholderTeamName(m.teamA)) {
+                    return { name: placeholder, seedLabel, state: 'live_projected', isPlaceholder: true, projected: `${m.teamA} gana ${sA}-${sB} en pista` };
+                }
+                if (sB > sA && !isPlaceholderTeamName(m.teamB)) {
+                    return { name: placeholder, seedLabel, state: 'live_projected', isPlaceholder: true, projected: `${m.teamB} gana ${sB}-${sA} en pista` };
+                }
+                if (!isPlaceholderTeamName(m.teamA) && !isPlaceholderTeamName(m.teamB)) {
+                    return { name: placeholder, seedLabel, state: 'live_projected', isPlaceholder: true, projected: `En juego ${sA}-${sB} (${m.court || 'Pista'})` };
+                }
+            }
+
+            return { name: placeholder, seedLabel, state: 'waiting', isPlaceholder: true, projected: '' };
+        };
+
+        // Asignación inteligente lado por lado (teamA y teamB independientes):
+        // Actualiza SIEMPRE en 'pending', y TAMBIÉN en 'live' si ese lado tenía un placeholder ("Ganador Semi 2") o si el partido va 0-0
+        const assignMatchSlots = (matchObj, resA, resB) => {
+            if (!matchObj) return;
+
+            matchObj.seedLabelA = resA.seedLabel || '';
+            matchObj.seedLabelB = resB.seedLabel || '';
+            matchObj.qualStateA = resA.state || 'waiting';
+            matchObj.qualStateB = resB.state || 'waiting';
+            matchObj.projectedA = resA.projected || '';
+            matchObj.projectedB = resB.projected || '';
+
+            if (matchObj.status === 'finished') return;
+
+            const curScoreA = parseInt(matchObj.scoreA, 10) || 0;
+            const curScoreB = parseInt(matchObj.scoreB, 10) || 0;
+            const isZeroZeroLive = matchObj.status === 'live' && curScoreA === 0 && curScoreB === 0;
+
+            // Lado A
+            if (!matchObj.lockedTeamA) {
+                if (matchObj.status === 'pending') {
+                    matchObj.teamA = resA.name;
+                } else if (matchObj.status === 'live') {
+                    if ((isPlaceholderTeamName(matchObj.teamA) && !resA.isPlaceholder) || (isZeroZeroLive && !resA.isPlaceholder)) {
+                        matchObj.teamA = resA.name;
+                    }
+                }
+            }
+
+            // Lado B
+            if (!matchObj.lockedTeamB) {
+                if (matchObj.status === 'pending') {
+                    matchObj.teamB = resB.name;
+                } else if (matchObj.status === 'live') {
+                    if ((isPlaceholderTeamName(matchObj.teamB) && !resB.isPlaceholder) || (isZeroZeroLive && !resB.isPlaceholder)) {
+                        matchObj.teamB = resB.name;
+                    }
+                }
+            }
         };
 
         if (quarters.length === 4) {
             if (groups.length === 4) {
-                assignIfPending(quarters[0], getTeam('A', 1), getTeam('D', 2));
-                assignIfPending(quarters[1], getTeam('B', 1), getTeam('C', 2));
-                assignIfPending(quarters[2], getTeam('C', 1), getTeam('B', 2));
-                assignIfPending(quarters[3], getTeam('D', 1), getTeam('A', 2));
-            } else if (groups.length === 3) {
-                // --- ADVANCED BEST 3RD PLACE LOGIC (Universal SV Edition) ---
-                const thirds = [];
-                groups.forEach(g => {
-                    const s = standingsMap[g];
-                    if (s && s.length >= 3) {
-                        const hasMatches = tournamentData.matches.some(m => m.category === cat && m.group === g && m.status === 'finished');
-                        thirds.push({ ...s[2], group: g, hasData: hasMatches });
+                assignMatchSlots(quarters[0], resolveGroupSeed('A', 1), resolveGroupSeed('D', 2));
+                assignMatchSlots(quarters[1], resolveGroupSeed('B', 1), resolveGroupSeed('C', 2));
+                assignMatchSlots(quarters[2], resolveGroupSeed('C', 1), resolveGroupSeed('B', 2));
+                assignMatchSlots(quarters[3], resolveGroupSeed('D', 1), resolveGroupSeed('A', 2));
+            } else if (groups.length === 3 && report.bestThirdsReport) {
+                const btr = report.bestThirdsReport;
+                const resolveThirdSlot = (tObj, idxNum) => {
+                    const seedLabel = `Mejor 3º #${idxNum}`;
+                    const placeholder = tObj ? `3º Grupo ${tObj.group}` : `Mejor 3º #${idxNum}`;
+                    if (!tObj || !tObj.hasData) {
+                        return { name: placeholder, seedLabel, state: 'waiting', isPlaceholder: true, projected: '' };
                     }
-                });
-
-                // Orden mejores terceros: Puntos > Dif. Juegos > Juegos a favor > Partidos ganados
-                thirds.sort((a, b) => {
-                    if (b.points !== a.points) return b.points - a.points;
-                    if (b.diff !== a.diff) return b.diff - a.diff;
-                    if (b.gf !== a.gf) return b.gf - a.gf;
-                    return b.won - a.won;
-                });
-
-                let b1 = thirds[0];
-                let b2 = thirds[1];
-
-                // Usar el nombre exacto de la pareja (sin sufijos) para no romper "Mi Pareja" ni estadísticas
-                const formatThird = (t, placeholder) => {
-                    if (!t) return placeholder;
-                    if (!t.hasData) return `3º Grupo ${t.group}`;
-                    return t.name;
+                    return {
+                        name: tObj.name,
+                        seedLabel: `3º G.${tObj.group}`,
+                        state: btr.allGroupsClosed ? 'confirmed' : 'provisional',
+                        isPlaceholder: false,
+                        projected: ''
+                    };
                 };
 
-                // SMART CROSSING: Avoid rematches (1A vs 3rd A, 1B vs 3rd B, etc.)
-                if (b1 && b2) {
-                    const currentConflicts = (b1.group === 'A' ? 1 : 0) + (b2.group === 'B' ? 1 : 0);
-                    const swapConflicts = (b2.group === 'A' ? 1 : 0) + (b1.group === 'B' ? 1 : 0);
-                    if (swapConflicts < currentConflicts) {
-                        [b1, b2] = [b2, b1];
-                    }
-                }
-
-                const best3rd_1 = formatThird(b1, "TBD (3º Mejor 1)");
-                const best3rd_2 = formatThird(b2, "TBD (3º Mejor 2)");
-
-                assignIfPending(quarters[0], getTeam('A', 1), best3rd_1);
-                assignIfPending(quarters[1], getTeam('B', 2), getTeam('C', 2));
-                assignIfPending(quarters[2], getTeam('B', 1), best3rd_2);
-                assignIfPending(quarters[3], getTeam('C', 1), getTeam('A', 2));
+                assignMatchSlots(quarters[0], resolveGroupSeed('A', 1), resolveThirdSlot(btr.slotQ1, 1));
+                assignMatchSlots(quarters[1], resolveGroupSeed('B', 2), resolveGroupSeed('C', 2));
+                assignMatchSlots(quarters[2], resolveGroupSeed('B', 1), resolveThirdSlot(btr.slotQ3, 2));
+                assignMatchSlots(quarters[3], resolveGroupSeed('C', 1), resolveGroupSeed('A', 2));
             }
         }
 
         if (semis.length === 2) {
             if (quarters.length === 4) {
-                assignIfPending(semis[0], getWinner('Cuartos 1'), getWinner('Cuartos 2'));
-                assignIfPending(semis[1], getWinner('Cuartos 3'), getWinner('Cuartos 4'));
+                assignMatchSlots(semis[0], resolveStageWinner('Cuartos 1', 'Gan. C1'), resolveStageWinner('Cuartos 2', 'Gan. C2'));
+                assignMatchSlots(semis[1], resolveStageWinner('Cuartos 3', 'Gan. C3'), resolveStageWinner('Cuartos 4', 'Gan. C4'));
             } else if (groups.length === 2) {
-                assignIfPending(semis[0], getTeam('A', 1), getTeam('B', 2));
-                assignIfPending(semis[1], getTeam('B', 1), getTeam('A', 2));
+                assignMatchSlots(semis[0], resolveGroupSeed('A', 1), resolveGroupSeed('B', 2));
+                assignMatchSlots(semis[1], resolveGroupSeed('B', 1), resolveGroupSeed('A', 2));
             } else if (groups.length === 1) {
-                assignIfPending(semis[0], getTeam('A', 1), getTeam('A', 4));
-                assignIfPending(semis[1], getTeam('A', 2), getTeam('A', 3));
+                assignMatchSlots(semis[0], resolveGroupSeed('A', 1), resolveGroupSeed('A', 4));
+                assignMatchSlots(semis[1], resolveGroupSeed('A', 2), resolveGroupSeed('A', 3));
             }
         }
 
         if (final) {
             if (semis.length === 2) {
-                assignIfPending(final, getWinner('Semi 1'), getWinner('Semi 2'));
+                assignMatchSlots(final, resolveStageWinner('Semi 1', 'Gan. Semi 1'), resolveStageWinner('Semi 2', 'Gan. Semi 2'));
             } else if (groups.length === 1 && !semis.length) {
-                assignIfPending(final, getTeam('A', 1), getTeam('A', 2));
+                assignMatchSlots(final, resolveGroupSeed('A', 1), resolveGroupSeed('A', 2));
             }
         }
     });
@@ -1818,6 +2388,8 @@ function renderAdminStandingsView() {
     const container = document.getElementById('admin-standings-view');
     if (!container || !tournamentData) return;
 
+    if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+
     if (!activeAdminCat && tournamentData.categories.length > 0) {
         activeAdminCat = tournamentData.categories[0];
     }
@@ -1828,35 +2400,59 @@ function renderAdminStandingsView() {
     });
 
     const cat = activeAdminCat;
+    const qualReport = getCategoryQualificationReport(cat);
     const catMatches = (tournamentData.matches || []).filter(m => m.category === cat);
-    const groups = [...new Set(catMatches.filter(m => !m.stage || m.stage === 'group').map(m => m.group))].sort();
-    const qualLimit = groups.length === 1 ? 4 : 2;
+    const groups = qualReport.groups;
+    const qualLimit = qualReport.directQualLimit;
 
     let html = '';
     groups.forEach(grp => {
-        const std = getStandings(cat, grp);
+        const gr = qualReport.groupReports[grp];
+        const std = gr ? gr.standings : getStandings(cat, grp);
+        const grpBadge = gr && gr.isClosed
+            ? `<span style="font-size:0.72rem; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:999px; font-weight:800;">✔ CERRADO (${gr.finishedMatches}/${gr.totalMatches})</span>`
+            : `<span style="font-size:0.72rem; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:999px; font-weight:800;">⚡ EN CURSO (${gr ? gr.finishedMatches : 0}/${gr ? gr.totalMatches : 0}) · Top ${qualLimit} pasan</span>`;
+
+        const tiesHtml = (gr && gr.ties && gr.ties.length > 0)
+            ? `<div style="margin-top:0.65rem; padding:0.55rem 0.7rem; background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #0284c7; border-radius:8px; font-size:0.76rem; color:#1e293b;">
+                <div style="font-weight:900; color:#0369a1; margin-bottom:0.25rem;"><i class="fas fa-balance-scale"></i> Auditoría automática de desempate:</div>
+                ${gr.ties.map(tr => tr.explanations.map(ex => `<div style="margin-top:0.2rem;">• <strong>${safeHtml(ex.stepTitle)}:</strong> ${safeHtml(ex.detail)}</div>`).join('')).join('')}
+               </div>`
+            : '';
+
         html += `
             <div class="als-card">
                 <h3 class="als-title">
                     <span>${safeHtml(cat)} · GRUPO ${safeHtml(grp)}</span>
-                    <span style="font-size:0.75rem; color:#15803d;">Top ${qualLimit} clasifican</span>
+                    ${grpBadge}
                 </h3>
                 <table class="als-table">
                     <thead>
-                        <tr><th>Pos / Pareja</th><th>PTS</th><th>PJ</th><th>PG</th><th>DIF</th></tr>
+                        <tr><th>Pos / Pareja</th><th>PTS</th><th>PJ</th><th>DIF</th><th>GF:GC</th><th>Estado</th></tr>
                     </thead>
                     <tbody>
-                        ${std.map((t, i) => `
+                        ${std.map((t, i) => {
+                            const stIcon = t.qualStatus === 'locked'
+                                ? '<span style="color:#15803d; font-weight:900;">🔒 Clasif.</span>'
+                                : (t.qualStatus === 'provisional'
+                                    ? '<span style="color:#0284c7; font-weight:800;">⚡ Prov.</span>'
+                                    : (t.qualStatus === 'eliminated'
+                                        ? '<span style="color:#94a3b8;">Elim.</span>'
+                                        : '<span style="color:#d97706;">En lucha</span>'));
+                            return `
                             <tr class="${i < qualLimit ? 'als-qual' : ''}">
-                                <td>${i + 1}º. ${safeHtml(t.name)}</td>
+                                <td>${i + 1}º. ${safeHtml(t.name)}${t.liveMatch ? ` <span style="color:#dc2626; font-size:0.7rem; font-weight:900;">(LIVE ${t.liveMatch.myScore}-${t.liveMatch.rivalScore})</span>` : ''}</td>
                                 <td style="font-weight:900; color:#15803d;">${t.points}</td>
                                 <td>${t.played}</td>
-                                <td>${t.won}</td>
-                                <td style="color:${t.diff >= 0 ? '#16a34a' : '#dc2626'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
+                                <td style="font-weight:800; color:${t.diff >= 0 ? '#16a34a' : '#dc2626'};">${t.diff > 0 ? '+' + t.diff : t.diff}</td>
+                                <td style="font-size:0.78rem; color:#475569;">${t.gf}:${t.ga}</td>
+                                <td style="font-size:0.75rem;">${stIcon}</td>
                             </tr>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </tbody>
                 </table>
+                ${tiesHtml}
             </div>
         `;
     });
@@ -2633,7 +3229,7 @@ function renderAdminCourtsView() {
                 </div>
                 <div class="amc-body" style="padding: 1rem 1.1rem;">
                     <div class="amc-team-row">
-                        <span class="amc-team-name" title="${safeHtml(activeMatch.teamA)}">${safeHtml(activeMatch.teamA)}</span>
+                        <span class="amc-team-name editable" onclick="editTeamName(${activeMatch.id}, 'teamA')" title="Toca para editar nombre permanentemente">${safeHtml(activeMatch.teamA)}</span>
                         <div class="amc-score-control">
                             <button type="button" class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamA', -1)" aria-label="Restar juego A">-</button>
                             <span class="score-val" data-score-a="${activeMatch.id}">${activeMatch.scoreA ?? 0}</span>
@@ -2641,7 +3237,7 @@ function renderAdminCourtsView() {
                         </div>
                     </div>
                     <div class="amc-team-row">
-                        <span class="amc-team-name" title="${safeHtml(activeMatch.teamB)}">${safeHtml(activeMatch.teamB)}</span>
+                        <span class="amc-team-name editable" onclick="editTeamName(${activeMatch.id}, 'teamB')" title="Toca para editar nombre permanentemente">${safeHtml(activeMatch.teamB)}</span>
                         <div class="amc-score-control">
                             <button type="button" class="ctrl-btn btn-minus" ${scoreDisabledAttr} onclick="updateScore(${activeMatch.id}, 'teamB', -1)" aria-label="Restar juego B">-</button>
                             <span class="score-val" data-score-b="${activeMatch.id}">${activeMatch.scoreB ?? 0}</span>
@@ -3565,41 +4161,79 @@ function renderStandings() {
                         <table class="premium-table">
                             <thead>
                                 <tr>
-                                    <th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PP</th><th>DIF</th><th>PLAYOFF</th>
+                                    <th>Equipo</th><th>PTS</th><th>PJ</th><th>PG</th><th>PP</th><th>DIF</th><th>GF:GC</th><th>PASE / CUADRO</th>
                                 </tr>
                             </thead>
                             <tbody>
             `;
 
-            const qualLimit = catGroups.length === 1 ? 4 : 2;
-            standings.forEach((team, index) => {
+            const catReport = getCategoryQualificationReport(cat);
+            const grpReport = catReport.groupReports[grp];
+            const qualLimit = catReport.directQualLimit;
+            const enrichedRows = grpReport ? grpReport.standings : standings;
+
+            enrichedRows.forEach((team, index) => {
                 const isMatch = searchTerm && normalizeText(team.name).includes(searchTerm);
                 const isFav = favTeam && team.name === favTeam;
                 const highlightClass = (isMatch || isFav) ? 'search-highlight' : '';
                 const favRowClass = isFav ? 'is-my-team-row' : '';
                 const rankClass = index < qualLimit ? `rank-${index + 1} winner-highlight` : `rank-${index + 1}`;
                 const probVal = probs && probs[team.name] ? parseFloat(probs[team.name].qualificationProbability) : null;
-                const probHtml = probVal !== null
-                    ? `<span class="prob-pill ${probVal >= 70 ? 'prob-high' : (probVal >= 35 ? 'prob-mid' : 'prob-low')}">${Math.round(probVal)}%</span>`
-                    : '-';
+
+                let qualBadgeHtml = '-';
+                if (team.qualStatus === 'locked') {
+                    qualBadgeHtml = `<span class="prob-pill prob-high" title="Pase matemático asegurado (${safeHtml(team.targetSlot || 'Cuadro final')})"><i class="fas fa-lock"></i> CLASIFICADO</span>`;
+                } else if (team.qualStatus === 'provisional') {
+                    const pctTxt = probVal !== null ? ` · ${Math.round(probVal)}%` : '';
+                    qualBadgeHtml = `<span class="prob-pill prob-mid" title="En plaza de clasificación con los resultados actuales">⚡ En pase${pctTxt}</span>`;
+                } else if (team.qualStatus === 'best3_candidate') {
+                    qualBadgeHtml = `<span class="prob-pill prob-mid">🏅 Opción 3º</span>`;
+                } else if (team.qualStatus === 'eliminated') {
+                    qualBadgeHtml = `<span class="prob-pill prob-low" style="opacity:0.75;">Sin opciones</span>`;
+                } else if (probVal !== null) {
+                    qualBadgeHtml = `<span class="prob-pill ${probVal >= 70 ? 'prob-high' : (probVal >= 35 ? 'prob-mid' : 'prob-low')}">${Math.round(probVal)}%</span>`;
+                } else {
+                    qualBadgeHtml = `<span class="prob-pill" style="background:#f1f5f9; color:#475569;">Por jugar</span>`;
+                }
+
+                const livePill = team.liveMatch
+                    ? ` <span class="std-live-mini-pill" title="Jugando ahora en ${safeHtml(team.liveMatch.court || 'pista')}">🔴 ${team.liveMatch.myScore}-${team.liveMatch.rivalScore}</span>`
+                    : '';
 
                 html += `
                     <tr class="${rankClass} ${highlightClass} ${favRowClass} pro-standings-row" data-pick-team="${safeHtml(team.name)}" title="Toca para fijar como tu pareja">
-                        <td>${isFav ? '⭐ ' : ''}${safeHtml(team.name)} ${isFav ? '<span class="tu-pareja-chip">TU PAREJA</span>' : ''}</td>
-                        <td style="background: rgba(0,0,0,0.03);">${team.points}</td>
+                        <td><strong>${index + 1}º</strong> · ${isFav ? '⭐ ' : ''}${safeHtml(team.name)}${livePill} ${isFav ? '<span class="tu-pareja-chip">TU PAREJA</span>' : ''}</td>
+                        <td style="background: rgba(0,0,0,0.03); font-weight:900;">${team.points}</td>
                         <td>${team.played}</td>
                         <td>${team.won}</td>
                         <td>${team.lost}</td>
-                        <td style="color: ${team.diff >= 0 ? '#16a34a' : '#dc2626'}">${team.diff > 0 ? '+' + team.diff : team.diff}</td>
-                        <td>${probHtml}</td>
+                        <td style="color: ${team.diff >= 0 ? '#16a34a' : '#dc2626'}; font-weight:900;">${team.diff > 0 ? '+' + team.diff : team.diff}</td>
+                        <td style="font-size:0.82rem; color:#475569; font-weight:800;">${team.gf}:${team.ga}</td>
+                        <td>${qualBadgeHtml}</td>
                     </tr>
                 `;
             });
 
+            const groupTies = grpReport ? grpReport.ties : [];
+            const tieAuditBoxHtml = groupTies.length > 0 ? `
+                <div class="group-tiebreak-live-box">
+                    <div class="gtlb-title"><i class="fas fa-balance-scale"></i> Transparencia de Desempate Aplicado en Grupo ${safeHtml(grp)}</div>
+                    <div class="gtlb-list">
+                        ${groupTies.map(tr => tr.explanations.map(ex => `
+                            <div class="gtlb-item ${tr.impactsCut ? 'is-critical' : ''}">
+                                <span class="gtlb-step-badge">${safeHtml(ex.stepTitle)}</span>
+                                <span class="gtlb-text">${safeHtml(ex.detail)}</span>
+                            </div>
+                        `).join('')).join('')}
+                    </div>
+                </div>
+            ` : '';
+
             html += `</tbody></table></div>
+                ${tieAuditBoxHtml}
                 <div class="table-legend-footer">
-                    <span><i class="fas fa-square" style="color:#16a34a;"></i> Zona de clasificación</span>
-                    <span>Desempate: Puntos &gt; Dif. Juegos &gt; Enfrentamiento directo</span>
+                    <span><i class="fas fa-square" style="color:#16a34a;"></i> Top ${qualLimit} clasifican al cuadro (${grpReport && grpReport.isClosed ? 'Grupo cerrado ✔' : `${grpReport ? grpReport.finishedMatches : 0}/${grpReport ? grpReport.totalMatches : 0} partidos jugados`})</span>
+                    <span>Orden oficial: 1º PTS &gt; 2º Dif. Juegos &gt; 3º Enfrentamiento directo &gt; 4º Juegos a favor &gt; 5º Sorteo</span>
                 </div>
             </div>`;
             section.innerHTML = html;
@@ -4363,36 +4997,109 @@ function setPublicMatchesTime(time) {
 }
 window.setPublicMatchesTime = setPublicMatchesTime;
 
+// Renombrado permanente de parejas en todo su grupo + eliminatorias + memoria persistente en Firebase
+function applyPersistentTeamRename(match, teamKey, rawNewName, options = {}) {
+    if (!match || !tournamentData || !Array.isArray(tournamentData.matches)) return 0;
+    const currentName = (match[teamKey] || '').trim();
+    const newName = (rawNewName || '').trim();
+    if (!newName || newName === currentName) return 0;
+
+    const isPlayoffMatch = Boolean(match.stage && match.stage !== 'group');
+    const isAutoResetKeyword = /^(AUTO|AUTOMATICO|AUTOMÁTICO)$/i.test(newName);
+
+    // Si escribe AUTO en una eliminatoria, devuelve ese lado al cálculo automático del Reloj Suizo
+    if (isPlayoffMatch && isAutoResetKeyword) {
+        if (teamKey === 'teamA') delete match.lockedTeamA;
+        if (teamKey === 'teamB') delete match.lockedTeamB;
+        updatePlayoffCalculations();
+        return 1;
+    }
+
+    if (!tournamentData.teamRenames || typeof tournamentData.teamRenames !== 'object') {
+        tournamentData.teamRenames = {};
+    }
+
+    // Comprobar si el nombre anterior existe como pareja real en fase de grupos de esta categoría
+    const matchingGroupMatches = tournamentData.matches.filter(m =>
+        m.category === match.category &&
+        (!m.stage || m.stage === 'group') &&
+        (!match.group || m.group === match.group) &&
+        (m.teamA === currentName || m.teamB === currentName)
+    );
+
+    let updatedCount = 0;
+    if (!isPlaceholderTeamName(currentName) && (matchingGroupMatches.length > 0 || options.forceCategoryScope)) {
+        // Determinar el grupo exacto de esa pareja para no alterar homónimos en otro grupo distinto
+        const targetGroup = match.group || (matchingGroupMatches[0] && matchingGroupMatches[0].group) || '*';
+        tournamentData.teamRenames[`${match.category}||${targetGroup}||${currentName}`] = newName;
+        // Actualizar también cualquier cadena previa que apuntara a currentName
+        Object.keys(tournamentData.teamRenames).forEach(k => {
+            if (k.startsWith(`${match.category}||${targetGroup}||`) && tournamentData.teamRenames[k] === currentName) {
+                tournamentData.teamRenames[k] = newName;
+            }
+        });
+
+        tournamentData.matches.forEach(m => {
+            if (m.category !== match.category) return;
+            const mIsGroup = !m.stage || m.stage === 'group';
+            if (mIsGroup && targetGroup !== '*' && m.group !== targetGroup) return;
+
+            let touched = false;
+            if (m.teamA === currentName) { m.teamA = newName; touched = true; }
+            if (m.teamB === currentName) { m.teamB = newName; touched = true; }
+            if (touched) updatedCount++;
+        });
+
+        // Si el usuario local tenía seleccionada esta pareja como "Mi Pareja", actualizarla también
+        if (localStorage.getItem('somospadel_my_team') === currentName) {
+            localStorage.setItem('somospadel_my_team', newName);
+        }
+    } else {
+        // Es un placeholder en eliminatoria ("1º Grupo A", "Ganador Semi 2", "TBD") o un partido aislado:
+        // Fijar manualmente en esta eliminatoria con bloqueo para que el cálculo automático no lo borre
+        match[teamKey] = newName;
+        if (isPlayoffMatch) {
+            if (isPlaceholderTeamName(newName)) {
+                if (teamKey === 'teamA') delete match.lockedTeamA;
+                if (teamKey === 'teamB') delete match.lockedTeamB;
+            } else {
+                if (teamKey === 'teamA') match.lockedTeamA = true;
+                if (teamKey === 'teamB') match.lockedTeamB = true;
+            }
+        }
+        updatedCount = 1;
+    }
+
+    return updatedCount;
+}
+window.applyPersistentTeamRename = applyPersistentTeamRename;
+
 function editTeamName(matchId, teamKey) {
     const match = tournamentData.matches.find(m => m.id === matchId);
     if (!match) return;
 
     const currentName = match[teamKey];
-    const newName = prompt("Editar nombre del jugador/pareja:", currentName);
+    const isPlayoff = Boolean(match.stage && match.stage !== 'group');
+    const hint = isPlayoff && isPlaceholderTeamName(currentName)
+        ? `Asignar pareja manualmente en ${match.matchName || 'esta eliminatoria'} (escribe AUTO para volver al cálculo automático):`
+        : `Editar nombre de la pareja en todo su grupo y cuadro (${match.category}${match.group ? ' · Grupo ' + match.group : ''}):`;
 
-    if (newName && newName.trim() !== "" && newName !== currentName) {
-        if (confirm(`¿Cambiar "${currentName}" por "${newName}" en este grupo/categoría?`)) {
-            // Scoped Update
-            let count = 0;
-            tournamentData.matches.forEach(m => {
-                // 1. Strict Category Check
-                if (m.category !== match.category) return;
+    const rawNew = prompt(hint, currentName);
+    if (rawNew === null) return; // Cancelado: no hacer nada
 
-                // 2. Strict Group Scope Check (if both are group matches)
-                // This prevents "Pareja 1" in Group A from affecting "Pareja 1" in Group B
-                if (match.stage === 'group' && m.stage === 'group' && m.group !== match.group) return;
+    const newName = rawNew.trim();
+    if (!newName || newName === currentName) return;
 
-                if (m.teamA === currentName) { m.teamA = newName; count++; }
-                if (m.teamB === currentName) { m.teamB = newName; count++; }
-            });
-            alert(`Actualizado en ${count} partidos.`);
-        } else {
-            // Local Update (Only this specific match)
-            match[teamKey] = newName;
-        }
-        saveState();
-        initAdmin();
-    }
+    const count = applyPersistentTeamRename(match, teamKey, newName);
+    saveState()
+        .then(() => {
+            showToast(`Nombre guardado permanentemente en la nube (${count} ${count === 1 ? 'partido' : 'partidos'})`, 'success', 3200);
+            refreshAdminView();
+        })
+        .catch(() => {
+            showToast('Guardado en este dispositivo. Pulsa Conectar Nube si falta sesión Firebase.', 'warning', 4500);
+            refreshAdminView();
+        });
 }
 
 function editMatchDetail(matchId, field) {
@@ -4610,6 +5317,9 @@ function renderBrackets() {
     if (!container) return;
     container.innerHTML = '';
 
+    // Garantizar precisión de Reloj Suizo antes de pintar cualquier llave o clasificado
+    if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
+
     const favMeta = getFavoriteTeamMeta();
     const favTeam = favMeta ? favMeta.name : (localStorage.getItem('somospadel_my_team') || '');
     if (!activePlayoffCat && favMeta) activePlayoffCat = favMeta.category;
@@ -4631,31 +5341,33 @@ function renderBrackets() {
         container.appendChild(jumpBanner);
     }
 
+    const qualReport = getCategoryQualificationReport(cat);
     const quarters = tournamentData.matches.filter(m => m.category === cat && m.stage === 'quarter');
     const semis = tournamentData.matches.filter(m => m.category === cat && m.stage === 'semi');
     const final = tournamentData.matches.find(m => m.category === cat && m.stage === 'final');
 
     if (!quarters.length && !semis.length && !final) {
-        container.innerHTML = '<div style="text-align:center; padding: 3.5rem 1rem; color: #475569; font-size: 1.05rem; font-weight: 700;">Las eliminatorias para esta categoría aún no han comenzado.</div>';
+        container.innerHTML = '<div style="text-align:center; padding: 3.5rem 1rem; color: #475569; font-size: 1.05rem; font-weight: 700;">Las eliminatorias para esta categoría aún no están configuradas.</div>';
         return;
     }
 
     const catSlug = typeof getCategoryClass === 'function' ? getCategoryClass(cat) : 'default';
     const allPlayoffMatches = [...quarters, ...semis, ...(final ? [final] : [])];
     const finishedCount = allPlayoffMatches.filter(m => m.status === 'finished').length;
-    const liveCount = allPlayoffMatches.filter(m => m.status === 'live').length;
+    const livePlayoffCount = allPlayoffMatches.filter(m => m.status === 'live').length;
+    const totalLiveInCat = livePlayoffCount + qualReport.liveGroupMatches;
     const totalMatches = allPlayoffMatches.length;
     const progressPct = totalMatches ? Math.round((finishedCount / totalMatches) * 100) : 0;
     const totalGames = allPlayoffMatches.reduce((acc, m) => {
         if (m.status === 'finished' || m.status === 'live') {
-            return acc + (parseInt(m.scoreA) || 0) + (parseInt(m.scoreB) || 0);
+            return acc + (parseInt(m.scoreA, 10) || 0) + (parseInt(m.scoreB, 10) || 0);
         }
         return acc;
     }, 0);
-    const playedOrLive = allPlayoffMatches.filter(m => m.status === 'finished' || m.status === 'live').length;
-    const avgGames = playedOrLive ? (totalGames / playedOrLive).toFixed(1) : '–';
 
-    // Determinar estado de cada etapa del stepper
+    // Estado real y exacto de cada etapa del stepper (sin falsear Grupos)
+    const gDone = qualReport.allGroupsClosed;
+    const gActive = qualReport.anyGroupStarted && !gDone;
     const qDone = quarters.length > 0 && quarters.every(m => m.status === 'finished');
     const qActive = quarters.some(m => m.status === 'live' || m.status === 'finished');
     const sDone = semis.length > 0 && semis.every(m => m.status === 'finished');
@@ -4663,62 +5375,55 @@ function renderBrackets() {
     const fDone = Boolean(final && final.status === 'finished');
     const fActive = Boolean(final && (final.status === 'live' || final.status === 'finished'));
 
-    // Determinar ganador y subcampeón si la final ha acabado
+    // Determinar campeón y subcampeón si la final ha acabado
     let championName = '';
     let runnerUpName = '';
     let finalScoreStr = '';
     if (fDone && final) {
-        const sA = parseInt(final.scoreA) || 0;
-        const sB = parseInt(final.scoreB) || 0;
+        const sA = parseInt(final.scoreA, 10) || 0;
+        const sB = parseInt(final.scoreB, 10) || 0;
         const aWins = sA > sB || (sA === sB && final.tiebreakWinner === 'A');
         championName = aWins ? final.teamA : final.teamB;
         runnerUpName = aWins ? final.teamB : final.teamA;
         finalScoreStr = aWins ? `${sA} - ${sB}` : `${sB} - ${sA}`;
     }
 
-    // Calcular top 4 favoritos/clasificados en vivo para el gráfico de barras
-    const catGroupMatches = tournamentData.matches.filter(m => m.category === cat && (!m.stage || m.stage === 'group'));
-    const catGroups = [...new Set(catGroupMatches.map(m => m.group))].sort();
-    let contenders = [];
-    catGroups.forEach(g => {
-        const st = getStandings(cat, g);
-        st.slice(0, 2).forEach((t, idx) => {
-            contenders.push({ ...t, group: g, rank: idx + 1 });
-        });
-    });
-    contenders.sort((a, b) => (b.points - a.points) || (b.diff - a.diff) || (b.gf - a.gf));
-    const topContenders = contenders.slice(0, 4);
-    const maxPower = Math.max(1, ...topContenders.map(t => Math.max(1, (t.points * 3) + Math.max(0, t.diff) + 4)));
+    const syncStamp = window.__lastRealtimeSyncAt
+        ? window.__lastRealtimeSyncAt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : 'EN VIVO';
 
     const wrapper = document.createElement('div');
     wrapper.className = `brackets-wrapper po-wow-wrapper po-cat-${catSlug}`;
 
-    // 1. HERO BANNER "CAMINO A LA FINAL" + TROFEO SVG + STEPPER + KPIs
+    // 1. HERO BANNER "CAMINO A LA GRAN FINAL" + INDICADOR RELOJ SUIZO EN TIEMPO REAL
     const hero = document.createElement('div');
     hero.className = `po-hero-banner po-cat-${catSlug}`;
     hero.innerHTML = `
         <div class="po-hero-top">
             <div class="po-hero-left">
-                <span class="po-hero-badge"><i class="fas fa-crown"></i> FASE ELIMINATORIA · ${safeHtml(cat.toUpperCase())}</span>
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+                    <span class="po-hero-badge" style="margin-bottom:0;"><i class="fas fa-crown"></i> CUADRO OFICIAL · ${safeHtml(cat.toUpperCase())}</span>
+                    <span class="po-swiss-live-pill"><span class="po-live-dot"></span> TIEMPO REAL · ${safeHtml(syncStamp)}</span>
+                </div>
                 <h3 class="po-hero-title">Camino a la Gran Final</h3>
                 <div class="po-kpi-strip">
                     <div class="po-kpi-pill">
-                        <i class="fas fa-flag-checkered"></i>
-                        <span><strong>${finishedCount}/${totalMatches}</strong> cruces</span>
+                        <i class="fas fa-users"></i>
+                        <span>Grupos: <strong>${qualReport.finishedGroupMatches}/${qualReport.totalGroupMatches}</strong> ${gDone ? '✔' : ''}</span>
+                    </div>
+                    <div class="po-kpi-pill">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Eliminatorias: <strong>${finishedCount}/${totalMatches}</strong></span>
                     </div>
                     <div class="po-kpi-pill">
                         <i class="fas fa-fire"></i>
-                        <span><strong>${totalGames}</strong> juegos</span>
+                        <span><strong>${totalGames}</strong> juegos cuadro</span>
                     </div>
-                    <div class="po-kpi-pill">
-                        <i class="fas fa-bolt"></i>
-                        <span><strong>${avgGames}</strong> jg/part</span>
-                    </div>
-                    ${liveCount > 0
-                        ? `<div class="po-kpi-pill po-kpi-live"><span class="po-live-dot"></span><strong>${liveCount} EN JUEGO</strong></div>`
+                    ${totalLiveInCat > 0
+                        ? `<div class="po-kpi-pill po-kpi-live"><span class="po-live-dot"></span><strong>${totalLiveInCat} EN PISTA AHORA</strong></div>`
                         : (fDone
                             ? `<div class="po-kpi-pill po-kpi-champ"><i class="fas fa-trophy"></i><strong>¡CAMPEONES!</strong></div>`
-                            : `<div class="po-kpi-pill"><i class="fas fa-chart-line"></i><strong>${progressPct}%</strong> cuadro</div>`)}
+                            : `<div class="po-kpi-pill"><i class="fas fa-check-double"></i><strong>${progressPct}%</strong> completado</div>`)}
                 </div>
             </div>
             <div class="po-hero-trophy" aria-hidden="true">
@@ -4741,25 +5446,25 @@ function renderBrackets() {
         </div>
 
         <div class="po-stepper">
-            <div class="po-step is-done">
-                <div class="po-step-dot"><i class="fas fa-check"></i></div>
+            <div class="po-step ${gDone ? 'is-done' : (gActive ? 'is-active' : '')}">
+                <div class="po-step-dot">${gDone ? '<i class="fas fa-check"></i>' : 'G'}</div>
                 <span>Grupos</span>
             </div>
             ${quarters.length > 0 ? `
-            <div class="po-step-line ${qActive ? 'is-filled' : ''}"></div>
+            <div class="po-step-line ${(gDone || qActive) ? 'is-filled' : ''}"></div>
             <div class="po-step ${qDone ? 'is-done' : (qActive ? 'is-active' : '')}">
-                <div class="po-step-dot">${qDone ? '<i class="fas fa-check"></i>' : '1'}</div>
+                <div class="po-step-dot">${qDone ? '<i class="fas fa-check"></i>' : '1/4'}</div>
                 <span>Cuartos</span>
             </div>
             ` : ''}
             ${semis.length > 0 ? `
-            <div class="po-step-line ${sActive ? 'is-filled' : ''}"></div>
+            <div class="po-step-line ${((quarters.length === 0 && gDone) || qDone || sActive) ? 'is-filled' : ''}"></div>
             <div class="po-step ${sDone ? 'is-done' : (sActive ? 'is-active' : '')}">
-                <div class="po-step-dot">${sDone ? '<i class="fas fa-check"></i>' : (quarters.length > 0 ? '2' : '1')}</div>
+                <div class="po-step-dot">${sDone ? '<i class="fas fa-check"></i>' : '1/2'}</div>
                 <span>Semis</span>
             </div>
             ` : ''}
-            <div class="po-step-line ${fActive ? 'is-filled' : ''}"></div>
+            <div class="po-step-line ${(sDone || fActive) ? 'is-filled' : ''}"></div>
             <div class="po-step ${fDone ? 'is-done is-gold' : (fActive ? 'is-active' : '')}">
                 <div class="po-step-dot"><i class="fas fa-trophy"></i></div>
                 <span>Final</span>
@@ -4771,9 +5476,8 @@ function renderBrackets() {
     // 1.5. ESTADO EN 1ª PLANA DE LA PAREJA SELECCIONADA EN ESTE CUADRO
     if (favMeta && favMeta.category === cat) {
         const myPlayoffMatches = allPlayoffMatches.filter(m => m.teamA === favTeam || m.teamB === favTeam);
-        const mySt = getStandings(cat, favMeta.group);
-        const myPosIdx = mySt.findIndex(s => s.name === favTeam);
-        const myStats = myPosIdx !== -1 ? mySt[myPosIdx] : null;
+        const myGrpReport = qualReport.groupReports[favMeta.group];
+        const myStats = myGrpReport ? myGrpReport.standings.find(s => s.name === favTeam) : null;
         const probs = getCachedPlayoffProbabilities();
         const myProb = probs && probs[favTeam] ? Math.round(parseFloat(probs[favTeam].qualificationProbability)) : null;
 
@@ -4790,10 +5494,11 @@ function renderBrackets() {
                 : (activePoMatch.status === 'finished'
                     ? `Finalizado (${activePoMatch.scoreA ?? 0}-${activePoMatch.scoreB ?? 0})`
                     : `${activePoMatch.time || 'Hora por definir'} · ${activePoMatch.court || 'Pista por definir'}`);
+            const stateLabel = myStats && myStats.qualStatus === 'locked' ? '🔒 CLASIFICADO CONFIRMADO' : '⚡ CRUCE PROVISIONAL EN VIVO';
 
             mySpotlight.innerHTML = `
                 <div class="pmts-left">
-                    <span class="pmts-badge"><i class="fas fa-star"></i> TU CRUCE EN ELIMINATORIAS</span>
+                    <span class="pmts-badge"><i class="fas fa-star"></i> TU CRUCE EN ELIMINATORIAS · ${stateLabel}</span>
                     <strong>${safeHtml(favTeam)} <span style="color:#eab308;">vs</span> ${safeHtml(rival)}</strong>
                     <span class="pmts-meta">${safeHtml(activePoMatch.matchName || activePoMatch.stage.toUpperCase())} · ${safeHtml(stText)}</span>
                 </div>
@@ -4802,12 +5507,12 @@ function renderBrackets() {
                 </button>
             `;
         } else {
-            const posText = myPosIdx !== -1 ? `${myPosIdx + 1}º en Grupo ${favMeta.group} (${myStats.points} pts)` : `Grupo ${favMeta.group}`;
+            const posText = myStats ? `${myStats.rank}º en Grupo ${favMeta.group} (${myStats.points} pts · ${myStats.diff >= 0 ? '+' + myStats.diff : myStats.diff} dif)` : `Grupo ${favMeta.group}`;
             mySpotlight.innerHTML = `
                 <div class="pmts-left">
                     <span class="pmts-badge"><i class="fas fa-star"></i> TU CAMINO AL CUADRO FINAL · ${safeHtml(favTeam)}</span>
                     <strong>Actualmente vas ${safeHtml(posText)}</strong>
-                    <span class="pmts-meta">${myProb !== null ? `Probabilidad estimada de pase a eliminatorias: <strong>${myProb}%</strong>` : 'Los mejores de cada grupo avanzan automáticamente a este cuadro al cerrar resultados.'}</span>
+                    <span class="pmts-meta">${myStats && myStats.qualStatus === 'eliminated' ? 'Sin opciones matemáticas de entrar en el corte de este grupo.' : (myProb !== null ? `Probabilidad matemática de clasificación: <strong>${myProb}%</strong> (techo: ${myStats ? myStats.maxPoints : '-'} pts)` : 'Los clasificados avanzan automáticamente al cuadro en tiempo real.')}</span>
                 </div>
                 <button type="button" class="pmts-btn" onclick="goToMyGroup('${safeHtml(cat)}')">
                     Ver mi grupo <i class="fas fa-list-ol"></i>
@@ -4817,7 +5522,7 @@ function renderBrackets() {
         wrapper.appendChild(mySpotlight);
     }
 
-    // 2. PODIO DE CAMPEONES (SI ACABÓ) O GRÁFICO DE PODER "FAVORITOS AL TÍTULO" (EN VIVO)
+    // 2. PODIO DE CAMPEONES (SI LA FINAL HA FINALIZADO)
     if (fDone && championName) {
         const throne = document.createElement('div');
         throne.className = 'po-champion-throne';
@@ -4848,46 +5553,16 @@ function renderBrackets() {
             </button>
         `;
         wrapper.appendChild(throne);
-    } else if (topContenders.length > 0) {
-        const chartCard = document.createElement('div');
-        chartCard.className = 'po-power-card';
-        const barColors = ['#d900c7', '#0ea5e9', '#16a34a', '#f59e0b'];
-        chartCard.innerHTML = `
-            <div class="po-power-head">
-                <div class="po-power-title"><i class="fas fa-chart-bar"></i> Termómetro de Favoritos al Título</div>
-                <span class="po-power-sub">Basado en puntos y diferencia de juegos</span>
-            </div>
-            <div class="po-power-bars">
-                ${topContenders.map((t, i) => {
-                    const rawScore = Math.max(1, (t.points * 3) + Math.max(0, t.diff) + 4);
-                    const pct = Math.min(100, Math.max(24, Math.round((rawScore / maxPower) * 100)));
-                    const color = barColors[i % barColors.length];
-                    return `
-                        <div class="po-power-row">
-                            <div class="po-power-meta">
-                                <span class="po-power-rank" style="background:${color};">#${i + 1}</span>
-                                <strong class="po-power-name">${safeHtml(t.name)}</strong>
-                                <span class="po-power-stats">${t.points} pts · ${t.diff >= 0 ? '+' + t.diff : t.diff} dif</span>
-                            </div>
-                            <div class="po-power-track">
-                                <div class="po-power-fill" style="width:${pct}%; background: linear-gradient(90deg, ${color} 0%, ${color}cc 100%);"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        `;
-        wrapper.appendChild(chartCard);
     }
 
-    // 3. FILTRO RÁPIDO DE RONDAS (IDEAL PARA MÓVIL)
+    // 3. FILTRO RÁPIDO DE RONDAS + ÁRBOL DE ELIMINATORIAS EN TIEMPO REAL (LO PRIMERO Y MÁS ACCESIBLE)
     const filterBar = document.createElement('div');
     filterBar.className = 'po-round-filter-bar';
     const filterOpts = [
         { key: 'all', label: 'Cuadro completo', icon: 'fa-sitemap' },
-        ...(quarters.length ? [{ key: 'quarter', label: 'Cuartos', icon: 'fa-bolt' }] : []),
-        ...(semis.length ? [{ key: 'semi', label: 'Semifinales', icon: 'fa-fire' }] : []),
-        ...(final ? [{ key: 'final', label: 'Gran Final', icon: 'fa-crown' }] : [])
+        ...(quarters.length ? [{ key: 'quarter', label: `Cuartos (${quarters.filter(m => m.status === 'finished').length}/${quarters.length})`, icon: 'fa-bolt' }] : []),
+        ...(semis.length ? [{ key: 'semi', label: `Semifinales (${semis.filter(m => m.status === 'finished').length}/${semis.length})`, icon: 'fa-fire' }] : []),
+        ...(final ? [{ key: 'final', label: `Gran Final${fDone ? ' 🏆' : (final.status === 'live' ? ' 🔴' : '')}`, icon: 'fa-crown' }] : [])
     ];
     filterBar.innerHTML = filterOpts.map(opt => `
         <button type="button" class="po-rf-btn ${activeBracketMobileFilter === opt.key ? 'active' : ''}" onclick="setBracketMobileFilter('${opt.key}')">
@@ -4896,10 +5571,9 @@ function renderBrackets() {
     `).join('');
     wrapper.appendChild(filterBar);
 
-    // 4. ÁRBOL DE ELIMINATORIAS VISUAL (Scroll fluido + nombres completos sin cortar)
     const scrollHint = document.createElement('div');
     scrollHint.className = 'po-scroll-hint';
-    scrollHint.innerHTML = '<i class="fas fa-arrows-alt-h"></i> Desliza lateralmente para recorrer todo el cuadro o filtra por ronda arriba';
+    scrollHint.innerHTML = '<i class="fas fa-arrows-alt-h"></i> Desliza lateralmente para ver todas las rondas o toca una ronda arriba para ampliarla';
     if (activeBracketMobileFilter === 'all') {
         wrapper.appendChild(scrollHint);
     }
@@ -4967,6 +5641,238 @@ function renderBrackets() {
 
     scrollContainer.appendChild(tree);
     wrapper.appendChild(scrollContainer);
+
+    // 4. RADAR MATEMÁTICO EN TIEMPO REAL: "¿QUIÉN ESTÁ CLASIFICADO EN CADA GRUPO?"
+    const radarSection = document.createElement('div');
+    radarSection.className = 'po-qual-radar-card';
+    const qualDesc = qualReport.numGroups === 1
+        ? `Clasifican directamente las <strong>Top ${qualReport.directQualLimit} parejas</strong> del grupo único`
+        : (qualReport.hasBestThirds
+            ? `Clasifican <strong>1º y 2º de cada grupo</strong> + los <strong>2 mejores 3º</strong> (8 parejas a Cuartos)`
+            : `Clasifican directamente <strong>1º y 2º de cada grupo</strong> (${qualReport.numGroups * qualReport.directQualLimit} parejas al cuadro)`);
+
+    const renderQualStatusPill = (team) => {
+        const dest = team.targetSlot ? ` → ${team.targetSlot}` : '';
+        if (team.qualStatus === 'locked') {
+            return `<span class="pqr-status pqr-locked"><i class="fas fa-lock"></i> CLASIFICADO${safeHtml(dest)}</span>`;
+        }
+        if (team.qualStatus === 'provisional') {
+            return `<span class="pqr-status pqr-prov"><i class="fas fa-bolt"></i> PROVISIONAL${safeHtml(dest)}</span>`;
+        }
+        if (team.qualStatus === 'best3_candidate') {
+            return `<span class="pqr-status pqr-third"><i class="fas fa-medal"></i> RANKING 3º</span>`;
+        }
+        if (team.qualStatus === 'eliminated') {
+            return `<span class="pqr-status pqr-out">Sin opciones</span>`;
+        }
+        if (team.qualStatus === 'unplayed') {
+            return `<span class="pqr-status pqr-wait">Por debutar</span>`;
+        }
+        return `<span class="pqr-status pqr-fight">En lucha (máx ${team.maxPoints} pts)</span>`;
+    };
+
+    const groupsCardsHtml = qualReport.groups.map(g => {
+        const gr = qualReport.groupReports[g];
+        if (!gr) return '';
+        const grpStateHtml = gr.isClosed
+            ? `<span class="pqr-grp-pill is-closed"><i class="fas fa-check-circle"></i> Cerrado (${gr.finishedMatches}/${gr.totalMatches})</span>`
+            : (gr.liveMatches > 0
+                ? `<span class="pqr-grp-pill is-live"><span class="live-dot-inline"></span> En pista (${gr.finishedMatches}/${gr.totalMatches})</span>`
+                : `<span class="pqr-grp-pill is-open"><i class="far fa-clock"></i> ${gr.finishedMatches}/${gr.totalMatches} jugados</span>`);
+
+        return `
+            <div class="pqr-group-box">
+                <div class="pqr-group-head">
+                    <strong>GRUPO ${safeHtml(g)}</strong>
+                    ${grpStateHtml}
+                </div>
+                <div class="pqr-rows">
+                    ${gr.standings.map(t => {
+                        const isInCut = t.rank <= gr.qualLimit;
+                        const isFavRow = favTeam && t.name === favTeam;
+                        const fmtDiff = t.diff > 0 ? `+${t.diff}` : `${t.diff}`;
+                        const liveChip = t.liveMatch
+                            ? `<span class="pqr-live-score" title="Jugando en ${safeHtml(t.liveMatch.court || 'Pista')}">🔴 ${t.liveMatch.myScore}-${t.liveMatch.rivalScore}</span>`
+                            : '';
+                        const hasTieBadge = t.tieInfo
+                            ? `<span class="pqr-tie-chip" title="Posición decidida por criterio oficial de desempate">⚖️ Desempate</span>`
+                            : '';
+                        return `
+                            <div class="pqr-team-row ${isInCut ? 'in-cut' : 'out-cut'} ${t.qualStatus === 'locked' ? 'is-locked' : ''} ${isFavRow ? 'is-my-row' : ''}">
+                                <div class="pqr-team-main">
+                                    <span class="pqr-rank">${t.rank}º</span>
+                                    <div class="pqr-name-wrap">
+                                        <strong class="pqr-name">${isFavRow ? '⭐ ' : ''}${safeHtml(t.name)}</strong>
+                                        <div class="pqr-sub-badges">
+                                            ${renderQualStatusPill(t)}
+                                            ${liveChip}
+                                            ${hasTieBadge}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pqr-numbers">
+                                    <div class="pqr-num-box is-pts"><strong>${t.points}</strong><span>PTS</span></div>
+                                    <div class="pqr-num-box"><strong style="color:${t.diff >= 0 ? '#15803d' : '#dc2626'};">${fmtDiff}</strong><span>DIF</span></div>
+                                    <div class="pqr-num-box"><strong>${t.gf}:${t.ga}</strong><span>GF:GC</span></div>
+                                    <div class="pqr-num-box"><strong>${t.played}/${t.totalScheduled}</strong><span>PJ</span></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    let bestThirdsHtml = '';
+    if (qualReport.hasBestThirds && qualReport.bestThirdsReport) {
+        const btr = qualReport.bestThirdsReport;
+        bestThirdsHtml = `
+            <div class="pqr-best-thirds-box">
+                <div class="pqr-bt-head">
+                    <strong><i class="fas fa-medal"></i> Ranking en Vivo de Mejores 3º Puestos (2 billetes a Cuartos)</strong>
+                    <span>${btr.antiRematchSwapped ? '🔄 Cruce inteligente anti-revancha activado (evita repetir rival del mismo grupo)' : 'Criterio: 1º PTS > 2º DIF > 3º GF > 4º PG'}</span>
+                </div>
+                <div class="pqr-bt-grid">
+                    ${btr.ranking.map(t => `
+                        <div class="pqr-bt-item ${t.thirdRank <= 2 ? 'is-in' : 'is-out'}">
+                            <span class="pqr-rank">#${t.thirdRank}</span>
+                            <div style="flex:1; min-width:0;">
+                                <strong>${safeHtml(t.name)} <small>(3º G.${safeHtml(t.group)})</small></strong>
+                                <div style="font-size:0.74rem; color:#475569; font-weight:700;">${t.points} pts · ${t.diff >= 0 ? '+' + t.diff : t.diff} dif · ${t.gf} GF · ${safeHtml(t.assignedQuarter)}</div>
+                            </div>
+                            <span class="pqr-status ${t.thirdRank <= 2 ? (btr.allGroupsClosed ? 'pqr-locked' : 'pqr-prov') : 'pqr-out'}">
+                                ${t.thirdRank <= 2 ? (btr.allGroupsClosed ? '🔒 PASA' : '⚡ EN PASE') : 'Reserva'}
+                            </span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    radarSection.innerHTML = `
+        <div class="pqr-header">
+            <div>
+                <div class="pqr-eyebrow"><i class="fas fa-microchip"></i> CONTROL MATEMÁTICO EN TIEMPO REAL</div>
+                <h4 class="pqr-title">Estado de Clasificados al Cuadro · ${safeHtml(cat)}</h4>
+                <p class="pqr-subtitle">${qualDesc}. Distingue entre <strong>🔒 Clasificado matemático</strong> y <strong>⚡ Clasificado provisional</strong>.</p>
+            </div>
+            <button type="button" class="pqr-goto-btn" onclick="activeStandingsCat='${safeHtml(cat)}'; switchDashboardTab('standings');">
+                <i class="fas fa-table"></i> Ver tablas completas
+            </button>
+        </div>
+        <div class="pqr-groups-grid">${groupsCardsHtml}</div>
+        ${bestThirdsHtml}
+    `;
+    wrapper.appendChild(radarSection);
+
+    // 5. PANEL DE TRANSPARENCIA TOTAL: AUDITORÍA DE EMPATES ACTIVOS + ESCALERA OFICIAL DE 5 CRITERIOS
+    const allCategoryTies = [];
+    qualReport.groups.forEach(g => {
+        const gr = qualReport.groupReports[g];
+        if (gr && gr.ties && gr.ties.length > 0) {
+            gr.ties.forEach(tr => allCategoryTies.push(tr));
+        }
+    });
+
+    const transparencySection = document.createElement('div');
+    transparencySection.className = 'po-transparency-card';
+
+    const activeTiesHtml = allCategoryTies.length > 0
+        ? `
+            <div class="pot-audit-list">
+                ${allCategoryTies.map(tr => `
+                    <div class="pot-tie-item ${tr.impactsCut ? 'impacts-cut' : ''}">
+                        <div class="pot-tie-top">
+                            <span class="pot-tie-grp">GRUPO ${safeHtml(tr.group)} · EMPATE A ${tr.points} PUNTOS (${tr.minRank}º a ${tr.maxRank}º puesto)</span>
+                            ${tr.crossesCutLine
+                                ? '<span class="pot-tie-alert is-cut"><i class="fas fa-exclamation-circle"></i> DECIDE PASE AL CUADRO</span>'
+                                : (tr.impactsCut
+                                    ? '<span class="pot-tie-alert is-seed"><i class="fas fa-random"></i> DECIDE ORDEN DE CRUCE</span>'
+                                    : '<span class="pot-tie-alert">Posiciones de grupo</span>')}
+                        </div>
+                        <div class="pot-tie-teams-strip">
+                            ${tr.teams.map(t => `
+                                <div class="pot-mini-team">
+                                    <strong>${t.rank}º ${safeHtml(t.name)}</strong>
+                                    <span>${t.points} pts · DIF ${t.diff >= 0 ? '+' + t.diff : t.diff} (${t.gf} GF − ${t.ga} GC)${tr.isTripleOrMore && t.h2h ? ` · Mini-tabla H2H: ${t.h2h.pts} pts (${t.h2h.diff >= 0 ? '+' + t.h2h.diff : t.h2h.diff})` : ''}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="pot-tie-resolutions">
+                            ${tr.explanations.map(ex => `
+                                <div class="pot-res-row ${ex.isAbsoluteTie ? 'is-abs-tie' : ''}">
+                                    <span class="pot-res-step"><i class="fas fa-check-circle"></i> ${safeHtml(ex.stepTitle)}</span>
+                                    <p>${safeHtml(ex.detail)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `
+        : `
+            <div class="pot-no-ties">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <strong>Sin empates a puntos activos en ${safeHtml(cat)}</strong>
+                    <span>${qualReport.anyGroupStarted ? 'Todas las posiciones disputadas están decididas directamente por diferencia de puntos (1º Criterio).' : 'En cuanto finalicen partidos y se produzca cualquier igualdad a puntos, aquí verás el cálculo exacto paso a paso.'}</span>
+                </div>
+            </div>
+        `;
+
+    transparencySection.innerHTML = `
+        <div class="pot-header">
+            <div class="pot-eyebrow"><i class="fas fa-balance-scale"></i> TRANSPARENCIA OFICIAL DEL TORNEO</div>
+            <h4 class="pot-title">Auditoría de Empates en Directo y Criterios Oficiales</h4>
+            <p class="pot-subtitle">El sistema calcula automáticamente los pases y desempates aplicando el reglamento oficial en estricto orden jerárquico.</p>
+        </div>
+
+        <div class="pot-block-label"><i class="fas fa-search-plus"></i> Desempates detectados ahora mismo en ${safeHtml(cat)} (${allCategoryTies.length})</div>
+        ${activeTiesHtml}
+
+        <div class="pot-block-label" style="margin-top:1.1rem;"><i class="fas fa-list-ol"></i> ¿Cómo funciona nuestro criterio en caso de empate? (Orden estricto)</div>
+        <div class="pot-criteria-grid">
+            <div class="pot-crit-step">
+                <span class="pot-crit-num">1º</span>
+                <div>
+                    <strong>Puntos en Grupo (PTS)</strong>
+                    <p>Victoria = <strong>3 pts</strong> · Empate = <strong>1 pt</strong> · Derrota = <strong>0 pts</strong>. Si suena la bocina con empate a juegos (ej. 3-3), el tanto del juego en curso decide el ganador (+3 pts).</p>
+                </div>
+            </div>
+            <div class="pot-crit-step">
+                <span class="pot-crit-num">2º</span>
+                <div>
+                    <strong>Diferencia de Juegos General (DIF)</strong>
+                    <p>Resta entre todos los juegos ganados y perdidos en el grupo (<strong>GF − GC</strong>). Ejemplo: +4 supera a +1; −1 supera a −4.</p>
+                </div>
+            </div>
+            <div class="pot-crit-step">
+                <span class="pot-crit-num">3º</span>
+                <div>
+                    <strong>Enfrentamiento Directo (o Mini-tabla)</strong>
+                    <p>Si empatan 2 parejas a PTS y DIF, pasa la ganadora de su duelo directo. Si empatan <strong>3 o más parejas</strong>, se calcula una mini-tabla contando solo los partidos jugados entre ellas.</p>
+                </div>
+            </div>
+            <div class="pot-crit-step">
+                <span class="pot-crit-num">4º</span>
+                <div>
+                    <strong>Mayor nº de Juegos a Favor (GF)</strong>
+                    <p>Si persiste la igualdad (o su duelo directo aún no se ha disputado), se clasifica delante la pareja con más juegos ganados en total.</p>
+                </div>
+            </div>
+            <div class="pot-crit-step">
+                <span class="pot-crit-num">5º</span>
+                <div>
+                    <strong>Sorteo Técnico / Organización</strong>
+                    <p>Únicamente si al cerrar todos los partidos del grupo persiste empate técnico absoluto en PTS, DIF, duelo directo y GF.</p>
+                </div>
+            </div>
+        </div>
+    `;
+    wrapper.appendChild(transparencySection);
+
     container.appendChild(wrapper);
 }
 
@@ -4986,8 +5892,8 @@ function createBracketNode(match, catSlug = 'default') {
 
     const sA = match.scoreA;
     const sB = match.scoreB;
-    const numA = parseInt(sA) || 0;
-    const numB = parseInt(sB) || 0;
+    const numA = parseInt(sA, 10) || 0;
+    const numB = parseInt(sB, 10) || 0;
     const winA = isFinished && (numA > numB || (numA === numB && match.tiebreakWinner === 'A'));
     const winB = isFinished && (numB > numA || (numA === numB && match.tiebreakWinner === 'B'));
     const hasScore = isLive || isFinished;
@@ -4999,6 +5905,35 @@ function createBracketNode(match, catSlug = 'default') {
         : '';
 
     const stageIcon = match.stage === 'final' ? 'fa-crown' : (match.stage === 'semi' ? 'fa-fire' : 'fa-bolt');
+
+    const buildSeedBadge = (seedLabel, qualState, teamName) => {
+        const isPh = isPlaceholderTeamName(teamName);
+        if (!seedLabel && isPh) return '';
+        let stateIcon = '';
+        let stateCls = 'is-wait';
+        if (!isPh && qualState === 'confirmed') {
+            stateIcon = '🔒 ';
+            stateCls = 'is-locked';
+        } else if (!isPh && qualState === 'provisional') {
+            stateIcon = '⚡ ';
+            stateCls = 'is-prov';
+        } else if (qualState === 'live_projected') {
+            stateIcon = '🔴 ';
+            stateCls = 'is-live';
+        }
+        const txt = seedLabel || (qualState === 'confirmed' ? 'Clasif.' : 'Prov.');
+        return `<span class="po-seed-chip ${stateCls}" title="${qualState === 'confirmed' ? 'Plaza confirmada oficialmente' : (qualState === 'provisional' ? 'Clasificado provisional con los resultados actuales' : 'Pendiente de cierre de ronda previa')}">${stateIcon}${safeHtml(txt)}</span>`;
+    };
+
+    const projAHtml = (isPlaceholderTeamName(match.teamA) && match.projectedA)
+        ? `<div class="po-live-proj-hint"><span class="live-dot-inline"></span> ${safeHtml(match.projectedA)}</div>`
+        : '';
+    const projBHtml = (isPlaceholderTeamName(match.teamB) && match.projectedB)
+        ? `<div class="po-live-proj-hint"><span class="live-dot-inline"></span> ${safeHtml(match.projectedB)}</div>`
+        : '';
+    const tiebreakFooterNote = (isFinished && numA === numB && match.tiebreakWinner)
+        ? `<div class="po-tb-note"><i class="fas fa-stopwatch"></i> Victoria por tanto del juego en curso al sonar la bocina</div>`
+        : '';
 
     node.innerHTML = `
         ${liveBadgeHtml}
@@ -5012,14 +5947,27 @@ function createBracketNode(match, catSlug = 'default') {
             </span>
         </div>
         <div class="node-content">
-            <div class="node-team-row ${winA ? 'winner' : ''} ${favTeam && match.teamA === favTeam ? 'is-fav-row' : ''}">
-                <span class="node-name">${winA ? (match.stage === 'final' ? '🏆 ' : '✓ ') : ''}${favTeam && match.teamA === favTeam ? '⭐ ' : ''}${safeHtml(match.teamA)}</span>
-                <span class="node-score-box ${winA ? 'is-win-score' : ''}">${hasScore ? numA : '–'}</span>
+            <div class="node-team-row ${winA ? 'winner' : ''} ${isPlaceholderTeamName(match.teamA) ? 'is-placeholder-row' : ''} ${favTeam && match.teamA === favTeam ? 'is-fav-row' : ''}">
+                <div class="node-team-left">
+                    <div class="node-name-line">
+                        ${buildSeedBadge(match.seedLabelA, match.qualStateA, match.teamA)}
+                        <span class="node-name">${winA ? (match.stage === 'final' ? '🏆 ' : '✓ ') : ''}${favTeam && match.teamA === favTeam ? '⭐ ' : ''}${safeHtml(match.teamA)}</span>
+                    </div>
+                    ${projAHtml}
+                </div>
+                <span class="node-score-box ${winA ? 'is-win-score' : (isLive ? 'is-live-score' : '')}">${hasScore ? numA : '–'}</span>
             </div>
-            <div class="node-team-row ${winB ? 'winner' : ''} ${favTeam && match.teamB === favTeam ? 'is-fav-row' : ''}">
-                <span class="node-name">${winB ? (match.stage === 'final' ? '🏆 ' : '✓ ') : ''}${favTeam && match.teamB === favTeam ? '⭐ ' : ''}${safeHtml(match.teamB)}</span>
-                <span class="node-score-box ${winB ? 'is-win-score' : ''}">${hasScore ? numB : '–'}</span>
+            <div class="node-team-row ${winB ? 'winner' : ''} ${isPlaceholderTeamName(match.teamB) ? 'is-placeholder-row' : ''} ${favTeam && match.teamB === favTeam ? 'is-fav-row' : ''}">
+                <div class="node-team-left">
+                    <div class="node-name-line">
+                        ${buildSeedBadge(match.seedLabelB, match.qualStateB, match.teamB)}
+                        <span class="node-name">${winB ? (match.stage === 'final' ? '🏆 ' : '✓ ') : ''}${favTeam && match.teamB === favTeam ? '⭐ ' : ''}${safeHtml(match.teamB)}</span>
+                    </div>
+                    ${projBHtml}
+                </div>
+                <span class="node-score-box ${winB ? 'is-win-score' : (isLive ? 'is-live-score' : '')}">${hasScore ? numB : '–'}</span>
             </div>
+            ${tiebreakFooterNote}
             ${hasScore && totalG > 0 ? `
                 <div class="po-score-split-bar" title="Reparto de juegos (${numA} - ${numB})">
                     <div class="po-split-a" style="width:${pctA}%;"></div>
@@ -5339,21 +6287,7 @@ window.addEventListener('storage', (e) => {
     if (e.key === 'tournamentData' && e.newValue) {
         try {
             tournamentData = JSON.parse(e.newValue);
-            if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
-            if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
-            if (window.location.pathname.includes('admin.html')) {
-                if (typeof refreshAdminView === 'function') refreshAdminView();
-            } else {
-                if (typeof refreshAllCategoryTabsUI === 'function') refreshAllCategoryTabsUI();
-                if (typeof renderMyTeamBanner === 'function') renderMyTeamBanner();
-                if (typeof renderPlayerHub === 'function') renderPlayerHub();
-                if (typeof renderStandings === 'function') renderStandings();
-                if (typeof renderMatches === 'function') renderMatches();
-                if (typeof renderSchedule === 'function') renderSchedule(false);
-                if (typeof renderBrackets === 'function') renderBrackets();
-                if (typeof renderTicker === 'function') renderTicker();
-                if (typeof updateHeaderStats === 'function') updateHeaderStats();
-            }
+            refreshAllLiveViews();
         } catch (_) {}
     }
 });
@@ -6831,12 +7765,14 @@ function openMatchDetailSheet(matchId) {
         </div>
     `;
 
+    window.__openMatchDetailId = match.id;
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
 }
 
 function closeMatchDetailSheet() {
+    window.__openMatchDetailId = null;
     const modal = document.getElementById('match-detail-sheet');
     if (!modal) return;
     modal.classList.remove('open');

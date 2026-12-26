@@ -454,11 +454,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226100411"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226105140"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226100411"></script>
-    <script src="firebase-config.js?v=20261226100411"></script>
-    <script src="app.js?v=20261226100411"></script>
+    <script src="security.js?v=20261226105140"></script>
+    <script src="firebase-config.js?v=20261226105140"></script>
+    <script src="app.js?v=20261226105140"></script>
 
     <script>
         const SLIDE_DURATION_MS = 12000;
@@ -682,10 +682,12 @@
                     const val = snap.val();
                     if (val && Array.isArray(val.matches) && val.matches.length > 0) {
                         window.tournamentData = val;
+                        if (typeof window.updatePlayoffCalculations === 'function') window.updatePlayoffCalculations();
                         renderTvSlide();
                     } else if (val && val.matches && typeof val.matches === 'object') {
                         val.matches = Object.values(val.matches).filter(Boolean);
                         window.tournamentData = val;
+                        if (typeof window.updatePlayoffCalculations === 'function') window.updatePlayoffCalculations();
                         renderTvSlide();
                     }
                 });

@@ -42,10 +42,10 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261226100411"></script>
+    <script src="security.js?v=20261226105140"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261226100411">
-    <link rel="stylesheet" href="mascot-style.css?v=20261226100411">
+    <link rel="stylesheet" href="style.css?v=20261226105140">
+    <link rel="stylesheet" href="mascot-style.css?v=20261226105140">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -514,19 +514,23 @@
                         <ul class="rcp-list">
                             <li>
                                 <span class="highlight"><i class="fas fa-star"></i> 1º PUNTOS:</span>
-                                <p>Mayor cantidad de puntos obtenidos en el grupo.</p>
+                                <p>Victoria = 3 pts, Empate = 1 pt, Derrota = 0 pts (si suena bocina con empate a juegos, el punto en curso decide los 3 pts).</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-plus-minus"></i> 2º DIFERENCIA:</span>
-                                <p>Mejor diferencia de juegos (Favor - Contra).</p>
+                                <span class="highlight"><i class="fas fa-plus-minus"></i> 2º DIFERENCIA DE JUEGOS:</span>
+                                <p>Mejor diferencia general de juegos en el grupo (Juegos a favor − Juegos en contra).</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-user-friends"></i> 3º ENFRENTAMIENTO:</span>
-                                <p>Resultado directo entre las parejas empatadas.</p>
+                                <span class="highlight"><i class="fas fa-user-friends"></i> 3º ENFRENTAMIENTO DIRECTO:</span>
+                                <p>Ganador del duelo directo (o mini-tabla exclusiva entre las parejas implicadas si empatan 3 o más).</p>
                             </li>
                             <li>
-                                <span class="highlight"><i class="fas fa-random"></i> 4º SORTEO:</span>
-                                <p>En caso de persistir el empate técnico absoluto.</p>
+                                <span class="highlight"><i class="fas fa-chart-line"></i> 4º JUEGOS A FAVOR:</span>
+                                <p>Mayor número total de juegos ganados (GF) en la fase de grupos.</p>
+                            </li>
+                            <li>
+                                <span class="highlight"><i class="fas fa-random"></i> 5º SORTEO TÉCNICO:</span>
+                                <p>Únicamente si persiste empate técnico absoluto en los cuatro criterios anteriores.</p>
                             </li>
                         </ul>
                     </div>
@@ -841,20 +845,20 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226100411"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226105140"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261226100411"></script>
+    <script src="firebase-config.js?v=20261226105140"></script>
 
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261226100411"></script>
-    <script src="ai-predictor.js?v=20261226100411"></script>
-    <script src="stats-integration.js?v=20261226100411"></script>
+    <script src="analytics.js?v=20261226105140"></script>
+    <script src="ai-predictor.js?v=20261226105140"></script>
+    <script src="stats-integration.js?v=20261226105140"></script>
 
-    <script src="app.js?v=20261226100411"></script>
-    <script src="mascot-bot.js?v=20261226100411"></script>
+    <script src="app.js?v=20261226105140"></script>
+    <script src="mascot-bot.js?v=20261226105140"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

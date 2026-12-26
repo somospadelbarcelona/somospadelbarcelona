@@ -13903,3 +13903,773 @@ body:not(.admin-page) .main-header .brand-subtitle {
         font-size: 0.75rem;
     }
 }
+
+/* ==========================================================================
+   6. MOTOR "RELOJ SUIZO" EN CUADROS / ELIMINATORIAS Y TRANSPARENCIA DE EMPATES
+   ========================================================================== */
+
+.po-swiss-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ccff00;
+    border: 1px solid rgba(204, 255, 0, 0.55);
+    padding: 0.24rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+}
+
+/* Evitar recortes en Cuadros con 2 o 3 rondas en pantallas divididas y móviles */
+body:not(.admin-page) .po-scroll-wow .chess-tree.po-rounds-2 {
+    min-width: 100% !important;
+    width: 100% !important;
+    gap: 1rem !important;
+}
+
+body:not(.admin-page) .po-scroll-wow .chess-tree.po-rounds-2 .tree-round {
+    flex: 1 1 230px !important;
+    min-width: 225px !important;
+    max-width: 480px !important;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow .node-team-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    flex: 1;
+    min-width: 0;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow .node-name-line {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow .node-team-row.is-placeholder-row .node-name {
+    color: #64748b !important;
+    font-style: italic;
+}
+
+.po-seed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.18rem;
+    font-size: 0.66rem;
+    font-weight: 900;
+    padding: 0.12rem 0.45rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    flex-shrink: 0;
+}
+
+.po-seed-chip.is-locked {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.po-seed-chip.is-prov {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #075985;
+}
+
+.po-seed-chip.is-live {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.po-live-proj-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 0.16rem 0.48rem;
+    width: fit-content;
+}
+
+.po-tb-note {
+    margin: 0.2rem 0.8rem 0.45rem;
+    padding: 0.28rem 0.55rem;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #92400e;
+}
+
+body:not(.admin-page) .bracket-node.po-node-wow .node-score-box.is-live-score {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    border: 1.5px solid #fca5a5 !important;
+}
+
+/* Radar Matemático de Clasificados en Tiempo Real */
+.po-qual-radar-card,
+.po-transparency-card {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 1.2rem 1.25rem;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.pqr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1.5px solid #f1f5f9;
+}
+
+.pqr-eyebrow,
+.pot-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: #0284c7;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.35rem;
+}
+
+.pot-eyebrow {
+    color: #7c2d12;
+    background: #ffedd5;
+    border-color: #fed7aa;
+}
+
+.pqr-title,
+.pot-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.pqr-subtitle,
+.pot-subtitle {
+    margin: 0;
+    font-size: 0.83rem;
+    color: #475569;
+    line-height: 1.4;
+}
+
+.pqr-goto-btn {
+    background: #f8fafc;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+}
+
+.pqr-goto-btn:hover {
+    background: #0f172a;
+    color: #ccff00;
+    border-color: #0f172a;
+}
+
+.pqr-groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 0.95rem;
+}
+
+.pqr-group-box {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.pqr-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.86rem;
+}
+
+.pqr-grp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+}
+
+.pqr-grp-pill.is-closed {
+    background: #dcfce7;
+    color: #14532d;
+}
+
+.pqr-grp-pill.is-live {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.pqr-grp-pill.is-open {
+    background: rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+}
+
+.pqr-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.pqr-team-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.pqr-team-row:last-child {
+    border-bottom: none;
+}
+
+.pqr-team-row.in-cut {
+    border-left: 4px solid #16a34a;
+    background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 55%);
+}
+
+.pqr-team-row.out-cut {
+    border-left: 4px solid #cbd5e1;
+}
+
+.pqr-team-row.is-my-row {
+    background: #fef9c3 !important;
+    border-left-color: #0284c7 !important;
+}
+
+.pqr-team-main {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.pqr-rank {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pqr-team-row.in-cut .pqr-rank {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.pqr-name-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    min-width: 0;
+}
+
+.pqr-name {
+    font-size: 0.86rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.pqr-sub-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.32rem;
+    flex-wrap: wrap;
+}
+
+.pqr-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24rem;
+    font-size: 0.65rem;
+    font-weight: 900;
+    padding: 0.12rem 0.46rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.pqr-locked {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+}
+
+.pqr-prov {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+}
+
+.pqr-third {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+.pqr-fight {
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
+}
+
+.pqr-wait,
+.pqr-out {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+}
+
+.pqr-live-score,
+.std-live-mini-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    font-size: 0.66rem;
+    font-weight: 900;
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    padding: 0.1rem 0.44rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.pqr-tie-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+    background: #ede9fe;
+    color: #5b21b6;
+    border: 1px solid #c4b5fd;
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+}
+
+.pqr-numbers {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.pqr-num-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    padding: 0.22rem 0.32rem;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.pqr-num-box.is-pts {
+    background: #ecfccb;
+    border-color: #a3e635;
+}
+
+.pqr-num-box strong {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.1;
+}
+
+.pqr-num-box span {
+    font-size: 0.56rem;
+    font-weight: 800;
+    color: #64748b;
+    margin-top: 1px;
+}
+
+/* Ranking Mejores 3º */
+.pqr-best-thirds-box {
+    margin-top: 0.95rem;
+    background: #fffbeb;
+    border: 1.5px solid #fcd34d;
+    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
+}
+
+.pqr-bt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+    font-size: 0.84rem;
+    color: #78350f;
+}
+
+.pqr-bt-head span {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #92400e;
+}
+
+.pqr-bt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 0.6rem;
+}
+
+.pqr-bt-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #ffffff;
+    border: 1.5px solid #fde68a;
+    border-radius: 11px;
+    padding: 0.55rem 0.7rem;
+}
+
+.pqr-bt-item.is-in {
+    border-color: #22c55e;
+}
+
+/* Panel de Transparencia y Auditoría de Empates */
+.pot-header {
+    margin-bottom: 0.95rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1.5px solid #f1f5f9;
+}
+
+.pot-block-label {
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+}
+
+.pot-block-label i {
+    color: #0284c7;
+}
+
+.pot-audit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.pot-tie-item {
+    border: 1.5px solid #cbd5e1;
+    border-left: 5px solid #64748b;
+    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
+    background: #f8fafc;
+}
+
+.pot-tie-item.impacts-cut {
+    border-color: #7dd3fc;
+    border-left-color: #0284c7;
+    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+}
+
+.pot-tie-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.55rem;
+}
+
+.pot-tie-grp {
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.pot-tie-alert {
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+}
+
+.pot-tie-alert.is-cut {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+}
+
+.pot-tie-alert.is-seed {
+    background: #e0f2fe;
+    color: #075985;
+    border: 1px solid #7dd3fc;
+}
+
+.pot-tie-teams-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.6rem;
+}
+
+.pot-mini-team {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.4rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    flex: 1 1 200px;
+}
+
+.pot-mini-team strong {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.pot-mini-team span {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.pot-tie-resolutions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.pot-res-row {
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 0.5rem 0.7rem;
+}
+
+.pot-res-row.is-abs-tie {
+    background: #fffbeb;
+    border-color: #fcd34d;
+}
+
+.pot-res-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-size: 0.74rem;
+    font-weight: 900;
+    color: #0369a1;
+    margin-bottom: 0.18rem;
+}
+
+.pot-res-row.is-abs-tie .pot-res-step {
+    color: #b45309;
+}
+
+.pot-res-row p {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.38;
+}
+
+.pot-no-ties {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 0.75rem 0.95rem;
+    color: #14532d;
+}
+
+.pot-no-ties i {
+    font-size: 1.35rem;
+    color: #16a34a;
+    flex-shrink: 0;
+}
+
+.pot-no-ties strong {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 900;
+}
+
+.pot-no-ties span {
+    font-size: 0.78rem;
+    color: #166534;
+}
+
+.pot-criteria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 0.65rem;
+}
+
+.pot-crit-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 0.7rem 0.8rem;
+}
+
+.pot-crit-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #0f172a;
+    color: #ccff00;
+    font-size: 0.8rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pot-crit-step strong {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 0.18rem;
+}
+
+.pot-crit-step p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #475569;
+    line-height: 1.38;
+}
+
+/* Caja de desempate en vivo al pie de cada tabla de Clasificación */
+.group-tiebreak-live-box {
+    margin: 0.75rem 0 0.35rem;
+    padding: 0.7rem 0.9rem;
+    background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+    border: 1.5px solid #bae6fd;
+    border-left: 5px solid #0284c7;
+    border-radius: 12px;
+}
+
+.gtlb-title {
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #0369a1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+}
+
+.gtlb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.gtlb-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: #0f172a;
+}
+
+.gtlb-step-badge {
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 0.12rem 0.48rem;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.gtlb-text {
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+    .pqr-team-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .pqr-numbers {
+        justify-content: flex-end;
+    }
+}
