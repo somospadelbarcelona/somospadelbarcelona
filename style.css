@@ -14029,8 +14029,9 @@ body:not(.admin-page) .results-ticker .ticker-team-row .name {
 /* 1. SCROLL FLUIDO, VISIBLE Y FUNCIONAL EN TODAS LAS SECCIONES (PC, TABLET Y MÓVIL) */
 html {
     scroll-behavior: smooth;
-    overflow-y: auto !important;
+    overflow-y: scroll !important;
     overflow-x: hidden !important;
+    scrollbar-gutter: stable;
 }
 
 body:not(.admin-page) {
