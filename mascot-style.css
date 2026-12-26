@@ -694,3 +694,286 @@
         max-height: calc(100dvh - 24px) !important;
     }
 }
+
+
+/* =========================================================
+   CENTRO INTELIGENTE & GUÍA RÁPIDA DEL JUGADOR (v2)
+   ========================================================= */
+.bot-icon-btn {
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.bot-icon-btn:hover {
+    background: #f0f9ff;
+    border-color: #38bdf8;
+    color: #0284c7;
+}
+
+.bot-header .bot-close-btn {
+    margin-left: 6px;
+}
+
+/* Selector de 3 vistas: Asistente IA | Guía Rápida | Accesos */
+.bot-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.bmt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.bmt-btn.active {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ccff00;
+    border-color: #0f172a;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+
+.bot-view {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.bot-view.active {
+    display: flex;
+}
+
+/* Vista Guía Rápida del Jugador */
+.bot-guide-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+}
+
+.bgs-intro {
+    background: linear-gradient(135deg, #ecfccb 0%, #f0f9ff 100%);
+    border: 1.5px solid #bef264;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.bgs-intro strong {
+    font-size: 0.88rem;
+    color: #0f172a;
+}
+
+.bgs-intro span {
+    font-size: 0.74rem;
+    color: #334155;
+    line-height: 1.35;
+}
+
+.bgs-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 11px 13px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.bgs-card-hdr {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.88rem;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+
+.bgs-ico {
+    font-size: 1rem;
+}
+
+.bgs-card ul {
+    margin: 0 0 8px 18px;
+    padding: 0;
+    font-size: 0.79rem;
+    color: #334155;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bgs-ask-btn {
+    border: 1px solid #bae6fd;
+    background: #f0f9ff;
+    color: #0369a1;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.bgs-ask-btn:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+
+/* Botones interactivos dentro de mensajes IA */
+.bot-chip-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.bot-chip-action {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.bot-chip-action:hover {
+    background: #ecfccb;
+    border-color: #84cc16;
+}
+
+.bot-chip-action small {
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* Tarjeta de clasificación dentro del chat */
+.bot-rank-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+}
+
+.brc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.brc-cat {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+}
+
+.brc-name {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.brc-pos {
+    font-size: 1.6rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.brc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 9px;
+}
+
+.brc-stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 5px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.brc-stat span {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #64748b;
+}
+
+.brc-stat strong {
+    font-size: 0.96rem;
+    font-weight: 900;
+}
+
+.brc-badge {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Botón "Más preguntas" */
+.suggestion-tag {
+    font-family: inherit;
+}
+
+.suggestion-more {
+    background: #0f172a !important;
+    color: #ccff00 !important;
+    border-color: #0f172a !important;
+}
+
+.suggestion-more:hover {
+    background: #1e293b !important;
+}

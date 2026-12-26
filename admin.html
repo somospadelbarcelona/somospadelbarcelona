@@ -7,10 +7,10 @@
     <title>Admin - 5º OPEN SOMOSPÁDEL BCN</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20261226155530"></script>
+    <script src="security.js?v=20261226174855"></script>
     <meta http-equiv="X-Frame-Options" content="DENY">
 
-    <link rel="stylesheet" href="style.css?v=20261226155530">
+    <link rel="stylesheet" href="style.css?v=20261226174855">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1694,7 +1694,7 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
-        /* Protección contra reglas agresivas con !important de style.css?v=20261226155530 */
+        /* Protección contra reglas agresivas con !important de style.css?v=20261226174855 */
         body.admin-page #cloud-status-indicator.sync-online {
             background: #f0fdf4 !important;
             border-color: #bbf7d0 !important;
@@ -1839,8 +1839,20 @@
             color: #111111;
             border-bottom: 1px solid #f3f4f6;
         }
+        .als-table tr.als-qual td {
+            background: #dcfce7;
+            border-bottom-color: #86efac;
+        }
         .als-table tr.als-qual td:first-child {
             border-left: 4px solid #16a34a;
+            padding-left: 0.6rem;
+        }
+        .als-table tr.als-non-qual td {
+            background: #fef2f2;
+            border-bottom-color: #fecaca;
+        }
+        .als-table tr.als-non-qual td:first-child {
+            border-left: 4px solid #ef4444;
             padding-left: 0.6rem;
         }
 
@@ -2039,6 +2051,9 @@
         <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="collaborators" onclick="setAdminViewMode('collaborators')">
             <i class="fas fa-handshake"></i> Colaboradores
         </button>
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="chronicle" onclick="setAdminViewMode('chronicle')">
+            <i class="fas fa-newspaper"></i> Crónica IG / WhatsApp
+        </button>
     </nav>
 
     <!-- Aviso si la nube requiere inicio de sesión Firebase Auth -->
@@ -2091,6 +2106,9 @@
 
     <!-- Vista 2.5: Clasificación y Cruces en Tiempo Real -->
     <div id="admin-standings-view" class="admin-live-standings-wrap" style="display: none;"></div>
+
+    <!-- Vista 2.8: Crónica Global del Torneo (Instagram + WhatsApp) -->
+    <div id="admin-chronicle-view" style="display: none; max-width: 960px; margin: 1.1rem auto; padding: 0 1rem;"></div>
 
     <!-- Vista 3: Editor de Programación -->
     <div id="admin-schedule-editor" class="tab-content schedule-tab" style="display: none;">
@@ -2214,15 +2232,15 @@
     </div>
 
     <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226155530"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226174855"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20261226155530"></script>
-    <script src="app.js?v=20261226155530"></script>
+    <script src="firebase-config.js?v=20261226174855"></script>
+    <script src="app.js?v=20261226174855"></script>
 
     <script>
         // --- MENÚ HERRAMIENTAS & SINCRONIZACIÓN MANUAL ---

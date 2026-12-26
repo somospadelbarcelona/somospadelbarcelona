@@ -340,6 +340,18 @@
             border-color: var(--volt-border);
         }
 
+        .tv-controls button.tv-exit-btn {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .tv-controls button.tv-exit-btn:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #b91c1c;
+        }
+
         /* Banner de Llamada a Pista */
         .tv-announcement-banner {
             display: none;
@@ -677,12 +689,34 @@
         }
 
         .tv-table tr.qual {
-            background: #f0fdf4;
+            background: #dcfce7;
+        }
+
+        .tv-table tr.qual td {
+            border-bottom-color: #86efac;
         }
 
         .tv-table tr.qual td:first-child {
-            border-left: 4px solid #16a34a;
+            border-left: 5px solid #16a34a;
             padding-left: 0.65rem;
+        }
+
+        .tv-table tr.non-qual {
+            background: #fef2f2;
+        }
+
+        .tv-table tr.non-qual td {
+            border-bottom-color: #fecaca;
+        }
+
+        .tv-table tr.non-qual td:first-child {
+            border-left: 5px solid #ef4444;
+            padding-left: 0.65rem;
+        }
+
+        .tv-table tr.non-qual .pos-badge {
+            background: #fee2e2;
+            color: #b91c1c;
         }
 
         .pos-badge {
@@ -1065,73 +1099,310 @@
             color: #4b5563;
         }
 
-        /* ================= SLIDE MAPA DE PISTAS EN VIVO ================= */
+        /* ================= SLIDE MAPA DE PISTAS EN VIVO (SHOWTIME ESTILO AMERICANO) ================= */
+        .tv-show-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: linear-gradient(95deg, #070b14 0%, #0f1c3a 52%, #1d0c24 100%);
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            border-radius: 14px;
+            padding: 0.48rem 1.1rem;
+            margin-bottom: 0.65rem;
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(7, 11, 20, 0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tv-show-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 30%, rgba(250, 204, 21, 0.12) 50%, transparent 70%);
+            animation: tvBannerSweep 4.5s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes tvBannerSweep {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .tv-show-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            z-index: 1;
+        }
+
+        .tv-onair-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.78rem;
+            letter-spacing: 0.1em;
+            padding: 0.32rem 0.75rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.65);
+        }
+
+        .tv-onair-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            animation: tvPulseDot 1.1s ease-in-out infinite;
+        }
+
+        @keyframes tvPulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.75); }
+        }
+
+        .tv-show-title {
+            font-size: 1.18rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-style: italic;
+        }
+
+        .tv-show-title span {
+            color: #facc15;
+        }
+
+        .tv-show-right {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            z-index: 1;
+        }
+
+        .tv-show-stat {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 0.28rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            letter-spacing: 0.04em;
+        }
+
+        .tv-show-stat strong {
+            color: #c8f014;
+            font-size: 0.95rem;
+        }
+
+        .tv-show-clock {
+            font-variant-numeric: tabular-nums;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #facc15;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            padding: 0.22rem 0.7rem;
+            border-radius: 10px;
+            letter-spacing: 0.06em;
+        }
+
         .tv-courts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 1.1rem;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.72rem;
             align-content: start;
         }
 
+        @media (max-width: 1280px) {
+            .tv-courts-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         .tv-court-box {
-            background: #ffffff;
-            border: 1.5px solid #e5e7eb;
+            background: linear-gradient(160deg, #0b1120 0%, #131f38 100%);
+            border: 1.5px solid rgba(148, 163, 184, 0.25);
             border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 10px 24px rgba(7, 11, 20, 0.28);
             display: flex;
             flex-direction: column;
+            color: #ffffff;
+            position: relative;
+            animation: tvCourtPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes tvCourtPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .tv-court-box.has-live {
-            border-color: #ef4444;
-            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.14);
+            border-color: #facc15;
+            box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.3), 0 12px 28px rgba(220, 38, 38, 0.26);
         }
 
         .tv-court-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.65rem 1rem;
-            background: #111111;
+            padding: 0.58rem 0.9rem;
+            background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
             color: #ffffff;
             font-weight: 900;
-            font-size: 1.05rem;
+            font-size: 1rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
 
         .tv-court-box.has-live .tv-court-head {
-            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+            background: linear-gradient(90deg, #dc2626 0%, #991b1b 65%, #1e1b4b 100%);
+        }
+
+        .tv-court-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.35);
+            color: #fef08a;
+            border: 1px solid rgba(254, 240, 138, 0.35);
+        }
+
+        .tv-court-badge.is-idle {
+            color: #94a3b8;
+            border-color: rgba(148, 163, 184, 0.3);
         }
 
         .tv-court-now {
-            padding: 0.85rem 1rem;
-            border-bottom: 1.5px dashed #e5e7eb;
+            padding: 0.6rem 0.8rem 0.55rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .tv-court-next {
-            padding: 0.7rem 1rem;
-            background: #f9fafb;
+            padding: 0.5rem 0.8rem;
+            background: rgba(2, 6, 23, 0.58);
         }
 
         .tv-court-label {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #6b7280;
-            margin-bottom: 0.35rem;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 0.42rem;
             display: flex;
             justify-content: space-between;
+            align-items: center;
+        }
+
+        .tv-court-cat-chip {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.66rem;
+            font-weight: 800;
+        }
+
+        .tv-court-matchup {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
 
         .tv-court-match-line {
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 800;
-            color: #111111;
+            color: #ffffff;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.34rem 0.55rem;
+            border-radius: 8px;
+            border-left: 3px solid #38bdf8;
+        }
+
+        .tv-court-match-line.team-b {
+            border-left-color: #c8f014;
+        }
+
+        .tv-court-score-led {
+            background: #020617;
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            font-size: 1.15rem;
+            font-weight: 900;
+            min-width: 30px;
+            text-align: center;
+            border-radius: 6px;
+            padding: 1px 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tv-vs-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin: -2px 0;
+        }
+
+        .tv-vs-divider::before,
+        .tv-vs-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .tv-vs-badge {
+            background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+            color: #0b1120;
+            font-size: 0.64rem;
+            font-weight: 900;
+            padding: 1px 8px;
+            border-radius: 4px;
+            transform: skewX(-12deg);
+            letter-spacing: 0.08em;
+        }
+
+        .tv-turn-bar-wrap {
+            margin-top: 7px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+
+        .tv-turn-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #c8f014 0%, #facc15 60%, #ef4444 100%);
+            border-radius: 999px;
+        }
+
+        .tv-next-time-pill {
+            color: #facc15;
+            font-weight: 900;
+            font-size: 0.76rem;
         }
 
         /* ================= SLIDE PROGRAMACIÓN (CUADRANTE OFICIAL COLORES SÓLIDOS) ================= */
@@ -2071,6 +2342,7 @@
                 <button onclick="toggleTvPause()" id="tv-pause-btn" title="Pausar/Reanudar (Espacio)"><i class="fas fa-pause"></i></button>
                 <button onclick="nextTvSlide()" title="Siguiente (→)"><i class="fas fa-forward"></i></button>
                 <button onclick="toggleTvFullscreen()" id="tv-fs-btn" title="Pantalla Completa (F)"><i class="fas fa-expand"></i></button>
+                <button onclick="exitTvMode()" id="tv-exit-btn" class="tv-exit-btn" title="Salir del Modo TV"><i class="fas fa-sign-out-alt"></i></button>
             </div>
         </div>
     </header>
@@ -2105,11 +2377,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226155530"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226174855"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261226155530"></script>
-    <script src="firebase-config.js?v=20261226155530"></script>
-    <script src="app.js?v=20261226155530"></script>
+    <script src="security.js?v=20261226174855"></script>
+    <script src="firebase-config.js?v=20261226174855"></script>
+    <script src="app.js?v=20261226174855"></script>
 
     <script>
         /* =========================================================
@@ -2579,7 +2851,7 @@
                                             </thead>
                                             <tbody>
                                                 ${std.map((t, i) => `
-                                                    <tr class="${i < qualLimit ? 'qual' : ''}">
+                                                    <tr class="${i < qualLimit ? 'qual' : 'non-qual'}">
                                                         <td><span class="pos-badge">${i + 1}</span>${window.escapeHtml(t.name)}</td>
                                                         <td class="num" style="color:#15803d; font-weight:900;">${t.points}</td>
                                                         <td class="num">${t.played}</td>
@@ -2717,49 +2989,130 @@
             } else if (slide.type === 'courts') {
                 const matches = window.tournamentData.matches || [];
                 const courts = slide.courts || [];
+                const nowMin = getNowMin();
+                const nowDate = new Date();
+                const clockStr = `${String(nowDate.getHours()).padStart(2, '0')}:${String(nowDate.getMinutes()).padStart(2, '0')}`;
+                const SLOT_DURATION = 30; // duración estándar de turno en minutos
+
+                // Resolver por pista el partido REAL en juego (manual live o por hora real actual) y el siguiente turno
+                const courtCards = courts.slice(0, 8).map(court => {
+                    const courtMatches = matches
+                        .filter(m => m.court === court)
+                        .sort((a, b) => parseTimeToMin(a.time) - parseTimeToMin(b.time));
+
+                    // 1) Partido marcado manualmente como live
+                    let liveM = courtMatches.find(m => m.status === 'live');
+                    let liveSource = liveM ? 'manual' : null;
+
+                    // 2) Si no hay manual live, detectar automáticamente por hora real actual
+                    if (!liveM) {
+                        const notFinished = courtMatches.filter(m => m.status !== 'finished');
+                        // Partido cuya franja horaria [time, time + 30) contiene la hora actual
+                        liveM = notFinished.find(m => {
+                            const t = parseTimeToMin(m.time);
+                            return t < 9999 && t <= nowMin && nowMin < (t + SLOT_DURATION);
+                        });
+                        // Si no cae exacto en 30 min, tomar el último partido no finalizado cuya hora ya haya llegado
+                        if (!liveM) {
+                            const alreadyStarted = notFinished.filter(m => {
+                                const t = parseTimeToMin(m.time);
+                                return t < 9999 && t <= nowMin;
+                            });
+                            if (alreadyStarted.length) {
+                                liveM = alreadyStarted[alreadyStarted.length - 1];
+                            }
+                        }
+                        if (liveM) liveSource = 'clock';
+                    }
+
+                    // Siguiente turno: primer partido no finalizado distinto al actual y posterior en hora
+                    const liveMin = liveM ? parseTimeToMin(liveM.time) : -1;
+                    const nextM = courtMatches.find(m => {
+                        if (m.status === 'finished') return false;
+                        if (liveM && m === liveM) return false;
+                        const t = parseTimeToMin(m.time);
+                        if (liveM && liveMin < 9999 && t < 9999) {
+                            return t >= liveMin;
+                        }
+                        return t === 9999 || t >= nowMin;
+                    }) || courtMatches.find(m => m.status === 'pending' && (!liveM || m !== liveM));
+
+                    // Progreso visual del turno actual (0..100%)
+                    let progressPct = 0;
+                    if (liveM) {
+                        const t = parseTimeToMin(liveM.time);
+                        if (t < 9999) {
+                            progressPct = Math.max(8, Math.min(100, Math.round(((nowMin - t) / SLOT_DURATION) * 100)));
+                        } else {
+                            progressPct = 50;
+                        }
+                    }
+
+                    return { court, liveM, liveSource, nextM, progressPct };
+                });
+
+                const activeCount = courtCards.filter(c => c.liveM).length;
+
                 container.innerHTML = `
                     <div class="tv-slide-anim">
+                        <div class="tv-show-banner">
+                            <div class="tv-show-left">
+                                <span class="tv-onair-pill"><span class="tv-onair-dot"></span> ON AIR</span>
+                                <div class="tv-show-title">COURT <span>SHOWTIME</span> · PISTAS EN DIRECTO</div>
+                            </div>
+                            <div class="tv-show-right">
+                                <div class="tv-show-stat">EN JUEGO: <strong>${activeCount} / ${courtCards.length}</strong> PISTAS</div>
+                                <div class="tv-show-clock"><i class="far fa-clock" style="font-size:0.95rem; margin-right:5px;"></i>${clockStr}</div>
+                            </div>
+                        </div>
+
                         <div class="tv-courts-grid">
-                            ${courts.slice(0, 8).map(court => {
-                                const liveM = matches.find(m => m.court === court && m.status === 'live');
-                                const nextM = matches
-                                    .filter(m => m.court === court && m.status === 'pending')
-                                    .sort((a, b) => parseTimeToMin(a.time) - parseTimeToMin(b.time))[0];
+                            ${courtCards.map(({ court, liveM, liveSource, nextM, progressPct }, idx) => {
+                                const hasScore = liveM && (liveSource === 'manual' || Number(liveM.scoreA || 0) > 0 || Number(liveM.scoreB || 0) > 0);
+                                const stageTag = liveM ? (liveM.group ? 'Grupo ' + window.escapeHtml(liveM.group) : window.escapeHtml(liveM.matchName || '')) : '';
                                 return `
-                                    <div class="tv-court-box ${liveM ? 'has-live' : ''}">
+                                    <div class="tv-court-box ${liveM ? 'has-live' : ''}" style="animation-delay:${idx * 0.05}s;">
                                         <div class="tv-court-head">
-                                            <span><i class="fas fa-map-marker-alt"></i> ${window.escapeHtml(court)}</span>
-                                            <span style="font-size:0.78rem; opacity:0.95;">${liveM ? '● EN JUEGO' : 'DISPONIBLE / CAMBIO'}</span>
+                                            <span><i class="fas fa-bolt" style="color:#facc15; margin-right:5px;"></i>${window.escapeHtml(court)}</span>
+                                            <span class="tv-court-badge ${liveM ? '' : 'is-idle'}">
+                                                ${liveM ? `<span class="tv-onair-dot" style="width:6px;height:6px;background:#facc15;"></span> EN JUEGO · ${window.escapeHtml(liveM.time || clockStr)}` : 'CAMBIO DE TURNO'}
+                                            </span>
                                         </div>
                                         <div class="tv-court-now">
                                             <div class="tv-court-label">
-                                                <span>AHORA EN PISTA</span>
-                                                <span>${liveM ? window.escapeHtml(liveM.category) : ''}</span>
+                                                <span style="color:${liveM ? '#facc15' : '#94a3b8'};">${liveM ? '🔥 AHORA EN PISTA' : 'AHORA EN PISTA'}</span>
+                                                ${liveM ? `<span class="tv-court-cat-chip">${window.escapeHtml(liveM.category)}${stageTag ? ' · ' + stageTag : ''}</span>` : ''}
                                             </div>
                                             ${liveM ? `
-                                                <div class="tv-court-match-line">
-                                                    <span>${window.escapeHtml(liveM.teamA)}</span>
-                                                    <strong style="color:#dc2626; font-size:1.3rem;">${liveM.scoreA ?? 0}</strong>
+                                                <div class="tv-court-matchup">
+                                                    <div class="tv-court-match-line">
+                                                        <span>${window.escapeHtml(liveM.teamA)}</span>
+                                                        ${hasScore ? `<strong class="tv-court-score-led">${liveM.scoreA ?? 0}</strong>` : ''}
+                                                    </div>
+                                                    <div class="tv-vs-divider"><span class="tv-vs-badge">VS</span></div>
+                                                    <div class="tv-court-match-line team-b">
+                                                        <span>${window.escapeHtml(liveM.teamB)}</span>
+                                                        ${hasScore ? `<strong class="tv-court-score-led">${liveM.scoreB ?? 0}</strong>` : ''}
+                                                    </div>
                                                 </div>
-                                                <div class="tv-court-match-line" style="margin-top:4px;">
-                                                    <span>${window.escapeHtml(liveM.teamB)}</span>
-                                                    <strong style="color:#dc2626; font-size:1.3rem;">${liveM.scoreB ?? 0}</strong>
+                                                <div class="tv-turn-bar-wrap" title="Progreso del turno">
+                                                    <div class="tv-turn-bar-fill" style="width:${progressPct}%;"></div>
                                                 </div>
-                                            ` : `<div style="color:#6b7280; font-weight:700; font-size:0.95rem;">Sin partido activo en este momento</div>`}
+                                            ` : `<div style="color:#94a3b8; font-weight:700; font-size:0.9rem; padding:0.5rem 0; text-align:center;">🎾 Pista lista para el siguiente choque</div>`}
                                         </div>
                                         <div class="tv-court-next">
-                                            <div class="tv-court-label">
-                                                <span><i class="far fa-clock"></i> SIGUIENTE TURNO</span>
-                                                <span>${nextM ? window.escapeHtml(nextM.time || '') : ''}</span>
+                                            <div class="tv-court-label" style="margin-bottom:0.25rem;">
+                                                <span><i class="fas fa-forward" style="color:#38bdf8; margin-right:4px;"></i> UP NEXT</span>
+                                                <span class="tv-next-time-pill">${nextM ? window.escapeHtml(nextM.time || '') : ''}</span>
                                             </div>
                                             ${nextM ? `
-                                                <div style="font-size:0.9rem; font-weight:800; color:#111111;">
-                                                    ${window.escapeHtml(nextM.teamA)} <span style="color:#6b7280;">vs</span> ${window.escapeHtml(nextM.teamB)}
+                                                <div style="font-size:0.84rem; font-weight:800; color:#f8fafc; line-height:1.25;">
+                                                    ${window.escapeHtml(nextM.teamA)} <span style="color:#facc15; font-weight:900;">vs</span> ${window.escapeHtml(nextM.teamB)}
                                                 </div>
-                                                <div style="font-size:0.76rem; font-weight:700; color:#4b5563; margin-top:2px;">
+                                                <div style="font-size:0.72rem; font-weight:700; color:#94a3b8; margin-top:2px;">
                                                     ${window.escapeHtml(nextM.category)} ${nextM.group ? '· Grupo ' + window.escapeHtml(nextM.group) : (nextM.matchName ? '· ' + window.escapeHtml(nextM.matchName) : '')}
                                                 </div>
-                                            ` : `<div style="color:#9ca3af; font-weight:700; font-size:0.85rem;">Sin más turnos programados</div>`}
+                                            ` : `<div style="color:#64748b; font-weight:700; font-size:0.8rem;">Fin de jornada en esta pista</div>`}
                                         </div>
                                     </div>
                                 `;
@@ -3257,6 +3610,18 @@
                 document.documentElement.requestFullscreen?.().catch(() => {});
             } else {
                 document.exitFullscreen?.().catch(() => {});
+            }
+        }
+
+        function exitTvMode() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen?.().catch(() => {});
+            }
+            const ref = document.referrer || '';
+            if (ref.includes('admin.html')) {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'index.html';
             }
         }
 

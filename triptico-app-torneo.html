@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tríptico App Oficial · 5º OPEN SOMOSPÁDEL BCN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #070d19;
+            --bg-navy: #0f1b33;
+            --accent-blue: #0284c7;
+            --accent-cyan: #38bdf8;
+            --accent-lime: #c8f014;
+            --accent-gold: #facc15;
+            --accent-purple: #7c3aed;
+            --accent-red: #ef4444;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --border-light: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #cbd5e1;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Barra superior (solo pantalla) */
+        .toolbar {
+            width: 100%;
+            max-width: 1260px;
+            background: var(--bg-dark);
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 10px 26px rgba(7, 13, 25, 0.25);
+            flex-wrap: wrap;
+        }
+
+        .toolbar-info { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; }
+        .toolbar-info i { color: var(--accent-lime); font-size: 1.1rem; }
+        .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            border: none; border-radius: 10px; padding: 8px 14px;
+            font-family: inherit; font-weight: 800; font-size: 0.84rem;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+            transition: transform 0.15s ease, opacity 0.15s ease; text-decoration: none;
+        }
+        .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+        .btn-lime { background: var(--accent-lime); color: var(--bg-dark); }
+        .btn-blue { background: var(--accent-blue); color: #fff; }
+        .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* Hoja Tríptico A4 Apaisado (1260px ancho, altura adaptable sin cortes) */
+        .triptych-sheet {
+            width: 1260px;
+            min-height: 890px;
+            height: auto;
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            box-shadow: 0 26px 65px rgba(15, 23, 42, 0.28);
+            position: relative;
+        }
+
+        .panel {
+            position: relative;
+            padding: 18px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            gap: 12px;
+        }
+
+        .panel:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 1px; height: 100%;
+            border-right: 1px dashed rgba(148, 163, 184, 0.35);
+            pointer-events: none;
+        }
+
+        /* ================= PANEL 1: PORTADA + QR + MI TORNEO + SECCIONES ================= */
+        .panel-cover {
+            background: linear-gradient(160deg, #060b16 0%, #0d1f3d 55%, #083b5c 100%);
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .panel-cover::before {
+            content: '';
+            position: absolute;
+            width: 280px; height: 280px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(200, 240, 20, 0.2) 0%, transparent 70%);
+            top: -90px; right: -80px; pointer-events: none;
+        }
+
+        .cover-top {
+            display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 1;
+        }
+
+        .badge-edition {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(200, 240, 20, 0.16);
+            border: 1px solid rgba(200, 240, 20, 0.5);
+            color: var(--accent-lime);
+            font-size: 0.68rem; font-weight: 900; letter-spacing: 0.08em;
+            text-transform: uppercase; padding: 4px 11px; border-radius: 999px;
+        }
+
+        .cover-logo {
+            width: 62px; height: 62px; object-fit: contain; border-radius: 50%;
+            background: rgba(255,255,255,0.08); padding: 3px;
+            border: 2px solid rgba(255,255,255,0.22);
+        }
+
+        .cover-title {
+            font-size: 1.5rem; font-weight: 900; line-height: 1.04; letter-spacing: -0.02em;
+        }
+        .cover-title span { color: var(--accent-lime); }
+
+        .cover-subtitle {
+            font-size: 0.76rem; color: #cbd5e1; max-width: 94%; line-height: 1.25;
+        }
+
+        /* Tarjeta QR */
+        .qr-card {
+            background: #ffffff; color: var(--text-dark);
+            border-radius: 15px; padding: 10px 10px 8px;
+            margin: 0 auto; width: 78%;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+            display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 1;
+        }
+
+        .qr-label {
+            font-size: 0.72rem; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--accent-blue);
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .qr-box {
+            width: 154px; height: 154px; padding: 5px;
+            border: 2px solid #e2e8f0; border-radius: 11px;
+            background: #fff; display: flex; align-items: center; justify-content: center;
+        }
+        .qr-box img { width: 100%; height: 100%; display: block; }
+
+        .qr-url {
+            font-size: 0.64rem; font-weight: 800; color: var(--text-muted);
+            background: #f1f5f9; padding: 3px 7px; border-radius: 6px; width: 100%;
+        }
+
+        /* Mockup Mi Torneo + Reloj + Avisos */
+        .mock-next-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 13px; padding: 9px 11px; text-align: left; z-index: 1;
+        }
+
+        .mock-tag-row {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;
+        }
+
+        .mock-pill-cyan {
+            font-size: 0.62rem; font-weight: 900; text-transform: uppercase;
+            background: rgba(56, 189, 248, 0.2); color: #7dd3fc;
+            padding: 2px 7px; border-radius: 6px; letter-spacing: 0.05em;
+        }
+
+        .mock-pill-lime {
+            font-size: 0.62rem; font-weight: 900;
+            background: var(--accent-lime); color: #070d19;
+            padding: 2px 7px; border-radius: 6px;
+        }
+
+        .mock-match-teams {
+            font-size: 0.82rem; font-weight: 800; color: #ffffff;
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        }
+
+        .mock-vs {
+            background: var(--accent-gold); color: #070d19;
+            font-size: 0.6rem; font-weight: 900; padding: 1px 6px; border-radius: 4px;
+        }
+
+        .mock-match-meta {
+            margin-top: 4px; font-size: 0.67rem; color: #94a3b8;
+            display: flex; justify-content: space-between; font-weight: 600;
+        }
+
+        /* Chips de las 7 secciones reales */
+        .nav-chips-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px; padding: 8px 9px; z-index: 1;
+        }
+        .nav-chips-title {
+            font-size: 0.64rem; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 0.07em; color: var(--accent-lime); margin-bottom: 5px;
+        }
+        .nav-chips {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+        }
+        .nav-chip {
+            font-size: 0.63rem; font-weight: 700; color: #f8fafc;
+            background: rgba(255,255,255,0.1); padding: 3px 7px; border-radius: 6px;
+        }
+
+        /* ================= PANEL 2: EN DIRECTO + CLASIFICACIÓN + CUADRO + CARPA ================= */
+        .panel-live { background: #f8fafc; }
+
+        .sec-head {
+            display: flex; align-items: center; gap: 9px;
+            padding-bottom: 6px; border-bottom: 2px solid #e2e8f0;
+        }
+
+        .sec-icon {
+            width: 30px; height: 30px; border-radius: 9px;
+            background: var(--bg-dark); color: var(--accent-lime);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; flex-shrink: 0;
+        }
+
+        .sec-title { font-size: 0.98rem; font-weight: 900; color: var(--text-dark); line-height: 1.1; }
+        .sec-sub { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+
+        .ui-card {
+            background: #ffffff; border: 1.5px solid #e2e8f0;
+            border-radius: 12px; padding: 8px 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .ui-card-dark {
+            background: linear-gradient(155deg, #0b1120 0%, #162442 100%);
+            border: 1.5px solid #facc15; color: #fff;
+        }
+
+        .ui-card-ai {
+            background: linear-gradient(145deg, #1e103c 0%, #0f172a 100%);
+            border: 1.5px solid #a78bfa; color: #fff;
+        }
+
+        .ui-card-title {
+            font-size: 0.67rem; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 0.06em; color: #64748b;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 6px;
+        }
+        .ui-card-dark .ui-card-title { color: #facc15; }
+        .ui-card-ai .ui-card-title { color: #c4b5fd; }
+
+        .live-badge {
+            background: #dc2626; color: #fff; font-size: 0.6rem; font-weight: 900;
+            padding: 2px 7px; border-radius: 999px; letter-spacing: 0.06em;
+        }
+
+        /* Barra Reloj General de Pistas + Carpa Central */
+        .carpa-bar {
+            background: linear-gradient(90deg, #0284c7 0%, #0369a1 100%);
+            color: #fff; border-radius: 10px; padding: 6px 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.7rem; font-weight: 800;
+        }
+        .carpa-timer {
+            background: #070d19; color: var(--accent-lime);
+            padding: 2px 8px; border-radius: 6px; font-weight: 900; font-size: 0.78rem;
+            letter-spacing: 0.05em;
+        }
+
+        .score-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255,255,255,0.07); border-radius: 8px;
+            padding: 5px 8px; margin-bottom: 5px; font-size: 0.75rem; font-weight: 800;
+        }
+        .score-row:last-child { margin-bottom: 0; }
+
+        .score-led {
+            background: #020617; color: #c8f014;
+            border: 1px solid rgba(200, 240, 20, 0.45);
+            padding: 2px 8px; border-radius: 6px; font-weight: 900; font-size: 0.82rem;
+        }
+
+        /* Tabla Clasificación con % Playoff IA */
+        .mini-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        .mini-table th {
+            text-align: left; font-size: 0.6rem; text-transform: uppercase;
+            color: #64748b; padding: 2px 4px; border-bottom: 1.5px solid #e2e8f0;
+        }
+        .mini-table td { padding: 4px 4px; border-bottom: 1px solid #f1f5f9; font-weight: 700; }
+        .mini-table tr:last-child td { border-bottom: none; }
+
+        .pos-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 17px; height: 17px; border-radius: 50%; font-size: 0.62rem; font-weight: 900;
+        }
+        .pos-1 { background: #fef08a; color: #854d0e; }
+        .pos-2 { background: #e2e8f0; color: #334155; }
+        .pos-3 { background: #fed7aa; color: #9a3412; }
+        .pos-4 { background: #f1f5f9; color: #64748b; }
+
+        .pts-chip {
+            background: #0284c7; color: #fff; padding: 1px 6px;
+            border-radius: 5px; font-weight: 900; font-size: 0.66rem;
+        }
+
+        .ia-pct {
+            font-size: 0.64rem; font-weight: 900; color: #7c3aed;
+            background: #f3e8ff; padding: 1px 5px; border-radius: 4px;
+        }
+
+        /* Mini Bracket */
+        .bracket-grid {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px;
+        }
+        .bracket-col { display: flex; flex-direction: column; gap: 5px; }
+        .bracket-box {
+            background: #f8fafc; border: 1px solid #cbd5e1;
+            border-left: 3px solid #0284c7; border-radius: 7px;
+            padding: 4px 7px; font-size: 0.67rem; font-weight: 800;
+        }
+        .bracket-final {
+            background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+            border: 1.5px solid #ca8a04; border-radius: 9px; padding: 6px 8px;
+            text-align: center; font-size: 0.67rem; font-weight: 900; color: #713f12;
+        }
+
+        /* ================= PANEL 3: IA PREDICTOR + ASISTENTE BOT + EXTRAS + PWA ================= */
+        .panel-stats { background: #ffffff; }
+
+        /* Predictor IA (ELO + Monte Carlo) */
+        .ai-prob-bar {
+            height: 10px; border-radius: 999px; overflow: hidden;
+            display: flex; background: rgba(255,255,255,0.12); margin: 5px 0;
+        }
+        .ai-prob-a { background: linear-gradient(90deg, #38bdf8, #0284c7); width: 64%; }
+        .ai-prob-b { background: linear-gradient(90deg, #f59e0b, #facc15); width: 36%; }
+
+        .ai-meta-row {
+            display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 800;
+        }
+
+        .ai-elo-chips {
+            display: flex; justify-content: space-between; gap: 6px; margin-top: 6px;
+        }
+        .ai-elo-chip {
+            flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(167,139,250,0.3);
+            border-radius: 7px; padding: 4px 6px; font-size: 0.63rem; text-align: center; color: #e2e8f0;
+        }
+        .ai-elo-chip strong { color: var(--accent-lime); display: block; font-size: 0.72rem; }
+
+        /* Mockup Pelotita Asistente IA */
+        .bot-card {
+            background: #f8fafc; border: 1.5px solid #cbd5e1;
+            border-radius: 12px; padding: 8px 10px;
+        }
+        .bot-head {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+        }
+        .mascot-mini {
+            width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--accent-lime); background: var(--bg-dark); flex-shrink: 0;
+        }
+        .bot-bubble {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 5px 8px; font-size: 0.68rem; color: var(--text-dark); font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .bot-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+        .bot-chip {
+            background: #e0f2fe; color: #0369a1; font-size: 0.62rem; font-weight: 800;
+            padding: 2px 7px; border-radius: 999px;
+        }
+
+        /* Grid de Herramientas Pro */
+        .tools-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        }
+        .tool-mini {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px;
+            padding: 6px 8px; display: flex; align-items: flex-start; gap: 7px;
+        }
+        .tool-mini i {
+            font-size: 0.85rem; margin-top: 2px; flex-shrink: 0;
+        }
+        .tool-mini strong { display: block; font-size: 0.7rem; color: var(--text-dark); line-height: 1.1; }
+        .tool-mini span { font-size: 0.62rem; color: var(--text-muted); line-height: 1.2; display: block; margin-top: 1px; }
+
+        /* Instalación PWA */
+        .install-card {
+            background: var(--bg-dark); color: #ffffff;
+            border-radius: 12px; padding: 9px 11px;
+        }
+        .install-card h4 {
+            font-size: 0.74rem; font-weight: 900; color: var(--accent-lime);
+            margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+        }
+        .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .os-box {
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px; padding: 5px 7px; font-size: 0.65rem; line-height: 1.25; color: #e2e8f0;
+        }
+        .os-box strong { display: block; color: #fff; font-size: 0.7rem; margin-bottom: 2px; }
+
+        @page { size: A4 landscape; margin: 0; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none !important; }
+            .triptych-sheet { width: 297mm; height: 210mm; border-radius: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <div class="toolbar-info">
+            <i class="fas fa-sparkles"></i>
+            <span><strong>Tríptico Oficial Completo · 5º OPEN SOMOSPÁDEL BCN</strong> · Incluye todas las funciones reales de la App + IA + QR local.</span>
+        </div>
+        <div class="toolbar-actions">
+            <button class="btn btn-lime" id="btn-download-png" onclick="downloadAsImage()">
+                <i class="fas fa-image"></i> Descargar Imagen PNG (WhatsApp)
+            </button>
+            <button class="btn btn-blue" onclick="window.print()">
+                <i class="fas fa-file-pdf"></i> Guardar PDF
+            </button>
+            <a class="btn btn-ghost" href="https://somospadelbarcelona.github.io/somospadelbarcelona/" target="_blank" rel="noopener">
+                <i class="fas fa-external-link-alt"></i> Abrir App
+            </a>
+        </div>
+    </div>
+
+    <main id="triptych-capture" class="triptych-sheet">
+
+        <!-- COLUMNA 1: PORTADA + QR LOCAL + MODO MI PAREJA + 7 SECCIONES -->
+        <section class="panel panel-cover">
+            <div class="cover-top">
+                <div class="badge-edition"><i class="fas fa-star"></i> APP OFICIAL · EN DIRECTO + IA</div>
+                <img src="logo-somospadel-bcn.png" alt="Logo SomosPádel BCN" class="cover-logo">
+                <h1 class="cover-title">5º OPEN<br>SOMOS<span>PÁDEL</span> BCN</h1>
+                <p class="cover-subtitle">Tu centro de mando del torneo: pistas, horarios, clasificación, cuadros, IA predictiva y asistente virtual.</p>
+            </div>
+
+            <div class="qr-card">
+                <div class="qr-label"><i class="fas fa-qrcode"></i> Escanea para entrar sin descargas</div>
+                <div class="qr-box">
+                    <img src="qr-app-oficial.svg" alt="Código QR App Oficial 5º Open SomosPádel BCN">
+                </div>
+                <div class="qr-url">somospadelbarcelona.github.io/somospadelbarcelona</div>
+            </div>
+
+            <!-- Mockup Modo Mi Pareja -->
+            <div class="mock-next-card">
+                <div class="mock-tag-row">
+                    <span class="mock-pill-cyan"><i class="fas fa-user-check"></i> MI TORNEO · MI PAREJA</span>
+                    <span class="mock-pill-lime">PISTA 3 · 16:30</span>
+                </div>
+                <div class="mock-match-teams">
+                    <span>Álex / Marc</span>
+                    <span class="mock-vs">VS</span>
+                    <span>Dani / Sergio</span>
+                </div>
+                <div class="mock-match-meta">
+                    <span>3ª Masculina · Grupo A</span>
+                    <span style="color:#c8f014;">⚡ Aviso automático de pista</span>
+                </div>
+            </div>
+
+            <!-- 7 Secciones Reales -->
+            <div class="nav-chips-box">
+                <div class="nav-chips-title">Todo organizado en 7 secciones</div>
+                <div class="nav-chips">
+                    <span class="nav-chip">🏠 Inicio</span>
+                    <span class="nav-chip">📅 Programación</span>
+                    <span class="nav-chip">📊 Clasificación</span>
+                    <span class="nav-chip">🎾 Partidos</span>
+                    <span class="nav-chip">🏆 Eliminatorias</span>
+                    <span class="nav-chip">📈 Estadísticas</span>
+                    <span class="nav-chip">📖 Normativa</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA 2: DIRECTO + RELOJ PISTAS + CLASIFICACIÓN + CUADROS -->
+        <section class="panel panel-live">
+            <div class="sec-head">
+                <div class="sec-icon"><i class="fas fa-broadcast-tower"></i></div>
+                <div>
+                    <h2 class="sec-title">Seguimiento Real al Segundo</h2>
+                    <p class="sec-sub">Resultados, reloj general, clasificación y cuadros en vivo</p>
+                </div>
+            </div>
+
+            <!-- Barra Reloj General + Avisos Carpa Central -->
+            <div class="carpa-bar">
+                <span><i class="fas fa-bullhorn" style="color:#facc15;margin-right:5px;"></i> AVISOS CARPA CENTRAL + RELOJ</span>
+                <span class="carpa-timer">⏱ 25:00</span>
+            </div>
+
+            <!-- Mockup Pistas en Directo -->
+            <div class="ui-card ui-card-dark">
+                <div class="ui-card-title">
+                    <span><i class="fas fa-bolt"></i> MARCADOR EN DIRECTO</span>
+                    <span class="live-badge">● EN JUEGO</span>
+                </div>
+                <div class="score-row">
+                    <div>
+                        <div style="font-size:0.6rem;color:#94a3b8;">PISTA 1 · 3ª MASC · GRUPO A</div>
+                        <div>Pino / Berenguer <span style="color:#facc15;">vs</span> Perea / Edgar</div>
+                    </div>
+                    <span class="score-led">6 - 4</span>
+                </div>
+                <div class="score-row">
+                    <div>
+                        <div style="font-size:0.6rem;color:#94a3b8;">PISTA 2 · 4ª MIXTA · GRUPO A</div>
+                        <div>Sonia / Toni <span style="color:#facc15;">vs</span> Mario / Laura</div>
+                    </div>
+                    <span class="score-led">5 - 5</span>
+                </div>
+            </div>
+
+            <!-- Mockup Clasificación con % Playoff IA -->
+            <div class="ui-card">
+                <div class="ui-card-title">
+                    <span><i class="fas fa-list-ol" style="color:#0284c7;"></i> CLASIFICACIÓN + OPCIONES PLAYOFF</span>
+                    <span style="color:#16a34a;">EN VIVO</span>
+                </div>
+                <table class="mini-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Pareja</th>
+                            <th>DIF</th>
+                            <th>PTS</th>
+                            <th>PLAYOFF IA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="pos-badge pos-1">1</span></td>
+                            <td>Álex / Marc</td>
+                            <td style="color:#16a34a;">+11</td>
+                            <td><span class="pts-chip">9</span></td>
+                            <td><span class="ia-pct">🔮 96%</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="pos-badge pos-2">2</span></td>
+                            <td>Pino / Berenguer</td>
+                            <td style="color:#16a34a;">+6</td>
+                            <td><span class="pts-chip">6</span></td>
+                            <td><span class="ia-pct">🔮 74%</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="pos-badge pos-3">3</span></td>
+                            <td>Dani / Sergio</td>
+                            <td style="color:#dc2626;">-4</td>
+                            <td><span class="pts-chip" style="background:#64748b;">3</span></td>
+                            <td><span class="ia-pct" style="color:#64748b;background:#f1f5f9;">28%</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="pos-badge pos-4">4</span></td>
+                            <td>Jordi / Carlota</td>
+                            <td style="color:#dc2626;">-13</td>
+                            <td><span class="pts-chip" style="background:#94a3b8;">0</span></td>
+                            <td><span class="ia-pct" style="color:#94a3b8;background:#f1f5f9;">4%</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mockup Cuadro Eliminatorio -->
+            <div class="ui-card">
+                <div class="ui-card-title">
+                    <span><i class="fas fa-trophy" style="color:#eab308;"></i> CUADROS ELIMINATORIOS EN VIVO</span>
+                    <span>CUARTOS · SEMIS · FINAL</span>
+                </div>
+                <div class="bracket-grid">
+                    <div class="bracket-col">
+                        <div class="bracket-box">Álex / Marc <span style="float:right;color:#16a34a;">6</span></div>
+                        <div class="bracket-box" style="border-left-color:#94a3b8;color:#64748b;">Sonia / Toni <span style="float:right;">3</span></div>
+                    </div>
+                    <i class="fas fa-arrow-right" style="color:#cbd5e1;font-size:0.85rem;"></i>
+                    <div class="bracket-final">
+                        🏆 GRAN FINAL<br>
+                        <span style="font-size:0.6rem;font-weight:800;">Pista Central · 19:30</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA 3: IA PREDICTOR + PELOTITA BOT + HERRAMIENTAS PRO + INSTALAR -->
+        <section class="panel panel-stats">
+            <div class="sec-head">
+                <div class="sec-icon"><i class="fas fa-brain"></i></div>
+                <div>
+                    <h2 class="sec-title">IA Predictiva y Extras Pro</h2>
+                    <p class="sec-sub">Tecnología exclusiva de SomosPádel BCN</p>
+                </div>
+            </div>
+
+            <!-- Predictor IA (Rating ELO + 1000 Simulaciones Monte Carlo) -->
+            <div class="ui-card ui-card-ai">
+                <div class="ui-card-title">
+                    <span><i class="fas fa-wand-magic-sparkles"></i> PREDICTOR IA · ELO + MONTE CARLO</span>
+                    <span style="color:#c8f014;">1.000 SIMS</span>
+                </div>
+                <div class="ai-meta-row">
+                    <span style="color:#7dd3fc;">Álex / Marc · 64%</span>
+                    <span style="color:#fde047;">36% · Dani / Sergio</span>
+                </div>
+                <div class="ai-prob-bar">
+                    <div class="ai-prob-a"></div>
+                    <div class="ai-prob-b"></div>
+                </div>
+                <div class="ai-elo-chips">
+                    <div class="ai-elo-chip"><strong>ELO 1584</strong>Rating en vivo</div>
+                    <div class="ai-elo-chip"><strong>6 - 4</strong>Marcador estimado</div>
+                    <div class="ai-elo-chip"><strong>🔥 Racha</strong>Momentum IA</div>
+                </div>
+            </div>
+
+            <!-- Pelotita Asistente Virtual IA -->
+            <div class="bot-card">
+                <div class="bot-head">
+                    <img src="mascota-bot.png" alt="Asistente SomosPádel" class="mascot-mini">
+                    <div>
+                        <div style="font-size:0.78rem;font-weight:900;color:#0f172a;">Asistente IA SomosPádel 🎾</div>
+                        <div style="font-size:0.65rem;color:#475569;font-weight:600;">Toca la pelotita arriba y pregúntale lo que quieras</div>
+                    </div>
+                </div>
+                <div class="bot-bubble">“¡Hola! Tu próximo partido es en <strong>Pista 3 a las 16:30</strong> y tienes un <strong>96%</strong> de pasar a playoff 🏆”</div>
+                <div class="bot-chips">
+                    <span class="bot-chip">🔮 ¿Paso a playoff?</span>
+                    <span class="bot-chip">🔍 Analizar rival</span>
+                    <span class="bot-chip">⚖️ Desempates</span>
+                    <span class="bot-chip">🍖 Premios</span>
+                </div>
+            </div>
+
+            <!-- Herramientas Pro -->
+            <div class="tools-grid">
+                <div class="tool-mini">
+                    <i class="fas fa-magnifying-glass" style="color:#0284c7;"></i>
+                    <div>
+                        <strong>Buscador Rápido</strong>
+                        <span>Localiza jugador, pista o partido en 1s</span>
+                    </div>
+                </div>
+                <div class="tool-mini">
+                    <i class="fas fa-file-pdf" style="color:#dc2626;"></i>
+                    <div>
+                        <strong>Exportar PDF</strong>
+                        <span>Horarios, cuadros, tablas y normativa</span>
+                    </div>
+                </div>
+                <div class="tool-mini">
+                    <i class="fas fa-globe" style="color:#7c3aed;"></i>
+                    <div>
+                        <strong>Idioma ES / CA</strong>
+                        <span>Castellano o Català al instante</span>
+                    </div>
+                </div>
+                <div class="tool-mini">
+                    <i class="fas fa-tv" style="color:#16a34a;"></i>
+                    <div>
+                        <strong>Modo TV + Online</strong>
+                        <span>Pantallas Carpa Central y gente online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instalar PWA -->
+            <div class="install-card">
+                <h4><i class="fas fa-download"></i> Instálala en tu móvil en 10 segundos (Gratis)</h4>
+                <div class="install-grid">
+                    <div class="os-box">
+                        <strong><i class="fab fa-apple"></i> iPhone (Safari)</strong>
+                        Pulsa <em>Compartir</em> ↑ → <strong>"Añadir a pantalla de inicio"</strong>.
+                    </div>
+                    <div class="os-box">
+                        <strong><i class="fab fa-android"></i> Android (Chrome)</strong>
+                        Pulsa <strong>Instalar</strong> o menú ⋮ → <strong>"Instalar app"</strong>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        async function downloadAsImage() {
+            const btn = document.getElementById('btn-download-png');
+            const el = document.getElementById('triptych-capture');
+            const origText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando PNG Ultra HD...';
+            btn.disabled = true;
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                const canvas = await html2canvas(el, {
+                    scale: 3,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+                const link = document.createElement('a');
+                link.download = 'Triptico_App_5_Open_SomosPadel_BCN_HD.png';
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            } catch (e) {
+                alert('Si tu navegador bloquea la descarga en local, usa el botón "Guardar PDF" o haz una captura de pantalla.');
+            } finally {
+                btn.innerHTML = origText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

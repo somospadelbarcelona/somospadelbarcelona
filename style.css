@@ -8628,46 +8628,175 @@ select {
 }
 
 /* ==========================================================================
-   ESTILO OFICIAL SOMOSPADEL + GUIRNALDA DE NAVIDAD REALISTA EN SVG
+   ESTILO OFICIAL SOMOSPADEL + GUIRNALDA DE NAVIDAD CON LUZ REAL Y MOVIMIENTO
    ========================================================================== */
 .xmas-top-ribbon {
     width: 100%;
-    height: 30px;
-    background:
-        radial-gradient(circle at 12% 35%, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px),
-        radial-gradient(circle at 38% 25%, rgba(255, 255, 255, 0.3) 1px, transparent 1.5px),
-        radial-gradient(circle at 67% 40%, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px),
-        radial-gradient(circle at 88% 30%, rgba(255, 255, 255, 0.3) 1px, transparent 1.5px),
-        linear-gradient(180deg, #040b17 0%, #0b1e38 65%, #071426 100%);
+    height: 40px;
+    background: linear-gradient(180deg, #020617 0%, #0b1e38 70%, #071426 100%);
     border-bottom: 3px solid #ccff00;
-    box-shadow: 0 2px 12px rgba(204, 255, 0, 0.38);
+    box-shadow: 0 3px 16px rgba(204, 255, 0, 0.35);
     position: relative;
     z-index: 960;
     overflow: hidden;
-    display: flex;
-    align-items: center;
 }
 
-.xmas-garland-svg {
+.xmas-wire-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    pointer-events: none;
+}
+
+.xmas-lightrope {
+    list-style: none;
+    margin: 0;
+    padding: 0 12px;
     width: 100%;
     height: 100%;
-    display: block;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    position: relative;
+    z-index: 2;
 }
 
-.xg-bulb {
-    animation: xmasRealTwinkle 3.2s ease-in-out infinite;
-    transform-box: fill-box;
-    transform-origin: center;
+.xmas-lightrope li {
+    position: relative;
+    width: 8px;
+    height: 12px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    margin-top: 8px;
+    transform-origin: top center;
+    will-change: transform, opacity, box-shadow;
 }
 
-.xg-bulb.b1 { animation-delay: 0s; }
-.xg-bulb.b2 { animation-delay: 0.8s; }
-.xg-bulb.b3 { animation-delay: 1.6s; }
-.xg-bulb.b4 { animation-delay: 2.4s; }
+.xmas-lightrope li::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 3.5px;
+    border-radius: 1.5px;
+    background: #334155;
+    border: 1px solid #64748b;
+}
 
-@keyframes xmasRealTwinkle {
-    0%, 100% { opacity: 1; filter: brightness(1.15); }
-    50% { opacity: 0.62; filter: brightness(0.82); }
+.xmas-lightrope li::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 2px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.xmas-lightrope li:nth-child(odd) {
+    margin-top: 10px;
+}
+
+.xmas-lightrope li:nth-child(even) {
+    margin-top: 7px;
+}
+
+.xmas-lightrope li.xl-gold {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fde047 45%, #f59e0b 100%);
+    animation: xlFlashGold 1.4s ease-in-out infinite;
+}
+
+.xmas-lightrope li.xl-red {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f87171 45%, #dc2626 100%);
+    animation: xlFlashRed 1.4s ease-in-out infinite;
+    animation-delay: 0.35s;
+}
+
+.xmas-lightrope li.xl-volt {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ccff00 50%, #65a30d 100%);
+    animation: xlFlashVolt 1.4s ease-in-out infinite;
+    animation-delay: 0.7s;
+}
+
+.xmas-lightrope li.xl-cyan {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #38bdf8 50%, #0284c7 100%);
+    animation: xlFlashCyan 1.4s ease-in-out infinite;
+    animation-delay: 1.05s;
+}
+
+.xmas-lightrope li.xl-green {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #4ade80 50%, #16a34a 100%);
+    animation: xlFlashGreen 1.4s ease-in-out infinite;
+    animation-delay: 0.55s;
+}
+
+@keyframes xlFlashGold {
+    0%, 100% {
+        opacity: 0.32;
+        box-shadow: 0 0 3px 0 rgba(251, 191, 36, 0.3);
+        transform: rotate(-6deg) scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 10px 3px #fde047, 0 0 24px 8px rgba(245, 158, 11, 0.85);
+        transform: rotate(6deg) scale(1.12);
+    }
+}
+
+@keyframes xlFlashRed {
+    0%, 100% {
+        opacity: 0.32;
+        box-shadow: 0 0 3px 0 rgba(239, 68, 68, 0.3);
+        transform: rotate(6deg) scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 10px 3px #f87171, 0 0 24px 8px rgba(239, 68, 68, 0.9);
+        transform: rotate(-6deg) scale(1.12);
+    }
+}
+
+@keyframes xlFlashVolt {
+    0%, 100% {
+        opacity: 0.32;
+        box-shadow: 0 0 3px 0 rgba(204, 255, 0, 0.3);
+        transform: rotate(-5deg) scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 10px 3px #ccff00, 0 0 24px 8px rgba(163, 230, 53, 0.9);
+        transform: rotate(5deg) scale(1.12);
+    }
+}
+
+@keyframes xlFlashCyan {
+    0%, 100% {
+        opacity: 0.32;
+        box-shadow: 0 0 3px 0 rgba(56, 189, 248, 0.3);
+        transform: rotate(5deg) scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 10px 3px #7dd3fc, 0 0 24px 8px rgba(14, 165, 233, 0.9);
+        transform: rotate(-5deg) scale(1.12);
+    }
+}
+
+@keyframes xlFlashGreen {
+    0%, 100% {
+        opacity: 0.32;
+        box-shadow: 0 0 3px 0 rgba(34, 197, 94, 0.3);
+        transform: rotate(-6deg) scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 10px 3px #4ade80, 0 0 24px 8px rgba(22, 163, 74, 0.9);
+        transform: rotate(6deg) scale(1.12);
+    }
 }
 
 /* Logo pelota SomosPadel con Gorro de Navidad bien encajado (sin cortarse) */
@@ -13481,19 +13610,42 @@ body:not(.admin-page) .premium-table tbody tr:nth-child(even) td {
     background-color: #f8fafc;
 }
 
-body:not(.admin-page) .premium-table tbody tr.winner-highlight td {
-    background-color: #f0fdf4 !important;
+body:not(.admin-page) .premium-table tbody tr.winner-highlight td,
+body:not(.admin-page) .premium-table tbody tr.is-qualified-row td {
+    background-color: #dcfce7 !important;
     border-bottom-color: #86efac !important;
 }
 
 body:not(.admin-page) .premium-table tbody tr.rank-1.winner-highlight td {
-    background-color: #ecfccb !important;
-    border-bottom-color: #a3e635 !important;
+    background-color: #bbf7d0 !important;
+    border-bottom-color: #4ade80 !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.winner-highlight td:first-child,
+body:not(.admin-page) .premium-table tbody tr.is-qualified-row td:first-child {
+    border-left: 5px solid #16a34a !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.is-non-qualified-row td {
+    background-color: #fef2f2 !important;
+    border-bottom-color: #fecaca !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.is-non-qualified-row td:first-child {
+    border-left: 5px solid #ef4444 !important;
 }
 
 body:not(.admin-page) .premium-table tbody tr.is-my-team-row td {
     background-color: #fef9c3 !important;
     border-bottom-color: #eab308 !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.is-my-team-row.is-qualified-row td:first-child {
+    border-left: 5px solid #16a34a !important;
+}
+
+body:not(.admin-page) .premium-table tbody tr.is-my-team-row.is-non-qualified-row td:first-child {
+    border-left: 5px solid #ef4444 !important;
 }
 
 body:not(.admin-page) .premium-table tbody td:nth-child(2) {
@@ -16544,12 +16696,183 @@ body:not(.admin-page) .bracket-node.po-node-wow .node-score-box.is-live-score {
     line-height: 1.35;
 }
 
+/* Botón y Modal de Crónica Global (Instagram + WhatsApp) */
+.datalab-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+}
+
+body:not(.admin-page) .section-chronicle-btn {
+    display: none !important;
+}
+
+.section-chronicle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.62rem 1.05rem;
+    border-radius: 999px;
+    border: 1.5px solid #a3e635;
+    background: linear-gradient(135deg, #ccff00 0%, #84cc16 100%);
+    color: #0f172a;
+    font-family: var(--font-main);
+    font-size: 0.84rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(163, 230, 53, 0.32);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.section-chronicle-btn:hover,
+.section-chronicle-btn:active {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(163, 230, 53, 0.45);
+}
+
+.chronicle-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.chronicle-modal-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.32);
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    color: #0f172a;
+}
+
+.chronicle-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+.chronicle-modal-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.chronicle-modal-head h3 i {
+    color: #0284c7;
+}
+
+.chronicle-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+}
+
+.chronicle-tab-btn {
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.chronicle-tab-btn.active[data-mode="wa"] {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+}
+
+.chronicle-tab-btn.active[data-mode="ig"] {
+    background: linear-gradient(135deg, #fdf2f8 0%, #fef3c7 100%);
+    border-color: #ec4899;
+    color: #9d174d;
+}
+
+.chronicle-textarea {
+    width: 100%;
+    min-height: 230px;
+    padding: 0.8rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-main);
+    font-size: 0.82rem;
+    line-height: 1.48;
+    resize: vertical;
+}
+
+.chronicle-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.chronicle-act-btn {
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.chronicle-act-btn.is-wa {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+.chronicle-act-btn.is-ig {
+    background: linear-gradient(135deg, #e1306c 0%, #f56040 55%, #fcaf45 100%);
+    border-color: #e1306c;
+    color: #ffffff;
+    grid-column: 1 / -1;
+}
+
+.chronicle-act-btn.is-copy {
+    background: #0284c7;
+    border-color: #0369a1;
+    color: #ffffff;
+}
+
 /* 3. Cabecera Móvil Ultra-Limpia y Zonas Táctiles >= 48px */
 @media (max-width: 768px) {
     #pdf-export-trigger,
     #lang-toggle-btn,
-    #cloud-status-indicator,
-    .header-padel-hub-wrap {
+    #cloud-status-indicator {
         display: none !important;
     }
 

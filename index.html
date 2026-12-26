@@ -42,10 +42,10 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261226155530"></script>
+    <script src="security.js?v=20261226174855"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261226155530">
-    <link rel="stylesheet" href="mascot-style.css?v=20261226155530">
+    <link rel="stylesheet" href="style.css?v=20261226174855">
+    <link rel="stylesheet" href="mascot-style.css?v=20261226174855">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -56,60 +56,30 @@
     <a href="#main-dashboard" class="skip-to-content">Saltar al contenido principal</a>
 
 
-    <!-- Guirnalda Navideña Realista en SVG (Alta Definición + Halo Cálido) -->
+    <!-- Guirnalda Navideña Realista con Luz Viva y Movimiento -->
     <div class="xmas-top-ribbon" aria-hidden="true">
-        <svg class="xmas-garland-svg" viewBox="0 0 1200 36" preserveAspectRatio="none">
-            <defs>
-                <filter id="bulbGlow" x="-80%" y="-80%" width="260%" height="260%">
-                    <feGaussianBlur stdDeviation="3.2" result="blur"/>
-                    <feMerge>
-                        <feMergeNode in="blur"/>
-                        <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                </filter>
-                <radialGradient id="gWarm" cx="35%" cy="30%" r="65%">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="45%" stop-color="#fef08a"/>
-                    <stop offset="100%" stop-color="#f59e0b"/>
-                </radialGradient>
-                <radialGradient id="gRed" cx="35%" cy="30%" r="65%">
-                    <stop offset="0%" stop-color="#fecaca"/>
-                    <stop offset="45%" stop-color="#ef4444"/>
-                    <stop offset="100%" stop-color="#991b1b"/>
-                </radialGradient>
-                <radialGradient id="gGreen" cx="35%" cy="30%" r="65%">
-                    <stop offset="0%" stop-color="#dcfce7"/>
-                    <stop offset="45%" stop-color="#22c55e"/>
-                    <stop offset="100%" stop-color="#15803d"/>
-                </radialGradient>
-                <radialGradient id="gVolt" cx="35%" cy="30%" r="65%">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="45%" stop-color="#ccff00"/>
-                    <stop offset="100%" stop-color="#65a30d"/>
-                </radialGradient>
-            </defs>
-            <!-- Cable curvo en festones realistas -->
-            <path d="M0,4 Q100,22 200,4 Q300,22 400,4 Q500,22 600,4 Q700,22 800,4 Q900,22 1000,4 Q1100,22 1200,4"
-                  fill="none" stroke="#1e293b" stroke-width="2.2"/>
-            <path d="M0,5 Q100,23 200,5 Q300,23 400,5 Q500,23 600,5 Q700,23 800,5 Q900,23 1000,5 Q1100,23 1200,5"
-                  fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="0.9"/>
-
-            <!-- Bombillas realistas con casquillo + cristal + halo -->
-            <g class="xg-bulb b1" transform="translate(55,10)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gWarm)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b2" transform="translate(135,13)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gRed)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.8"/></g>
-            <g class="xg-bulb b3" transform="translate(220,7)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gVolt)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b4" transform="translate(300,13)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gWarm)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b1" transform="translate(385,7)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gGreen)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.8"/></g>
-            <g class="xg-bulb b2" transform="translate(470,12)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gRed)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.8"/></g>
-            <g class="xg-bulb b3" transform="translate(545,11)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gWarm)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b4" transform="translate(630,8)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gVolt)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b1" transform="translate(710,13)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gRed)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.8"/></g>
-            <g class="xg-bulb b2" transform="translate(795,6)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gWarm)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b3" transform="translate(880,12)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gGreen)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.8"/></g>
-            <g class="xg-bulb b4" transform="translate(965,9)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gWarm)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
-            <g class="xg-bulb b1" transform="translate(1055,11)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gRed)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.8"/></g>
-            <g class="xg-bulb b2" transform="translate(1145,10)"><rect x="-2.5" y="-2" width="5" height="4" rx="1" fill="#334155"/><ellipse cx="0" cy="7" rx="4.6" ry="6.6" fill="url(#gVolt)" filter="url(#bulbGlow)"/><ellipse cx="-1.4" cy="5" rx="1.2" ry="2.2" fill="#ffffff" opacity="0.85"/></g>
+        <svg class="xmas-wire-svg" viewBox="0 0 1200 22" preserveAspectRatio="none">
+            <path d="M0,2 Q75,18 150,2 Q225,18 300,2 Q375,18 450,2 Q525,18 600,2 Q675,18 750,2 Q825,18 900,2 Q975,18 1050,2 Q1125,18 1200,2"
+                  fill="none" stroke="#334155" stroke-width="2"/>
         </svg>
+        <ul class="xmas-lightrope">
+            <li class="xl-gold"></li>
+            <li class="xl-red"></li>
+            <li class="xl-volt"></li>
+            <li class="xl-cyan"></li>
+            <li class="xl-gold"></li>
+            <li class="xl-red"></li>
+            <li class="xl-green"></li>
+            <li class="xl-gold"></li>
+            <li class="xl-cyan"></li>
+            <li class="xl-red"></li>
+            <li class="xl-volt"></li>
+            <li class="xl-gold"></li>
+            <li class="xl-green"></li>
+            <li class="xl-red"></li>
+            <li class="xl-cyan"></li>
+            <li class="xl-volt"></li>
+        </ul>
     </div>
 
     <!-- Copos de nieve celestes + estrellitas doradas (igual que la app SomosPadel) -->
@@ -710,6 +680,9 @@
                     <p class="datalab-subtitle">Consulta el rendimiento de cada pareja, compara rivales cara a cara, revisa los récords del torneo y descubre quién tiene más opciones de pasar de ronda.</p>
                 </div>
                 <div class="datalab-hero-actions">
+                    <button type="button" class="section-chronicle-btn" onclick="openTournamentChronicleModal()">
+                        <i class="fas fa-newspaper"></i> <span>Crónica IG / WhatsApp</span>
+                    </button>
                     <button type="button" class="section-pdf-btn" onclick="downloadSectionPdf('stats')">
                         <i class="fas fa-file-pdf"></i> <span>Descargar PDF</span>
                     </button>
@@ -1134,9 +1107,9 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226155530"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261226174855"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261226155530"></script>
+    <script src="firebase-config.js?v=20261226174855"></script>
 
     <!-- jsPDF + AutoTable + QRCode for Official PDF Downloads -->
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1147,14 +1120,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261226155530"></script>
-    <script src="ai-predictor.js?v=20261226155530"></script>
-    <script src="stats-integration.js?v=20261226155530"></script>
+    <script src="analytics.js?v=20261226174855"></script>
+    <script src="ai-predictor.js?v=20261226174855"></script>
+    <script src="stats-integration.js?v=20261226174855"></script>
 
-    <script src="app.js?v=20261226155530"></script>
+    <script src="app.js?v=20261226174855"></script>
     <script src="pdf-logo-data.js?v=20261226123500"></script>
     <script src="pdf-export.js?v=20261226123500"></script>
-    <script src="mascot-bot.js?v=20261226155530"></script>
+    <script src="mascot-bot.js?v=20261226174855"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
