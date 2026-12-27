@@ -3299,6 +3299,82 @@ function openAdminCheckinModal() {
 }
 window.openAdminCheckinModal = openAdminCheckinModal;
 
+function getTvDirectorConfig() {
+    const def = { autoDirector: true, xmasEnabled: true, confettiEnabled: true, hypeEnabled: true };
+    try { return { ...def, ...JSON.parse(localStorage.getItem('somospadel_tv_director_cfg') || '{}') }; }
+    catch (_) { return def; }
+}
+
+function saveTvDirectorConfig(partial) {
+    const next = { ...getTvDirectorConfig(), ...partial };
+    localStorage.setItem('somospadel_tv_director_cfg', JSON.stringify(next));
+    if (typeof showToast === 'function') showToast('Configuración de TV Show actualizada', 'success');
+}
+window.saveTvDirectorConfig = saveTvDirectorConfig;
+
+function dispatchTvShowEvent(payload) {
+    localStorage.setItem('somospadel_tv_live_event', JSON.stringify({ ...payload, ts: Date.now() }));
+    if (typeof showToast === 'function') showToast('Señal enviada a la TV en directo', 'success');
+}
+window.dispatchTvShowEvent = dispatchTvShowEvent;
+
+function openAdminTvShowModal() {
+    const existing = document.getElementById('admin-tvshow-overlay');
+    if (existing) existing.remove();
+    const cfg = getTvDirectorConfig();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'admin-tvshow-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100065;background:rgba(11,17,29,0.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+    overlay.innerHTML = `
+        <div style="width:100%;max-width:560px;background:#ffffff;border-radius:18px;padding:1.2rem;display:flex;flex-direction:column;gap:0.95rem;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                    <h3 style="margin:0;font-size:1.1rem;font-weight:900;color:#0b111d;"><i class="fas fa-tv" style="color:#0b111d;"></i> Control TV Show · Realización</h3>
+                    <span style="font-size:0.78rem;color:#64748b;font-weight:700;">Gestiona el Director Autónomo y lanza shows en directo a tv.html</span>
+                </div>
+                <button type="button" onclick="document.getElementById('admin-tvshow-overlay')?.remove()" style="width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;font-size:1.2rem;cursor:pointer;">&times;</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                    <input type="checkbox" ${cfg.autoDirector ? 'checked' : ''} onchange="saveTvDirectorConfig({autoDirector:this.checked})"> 🤖 Director Autónomo
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                    <input type="checkbox" ${cfg.confettiEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({confettiEnabled:this.checked})"> 🎉 Confeti en Victorias
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                    <input type="checkbox" ${cfg.hypeEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({hypeEnabled:this.checked})"> 🔥 Flashes Hype Estadio
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                    <input type="checkbox" ${cfg.xmasEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({xmasEnabled:this.checked})"> 👑 Efecto Reyes Magos
+                </label>
+            </div>
+
+            <div style="background:#0b111d;border-radius:14px;padding:0.9rem;display:flex;flex-direction:column;gap:0.6rem;">
+                <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">DISPARAR SHOW AHORA EN TV</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0.5rem;">
+                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🏆 ¡MOMENTO CAMPEONES!',title:'¡VAMOS SOMOSPÁDEL BCN!',sub:'5º Open · Espectáculo en pista central 🎾',confetti:true,duration:7000})" style="padding:0.6rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.8rem;cursor:pointer;">🎉 Confeti + Show</button>
+                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🔥 NOISE METER',title:'¡A ANIMAR EN PISTA!',sub:'Partidazos en juego ahora mismo · ¡Sube tu Story!',hot:true,duration:6000})" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">🔥 Hype Grada</button>
+                    <button type="button" onclick="dispatchTvShowEvent({kicker:'👑 ESPECIAL REYES · 2 ENERO',title:'¡FELICES REYES MAGOS!',sub:'Menos roscón y más remates por 3 🎾✨',confetti:true,duration:6500})" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">👑 Show Reyes</button>
+                </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.45rem;">
+                <label style="font-size:0.78rem;font-weight:800;color:#334155;">📢 Lanzar aviso gigante a la TV</label>
+                <div style="display:flex;gap:0.5rem;">
+                    <input id="tvshow-custom-msg" type="text" placeholder="Ej: ¡Turno de las 17:00 a pista ya!" style="flex:1;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">
+                    <button type="button" onclick="const v=document.getElementById('tvshow-custom-msg').value.trim(); if(v){dispatchTvShowEvent({kicker:'📢 AVISO ORGANIZACIÓN',title:v,sub:'5º Open SomosPádel Barcelona',duration:8000}); document.getElementById('tvshow-custom-msg').value='';}" style="padding:0.6rem 1rem;border-radius:10px;border:none;background:#0b111d;color:#ccff00;font-weight:900;cursor:pointer;">Enviar</button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+}
+window.openAdminTvShowModal = openAdminTvShowModal;
+
 function renderAdminCollaboratorsView() {
     const container = document.getElementById('admin-collaborators-view');
     if (!container) return;

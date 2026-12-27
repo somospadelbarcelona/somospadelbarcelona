@@ -2461,6 +2461,92 @@
             from { transform: rotate(0deg); }
             to   { transform: rotate(360deg); }
         }
+
+        /* ================= DIRECTOR AUTÓNOMO & SHOW PREMIER PADEL / NBA ================= */
+        .tv-show-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10050;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(11, 17, 29, 0.88) 0%, rgba(7, 12, 22, 0.96) 100%);
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .tv-show-overlay.is-active {
+            display: flex;
+            animation: tvShowFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes tvShowFadeIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        .tv-show-card {
+            position: relative;
+            max-width: 86vw;
+            padding: 2.2rem 3.2rem;
+            border-radius: 28px;
+            background: linear-gradient(145deg, #0b111d 0%, #162033 100%);
+            border: 4px solid #ccff00;
+            box-shadow: 0 0 60px rgba(204, 255, 0, 0.45), 0 30px 80px rgba(0, 0, 0, 0.65);
+            text-align: center;
+            color: #ffffff;
+            z-index: 2;
+        }
+        .tv-show-card.is-hot {
+            border-color: #f43f5e;
+            box-shadow: 0 0 60px rgba(244, 63, 94, 0.55), 0 30px 80px rgba(0, 0, 0, 0.65);
+        }
+        .tv-show-kicker {
+            display: inline-block;
+            background: #ccff00;
+            color: #0b111d;
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            padding: 0.35rem 1.2rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .tv-show-card.is-hot .tv-show-kicker {
+            background: #f43f5e;
+            color: #ffffff;
+        }
+        .tv-show-title {
+            font-size: clamp(2rem, 4.2vw, 3.8rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 0.7rem;
+        }
+        .tv-show-sub {
+            font-size: clamp(1.1rem, 2vw, 1.75rem);
+            font-weight: 700;
+            color: #ccff00;
+        }
+        .tv-confetti-piece {
+            position: absolute;
+            top: -20px;
+            width: 14px;
+            height: 22px;
+            border-radius: 3px;
+            animation: tvConfettiFall 3.4s linear forwards;
+            z-index: 1;
+        }
+        @keyframes tvConfettiFall {
+            0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.2; }
+        }
+        body.tv-hide-xmas .tv-xmas-lights,
+        body.tv-hide-xmas .tv-xmas-snow,
+        body.tv-hide-xmas .tv-xmas-santa-runner {
+            display: none !important;
+        }
     </style>
 </head>
 
@@ -2562,11 +2648,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227162057"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227162500"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261227162057"></script>
-    <script src="firebase-config.js?v=20261227162057"></script>
-    <script src="app.js?v=20261227162057"></script>
+    <script src="security.js?v=20261227162500"></script>
+    <script src="firebase-config.js?v=20261227162500"></script>
+    <script src="app.js?v=20261227162500"></script>
 
     <script>
         /* =========================================================
@@ -4022,6 +4108,144 @@
             // Primera frase aleatoria al cargar + rotación autónoma en cada pasada
             applyNextPhrase();
             setInterval(applyNextPhrase, 38000);
+        })();
+    </script>
+    <!-- Show Overlay estilo Premier Padel / NBA (Alertas, Confeti, Hype) -->
+    <div id="tv-show-overlay" class="tv-show-overlay" aria-live="assertive">
+        <div id="tv-show-card" class="tv-show-card">
+            <div id="tv-show-kicker" class="tv-show-kicker">🔥 SHOW EN DIRECTO</div>
+            <div id="tv-show-title" class="tv-show-title">¡SOMOSPÁDEL BCN!</div>
+            <div id="tv-show-sub" class="tv-show-sub">5º Open · Especial Reyes</div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const CFG_KEY = 'somospadel_tv_director_cfg';
+            const EVT_KEY = 'somospadel_tv_live_event';
+            let showTimer = null;
+            let knownFinishedIds = new Set();
+            let initializedFinished = false;
+            let lastHotAlertAt = 0;
+
+            function getTvConfig() {
+                const def = { autoDirector: true, xmasEnabled: true, confettiEnabled: true, hypeEnabled: true };
+                try { return { ...def, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; }
+                catch (_) { return def; }
+            }
+
+            function applyTvConfig() {
+                const cfg = getTvConfig();
+                document.body.classList.toggle('tv-hide-xmas', !cfg.xmasEnabled);
+            }
+
+            function spawnConfetti(overlay) {
+                const colors = ['#ccff00', '#ffffff', '#38bdf8', '#fbbf24', '#f43f5e'];
+                for (let i = 0; i < 42; i++) {
+                    const p = document.createElement('span');
+                    p.className = 'tv-confetti-piece';
+                    p.style.left = (Math.random() * 100) + '%';
+                    p.style.background = colors[i % colors.length];
+                    p.style.animationDelay = (Math.random() * 1.1) + 's';
+                    p.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
+                    overlay.appendChild(p);
+                    setTimeout(() => p.remove(), 4500);
+                }
+            }
+
+            function triggerTvShowBanner({ kicker, title, sub, hot = false, confetti = false, duration = 6500 }) {
+                const overlay = document.getElementById('tv-show-overlay');
+                const card = document.getElementById('tv-show-card');
+                if (!overlay || !card) return;
+                document.getElementById('tv-show-kicker').textContent = kicker || '🔥 SHOW EN DIRECTO';
+                document.getElementById('tv-show-title').textContent = title || '5º OPEN SOMOSPÁDEL BCN';
+                document.getElementById('tv-show-sub').textContent = sub || '';
+                card.classList.toggle('is-hot', !!hot);
+                overlay.classList.add('is-active');
+                if (confetti && getTvConfig().confettiEnabled) spawnConfetti(overlay);
+                clearTimeout(showTimer);
+                showTimer = setTimeout(() => overlay.classList.remove('is-active'), duration);
+            }
+            window.triggerTvShowBanner = triggerTvShowBanner;
+
+            // Director Autónomo: vigila victorias nuevas y partidos calientes cada 6s
+            setInterval(() => {
+                applyTvConfig();
+                const cfg = getTvConfig();
+                if (!cfg.autoDirector) return;
+                const matches = (window.tournamentData && Array.isArray(window.tournamentData.matches))
+                    ? window.tournamentData.matches : [];
+                if (!matches.length) return;
+
+                const finished = matches.filter(m => m.status === 'finished');
+                if (!initializedFinished) {
+                    finished.forEach(m => knownFinishedIds.add(m.id || `${m.teamA}-${m.teamB}`));
+                    initializedFinished = true;
+                } else {
+                    const newlyFinished = finished.find(m => !knownFinishedIds.has(m.id || `${m.teamA}-${m.teamB}`));
+                    if (newlyFinished) {
+                        knownFinishedIds.add(newlyFinished.id || `${newlyFinished.teamA}-${newlyFinished.teamB}`);
+                        triggerTvShowBanner({
+                            kicker: `🏆 ¡FINAL EN ${String(newlyFinished.court || 'PISTA').toUpperCase()}!`,
+                            title: `${newlyFinished.teamA} ${newlyFinished.scoreA}-${newlyFinished.scoreB} ${newlyFinished.teamB}`,
+                            sub: `${newlyFinished.category || '5º Open SomosPádel BCN'} · ¡Gran partido!`,
+                            confetti: true,
+                            duration: 7000
+                        });
+                        return;
+                    }
+                }
+
+                // Detector de partido caliente (empate o dif <= 1 con >= 4 juegos jugados)
+                if (Date.now() - lastHotAlertAt > 90000) {
+                    const hotMatch = matches.find(m => {
+                        if (m.status !== 'live') return false;
+                        const a = parseInt(m.scoreA) || 0;
+                        const b = parseInt(m.scoreB) || 0;
+                        return (a + b) >= 4 && Math.abs(a - b) <= 1;
+                    });
+                    if (hotMatch) {
+                        lastHotAlertAt = Date.now();
+                        triggerTvShowBanner({
+                            kicker: `🔥 DUELO DE INFARTO · ${String(hotMatch.court || 'PISTA').toUpperCase()}`,
+                            title: `${hotMatch.teamA} ${hotMatch.scoreA}-${hotMatch.scoreB} ${hotMatch.teamB}`,
+                            sub: '¡Máxima tensión en pista! Acércate a animar 🎾',
+                            hot: true,
+                            duration: 6000
+                        });
+                    }
+                }
+            }, 6000);
+
+            // Flashes de Hype estilo Estadio cada 75s si está activo
+            const hypeSlides = [
+                { kicker: '📸 MOMENTAZO DEL TORNEO', title: '¡SUBE TU STORY!', sub: 'Etiqueta a @somospadelbarcelona · #SomosPadelBCN' },
+                { kicker: '🔥 NOISE METER · PISTA CENTRAL', title: '¡QUE SE OIGA LA GRADA!', sub: 'Aplaude los puntazos del 5º Open SomosPádel BCN 🎾' },
+                { kicker: '👑 ESPECIAL REYES · 2 DE ENERO', title: '¡MENOS ROSCÓN Y MÁS PÁDEL!', sub: 'Consulta tu próxima pista escaneando el QR abajo' }
+            ];
+            let hypeIdx = 0;
+            setInterval(() => {
+                const cfg = getTvConfig();
+                if (!cfg.hypeEnabled) return;
+                const overlay = document.getElementById('tv-show-overlay');
+                if (overlay && overlay.classList.contains('is-active')) return;
+                const item = hypeSlides[hypeIdx % hypeSlides.length];
+                hypeIdx++;
+                triggerTvShowBanner({ ...item, duration: 5000 });
+            }, 75000);
+
+            // Escuchar órdenes en vivo desde el Panel Admin (Control TV Show)
+            window.addEventListener('storage', (e) => {
+                if (e.key === CFG_KEY) applyTvConfig();
+                if (e.key === EVT_KEY && e.newValue) {
+                    try {
+                        const evt = JSON.parse(e.newValue);
+                        triggerTvShowBanner(evt);
+                    } catch (_) {}
+                }
+            });
+
+            applyTvConfig();
         })();
     </script>
 </body>
