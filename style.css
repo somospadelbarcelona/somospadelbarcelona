@@ -17211,3 +17211,819 @@ body:not(.admin-page) .section-chronicle-btn {
     .lit-promo-title { font-size: 1.08rem; }
     .lit-promo-code-box { align-self: stretch; justify-content: center; }
 }
+
+/* ==========================================================================
+   SOMOSPADEL BARCELONA — PREMIER PRO DESIGN SYSTEM (COLORABILIDAD & BOTONES)
+   Paleta 60-30-10 alineada 100% al logo SomosPadel:
+   - 60% Superficie limpia: Canvas #F4F6F9 + Tarjetas #FFFFFF (borde #E2E8F0)
+   - 30% Estructura Dark Marca: Padel Obsidian #0B111D + Ink #0F172A / #64748B
+   - 10% Acento Marca: SomosPadel Volt #CCFF00 (siempre con texto #0B111D)
+   - Acento Pista puntual: Court Blue #0284C7 (enlaces, foco, pistas)
+   ========================================================================== */
+
+:root {
+    --pro-canvas: #f4f6f9;
+    --pro-surface: #ffffff;
+    --pro-surface-subtle: #f1f5f9;
+    --pro-obsidian: #0b111d;
+    --pro-obsidian-soft: #162033;
+    --pro-ink: #0f172a;
+    --pro-ink-muted: #64748b;
+    --pro-border: #e2e8f0;
+    --pro-border-strong: #cbd5e1;
+    --pro-volt: #ccff00;
+    --pro-volt-hover: #d9ff3b;
+    --pro-court: #0284c7;
+    --pro-live: #e11d48;
+    --pro-win: #16a34a;
+    --pro-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --pro-shadow-md: 0 8px 24px rgba(11, 17, 29, 0.08), 0 2px 6px rgba(11, 17, 29, 0.04);
+    --sp-menu-gradient: #0b111d;
+}
+
+/* 1. LIENZO LIMPIO #F4F6F9 Y TIPOGRAFÍA DE ALTO CONTRASTE SIN FATIGA (#0F172A) */
+html:not(:has(body.admin-page)),
+body:not(.admin-page) {
+    background-color: var(--pro-canvas) !important;
+    color: var(--pro-ink) !important;
+}
+
+body:not(.admin-page) .team-name,
+body:not(.admin-page) .sched-sb-name,
+body:not(.admin-page) .sched-team-row,
+body:not(.admin-page) .premium-table td,
+body:not(.admin-page) .hub-my-name-dark,
+body:not(.admin-page) .hvs-team strong,
+body:not(.admin-page) .htl-rival,
+body:not(.admin-page) .htr-teams,
+body:not(.admin-page) .hlp-row,
+body:not(.admin-page) .mds-team-info strong,
+body:not(.admin-page) .qsm-item-main strong,
+body:not(.admin-page) .rcp-content h3,
+body:not(.admin-page) .rcp-list p,
+body:not(.admin-page) .kpi-value,
+body:not(.admin-page) .chart-header h3 {
+    color: var(--pro-ink) !important;
+}
+
+/* 2. CABECERA LIMPIA Y BOTONES SUPERIORES UNIFICADOS */
+body:not(.admin-page) .main-header,
+body:not(.admin-page) .main-header.xmas-header {
+    background: var(--pro-surface) !important;
+    box-shadow: 0 4px 18px rgba(11, 17, 29, 0.07) !important;
+}
+
+body:not(.admin-page) .header-top-row {
+    background: var(--pro-surface) !important;
+    border-bottom: 1px solid var(--pro-border) !important;
+}
+
+body:not(.admin-page) .main-header .brand-title,
+body:not(.admin-page) .main-header.xmas-header .brand-title {
+    color: var(--pro-ink) !important;
+    letter-spacing: -0.02em;
+}
+
+body:not(.admin-page) .main-header .brand-title span {
+    color: var(--pro-obsidian) !important;
+    background: var(--pro-volt) !important;
+    border: none !important;
+    padding: 1px 7px !important;
+    border-radius: 6px !important;
+}
+
+body:not(.admin-page) .main-header .brand-subtitle {
+    color: var(--pro-ink-muted) !important;
+    font-weight: 600 !important;
+}
+
+/* Contadores de cabecera: superficies neutras limpias, color solo en el dato/estado */
+body:not(.admin-page) .header-stats .stat-card {
+    background: var(--pro-surface) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-bottom: 2px solid var(--pro-border-strong) !important;
+    box-shadow: var(--pro-shadow-sm) !important;
+    border-radius: 12px !important;
+}
+
+body:not(.admin-page) .header-stats .stat-card.live-stat {
+    background: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    border-bottom: 2px solid var(--pro-live) !important;
+}
+
+body:not(.admin-page) .header-stats .live-users-card {
+    background: var(--pro-surface) !important;
+    border-color: var(--pro-border) !important;
+    border-bottom: 2px solid var(--pro-win) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-value,
+body:not(.admin-page) .header-stats .live-users-card .stat-value {
+    color: var(--pro-ink) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-card.live-stat .stat-value,
+body:not(.admin-page) .header-stats .stat-card.live-stat .stat-icon {
+    color: var(--pro-live) !important;
+}
+
+body:not(.admin-page) .header-stats .stat-label {
+    color: var(--pro-ink-muted) !important;
+    font-weight: 700 !important;
+}
+
+body:not(.admin-page) .header-stats .stat-icon {
+    color: var(--pro-ink) !important;
+}
+
+/* Botones de utilidad en Header: sistema unificado 40x40, neutro y táctil */
+body:not(.admin-page) .quick-search-trigger,
+body:not(.admin-page) .pdf-header-btn,
+body:not(.admin-page) .lang-toggle-btn,
+body:not(.admin-page) .mobile-menu-btn {
+    background: var(--pro-surface-subtle) !important;
+    border: 1px solid var(--pro-border) !important;
+    color: var(--pro-ink) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease !important;
+}
+
+body:not(.admin-page) .quick-search-trigger:hover,
+body:not(.admin-page) .pdf-header-btn:hover,
+body:not(.admin-page) .lang-toggle-btn:hover,
+body:not(.admin-page) .mobile-menu-btn:hover {
+    background: var(--pro-obsidian) !important;
+    border-color: var(--pro-obsidian) !important;
+    color: var(--pro-volt) !important;
+    transform: translateY(-1px);
+}
+
+body:not(.admin-page) .quick-search-trigger:active,
+body:not(.admin-page) .pdf-header-btn:active,
+body:not(.admin-page) .lang-toggle-btn:active,
+body:not(.admin-page) .mobile-menu-btn:active {
+    transform: scale(0.96);
+}
+
+body:not(.admin-page) .mobile-menu-btn.menu-open {
+    background: var(--pro-volt) !important;
+    border-color: var(--pro-volt) !important;
+    color: var(--pro-obsidian) !important;
+}
+
+/* Indicador ONLINE discreto (no compite con botones) */
+body:not(.admin-page) #cloud-status-indicator {
+    background: #ecfdf5 !important;
+    border: 1px solid #a7f3d0 !important;
+    color: #065f46 !important;
+    font-weight: 800 !important;
+    border-radius: 999px !important;
+}
+
+/* 3. MENÚ PRINCIPAL DESKTOP: OBSIDIAN #0B111D + TAB ACTIVO VOLT #CCFF00 */
+body:not(.admin-page) .main-nav {
+    background: var(--pro-obsidian) !important;
+    border-top: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 0.55rem 1.25rem !important;
+    box-shadow: 0 8px 20px rgba(11, 17, 29, 0.14) !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn i {
+    color: #94a3b8 !important;
+    transition: color 0.18s ease !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    transform: none;
+}
+
+body:not(.admin-page) .main-nav .nav-btn:hover:not(.active) i {
+    color: var(--pro-volt) !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn.active {
+    background: var(--pro-volt) !important;
+    color: var(--pro-obsidian) !important;
+    border: 1px solid var(--pro-volt) !important;
+    font-weight: 900 !important;
+    box-shadow: 0 4px 14px rgba(204, 255, 0, 0.25) !important;
+}
+
+body:not(.admin-page) .main-nav .nav-btn.active i {
+    color: var(--pro-obsidian) !important;
+}
+
+/* 4. BARRA INFERIOR MÓVIL: ESTILO APP NATIVA PRO (OBSIDIAN + INDICADOR VOLT) */
+@media (max-width: 768px) {
+    body:not(.admin-page) .mobile-bottom-nav {
+        background: rgba(11, 17, 29, 0.96) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 -8px 24px rgba(11, 17, 29, 0.24) !important;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 4px !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item {
+        position: relative;
+        background: transparent !important;
+        color: #94a3b8 !important;
+        border-radius: 12px !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+        transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item span {
+        color: #94a3b8 !important;
+        text-shadow: none !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open {
+        background: rgba(204, 255, 0, 0.12) !important;
+        color: var(--pro-volt) !important;
+        box-shadow: none !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active::after,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 24%;
+        right: 24%;
+        height: 3px;
+        border-radius: 0 0 4px 4px;
+        background: var(--pro-volt);
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active span,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open span {
+        color: var(--pro-volt) !important;
+        font-weight: 800 !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item:active {
+        transform: scale(0.95);
+    }
+}
+
+/* 5. MENÚ LATERAL MÓVIL (DRAWER): OBSIDIAN + LISTA LIMPIA */
+body:not(.admin-page) .mobile-drawer {
+    background: var(--pro-surface) !important;
+    border-left: 1px solid var(--pro-border) !important;
+}
+
+body:not(.admin-page) .mobile-drawer::before {
+    background: var(--pro-volt) !important;
+    height: 3px !important;
+}
+
+body:not(.admin-page) .mobile-drawer-header {
+    background: var(--pro-obsidian) !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body:not(.admin-page) .mobile-drawer-close {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+}
+
+body:not(.admin-page) .drawer-item {
+    background: var(--pro-surface) !important;
+    color: var(--pro-ink) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+}
+
+body:not(.admin-page) .drawer-item i {
+    color: var(--pro-ink-muted) !important;
+}
+
+body:not(.admin-page) .drawer-item:hover {
+    background: var(--pro-surface-subtle) !important;
+    border-color: var(--pro-border-strong) !important;
+}
+
+body:not(.admin-page) .drawer-item.active {
+    background: var(--pro-obsidian) !important;
+    color: var(--pro-volt) !important;
+    border-color: var(--pro-obsidian) !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) .drawer-item.active i {
+    color: var(--pro-volt) !important;
+}
+
+/* 6. TARJETAS, HERO Y SECCIONES: PROFUNDIDAD LIMPIA SIN BORDES GRUESOS */
+body:not(.admin-page) .hub-card {
+    background: var(--pro-surface) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--pro-shadow-sm) !important;
+}
+
+body:not(.admin-page) .hub-section-title {
+    background: var(--pro-obsidian) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    padding: 0.6rem 1rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+}
+
+body:not(.admin-page) .hub-section-title i {
+    color: var(--pro-volt) !important;
+}
+
+body:not(.admin-page) .my-team-selector-bar,
+body:not(.admin-page) .hub-hero-welcome,
+body:not(.admin-page) .hub-hero-active {
+    background: var(--pro-surface) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--pro-shadow-md) !important;
+}
+
+body:not(.admin-page) .my-team-active-card {
+    background: var(--pro-surface) !important;
+    border: 1px solid var(--pro-border) !important;
+    border-left: 5px solid var(--pro-volt) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--pro-shadow-md) !important;
+}
+
+body:not(.admin-page) .my-team-select {
+    background: var(--pro-surface-subtle) !important;
+    color: var(--pro-ink) !important;
+    border: 1.5px solid var(--pro-border-strong) !important;
+    border-radius: 12px !important;
+}
+
+body:not(.admin-page) .my-team-select:focus {
+    border-color: var(--pro-court) !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16) !important;
+    outline: none !important;
+}
+
+/* 7. CATEGORÍAS ELEGANTES (TINTED BADGES DE ALTO CONTRASTE) */
+body:not(.admin-page) .tag-4a-femenina,
+body:not(.admin-page) .ticker-card.ticker-cat-4a-femenina .tag-4a-femenina {
+    background-color: #fdf2f8 !important;
+    color: #be185d !important;
+    border: 1px solid #fbcfe8 !important;
+}
+
+body:not(.admin-page) .tag-4a-mixta,
+body:not(.admin-page) .ticker-card.ticker-cat-4a-mixta .tag-4a-mixta {
+    background-color: #fefce8 !important;
+    color: #a16207 !important;
+    border: 1px solid #fde047 !important;
+}
+
+body:not(.admin-page) .tag-4a-masculina,
+body:not(.admin-page) .ticker-card.ticker-cat-4a-masculina .tag-4a-masculina {
+    background-color: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1px solid #bae6fd !important;
+}
+
+body:not(.admin-page) .tag-3a-mixta,
+body:not(.admin-page) .ticker-card.ticker-cat-3a-mixta .tag-3a-mixta {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #bbf7d0 !important;
+}
+
+body:not(.admin-page) .tag-3a-masculina,
+body:not(.admin-page) .ticker-card.ticker-cat-3a-masculina .tag-3a-masculina {
+    background-color: #fef2f2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+}
+
+/* 8. BOTONES SECUNDARIOS Y DE REFRESH UNIFICADOS */
+body:not(.admin-page) .manual-refresh-btn {
+    background: var(--pro-obsidian) !important;
+    border: 1px solid var(--pro-obsidian) !important;
+    color: var(--pro-volt) !important;
+    border-radius: 999px !important;
+    box-shadow: var(--pro-shadow-sm) !important;
+}
+
+body:not(.admin-page) .manual-refresh-btn:hover {
+    background: var(--pro-volt) !important;
+    border-color: var(--pro-volt) !important;
+    color: var(--pro-obsidian) !important;
+    box-shadow: 0 6px 16px rgba(204, 255, 0, 0.32) !important;
+}
+
+/* ==========================================================================
+   SOMOSPADEL PRO FEATURES SUITE (NEXT MATCH, STORY, RADAR, PLAYOFFS, CLUB)
+   ========================================================================== */
+.sp-pro-suite {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.15rem;
+}
+
+.sp-pro-grid-top {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+}
+
+.sp-pro-card {
+    background: var(--pro-surface, #ffffff);
+    border: 1px solid var(--pro-border, #e2e8f0);
+    border-radius: 16px;
+    padding: 1.1rem 1.2rem;
+    box-shadow: var(--pro-shadow-sm);
+}
+
+.sp-pro-next {
+    background: linear-gradient(145deg, #0b111d 0%, #162033 100%);
+    color: #ffffff;
+    border-color: rgba(204, 255, 0, 0.25);
+}
+
+.sp-pro-next.is-live {
+    border-color: #e11d48;
+    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.18);
+}
+
+.sp-pro-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.65rem;
+}
+
+.sp-pro-kicker {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.sp-pro-next .sp-pro-kicker {
+    color: #ccff00;
+}
+
+.sp-pro-countdown {
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(204, 255, 0, 0.16);
+    color: #ccff00;
+    border: 1px solid rgba(204, 255, 0, 0.35);
+}
+
+.sp-pro-next.is-live .sp-pro-countdown {
+    background: #e11d48;
+    color: #ffffff;
+    border-color: #e11d48;
+}
+
+.sp-pro-match-title {
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+}
+
+.sp-pro-match-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-bottom: 0.9rem;
+}
+
+.sp-pro-match-meta i {
+    color: #ccff00;
+    margin-right: 4px;
+}
+
+.sp-pro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.sp-btn-volt,
+.sp-btn-obsidian {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 42px;
+    padding: 0.55rem 1rem;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sp-btn-volt {
+    background: #ccff00;
+    color: #0b111d;
+    box-shadow: 0 4px 12px rgba(204, 255, 0, 0.28);
+}
+
+.sp-btn-obsidian {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.sp-story-actions .sp-btn-obsidian {
+    background: #0b111d;
+    color: #ffffff;
+    border: 1px solid #0b111d;
+}
+
+.sp-btn-volt:active,
+.sp-btn-obsidian:active {
+    transform: scale(0.96);
+}
+
+/* Calculadora Playoffs */
+.sp-pro-forecast.tone-good { border-left: 4px solid #16a34a; }
+.sp-pro-forecast.tone-info { border-left: 4px solid #0284c7; }
+.sp-pro-forecast.tone-warn { border-left: 4px solid #d97706; }
+
+.sp-pro-forecast-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+
+.sp-pro-forecast-text {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.45;
+    margin: 0;
+}
+
+/* Radar Pistas Ahora */
+.sp-pro-badge-count {
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.sp-radar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.7rem;
+}
+
+.sp-radar-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.75rem 0.85rem;
+}
+
+.sp-radar-item.is-live {
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
+
+.sp-radar-court {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+
+.sp-live-dot {
+    font-size: 0.68rem;
+    font-weight: 900;
+    background: #e11d48;
+    color: #ffffff;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+}
+
+.sp-next-dot {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+}
+
+.sp-radar-now {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+}
+
+.sp-radar-next {
+    margin-top: 0.35rem;
+    font-size: 0.74rem;
+    color: #64748b;
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 0.3rem;
+}
+
+.sp-radar-empty {
+    font-size: 0.86rem;
+    color: #64748b;
+}
+
+/* Club & Servicios */
+.sp-club-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+}
+
+@media (max-width: 640px) {
+    .sp-club-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.sp-club-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 68px;
+    padding: 0.7rem 0.5rem;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.sp-club-btn i {
+    font-size: 1.15rem;
+    color: #0b111d;
+}
+
+.sp-club-btn:hover {
+    background: #0b111d;
+    border-color: #0b111d;
+    color: #ccff00;
+}
+
+.sp-club-btn:hover i {
+    color: #ccff00;
+}
+
+.sp-club-btn:active {
+    transform: scale(0.96);
+}
+
+/* Modal Story */
+.sp-story-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100050;
+    background: rgba(11, 17, 29, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.sp-story-modal.is-open {
+    display: flex;
+}
+
+.sp-story-dialog {
+    width: 100%;
+    max-width: 390px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 1rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.sp-story-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #0f172a;
+    font-size: 0.92rem;
+}
+
+.sp-story-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.sp-story-preview-wrap {
+    display: flex;
+    justify-content: center;
+    background: #0b111d;
+    border-radius: 14px;
+    overflow: hidden;
+    max-height: 55vh;
+}
+
+#sp-story-canvas {
+    width: auto;
+    height: 55vh;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.sp-story-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+/* Toast Pro */
+.sp-pro-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(16px);
+    background: #0b111d;
+    color: #ccff00;
+    border: 1px solid rgba(204, 255, 0, 0.35);
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    z-index: 100060;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 90vw;
+    text-align: center;
+}
+
+.sp-pro-toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
