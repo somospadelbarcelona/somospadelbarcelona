@@ -3044,12 +3044,20 @@ async function downloadSponsorsPhotocallImage() {
     ctx.font = '800 28px Outfit, sans-serif';
     ctx.fillText('GRACIAS A NUESTROS PATROCINADORES Y COLABORADORES', 540, 166);
 
+    const isFileProtocol = window.location.protocol === 'file:';
     const loadImg = (src) => new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
+        if (!src) { resolve(null); return; }
+        const tryLoad = (useCors) => {
+            const img = new Image();
+            if (useCors) img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => {
+                if (useCors) tryLoad(false);
+                else resolve(null);
+            };
+            img.src = src;
+        };
+        tryLoad(!isFileProtocol);
     });
 
     const loaded = await Promise.all(list.slice(0, 12).map(async c => ({ ...c, img: await loadImg(c.logo) })));
@@ -3093,11 +3101,37 @@ async function downloadSponsorsPhotocallImage() {
     ctx.font = '700 22px Outfit, sans-serif';
     ctx.fillText('#SomosPadelBCN · Patrocinio Oficial del Torneo', 540, 1280);
 
-    const a = document.createElement('a');
-    a.download = 'SomosPadelBCN_Muro_Patrocinadores.png';
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-    if (typeof showToast === 'function') showToast('Muro de Patrocinadores (PNG) descargado', 'success');
+    try {
+        const a = document.createElement('a');
+        a.download = 'SomosPadelBCN_Muro_Patrocinadores.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        if (typeof showToast === 'function') showToast('Muro de Patrocinadores (PNG) descargado', 'success');
+    } catch (e) {
+        const baseHref = window.location.href.replace(/[^/]*$/, '');
+        const cardsHtml = list.slice(0, 12).map(c => `
+            <div style="background:#fff;border-radius:10px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:130px;${c.tier === 'oro' ? 'border:3px solid #ccff00;' : ''}">
+                <img src="${c.logo}" alt="${c.name || ''}" style="max-width:100%;max-height:90px;object-fit:contain;">
+                <div style="color:#0f172a;font-weight:800;font-size:13px;text-align:center;">${(c.name || '').slice(0, 24)}</div>
+            </div>
+        `).join('');
+        const win = window.open('', '_blank');
+        if (win) {
+            win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><base href="${baseHref}"><title>Muro Patrocinadores - 5º Open SomosPádel BCN</title>
+            <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}body{background:#0b111d;font-family:Outfit,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px;}
+            .poster{width:760px;background:linear-gradient(180deg,#070c16 0%,#0b111d 55%,#121d33 100%);border:4px solid rgba(204,255,0,.4);padding:40px 36px;text-align:center;color:#fff;}
+            .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0;}
+            .btn{margin-bottom:16px;padding:10px 22px;background:#ccff00;color:#0b111d;border:none;border-radius:8px;font-weight:800;cursor:pointer;font-size:15px;}
+            @media print{.btn{display:none;}body{padding:0;background:#070c16;}}</style></head>
+            <body><button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+            <div class="poster"><h1 style="color:#ccff00;font-size:32px;font-weight:900;">5º OPEN SOMOSPÁDEL BCN</h1>
+            <p style="font-size:18px;font-weight:800;margin-top:8px;">GRACIAS A NUESTROS PATROCINADORES Y COLABORADORES</p>
+            <div class="grid">${cardsHtml}</div>
+            <p style="color:#94a3b8;font-weight:700;font-size:15px;">#SomosPadelBCN · Patrocinio Oficial del Torneo</p></div></body></html>`);
+            win.document.close();
+        }
+        if (typeof showToast === 'function') showToast('Abierto en vista imprimible (modo archivo local)', 'info');
+    }
 }
 window.downloadSponsorsPhotocallImage = downloadSponsorsPhotocallImage;
 
@@ -3118,12 +3152,20 @@ async function downloadQrPosterImage() {
     ctx.lineWidth = 6;
     ctx.strokeRect(42, 42, 1156, 1670);
 
+    const isFileProtocol = window.location.protocol === 'file:';
     const loadImg = (src) => new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
+        if (!src) { resolve(null); return; }
+        const tryLoad = (useCors) => {
+            const img = new Image();
+            if (useCors) img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => {
+                if (useCors) tryLoad(false);
+                else resolve(null);
+            };
+            img.src = src;
+        };
+        tryLoad(!isFileProtocol);
     });
 
     const [logoImg, qrImg] = await Promise.all([
@@ -3167,30 +3209,34 @@ async function downloadQrPosterImage() {
     ctx.font = '900 30px Outfit, sans-serif';
     ctx.fillText('APUNTA CON LA CÁMARA DE TU MÓVIL', 620, 1165);
 
-    // Patrocinadores al pie
-    const sponsors = getCollaboratorsList(true).slice(0, 6);
+    // Patrocinadores al pie (todos los activos)
+    const sponsors = getCollaboratorsList(true);
+    const sponsorCols = sponsors.length > 6 ? 4 : Math.min(Math.max(sponsors.length, 1), 3);
     if (sponsors.length) {
         ctx.fillStyle = '#94a3b8';
         ctx.font = '800 22px Outfit, sans-serif';
-        ctx.fillText('CON EL APOYO DE NUESTROS PATROCINADORES', 620, 1275);
+        ctx.fillText('CON EL APOYO DE NUESTROS PATROCINADORES', 620, 1265);
 
         const loadedSponsors = await Promise.all(sponsors.map(async s => ({ ...s, img: await loadImg(s.logo) })));
-        const cols = Math.min(loadedSponsors.length, 3);
-        const cardW = 310;
-        const cardH = 125;
-        const gap = 26;
+        const cols = sponsorCols;
+        const rows = Math.ceil(loadedSponsors.length / cols);
+        const gap = cols >= 4 ? 20 : 26;
+        const maxAreaW = 1040;
+        const cardW = Math.min(310, Math.floor((maxAreaW - (cols - 1) * gap) / cols));
+        const maxAreaH = 310;
+        const cardH = Math.min(125, Math.floor((maxAreaH - (rows - 1) * 18) / rows));
         const totalW = cols * cardW + (cols - 1) * gap;
         const startX = (1240 - totalW) / 2;
 
         loadedSponsors.forEach((s, i) => {
-            const col = i % 3;
-            const row = Math.floor(i / 3);
+            const col = i % cols;
+            const row = Math.floor(i / cols);
             const x = startX + col * (cardW + gap);
-            const y = 1315 + row * (cardH + 22);
+            const y = 1300 + row * (cardH + 18);
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(x, y, cardW, cardH);
             if (s.img) {
-                const ratio = Math.min((cardW - 30) / s.img.width, (cardH - 26) / s.img.height, 1);
+                const ratio = Math.min((cardW - 24) / s.img.width, (cardH - 20) / s.img.height, 1);
                 const dw = s.img.width * ratio;
                 const dh = s.img.height * ratio;
                 ctx.drawImage(s.img, x + (cardW - dw) / 2, y + (cardH - dh) / 2, dw, dh);
@@ -3202,11 +3248,48 @@ async function downloadQrPosterImage() {
     ctx.font = '700 24px Outfit, sans-serif';
     ctx.fillText('#SomosPadelBCN · App Oficial del Torneo', 620, 1675);
 
-    const a = document.createElement('a');
-    a.download = 'SomosPadelBCN_Cartel_QR_Pistas.png';
-    a.href = canvas.toDataURL('image/png');
-    a.click();
-    if (typeof showToast === 'function') showToast('Cartel QR A4 listo para imprimir descargado', 'success');
+    try {
+        const a = document.createElement('a');
+        a.download = 'SomosPadelBCN_Cartel_QR_Pistas.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        if (typeof showToast === 'function') showToast('Cartel QR A4 listo para imprimir descargado', 'success');
+    } catch (e) {
+        const baseHref = window.location.href.replace(/[^/]*$/, '');
+        const sponsorsHtml = sponsors.map(s => `
+            <div style="background:#fff;border-radius:8px;padding:10px;display:flex;align-items:center;justify-content:center;height:88px;">
+                <img src="${s.logo}" alt="${s.name || ''}" style="max-width:100%;max-height:70px;object-fit:contain;">
+            </div>
+        `).join('');
+        const win = window.open('', '_blank');
+        if (win) {
+            win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><base href="${baseHref}"><title>Cartel QR A4 - 5º Open SomosPádel BCN</title>
+            <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+            @page{size:A4 portrait;margin:0;}
+            body{background:#0b111d;font-family:Outfit,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px;}
+            .poster{width:210mm;min-height:297mm;background:linear-gradient(180deg,#070c16 0%,#0b111d 55%,#121d33 100%);padding:14mm;display:flex;flex-direction:column;}
+            .frame{flex:1;border:3px solid rgba(204,255,0,.45);padding:12mm 10mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;}
+            .qr-box{background:#fff;border:5px solid #ccff00;padding:14px;width:98mm;height:98mm;display:flex;align-items:center;justify-content:center;margin:10px 0;}
+            .sponsors{display:grid;grid-template-columns:repeat(${sponsorCols},1fr);gap:10px;width:100%;margin-top:10px;}
+            .btn{margin-bottom:14px;padding:10px 22px;background:#ccff00;color:#0b111d;border:none;border-radius:8px;font-weight:800;cursor:pointer;font-size:15px;}
+            @media print{.btn{display:none;}body{padding:0;background:#070c16;}}</style></head>
+            <body><button class="btn" onclick="window.print()">Imprimir / Guardar PDF (A4)</button>
+            <div class="poster"><div class="frame">
+                <div>
+                    <img src="logo-somospadel-bcn.png" alt="SomosPádel BCN" style="width:92px;height:92px;object-fit:contain;margin-bottom:10px;">
+                    <h1 style="color:#ccff00;font-size:32px;font-weight:900;">5º OPEN SOMOSPÁDEL BCN</h1>
+                    <p style="color:#fff;font-size:19px;font-weight:800;margin-top:6px;">ESCANEA Y SIGUE EL TORNEO EN DIRECTO</p>
+                    <p style="color:#94a3b8;font-size:14px;font-weight:600;margin-top:6px;">Tu próxima pista · Cuenta atrás · Clasificación · Cuadros</p>
+                </div>
+                <div class="qr-box"><img src="qr-app-oficial.svg" alt="QR App Oficial" style="width:100%;height:100%;object-fit:contain;"></div>
+                <p style="color:#ccff00;font-size:18px;font-weight:900;">APUNTA CON LA CÁMARA DE TU MÓVIL</p>
+                ${sponsors.length ? `<div style="width:100%;"><p style="color:#94a3b8;font-size:13px;font-weight:800;letter-spacing:0.5px;">CON EL APOYO DE NUESTROS PATROCINADORES</p><div class="sponsors">${sponsorsHtml}</div></div>` : ''}
+                <p style="color:#cbd5e1;font-size:14px;font-weight:700;">#SomosPadelBCN · App Oficial del Torneo</p>
+            </div></div></body></html>`);
+            win.document.close();
+        }
+        if (typeof showToast === 'function') showToast('Cartel QR abierto en vista imprimible A4 (modo archivo local)', 'info');
+    }
 }
 window.downloadQrPosterImage = downloadQrPosterImage;
 
@@ -3300,23 +3383,411 @@ function openAdminCheckinModal() {
 window.openAdminCheckinModal = openAdminCheckinModal;
 
 function getTvDirectorConfig() {
-    const def = { autoDirector: true, xmasEnabled: true, confettiEnabled: true, hypeEnabled: true };
-    try { return { ...def, ...JSON.parse(localStorage.getItem('somospadel_tv_director_cfg') || '{}') }; }
+    const def = {
+        autoDirector: true,
+        xmasEnabled: true,
+        confettiEnabled: true,
+        hypeEnabled: true,
+        voiceEnabled: true,
+        elevenApiKey: 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50',
+        elevenVoiceId: 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew'
+    };
+    try {
+        const saved = JSON.parse(localStorage.getItem('somospadel_tv_director_cfg') || '{}');
+        const merged = { ...def, ...saved };
+        if (!merged.elevenApiKey) merged.elevenApiKey = def.elevenApiKey;
+        if (!merged.elevenVoiceId || merged.elevenVoiceId === 'KglpLPPtFuasQw8ztYdk' || merged.elevenVoiceId === 'pNInz6obpgDQGcFmaJgB' || merged.elevenVoiceId === '0S3rduRYZ2pLdVr2pJun') merged.elevenVoiceId = def.elevenVoiceId;
+        return merged;
+    }
     catch (_) { return def; }
 }
 
+const tvShowChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('somospadel_tv_show') : null;
+
 function saveTvDirectorConfig(partial) {
-    const next = { ...getTvDirectorConfig(), ...partial };
+    const next = { ...getTvDirectorConfig(), ...partial, ts: Date.now() };
     localStorage.setItem('somospadel_tv_director_cfg', JSON.stringify(next));
+    if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'cfg', data: next }); } catch (_) {} }
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db) {
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(root).update({ ts: Date.now(), tvShowConfig: next }).catch(() => {});
+        }
+    } catch (_) {}
     if (typeof showToast === 'function') showToast('Configuración de TV Show actualizada', 'success');
 }
 window.saveTvDirectorConfig = saveTvDirectorConfig;
 
 function dispatchTvShowEvent(payload) {
-    localStorage.setItem('somospadel_tv_live_event', JSON.stringify({ ...payload, ts: Date.now() }));
-    if (typeof showToast === 'function') showToast('Señal enviada a la TV en directo', 'success');
+    const evt = { ...payload, ts: Date.now() };
+    localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
+    if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db) {
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(root).update({ ts: Date.now(), tvShowEvent: evt }).catch(() => {});
+        }
+    } catch (_) {}
+    if (typeof showToast === 'function') showToast('📺 Señal enviada a la TV en directo', 'success');
 }
 window.dispatchTvShowEvent = dispatchTvShowEvent;
+function buildRealTvHighlightEvent(type) {
+    const matches = Array.isArray(tournamentData?.matches) ? tournamentData.matches : [];
+    const finished = matches.filter(m => m.status === 'finished');
+    const pending = matches.filter(m => m.status !== 'finished' && m.status !== 'live')
+        .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+    if (type === 'mvp') {
+        const stats = {};
+        finished.forEach(m => {
+            const a = parseInt(m.scoreA) || 0, b = parseInt(m.scoreB) || 0;
+            if (m.teamA) {
+                stats[m.teamA] = stats[m.teamA] || { name: m.teamA, won: 0, gf: 0, cat: m.category || '' };
+                stats[m.teamA].gf += a; if (a > b) stats[m.teamA].won++;
+            }
+            if (m.teamB) {
+                stats[m.teamB] = stats[m.teamB] || { name: m.teamB, won: 0, gf: 0, cat: m.category || '' };
+                stats[m.teamB].gf += b; if (b > a) stats[m.teamB].won++;
+            }
+        });
+        const top = Object.values(stats).sort((x, y) => (y.won - x.won) || (y.gf - x.gf))[0];
+        if (!top) return { kicker: '🔥 PAREJA ON FIRE', title: '¡AÚN SIN LÍDER!', sub: 'En cuanto acabe el primer partido aparecerá aquí el MVP real 🎾', duration: 6000 };
+        return {
+            kicker: `🔥 PAREJA ON FIRE · ${top.cat.toUpperCase()}`,
+            title: top.name,
+            sub: `🚀 ${top.won} victoria(s) · ${top.gf} juegos anotados · ¡Imparables!`,
+            confetti: true,
+            duration: 7000
+        };
+    }
+
+    if (type === 'match') {
+        let best = null, minDiff = 999;
+        finished.forEach(m => {
+            const d = Math.abs((parseInt(m.scoreA) || 0) - (parseInt(m.scoreB) || 0));
+            if (d < minDiff) { minDiff = d; best = m; }
+        });
+        if (!best) return { kicker: '⚡ PARTIDAZO DE LA JORNADA', title: '¡PRIMEROS DUELOS EN MARCHA!', sub: 'El partido más igualado del torneo saldrá aquí en pantalla gigante 🎾', duration: 6000 };
+        return {
+            kicker: `⚡ PARTIDAZO DE LA JORNADA · ${(best.category || '').toUpperCase()}`,
+            title: `${best.teamA} ${best.scoreA}-${best.scoreB} ${best.teamB}`,
+            sub: `Puro espectáculo en ${best.court || 'pista'} · ¡Nivelazo en SomosPádel BCN! 🔥`,
+            hot: true,
+            duration: 7000
+        };
+    }
+
+    // type === 'next'
+    if (!pending.length) {
+        return { kicker: '🏆 RECTA FINAL', title: '¡TODOS LOS TURNOS COMPLETADOS!', sub: 'Atentos a los cuadros finales y entrega de trofeos 🎾', confetti: true, duration: 6500 };
+    }
+    const extractCourtN = (c) => { const m = String(c || '').match(/\d+/); return m ? parseInt(m[0], 10) : 999; };
+    const nextTime = pending[0].time || 'PRÓXIMO TURNO';
+    const nextBatch = pending
+        .filter(m => m.time === pending[0].time)
+        .sort((a, b) => extractCourtN(a.court) - extractCourtN(b.court));
+    const subHtml = nextBatch.map(m => `<div class="tv-show-court-item"><strong>${safeHtml(m.court || 'Pista')}:</strong> ${safeHtml(m.teamA)} vs ${safeHtml(m.teamB)}</div>`).join('');
+    const speechParts = nextBatch.map(m => `${m.court || 'Pista'}, ${m.teamA} contra ${m.teamB}`).join('. ');
+    return {
+        kicker: `📢 LLAMADA A PISTA · TURNO ${nextTime}`,
+        title: `¡JUGADORES DE LAS ${nextTime} A PISTA!`,
+        subHtml,
+        speakText: `Atención jugadores del turno de las ${nextTime}. Llamada a pista. ${speechParts}.`,
+        duration: Math.max(10000, Math.min(18000, nextBatch.length * 1400))
+    };
+}
+window.triggerRealTvHighlight = function (type) {
+    dispatchTvShowEvent(buildRealTvHighlightEvent(type));
+};
+
+const TV_MANUAL_PHASES = [
+    { id: 'GRUPOS_1', start: 13 * 60 + 30, end: 15 * 60,      label: '1ª Fase de Grupos',   range: '13:30 - 15:00' },
+    { id: 'GRUPOS_2', start: 15 * 60,      end: 16 * 60 + 30, label: '2ª Fase de Grupos',   range: '15:00 - 16:30' },
+    { id: 'ELIM_1',   start: 16 * 60 + 30, end: 17 * 60,      label: 'Eliminatorias',       range: '16:30 - 17:00' },
+    { id: 'ELIM_2',   start: 17 * 60,      end: 17 * 60 + 30, label: 'Eliminatorias',       range: '17:00 - 17:30' },
+    { id: 'FINALES',  start: 17 * 60 + 30, end: 18 * 60 + 15, label: 'Gran Final',          range: '17:30 - 18:15' }
+];
+
+window.triggerManualPhaseCourtCall = function (phaseId) {
+    const phase = TV_MANUAL_PHASES.find(p => p.id === phaseId);
+    if (!phase) return;
+    const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const extractCourtN = (c) => { const m = String(c || '').match(/\d+/); return m ? parseInt(m[0], 10) : 999; };
+    const parseMins = (t) => {
+        const mt = String(t || '').match(/(\d{1,2}):(\d{2})/);
+        return mt ? parseInt(mt[1], 10) * 60 + parseInt(mt[2], 10) : -1;
+    };
+
+    const phaseMatches = matches
+        .filter(m => {
+            const mins = parseMins(m.time);
+            return mins >= phase.start && mins < phase.end;
+        })
+        .sort((a, b) => (a.time || '').localeCompare(b.time || '') || extractCourtN(a.court) - extractCourtN(b.court));
+
+    // Si hay varios horarios dentro de la franja, cogemos el primer turno pendiente (o el primero de la franja)
+    let targetMatches = phaseMatches;
+    let turnLabel = phase.range;
+    if (phaseMatches.length > 0) {
+        const firstPending = phaseMatches.find(m => m.status !== 'finished');
+        const targetTime = (firstPending || phaseMatches[0]).time;
+        if (targetTime) {
+            targetMatches = phaseMatches
+                .filter(m => m.time === targetTime)
+                .sort((a, b) => extractCourtN(a.court) - extractCourtN(b.court));
+            // Si en esta franja hay pistas (ej. Pista 13 y Pista 14 en 1ª Fase) cuyo primer partido es en otro horario de la misma franja, las incluimos también
+            const includedCourts = new Set(targetMatches.map(m => extractCourtN(m.court)));
+            phaseMatches.forEach(m => {
+                const cNum = extractCourtN(m.court);
+                if (!includedCourts.has(cNum)) {
+                    includedCourts.add(cNum);
+                    targetMatches.push(m);
+                }
+            });
+            targetMatches.sort((a, b) => extractCourtN(a.court) - extractCourtN(b.court));
+            turnLabel = `TURNO ${targetTime}`;
+        }
+    }
+
+    if (!targetMatches.length) {
+        dispatchTvShowEvent({
+            kicker: `📢 LLAMADA A PISTA · ${phase.label.toUpperCase()} (${phase.range})`,
+            title: `¡JUGADORES DE ${phase.label.toUpperCase()} A PISTA!`,
+            sub: `Franja ${phase.range} · Consultad vuestra pista en pantalla 🎾`,
+            speakText: `Atención jugadores. Llamada a pista para ${phase.label}, franja de ${phase.range}. Por favor, acudid a vuestras pistas.`,
+            duration: 9000
+        });
+        return;
+    }
+
+    const firstTimeRef = targetMatches[0]?.time || '';
+    const subHtml = targetMatches.map(m => {
+        const timeTag = (m.time && firstTimeRef && m.time !== firstTimeRef) ? ` (${m.time})` : '';
+        return `<div class="tv-show-court-item"><strong>${safeHtml(m.court || 'Pista')}${safeHtml(timeTag)}:</strong> ${safeHtml(m.teamA)} vs ${safeHtml(m.teamB)}</div>`;
+    }).join('');
+    const speechParts = targetMatches.map(m => `${m.court || 'Pista'}, ${m.teamA} contra ${m.teamB}`).join('. ');
+    dispatchTvShowEvent({
+        kicker: `📢 LLAMADA A PISTA · ${turnLabel} · ${phase.label.toUpperCase()}`,
+        title: `¡${phase.label.toUpperCase()} A PISTA! (${targetMatches.length} PISTAS)`,
+        subHtml,
+        speakText: `Atención jugadores de ${phase.label}, ${turnLabel}. Llamada a pista. ${speechParts}.`,
+        duration: Math.max(10000, Math.min(18000, targetMatches.length * 1400))
+    });
+};
+
+const DEFAULT_TV_SHOW_MOMENTS = [
+    {
+        id: 'moment-fin-partido',
+        kicker: '🚨 FIN DE TIEMPO',
+        title: 'FIN DEL PARTIDO',
+        sub: 'Terminad el punto en juego y comunicad el resultado al staff',
+        speakText: '¡Fin del partido! Por favor, terminad el punto en juego y comunicad el resultado al staff de la organización.',
+        horn: true,
+        hot: true,
+        confetti: false,
+        voice: true,
+        duration: 9000
+    },
+    {
+        id: 'moment-resultados-staff',
+        kicker: '📋 ORGANIZACIÓN',
+        title: 'LOS RESULTADOS SE TIENEN QUE DECIR AL STAFF DE LA ORGANIZACIÓN O VENIR A PISTA',
+        sub: 'Acércate a la mesa de organización o avisa al staff al terminar tu partido',
+        speakText: 'Atención jugadores. Los resultados se tienen que decir al staff de la organización o venir a pista.',
+        horn: false,
+        hot: false,
+        confetti: false,
+        voice: true,
+        duration: 9000
+    },
+    {
+        id: 'moment-sorteo-breves',
+        kicker: '🎁 GRAN SORTEO',
+        title: 'EL SORTEO SE REALIZARÁ EN BREVES',
+        sub: '¡Estad muy atentos a la pantalla gigante y a la megafonía!',
+        speakText: '¡Atención en todo el club! El sorteo se realizará en breves. Estad muy atentos.',
+        horn: false,
+        hot: false,
+        confetti: true,
+        voice: true,
+        duration: 8500
+    },
+    {
+        id: 'moment-jamon-carpa',
+        kicker: '🍖 ZONA GASTRONÓMICA',
+        title: 'DISPONEMOS DE JAMÓN EN NUESTRA CARPA',
+        sub: '¡Pásate por nuestra carpa entre partidos y disfruta del mejor jamón!',
+        speakText: '¡Aviso delicioso! Disponemos de jamón en nuestra carpa. Pasaos entre partidos a disfrutarlo.',
+        horn: false,
+        hot: false,
+        confetti: true,
+        voice: true,
+        duration: 8500
+    }
+];
+
+function getTvShowMoments() {
+    try {
+        const raw = localStorage.getItem('somospadel_tv_moments');
+        if (!raw) return DEFAULT_TV_SHOW_MOMENTS.map(m => ({ ...m }));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+    } catch (_) {}
+    return DEFAULT_TV_SHOW_MOMENTS.map(m => ({ ...m }));
+}
+
+function saveTvShowMoments(list) {
+    localStorage.setItem('somospadel_tv_moments', JSON.stringify(list));
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db) {
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(root).update({ ts: Date.now(), tvShowMoments: list }).catch(() => {});
+        }
+    } catch (_) {}
+}
+
+function renderTvShowMomentsList() {
+    const container = document.getElementById('tvshow-moments-grid');
+    if (!container) return;
+    const moments = getTvShowMoments();
+    if (!moments.length) {
+        container.innerHTML = `<div style="text-align:center;padding:1.25rem;color:#64748b;font-size:0.82rem;border:1px dashed #cbd5e1;border-radius:12px;">No hay momentos guardados. Pulsa <strong>+ Nuevo Momento</strong> para crear uno o restaura los predeterminados.</div>`;
+        return;
+    }
+    container.innerHTML = moments.map(m => {
+        const badges = [
+            m.horn ? '<span style="background:#fee2e2;color:#b91c1c;padding:2px 6px;border-radius:6px;font-size:0.68rem;font-weight:800;">🎺 Bocina</span>' : '',
+            m.voice !== false ? '<span style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:6px;font-size:0.68rem;font-weight:800;">🎙️ Voz</span>' : '',
+            m.confetti ? '<span style="background:#fef9c3;color:#854d0e;padding:2px 6px;border-radius:6px;font-size:0.68rem;font-weight:800;">🎉 Confeti</span>' : '',
+            m.hot ? '<span style="background:#ffedd5;color:#c2410c;padding:2px 6px;border-radius:6px;font-size:0.68rem;font-weight:800;">🔥 Urgente</span>' : ''
+        ].filter(Boolean).join(' ');
+        const safeId = safeHtml(m.id).replace(/'/g, "\\'");
+        return `
+            <div style="border:1px solid ${m.hot ? '#fca5a5' : '#e2e8f0'};background:${m.hot ? '#fff7f7' : '#f8fafc'};border-radius:12px;padding:0.7rem 0.8rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;">
+                <div style="min-width:0;flex:1;">
+                    <div style="font-size:0.68rem;font-weight:900;color:#64748b;letter-spacing:0.04em;text-transform:uppercase;">${safeHtml(m.kicker || '📢 AVISO')}</div>
+                    <div style="font-size:0.86rem;font-weight:900;color:#0b111d;line-height:1.25;margin-top:2px;">${safeHtml(m.title)}</div>
+                    ${m.sub ? `<div style="font-size:0.74rem;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeHtml(m.sub)}</div>` : ''}
+                    ${badges ? `<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.35rem;">${badges}</div>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:0.35rem;flex-shrink:0;">
+                    <button type="button" onclick="launchTvShowMoment('${safeId}', this)" title="Lanzar ahora en la TV" style="padding:0.48rem 0.78rem;border-radius:9px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;white-space:nowrap;">▶ Lanzar</button>
+                    <button type="button" onclick="editTvShowMoment('${safeId}')" title="Editar momento" style="width:32px;height:32px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;">✏️</button>
+                    <button type="button" onclick="deleteTvShowMoment('${safeId}')" title="Borrar momento" style="width:32px;height:32px;border-radius:8px;border:1px solid #fecaca;background:#fff;color:#dc2626;cursor:pointer;">🗑️</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+window.launchTvShowMoment = function (id, btnEl) {
+    const m = getTvShowMoments().find(x => x.id === id);
+    if (!m) return;
+    dispatchTvShowEvent({
+        kicker: m.kicker || '📢 AVISO ORGANIZACIÓN',
+        title: m.title,
+        sub: m.sub || '5º Open SomosPádel Barcelona',
+        hot: !!m.hot,
+        confetti: !!m.confetti,
+        horn: !!m.horn,
+        speakText: m.voice !== false ? (m.speakText || m.title) : '',
+        duration: Number(m.duration) || 8500
+    });
+    if (btnEl) {
+        const prev = btnEl.innerHTML;
+        btnEl.innerHTML = '✅ Enviado';
+        btnEl.style.background = '#16a34a';
+        btnEl.style.color = '#ffffff';
+        setTimeout(() => {
+            btnEl.innerHTML = prev;
+            btnEl.style.background = '#0b111d';
+            btnEl.style.color = '#ccff00';
+        }, 1600);
+    }
+};
+
+window.toggleTvMomentForm = function (show, reset = true) {
+    const form = document.getElementById('tvshow-moment-form');
+    if (!form) return;
+    const shouldShow = typeof show === 'boolean' ? show : form.style.display === 'none';
+    form.style.display = shouldShow ? 'flex' : 'none';
+    if (shouldShow && reset) {
+        document.getElementById('tvm-id').value = '';
+        document.getElementById('tvm-kicker').value = '📢 AVISO ORGANIZACIÓN';
+        document.getElementById('tvm-title').value = '';
+        document.getElementById('tvm-sub').value = '';
+        document.getElementById('tvm-speak').value = '';
+        document.getElementById('tvm-horn').checked = false;
+        document.getElementById('tvm-hot').checked = false;
+        document.getElementById('tvm-confetti').checked = false;
+        document.getElementById('tvm-voice').checked = true;
+        const submitBtn = document.getElementById('tvm-save-btn');
+        if (submitBtn) submitBtn.textContent = '💾 Guardar Momento';
+    }
+};
+
+window.editTvShowMoment = function (id) {
+    const m = getTvShowMoments().find(x => x.id === id);
+    if (!m) return;
+    toggleTvMomentForm(true, false);
+    document.getElementById('tvm-id').value = m.id;
+    document.getElementById('tvm-kicker').value = m.kicker || '';
+    document.getElementById('tvm-title').value = m.title || '';
+    document.getElementById('tvm-sub').value = m.sub || '';
+    document.getElementById('tvm-speak').value = m.speakText || '';
+    document.getElementById('tvm-horn').checked = !!m.horn;
+    document.getElementById('tvm-hot').checked = !!m.hot;
+    document.getElementById('tvm-confetti').checked = !!m.confetti;
+    document.getElementById('tvm-voice').checked = m.voice !== false;
+    const submitBtn = document.getElementById('tvm-save-btn');
+    if (submitBtn) submitBtn.textContent = '💾 Actualizar Momento';
+    document.getElementById('tvm-title')?.focus();
+};
+
+window.saveTvShowMomentFromForm = function () {
+    const title = (document.getElementById('tvm-title')?.value || '').trim();
+    if (!title) {
+        if (typeof showToast === 'function') showToast('Escribe el mensaje principal del momento', 'error');
+        return;
+    }
+    const id = (document.getElementById('tvm-id')?.value || '').trim();
+    const item = {
+        id: id || ('moment-' + Date.now()),
+        kicker: (document.getElementById('tvm-kicker')?.value || '').trim() || '📢 AVISO ORGANIZACIÓN',
+        title,
+        sub: (document.getElementById('tvm-sub')?.value || '').trim(),
+        speakText: (document.getElementById('tvm-speak')?.value || '').trim(),
+        horn: !!document.getElementById('tvm-horn')?.checked,
+        hot: !!document.getElementById('tvm-hot')?.checked,
+        confetti: !!document.getElementById('tvm-confetti')?.checked,
+        voice: !!document.getElementById('tvm-voice')?.checked,
+        duration: 8500
+    };
+    const list = getTvShowMoments();
+    const idx = list.findIndex(x => x.id === item.id);
+    if (idx >= 0) list[idx] = item;
+    else list.push(item);
+    saveTvShowMoments(list);
+    toggleTvMomentForm(false);
+    renderTvShowMomentsList();
+    if (typeof showToast === 'function') showToast(idx >= 0 ? 'Momento actualizado' : 'Momento guardado en tu botonera', 'success');
+};
+
+window.deleteTvShowMoment = function (id) {
+    const list = getTvShowMoments().filter(x => x.id !== id);
+    saveTvShowMoments(list);
+    renderTvShowMomentsList();
+    if (typeof showToast === 'function') showToast('Momento eliminado', 'info');
+};
+
+window.resetDefaultTvShowMoments = function () {
+    saveTvShowMoments(DEFAULT_TV_SHOW_MOMENTS.map(m => ({ ...m })));
+    renderTvShowMomentsList();
+    if (typeof showToast === 'function') showToast('Momentos predeterminados restaurados', 'success');
+};
 
 function openAdminTvShowModal() {
     const existing = document.getElementById('admin-tvshow-overlay');
@@ -3325,53 +3796,132 @@ function openAdminTvShowModal() {
 
     const overlay = document.createElement('div');
     overlay.id = 'admin-tvshow-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:100065;background:rgba(11,17,29,0.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100065;background:rgba(11,17,29,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
     overlay.innerHTML = `
-        <div style="width:100%;max-width:560px;background:#ffffff;border-radius:18px;padding:1.2rem;display:flex;flex-direction:column;gap:0.95rem;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="width:100%;max-width:720px;max-height:92vh;overflow-y:auto;background:#ffffff;border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;padding-bottom:0.4rem;z-index:2;border-bottom:1px solid #f1f5f9;">
                 <div>
-                    <h3 style="margin:0;font-size:1.1rem;font-weight:900;color:#0b111d;"><i class="fas fa-tv" style="color:#0b111d;"></i> Control TV Show · Realización</h3>
-                    <span style="font-size:0.78rem;color:#64748b;font-weight:700;">Gestiona el Director Autónomo y lanza shows en directo a tv.html</span>
+                    <h3 style="margin:0;font-size:1.15rem;font-weight:900;color:#0b111d;"><i class="fas fa-tv" style="color:#0b111d;"></i> Control TV Show · Mesa de Realización</h3>
+                    <span style="font-size:0.78rem;color:#64748b;font-weight:700;">Gestiona el Director Autónomo, lanza bocinas y guarda tus momentos del torneo</span>
                 </div>
                 <button type="button" onclick="document.getElementById('admin-tvshow-overlay')?.remove()" style="width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;font-size:1.2rem;cursor:pointer;">&times;</button>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.55rem;">
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.5rem;">
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
                     <input type="checkbox" ${cfg.autoDirector ? 'checked' : ''} onchange="saveTvDirectorConfig({autoDirector:this.checked})"> 🤖 Director Autónomo
                 </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
                     <input type="checkbox" ${cfg.confettiEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({confettiEnabled:this.checked})"> 🎉 Confeti en Victorias
                 </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
                     <input type="checkbox" ${cfg.hypeEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({hypeEnabled:this.checked})"> 🔥 Flashes Hype Estadio
                 </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.65rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.82rem;font-weight:800;cursor:pointer;">
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
                     <input type="checkbox" ${cfg.xmasEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({xmasEnabled:this.checked})"> 👑 Efecto Reyes Magos
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;grid-column:1 / -1;">
+                    <input type="checkbox" ${cfg.voiceEnabled !== false ? 'checked' : ''} onchange="saveTvDirectorConfig({voiceEnabled:this.checked})"> 🔊 Megafonía Automática con Voz (Speaker + Timbre)
                 </label>
             </div>
 
             <div style="background:#0b111d;border-radius:14px;padding:0.9rem;display:flex;flex-direction:column;gap:0.6rem;">
-                <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">DISPARAR SHOW AHORA EN TV</div>
+                <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">MOMENTOS REALES EN VIVO (CON DATOS DE JUGADORES)</div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0.5rem;">
-                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🏆 ¡MOMENTO CAMPEONES!',title:'¡VAMOS SOMOSPÁDEL BCN!',sub:'5º Open · Espectáculo en pista central 🎾',confetti:true,duration:7000})" style="padding:0.6rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.8rem;cursor:pointer;">🎉 Confeti + Show</button>
-                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🔥 NOISE METER',title:'¡A ANIMAR EN PISTA!',sub:'Partidazos en juego ahora mismo · ¡Sube tu Story!',hot:true,duration:6000})" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">🔥 Hype Grada</button>
-                    <button type="button" onclick="dispatchTvShowEvent({kicker:'👑 ESPECIAL REYES · 2 ENERO',title:'¡FELICES REYES MAGOS!',sub:'Menos roscón y más remates por 3 🎾✨',confetti:true,duration:6500})" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">👑 Show Reyes</button>
+                    <button type="button" onclick="triggerRealTvHighlight('mvp')" style="padding:0.6rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.8rem;cursor:pointer;">🔥 MVP / Pareja On Fire</button>
+                    <button type="button" onclick="triggerRealTvHighlight('match')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">⚡ Partidazo Jornada</button>
+                    <button type="button" onclick="triggerRealTvHighlight('next')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">📢 Llamada a Pista</button>
                 </div>
             </div>
 
+            <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;padding:0.9rem;display:flex;flex-direction:column;gap:0.6rem;">
+                <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">📢 LLAMADA A PISTA MANUAL POR FASES (TODAS LAS PISTAS 1-14)</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.45rem;">
+                    <button type="button" onclick="triggerManualPhaseCourtCall('GRUPOS_1')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(204,255,0,0.35);background:rgba(204,255,0,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
+                        <div style="color:#ccff00;font-size:0.68rem;">13:30 - 15:00</div>
+                        1ª Fase de Grupos
+                    </button>
+                    <button type="button" onclick="triggerManualPhaseCourtCall('GRUPOS_2')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(204,255,0,0.35);background:rgba(204,255,0,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
+                        <div style="color:#ccff00;font-size:0.68rem;">15:00 - 16:30</div>
+                        2ª Fase de Grupos
+                    </button>
+                    <button type="button" onclick="triggerManualPhaseCourtCall('ELIM_1')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
+                        <div style="color:#38bdf8;font-size:0.68rem;">16:30 - 17:00</div>
+                        Eliminatorias (1)
+                    </button>
+                    <button type="button" onclick="triggerManualPhaseCourtCall('ELIM_2')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
+                        <div style="color:#38bdf8;font-size:0.68rem;">17:00 - 17:30</div>
+                        Eliminatorias (2)
+                    </button>
+                    <button type="button" onclick="triggerManualPhaseCourtCall('FINALES')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:rgba(251,191,36,0.15);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
+                        <div style="color:#fbbf24;font-size:0.68rem;">17:30 - 18:15</div>
+                        🏆 Gran Final
+                    </button>
+                </div>
+            </div>
+
+            <div style="border:1px solid #e2e8f0;border-radius:16px;padding:0.95rem;display:flex;flex-direction:column;gap:0.75rem;background:#ffffff;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                    <div>
+                        <div style="font-size:0.86rem;font-weight:900;color:#0b111d;">🎬 Botonera de Momentos del Torneo</div>
+                        <div style="font-size:0.72rem;color:#64748b;font-weight:600;">Guarda avisos recurrentes y lánzalos a la TV con 1 clic (con bocina, voz o confeti)</div>
+                    </div>
+                    <div style="display:flex;gap:0.4rem;">
+                        <button type="button" onclick="resetDefaultTvShowMoments()" title="Restaurar los 4 momentos base" style="padding:0.42rem 0.65rem;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:800;font-size:0.74rem;cursor:pointer;">↺ Restaurar</button>
+                        <button type="button" onclick="toggleTvMomentForm(true, true)" style="padding:0.42rem 0.8rem;border-radius:9px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;">+ Nuevo Momento</button>
+                    </div>
+                </div>
+
+                <div id="tvshow-moment-form" style="display:none;flex-direction:column;gap:0.55rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:0.8rem;">
+                    <input type="hidden" id="tvm-id">
+                    <div style="display:grid;grid-template-columns:1fr 2fr;gap:0.5rem;">
+                        <input id="tvm-kicker" type="text" placeholder="Etiqueta (Ej: 🚨 FIN DE TIEMPO)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;font-weight:700;">
+                        <input id="tvm-title" type="text" placeholder="Mensaje gigante en TV (Ej: FIN DEL PARTIDO)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.8rem;font-family:inherit;font-weight:800;">
+                    </div>
+                    <input id="tvm-sub" type="text" placeholder="Subtítulo opcional en pantalla (Ej: Venid a la mesa de organización)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;">
+                    <input id="tvm-speak" type="text" placeholder="Texto para megafonía (opcional; si lo dejas vacío lee el mensaje gigante)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;">
+                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.78rem;font-weight:800;color:#1e293b;">
+                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-horn"> 🎺 Sonar Bocina</label>
+                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-hot"> 🔥 Alerta Urgente</label>
+                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-confetti"> 🎉 Confeti</label>
+                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-voice" checked> 🎙️ Leer por Voz</label>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.2rem;">
+                        <button type="button" onclick="toggleTvMomentForm(false)" style="padding:0.45rem 0.85rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:0.76rem;cursor:pointer;">Cancelar</button>
+                        <button type="button" id="tvm-save-btn" onclick="saveTvShowMomentFromForm()" style="padding:0.45rem 0.95rem;border-radius:8px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;">💾 Guardar Momento</button>
+                    </div>
+                </div>
+
+                <div id="tvshow-moments-grid" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+            </div>
+
             <div style="display:flex;flex-direction:column;gap:0.45rem;">
-                <label style="font-size:0.78rem;font-weight:800;color:#334155;">📢 Lanzar aviso gigante a la TV</label>
-                <div style="display:flex;gap:0.5rem;">
+                <label style="font-size:0.78rem;font-weight:800;color:#334155;">📢 Aviso puntual rápido a la TV (sin guardar)</label>
+                <div style="display:flex;gap:0.5rem;align-items:center;">
                     <input id="tvshow-custom-msg" type="text" placeholder="Ej: ¡Turno de las 17:00 a pista ya!" style="flex:1;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">
-                    <button type="button" onclick="const v=document.getElementById('tvshow-custom-msg').value.trim(); if(v){dispatchTvShowEvent({kicker:'📢 AVISO ORGANIZACIÓN',title:v,sub:'5º Open SomosPádel Barcelona',duration:8000}); document.getElementById('tvshow-custom-msg').value='';}" style="padding:0.6rem 1rem;border-radius:10px;border:none;background:#0b111d;color:#ccff00;font-weight:900;cursor:pointer;">Enviar</button>
+                    <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.76rem;font-weight:800;color:#334155;white-space:nowrap;cursor:pointer;">
+                        <input type="checkbox" id="tvshow-custom-horn"> 🎺 Bocina
+                    </label>
+                    <button type="button" onclick="const v=document.getElementById('tvshow-custom-msg').value.trim(); const h=!!document.getElementById('tvshow-custom-horn')?.checked; if(v){dispatchTvShowEvent({kicker:'📢 AVISO ORGANIZACIÓN',title:v,sub:'5º Open SomosPádel Barcelona',horn:h,hot:h,speakText:'Atención jugadores. '+v,duration:8000}); document.getElementById('tvshow-custom-msg').value='';}" style="padding:0.6rem 1rem;border-radius:10px;border:none;background:#0b111d;color:#ccff00;font-weight:900;cursor:pointer;">Enviar</button>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.75rem;display:flex;flex-direction:column;gap:0.45rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                    <span style="font-size:0.78rem;font-weight:900;color:#0b111d;">🎙️ Voz Real de Radio (ElevenLabs · Opcional)</span>
+                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🎙️ PRUEBA DE MEGAFONÍA',title:'¡ATENCIÓN EN EL CLUB!',sub:'Probando voz oficial de radio · 5º Open SomosPádel BCN',speakText:'¡Atención en todo el club! ¡Qué partidazo se viene en pista central! Bienvenidos al Quinto Open Somos Pádel Barcelona.',duration:6500})" style="padding:0.32rem 0.65rem;border-radius:8px;border:none;background:#0b111d;color:#ccff00;font-size:0.72rem;font-weight:800;cursor:pointer;">Probar Voz</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+                    <input type="password" value="${safeHtml(cfg.elevenApiKey || '')}" placeholder="API Key ElevenLabs (xi-...)" onchange="saveTvDirectorConfig({elevenApiKey:this.value.trim()})" style="padding:0.48rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.76rem;font-family:inherit;">
+                    <input type="text" value="${safeHtml(cfg.elevenVoiceId || 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew')}" placeholder="Voice IDs separados por coma (alternan)" onchange="saveTvDirectorConfig({elevenVoiceId:this.value.trim()})" style="padding:0.48rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.76rem;font-family:inherit;">
                 </div>
             </div>
         </div>
     `;
     document.body.appendChild(overlay);
+    renderTvShowMomentsList();
 }
 window.openAdminTvShowModal = openAdminTvShowModal;
 
@@ -9057,7 +9607,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- ENLACE DIRECTO ?team=... Y ONBOARDING ULTRA-RÁPIDO PARA JUGADORES ---
-    if (!window.location.pathname.includes('admin.html')) {
+    if (!/admin\.html|tv\.html/i.test(window.location.pathname)) {
         try {
             const params = new URLSearchParams(window.location.search);
             const urlTeam = params.get('team');
@@ -9097,6 +9647,7 @@ function notifyMyPartnerWhatsApp(matchId) {
 window.notifyMyPartnerWhatsApp = notifyMyPartnerWhatsApp;
 
 function openQuickOnboardingModal() {
+    if (/admin\.html|tv\.html/i.test(window.location.pathname)) return;
     if (document.getElementById('sp-onboard-modal')) return;
     const teams = typeof getAllUniqueTeams === 'function' ? getAllUniqueTeams() : [];
     if (!teams.length) return;

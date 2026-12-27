@@ -42,10 +42,16 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261227162500"></script>
+    <script src="security.js?v=20261227213105"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261227162500">
-    <link rel="stylesheet" href="mascot-style.css?v=20261227162500">
+    <!-- Preconnect para acelerar fuentes, iconos y Firebase en móvil -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <link rel="stylesheet" href="style.css?v=20261227213105">
+    <link rel="stylesheet" href="mascot-style.css?v=20261227213105">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -1181,28 +1187,25 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227162500"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227213105"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261227162500"></script>
+    <script src="firebase-config.js?v=20261227213105"></script>
 
-    <!-- jsPDF + AutoTable + QRCode for Official PDF Downloads -->
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <!-- Core App (arranque prioritario sin esperar a librerías pesadas de PDF/Gráficas) -->
+    <script src="analytics.js?v=20261227213105"></script>
+    <script src="ai-predictor.js?v=20261227213105"></script>
+    <script src="stats-integration.js?v=20261227213105"></script>
+    <script src="app.js?v=20261227213105"></script>
 
-    <!-- Chart.js for Analytics -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-    <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261227162500"></script>
-    <script src="ai-predictor.js?v=20261227162500"></script>
-    <script src="stats-integration.js?v=20261227162500"></script>
-
-    <script src="app.js?v=20261227162500"></script>
-    <script src="pdf-logo-data.js?v=20261226123500"></script>
-    <script src="pdf-export.js?v=20261226123500"></script>
-    <script src="mascot-bot.js?v=20261227162500"></script>
-    <script src="pro-features.js?v=20261227150500"></script>
+    <!-- Librerías secundarias en diferido (PDF, QR, Chart.js, Mascota, Pro) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script defer src="pdf-logo-data.js?v=20261227211500"></script>
+    <script defer src="pdf-export.js?v=20261227211500"></script>
+    <script defer src="mascot-bot.js?v=20261227213105"></script>
+    <script defer src="pro-features.js?v=20261227211500"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

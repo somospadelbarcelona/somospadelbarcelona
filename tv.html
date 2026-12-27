@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modo TV Broadcast - 5º OPEN SOMOSPÁDEL BCN</title>
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
@@ -2529,6 +2533,25 @@
             font-weight: 700;
             color: #ccff00;
         }
+        .tv-show-sub.is-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 0.5rem 1.2rem;
+            text-align: left;
+            font-size: clamp(0.92rem, 1.35vw, 1.2rem);
+            line-height: 1.3;
+            margin-top: 0.6rem;
+        }
+        .tv-show-court-item {
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 3px solid #ccff00;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+            color: #f8fafc;
+        }
+        .tv-show-court-item strong {
+            color: #ccff00;
+        }
         .tv-confetti-piece {
             position: absolute;
             top: -20px;
@@ -2546,6 +2569,44 @@
         body.tv-hide-xmas .tv-xmas-snow,
         body.tv-hide-xmas .tv-xmas-santa-runner {
             display: none !important;
+        }
+
+        /* Barra bien visible de Audio / Música / Speaker en TV */
+        .tv-audio-dock {
+            position: fixed;
+            top: 14px;
+            right: 18px;
+            z-index: 2147483647;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(11, 17, 29, 0.96);
+            border: 2px solid #ccff00;
+            border-radius: 999px;
+            padding: 6px 12px;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(204, 255, 0, 0.35);
+        }
+        .tv-audio-btn {
+            border: none;
+            background: #ccff00;
+            color: #0b111d;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tv-audio-btn.is-secondary {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+        .tv-audio-btn.is-on {
+            background: #16a34a;
+            color: #ffffff;
         }
     </style>
 </head>
@@ -2648,11 +2709,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227162500"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227213105"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261227162500"></script>
-    <script src="firebase-config.js?v=20261227162500"></script>
-    <script src="app.js?v=20261227162500"></script>
+    <script src="security.js?v=20261227213105"></script>
+    <script src="firebase-config.js?v=20261227213105"></script>
+    <script src="app.js?v=20261227213105"></script>
 
     <script>
         /* =========================================================
@@ -3976,6 +4037,38 @@
             } catch (_) {}
         }
 
+        function playTvStadiumHorn() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                const master = ctx.createGain();
+                master.gain.setValueAtTime(0.001, now);
+                master.gain.exponentialRampToValueAtTime(0.45, now + 0.06);
+                master.gain.setValueAtTime(0.45, now + 1.25);
+                master.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+                master.connect(ctx.destination);
+
+                // Doble tono de bocina de pabellón/estadio (efecto buzzer potente)
+                [220, 277.18, 440, 443].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = idx < 2 ? 'sawtooth' : 'square';
+                    osc.frequency.setValueAtTime(freq, now);
+                    g.gain.value = idx < 2 ? 0.35 : 0.16;
+                    osc.connect(g);
+                    g.connect(master);
+                    osc.start(now);
+                    osc.stop(now + 1.7);
+                });
+                setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1900);
+            } catch (_) {
+                playTvBeep();
+            }
+        }
+        window.playTvStadiumHorn = playTvStadiumHorn;
+
         function renderTvTimer() {
             const box = document.getElementById('tv-turn-timer');
             const val = document.getElementById('tv-turn-timer-val');
@@ -4009,16 +4102,32 @@
         }
         setInterval(renderTvTimer, 500);
 
+        let lastSpokenTvAnnouncement = '';
         function renderTvAnnouncement(ann) {
             const banner = document.getElementById('tv-announcement-banner');
             if (!banner) return;
             if (!ann || !ann.text) {
                 banner.style.display = 'none';
                 banner.textContent = '';
+                lastSpokenTvAnnouncement = '';
                 return;
             }
             banner.innerHTML = `<i class="fas fa-bullhorn"></i> ${window.escapeHtml(ann.text)}`;
             banner.style.display = 'block';
+            const cleanAnn = String(ann.text).trim();
+            if (cleanAnn && cleanAnn !== lastSpokenTvAnnouncement) {
+                lastSpokenTvAnnouncement = cleanAnn;
+                if (typeof window.speakTvAnnouncement === 'function') {
+                    const spoken = cleanAnn
+                        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
+                        .replace(/\s*\/\s*/g, ' y ')
+                        .replace(/\bvs\.?\b/gi, 'contra')
+                        .replace(/\s*[·•|]\s*/g, '. ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    if (spoken) window.speakTvAnnouncement(`Atención, aviso en pantalla. ${spoken}`);
+                }
+            }
         }
 
         // Escuchar actualizaciones en tiempo real de Firebase
@@ -4057,7 +4166,7 @@
                 '<b>⚠️ Aviso de Melchor, Gaspar y Baltasar:</b> Si la tiras a la red... ¡el día 6 toca carbón! 🪨😂',
                 '<b>🐫 ¡Ojo al cristal!</b> Que los camellos ya están calentando la bandeja 🔥🎾',
                 '<b>🎁 ¿Carta a los Reyes?</b> Pide una pala nueva... ¡que la tuya no tiene la culpa! 😂👑',
-                '<b>🏆 ¡Remate por 3!</b> directo a Oriente · ¡Feliz 2026 SomosPádel BCN! ✨🎾',
+                '<b>🏆 ¡Remate por 3!</b> directo a Oriente · ¡Feliz 2027 SomosPádel BCN! ✨🎾',
                 '<b>🍰 ¡Cuidado con el Roscón!</b> Que el haba pesa en la bajada de pared 😅🎾',
                 '<b>👑 Carta a los Reyes Magos:</b> Quiero un revés decente y un compi que no falle el globo 😂',
                 '<b>✨ ¡Chiquita Real!</b> Más fina que la corona de Baltasar 👑🎾',
@@ -4110,6 +4219,19 @@
             setInterval(applyNextPhrase, 38000);
         })();
     </script>
+    <!-- Dock discreto Speaker + Música con Audio Ducking -->
+    <div class="tv-audio-dock" id="tv-audio-dock">
+        <button type="button" id="tv-voice-unlock-btn" class="tv-audio-btn" title="Haz clic 1 vez para activar la megafonía automática con voz">
+            <i class="fas fa-volume-mute"></i> Activar Voz TV
+        </button>
+        <button type="button" id="tv-music-pick-btn" class="tv-audio-btn is-secondary" title="Cargar canciones MP3 para música ambiente con bajada automática">
+            <i class="fas fa-music"></i> Música MP3
+        </button>
+        <input type="file" id="tv-music-input" accept="audio/*" multiple style="display:none;">
+        <audio id="tv-bg-audio" style="display:none;"></audio>
+        <audio id="tv-tts-audio" style="display:none;"></audio>
+    </div>
+
     <!-- Show Overlay estilo Premier Padel / NBA (Alertas, Confeti, Hype) -->
     <div id="tv-show-overlay" class="tv-show-overlay" aria-live="assertive">
         <div id="tv-show-card" class="tv-show-card">
@@ -4123,14 +4245,446 @@
         (function () {
             const CFG_KEY = 'somospadel_tv_director_cfg';
             const EVT_KEY = 'somospadel_tv_live_event';
+            const VOICE_LOCK_KEY = 'somospadel_tv_voice_locked_on';
+            const TODAY_KEY = new Date().toISOString().slice(0, 10);
+            const ANNOUNCED_TURNS_KEY = `somospadel_tv_announced_turns_${TODAY_KEY}`;
+            const FINISHED_IDS_KEY = `somospadel_tv_finished_ids_${TODAY_KEY}`;
+            const HYPE_IDX_KEY = `somospadel_tv_hype_idx_${TODAY_KEY}`;
+
+            function loadSetFromStorage(key) {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+                    return new Set(Array.isArray(arr) ? arr : []);
+                } catch (_) { return new Set(); }
+            }
+            function saveSetToStorage(key, set) {
+                try { localStorage.setItem(key, JSON.stringify(Array.from(set))); } catch (_) {}
+            }
+
+            const TOURNAMENT_SLOTS = [
+                { id: 'GRUPOS_1', start: 13 * 60 + 30, end: 15 * 60,      label: '1ª Fase de Grupos',   range: '13:30 - 15:00' },
+                { id: 'GRUPOS_2', start: 15 * 60,      end: 16 * 60 + 30, label: '2ª Fase de Grupos',   range: '15:00 - 16:30' },
+                { id: 'ELIM_1',   start: 16 * 60 + 30, end: 17 * 60,      label: 'Eliminatorias',       range: '16:30 - 17:00' },
+                { id: 'ELIM_2',   start: 17 * 60,      end: 17 * 60 + 30, label: 'Eliminatorias',       range: '17:00 - 17:30' },
+                { id: 'FINALES',  start: 17 * 60 + 30, end: 18 * 60 + 15, label: 'Gran Final',          range: '17:30 - 18:15' }
+            ];
+
+            const TOURNAMENT_START_MIN = 13 * 60 + 30; // 13:30
+            const TOURNAMENT_END_MIN   = 18 * 60 + 15; // 18:15
+
+            function getTournamentProgressPct(now = new Date(), matches = []) {
+                const nowMin = now.getHours() * 60 + now.getMinutes() + (now.getSeconds() / 60);
+                const timePct = Math.max(0, Math.min(100, Math.round(((nowMin - TOURNAMENT_START_MIN) / (TOURNAMENT_END_MIN - TOURNAMENT_START_MIN)) * 100)));
+                if (Array.isArray(matches) && matches.length > 0) {
+                    const finishedCount = matches.filter(m => m.status === 'finished').length;
+                    const matchPct = Math.round((finishedCount / matches.length) * 100);
+                    // Si ya hay partidos finalizados, combinamos reloj real y progreso real de partidos
+                    if (finishedCount > 0) return Math.max(timePct, matchPct);
+                }
+                return timePct;
+            }
+
+            function getDeterministicStep(now = new Date(), intervalSec = 50) {
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 13, 30, 0).getTime();
+                const diffSec = Math.max(0, Math.floor((now.getTime() - startOfDay) / 1000));
+                return Math.floor(diffSec / intervalSec);
+            }
+
+            function getCurrentScheduleSlot(now = new Date()) {
+                const mins = now.getHours() * 60 + now.getMinutes();
+                if (mins < 13 * 60 + 30) {
+                    return { id: 'PREVIA', label: 'Previa del Torneo', range: 'Inicio 13:30' };
+                }
+                for (const slot of TOURNAMENT_SLOTS) {
+                    if (mins >= slot.start && mins < slot.end) return slot;
+                }
+                return { id: 'CIERRE', label: 'Fin de Torneo · Entrega de Trofeos', range: 'Desde 18:15' };
+            }
+
+            function extractCourtNum(court) {
+                const m = String(court || '').match(/\d+/);
+                return m ? parseInt(m[0], 10) : 999;
+            }
+
+            function parseMatchTimeToday(timeStr, now = new Date()) {
+                const mt = String(timeStr || '').match(/(\d{1,2}):(\d{2})/);
+                if (!mt) return null;
+                return new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(mt[1], 10), parseInt(mt[2], 10), 0);
+            }
+
+            function escapeHtmlSimple(str) {
+                return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            }
+
+            const tvChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('somospadel_tv_show') : null;
             let showTimer = null;
-            let knownFinishedIds = new Set();
-            let initializedFinished = false;
+            let knownFinishedIds = loadSetFromStorage(FINISHED_IDS_KEY);
+            let initializedFinished = knownFinishedIds.size > 0;
             let lastHotAlertAt = 0;
+            let lastHandledEventTs = Date.now() - 2000;
+            let voiceUnlocked = localStorage.getItem(VOICE_LOCK_KEY) === '1';
+            let musicPlaylist = [];
+            let musicIdx = 0;
+            let announcedTurns = loadSetFromStorage(ANNOUNCED_TURNS_KEY);
+
+            const bgAudio = document.getElementById('tv-bg-audio');
+            const ttsAudio = document.getElementById('tv-tts-audio');
+            const voiceBtn = document.getElementById('tv-voice-unlock-btn');
+            const musicBtn = document.getElementById('tv-music-pick-btn');
+            const musicInput = document.getElementById('tv-music-input');
+
+            function playChime() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const notes = [659.25, 523.25]; // E5 -> C5 timbre elegante
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.24);
+                        gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.24 + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.24 + 0.45);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + i * 0.24);
+                        osc.stop(ctx.currentTime + i * 0.24 + 0.48);
+                    });
+                } catch (_) {}
+            }
+
+            function fadeMusic(targetVol, durationMs = 450) {
+                if (!bgAudio || bgAudio.paused) return;
+                const startVol = bgAudio.volume;
+                const steps = 12;
+                let step = 0;
+                const t = setInterval(() => {
+                    step++;
+                    bgAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * (step / steps)));
+                    if (step >= steps) clearInterval(t);
+                }, durationMs / steps);
+            }
+
+            function pickBestSpanishSportsVoice() {
+                const voices = window.speechSynthesis.getVoices() || [];
+                // Prioridad #1 exacta: Microsoft Alvaro Online (Natural) - Spanish (Spain)
+                const picked = (
+                    voices.find(v => v.name === 'Microsoft Alvaro Online (Natural) - Spanish (Spain)') ||
+                    voices.find(v => /alvaro.*natural|alvaro.*online/i.test(v.name)) ||
+                    voices.find(v => /es-ES/i.test(v.lang) && /(natural|neural|online)/i.test(v.name) && /(alvaro|jorge|pablo|dario|saul|arnau)/i.test(v.name)) ||
+                    voices.find(v => /es-ES/i.test(v.lang) && /(natural|neural|online)/i.test(v.name)) ||
+                    voices.find(v => /es-ES/i.test(v.lang) && /(pablo|jorge|alvaro|raul|male)/i.test(v.name)) ||
+                    voices.find(v => /google espa/i.test(v.name)) ||
+                    voices.find(v => /es-ES/i.test(v.lang)) ||
+                    voices.find(v => /^es/i.test(v.lang)) ||
+                    null
+                );
+                if (picked && voiceBtn) {
+                    voiceBtn.title = `Voz activa: ${picked.name}`;
+                }
+                return picked;
+            }
+
+            function fetchElevenLabsBlob(url, apiKey, payloadStr) {
+                return fetch(url, {
+                    method: 'POST',
+                    mode: 'cors',
+                    headers: {
+                        'xi-api-key': apiKey.trim(),
+                        'Content-Type': 'application/json',
+                        'Accept': 'audio/mpeg'
+                    },
+                    body: payloadStr
+                }).then(async res => {
+                    if (!res.ok) {
+                        const errTxt = await res.text().catch(() => '');
+                        throw new Error(`HTTP ${res.status} ${errTxt.slice(0, 60)}`);
+                    }
+                    return res.blob();
+                }).catch(() => new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', url, true);
+                    xhr.responseType = 'blob';
+                    xhr.setRequestHeader('xi-api-key', apiKey.trim());
+                    xhr.setRequestHeader('Content-Type', 'application/json');
+                    xhr.setRequestHeader('Accept', 'audio/mpeg');
+                    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300)
+                        ? resolve(xhr.response)
+                        : reject(new Error(`XHR HTTP ${xhr.status}`));
+                    xhr.onerror = () => reject(new Error('Red/CORS bloqueado'));
+                    xhr.send(payloadStr);
+                }));
+            }
+
+            const ELEVEN_ROTATION_VOICES = [
+                { id: 'w2aoLOMSUpDt3YQislu1', label: 'Somospadel 2' },
+                { id: 'pVQ0CfaMVwhUv6LkPMew', label: 'Somospadel 3' }
+            ];
+            let elevenRotationIdx = 0;
+            const elevenAudioCache = new Map();
+
+            function pickNextElevenVoice(voiceIdSetting) {
+                const raw = String(voiceIdSetting || '').trim();
+                const legacyIds = ['KglpLPPtFuasQw8ztYdk', 'pNInz6obpgDQGcFmaJgB', '0S3rduRYZ2pLdVr2pJun'];
+                if (!raw || legacyIds.includes(raw)) {
+                    const chosen = ELEVEN_ROTATION_VOICES[elevenRotationIdx % ELEVEN_ROTATION_VOICES.length];
+                    elevenRotationIdx++;
+                    return chosen;
+                }
+                const list = raw.split(',').map(s => s.trim()).filter(Boolean);
+                const chosenId = list[elevenRotationIdx % list.length];
+                elevenRotationIdx++;
+                const known = ELEVEN_ROTATION_VOICES.find(v => v.id === chosenId);
+                return { id: chosenId, label: known ? known.label : 'Voz Radio' };
+            }
+
+            async function speakWithElevenLabs(text, apiKey, voiceId) {
+                const picked = pickNextElevenVoice(voiceId);
+                const vid = picked.id;
+                const vLabel = picked.label;
+                const cacheKey = `${vid}|${String(text || '').trim()}`;
+                let blob = elevenAudioCache.get(cacheKey);
+                if (!blob) {
+                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Generando ${vLabel}...`;
+                    const urlApi = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(vid)}`;
+                    const payloadStr = JSON.stringify({
+                        text,
+                        model_id: 'eleven_flash_v2_5',
+                        voice_settings: { stability: 0.42, similarity_boost: 0.82, style: 0.55, use_speaker_boost: true }
+                    });
+                    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                        try {
+                            const localRes = await fetch('/api/tts', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ text, apiKey: apiKey.trim(), voiceId: vid })
+                            });
+                            if (!localRes.ok) throw new Error('Proxy local HTTP ' + localRes.status);
+                            blob = await localRes.blob();
+                        } catch (proxyErr) {
+                            console.warn('Proxy local falló, intentando ElevenLabs directo:', proxyErr);
+                            blob = await fetchElevenLabsBlob(urlApi, apiKey, payloadStr);
+                        }
+                    } else {
+                        blob = await fetchElevenLabsBlob(urlApi, apiKey, payloadStr);
+                    }
+                    if (elevenAudioCache.size > 60) {
+                        const firstKey = elevenAudioCache.keys().next().value;
+                        elevenAudioCache.delete(firstKey);
+                    }
+                    elevenAudioCache.set(cacheKey, blob);
+                }
+                const url = URL.createObjectURL(blob);
+                return new Promise((resolve, reject) => {
+                    const player = ttsAudio || new Audio();
+                    player.pause();
+                    player.src = url;
+                    player.volume = 1.0;
+                    player.onended = () => {
+                        URL.revokeObjectURL(url);
+                        if (voiceBtn) voiceBtn.innerHTML = '<i class="fas fa-microphone-alt"></i> Somospadel 2/3 ON';
+                        resolve();
+                    };
+                    player.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Audio decode/play error')); };
+                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-broadcast-tower"></i> Hablando ${vLabel}`;
+                    player.play().catch(err => reject(new Error('Play blocked: ' + err.message)));
+                });
+            }
+
+            function speakFallbackBrowser(text) {
+                if (!('speechSynthesis' in window)) { fadeMusic(1.0, 400); return; }
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.resume();
+                const bestVoice = pickBestSpanishSportsVoice();
+                // Trocear textos largos por frases para evitar el límite de Chrome/Edge (~200 chars)
+                const rawChunks = String(text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+                const chunks = [];
+                rawChunks.forEach(c => {
+                    if (c.length <= 180) { chunks.push(c); }
+                    else {
+                        const parts = c.match(/.{1,170}(\s|$)/g) || [c];
+                        parts.forEach(p => { if (p.trim()) chunks.push(p.trim()); });
+                    }
+                });
+                if (!chunks.length) { fadeMusic(1.0, 400); return; }
+                chunks.forEach((chunk, idx) => {
+                    const utter = new SpeechSynthesisUtterance(chunk);
+                    utter.lang = 'es-ES';
+                    utter.rate = 1.07;
+                    utter.pitch = 0.95;
+                    if (bestVoice) utter.voice = bestVoice;
+                    if (idx === chunks.length - 1) {
+                        utter.onend = () => fadeMusic(1.0, 600);
+                        utter.onerror = () => fadeMusic(1.0, 600);
+                    }
+                    window.speechSynthesis.speak(utter);
+                });
+            }
+
+            function speakTvAnnouncement(text) {
+                const cfg = getTvConfig();
+                if (!voiceUnlocked || cfg.voiceEnabled === false || !text) return;
+                fadeMusic(0.12, 350);
+                playChime();
+                setTimeout(async () => {
+                    if (cfg.elevenApiKey && cfg.elevenApiKey.trim().length > 10) {
+                        try {
+                            await speakWithElevenLabs(text, cfg.elevenApiKey, cfg.elevenVoiceId);
+                            fadeMusic(1.0, 600);
+                            return;
+                        } catch (err) {
+                            console.warn('ElevenLabs fallback a voz local:', err);
+                            if (voiceBtn) {
+                                voiceBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Local (' + (err.message || 'err').slice(0, 22) + ')';
+                                voiceBtn.title = String(err.message || err);
+                            }
+                        }
+                    }
+                    try { speakFallbackBrowser(text); }
+                    catch (_) { fadeMusic(1.0, 400); }
+                }, 520);
+            }
+            window.speakTvAnnouncement = speakTvAnnouncement;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => pickBestSpanishSportsVoice();
+            }
+
+            function renderVoiceBtnState() {
+                if (!voiceBtn) return;
+                if (voiceUnlocked) {
+                    voiceBtn.classList.add('is-on');
+                    voiceBtn.innerHTML = '<i class="fas fa-microphone-alt"></i> Voz TV FIJA ON';
+                } else {
+                    voiceBtn.classList.remove('is-on');
+                    voiceBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Activar Voz TV';
+                }
+            }
+
+            function unlockVoiceNow(announce = true) {
+                voiceUnlocked = true;
+                try { localStorage.setItem(VOICE_LOCK_KEY, '1'); } catch (_) {}
+                renderVoiceBtnState();
+                if (ttsAudio) {
+                    ttsAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                    ttsAudio.play().catch(() => {});
+                }
+                if (announce) {
+                    const now = new Date();
+                    const slot = getCurrentScheduleSlot(now);
+                    const pct = getTournamentProgressPct(now, window.tournamentData?.matches || []);
+                    const pctMsg = pct > 0 && pct < 100 ? `, al ${pct} por ciento del torneo` : '';
+                    speakTvAnnouncement(`Megafonía del Quinto Open Somos Pádel Barcelona activada. Estamos en ${slot.label}${pctMsg}.`);
+                }
+            }
+
+            // Si estaba fijada como ON antes de recargar, restaurar el estado fijo sin repetir bienvenida
+            renderVoiceBtnState();
+            if (voiceUnlocked) {
+                document.addEventListener('click', () => {
+                    if (ttsAudio) {
+                        ttsAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                        ttsAudio.play().catch(() => {});
+                    }
+                }, { once: true });
+            } else {
+                // Desbloqueo automático al primer clic en cualquier punto de la TV
+                document.addEventListener('click', (e) => {
+                    if (!voiceUnlocked && !e.target.closest('#tv-voice-unlock-btn')) {
+                        unlockVoiceNow(false);
+                    }
+                }, { once: true });
+            }
+
+            if (voiceBtn) {
+                voiceBtn.onclick = () => {
+                    if (!voiceUnlocked) {
+                        unlockVoiceNow(true);
+                    } else {
+                        voiceUnlocked = false;
+                        try { localStorage.removeItem(VOICE_LOCK_KEY); } catch (_) {}
+                        renderVoiceBtnState();
+                    }
+                };
+            }
+
+            if (musicBtn && musicInput && bgAudio) {
+                musicBtn.onclick = () => musicInput.click();
+                musicInput.onchange = () => {
+                    if (!musicInput.files || !musicInput.files.length) return;
+                    musicPlaylist = Array.from(musicInput.files).map(f => URL.createObjectURL(f));
+                    musicIdx = 0;
+                    bgAudio.src = musicPlaylist[0];
+                    bgAudio.volume = 1.0;
+                    bgAudio.play().catch(() => {});
+                    musicBtn.classList.add('is-on');
+                    musicBtn.innerHTML = `<i class="fas fa-music"></i> ${musicPlaylist.length} pista(s)`;
+                };
+                bgAudio.onended = () => {
+                    if (!musicPlaylist.length) return;
+                    musicIdx = (musicIdx + 1) % musicPlaylist.length;
+                    bgAudio.src = musicPlaylist[musicIdx];
+                    bgAudio.play().catch(() => {});
+                };
+            }
+
+            function detectTournamentPhase(matches) {
+                if (!matches.length) return 'PREVIA';
+                const finished = matches.filter(m => m.status === 'finished');
+                const live = matches.filter(m => m.status === 'live');
+                const playoffs = matches.filter(m => m.stage && m.stage !== 'group');
+                const activePlayoffs = playoffs.some(m => m.status === 'live' || m.status === 'finished');
+                const pct = Math.round((finished.length / matches.length) * 100);
+                if (pct >= 98) return 'CAMPEONES';
+                if (activePlayoffs || pct >= 80) return 'PLAYOFFS';
+                if (finished.length === 0 && live.length === 0) return 'PREVIA';
+                return 'GRUPOS';
+            }
+
+            function getPhaseHypeSlides(phase) {
+                if (phase === 'PREVIA') {
+                    return [
+                        { kicker: '👑 PREVIA · ESPECIAL REYES 2 ENERO', title: '¡CALENTANDO MOTORES!', sub: 'Escanea el QR de abajo para ver tu pista y horario en directo 🎾' },
+                        { kicker: '📸 MOMENTAZO SOMOSPÁDEL BCN', title: '¡ETIQUETA TUS STORIES!', sub: '@somospadelbarcelona · #SomosPadelBCN · ¡A disfrutar!' }
+                    ];
+                }
+                if (phase === 'PLAYOFFS') {
+                    return [
+                        { kicker: '🔥 MODO PLAYOFFS · TODO O NADA', title: '¡ELIMINATORIAS EN JUEGO!', sub: 'Cada punto vale oro · ¡Que se oiga la grada! 🏆🎾', hot: true },
+                        { kicker: '⚡ RECTA FINAL DEL TORNEO', title: '¡A POR EL TROFEO!', sub: 'Sigue los cuadros eliminatorios en vivo desde tu móvil' }
+                    ];
+                }
+                if (phase === 'CAMPEONES') {
+                    return [
+                        { kicker: '🏆 ¡FIN DE TORNEO!', title: '¡ENHORABUENA CAMPEONES!', sub: 'Gracias a jugadores y patrocinadores · 5º Open SomosPádel BCN 🎉', confetti: true },
+                        { kicker: '👑 ESPECIAL REYES 2026', title: '¡GRACIAS POR VENIR!', sub: 'Nos vemos en el 6º Open SomosPádel Barcelona 🎾✨', confetti: true }
+                    ];
+                }
+                return [
+                    { kicker: '🔥 FASE DE GRUPOS EN DIRECTO', title: '¡LUCHA POR LOS PLAYOFFS!', sub: 'Cada juego cuenta para la clasificación · ¡A darlo todo! 🎾' },
+                    { kicker: '📸 MOMENTAZO DEL TORNEO', title: '¡SUBE TU STORY!', sub: 'Etiqueta a @somospadelbarcelona · #SomosPadelBCN' },
+                    { kicker: '👑 ESPECIAL REYES · 2 DE ENERO', title: '¡MENOS ROSCÓN Y MÁS PÁDEL!', sub: 'Consulta tu próxima pista escaneando el QR abajo' }
+                ];
+            }
 
             function getTvConfig() {
-                const def = { autoDirector: true, xmasEnabled: true, confettiEnabled: true, hypeEnabled: true };
-                try { return { ...def, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; }
+                const def = {
+                    autoDirector: true,
+                    xmasEnabled: true,
+                    confettiEnabled: true,
+                    hypeEnabled: true,
+                    voiceEnabled: true,
+                    elevenApiKey: 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50',
+                    elevenVoiceId: 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew'
+                };
+                try {
+                    const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+                    const merged = { ...def, ...saved };
+                    if (!merged.elevenApiKey) merged.elevenApiKey = def.elevenApiKey;
+                    if (!merged.elevenVoiceId || merged.elevenVoiceId === 'KglpLPPtFuasQw8ztYdk' || merged.elevenVoiceId === 'pNInz6obpgDQGcFmaJgB' || merged.elevenVoiceId === '0S3rduRYZ2pLdVr2pJun') merged.elevenVoiceId = def.elevenVoiceId;
+                    return merged;
+                }
                 catch (_) { return def; }
             }
 
@@ -4153,16 +4707,54 @@
                 }
             }
 
-            function triggerTvShowBanner({ kicker, title, sub, hot = false, confetti = false, duration = 6500 }) {
+            function formatBannerTextForSpeech(kicker, title, sub) {
+                const clean = (str) => String(str || '')
+                    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
+                    .replace(/\s*\/\s*/g, ' y ')
+                    .replace(/\bvs\.?\b/gi, 'contra')
+                    .replace(/\s*[·•|]\s*/g, '. ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const parts = [];
+                const t = clean(title);
+                const s = clean(sub);
+                const k = clean(kicker);
+                if (t) parts.push(t);
+                else if (k) parts.push(k);
+                if (s) parts.push(s);
+                return parts.join('. ');
+            }
+
+            function triggerTvShowBanner({ kicker, title, sub, subHtml = '', hot = false, confetti = false, horn = false, duration = 6500, speakText = '' }) {
                 const overlay = document.getElementById('tv-show-overlay');
                 const card = document.getElementById('tv-show-card');
                 if (!overlay || !card) return;
                 document.getElementById('tv-show-kicker').textContent = kicker || '🔥 SHOW EN DIRECTO';
                 document.getElementById('tv-show-title').textContent = title || '5º OPEN SOMOSPÁDEL BCN';
-                document.getElementById('tv-show-sub').textContent = sub || '';
+                const subEl = document.getElementById('tv-show-sub');
+                if (subHtml) {
+                    subEl.classList.add('is-grid');
+                    subEl.innerHTML = subHtml;
+                } else {
+                    subEl.classList.remove('is-grid');
+                    subEl.textContent = sub || '';
+                }
                 card.classList.toggle('is-hot', !!hot);
                 overlay.classList.add('is-active');
+                if (horn && typeof window.playTvStadiumHorn === 'function') {
+                    window.playTvStadiumHorn();
+                }
                 if (confetti && getTvConfig().confettiEnabled) spawnConfetti(overlay);
+                const finalSpeakText = (speakText && String(speakText).trim())
+                    ? speakText
+                    : formatBannerTextForSpeech(kicker, title, sub);
+                if (finalSpeakText) {
+                    if (horn) {
+                        setTimeout(() => speakTvAnnouncement(finalSpeakText), 1450);
+                    } else {
+                        speakTvAnnouncement(finalSpeakText);
+                    }
+                }
                 clearTimeout(showTimer);
                 showTimer = setTimeout(() => overlay.classList.remove('is-active'), duration);
             }
@@ -4170,7 +4762,6 @@
 
             // Director Autónomo: vigila victorias nuevas y partidos calientes cada 6s
             setInterval(() => {
-                applyTvConfig();
                 const cfg = getTvConfig();
                 if (!cfg.autoDirector) return;
                 const matches = (window.tournamentData && Array.isArray(window.tournamentData.matches))
@@ -4180,16 +4771,19 @@
                 const finished = matches.filter(m => m.status === 'finished');
                 if (!initializedFinished) {
                     finished.forEach(m => knownFinishedIds.add(m.id || `${m.teamA}-${m.teamB}`));
+                    saveSetToStorage(FINISHED_IDS_KEY, knownFinishedIds);
                     initializedFinished = true;
                 } else {
                     const newlyFinished = finished.find(m => !knownFinishedIds.has(m.id || `${m.teamA}-${m.teamB}`));
                     if (newlyFinished) {
                         knownFinishedIds.add(newlyFinished.id || `${newlyFinished.teamA}-${newlyFinished.teamB}`);
+                        saveSetToStorage(FINISHED_IDS_KEY, knownFinishedIds);
                         triggerTvShowBanner({
                             kicker: `🏆 ¡FINAL EN ${String(newlyFinished.court || 'PISTA').toUpperCase()}!`,
                             title: `${newlyFinished.teamA} ${newlyFinished.scoreA}-${newlyFinished.scoreB} ${newlyFinished.teamB}`,
                             sub: `${newlyFinished.category || '5º Open SomosPádel BCN'} · ¡Gran partido!`,
                             confetti: true,
+                            speakText: `Final en ${newlyFinished.court || 'pista'}. ${newlyFinished.teamA}, ${newlyFinished.scoreA}, ${newlyFinished.teamB}, ${newlyFinished.scoreB}.`,
                             duration: 7000
                         });
                         return;
@@ -4217,33 +4811,172 @@
                 }
             }, 6000);
 
-            // Flashes de Hype estilo Estadio cada 75s si está activo
-            const hypeSlides = [
-                { kicker: '📸 MOMENTAZO DEL TORNEO', title: '¡SUBE TU STORY!', sub: 'Etiqueta a @somospadelbarcelona · #SomosPadelBCN' },
-                { kicker: '🔥 NOISE METER · PISTA CENTRAL', title: '¡QUE SE OIGA LA GRADA!', sub: 'Aplaude los puntazos del 5º Open SomosPádel BCN 🎾' },
-                { kicker: '👑 ESPECIAL REYES · 2 DE ENERO', title: '¡MENOS ROSCÓN Y MÁS PÁDEL!', sub: 'Consulta tu próxima pista escaneando el QR abajo' }
-            ];
-            let hypeIdx = 0;
+            function buildRealAutoHighlight(matches, phase, step) {
+                const now = new Date();
+                const slot = getCurrentScheduleSlot(now);
+                const finished = matches.filter(m => m.status === 'finished');
+                // Solo partidos pendientes cuyo horario todavía está en el futuro próximo (1 a 15 min)
+                const upcomingSoon = matches
+                    .filter(m => m.status !== 'finished' && m.status !== 'live' && m.time)
+                    .map(m => {
+                        const dt = parseMatchTimeToday(m.time, now);
+                        const diffMin = dt ? (dt.getTime() - now.getTime()) / 60000 : -999;
+                        return { m, diffMin };
+                    })
+                    .filter(x => x.diffMin > 0 && x.diffMin <= 15)
+                    .sort((a, b) => a.diffMin - b.diffMin || extractCourtNum(a.m.court) - extractCourtNum(b.m.court));
+
+                // 0: Pareja On Fire real (solo si ya hay partidos finalizados)
+                if (step % 3 === 0 && finished.length > 0) {
+                    const stats = {};
+                    finished.forEach(m => {
+                        const a = parseInt(m.scoreA) || 0, b = parseInt(m.scoreB) || 0;
+                        if (m.teamA) { stats[m.teamA] = stats[m.teamA] || { name: m.teamA, won: 0, gf: 0, cat: m.category || '' }; stats[m.teamA].gf += a; if (a > b) stats[m.teamA].won++; }
+                        if (m.teamB) { stats[m.teamB] = stats[m.teamB] || { name: m.teamB, won: 0, gf: 0, cat: m.category || '' }; stats[m.teamB].gf += b; if (b > a) stats[m.teamB].won++; }
+                    });
+                    const top = Object.values(stats).sort((x, y) => (y.won - x.won) || (y.gf - x.gf))[0];
+                    if (top && top.won > 0) {
+                        return { kicker: `🔥 PAREJA ON FIRE · ${slot.label.toUpperCase()}`, title: top.name, sub: `🚀 ${top.won} victoria(s) · ${top.gf} juegos anotados`, confetti: true, duration: 6500 };
+                    }
+                }
+                // 1: Partidazo más igualado real (solo si ya hay partidos finalizados)
+                if (step % 3 === 1 && finished.length > 0) {
+                    let best = null, minDiff = 999;
+                    finished.forEach(m => {
+                        const d = Math.abs((parseInt(m.scoreA) || 0) - (parseInt(m.scoreB) || 0));
+                        if (d < minDiff) { minDiff = d; best = m; }
+                    });
+                    if (best) {
+                        return { kicker: `⚡ PARTIDAZO DE LA JORNADA · ${(best.category || slot.label).toUpperCase()}`, title: `${best.teamA} ${best.scoreA}-${best.scoreB} ${best.teamB}`, sub: `Puro espectáculo en ${best.court || 'pista'} 🔥`, hot: true, duration: 6500 };
+                    }
+                }
+                // 2: Recordatorio real de próximo turno (TODAS las pistas, solo si falta <= 15 min)
+                if (upcomingSoon.length > 0) {
+                    const nextTime = upcomingSoon[0].m.time;
+                    const nextBatch = upcomingSoon
+                        .filter(x => x.m.time === nextTime)
+                        .map(x => x.m)
+                        .sort((a, b) => extractCourtNum(a.court) - extractCourtNum(b.court));
+                    const subHtml = nextBatch.map(m => `<div class="tv-show-court-item"><strong>${escapeHtmlSimple(m.court || 'Pista')}:</strong> ${escapeHtmlSimple(m.teamA)} vs ${escapeHtmlSimple(m.teamB)}</div>`).join('');
+                    const speechParts = nextBatch.map(m => `${m.court || 'Pista'}, ${m.teamA} contra ${m.teamB}`).join('. ');
+                    return {
+                        kicker: `📢 PRÓXIMO TURNO · ${nextTime} · ${slot.label.toUpperCase()}`,
+                        title: `¡A PISTA A LAS ${nextTime}! (${nextBatch.length} PISTAS)`,
+                        subHtml,
+                        speakText: `Atención, próximo turno de las ${nextTime}, ${slot.label}. ${speechParts}.`,
+                        duration: 9500
+                    };
+                }
+                // Si no hay datos producidos aún para esta franja, mostramos solo el estado real de la franja actual + % transcurrido
+                const pct = getTournamentProgressPct(now, matches);
+                const effectivePhase = slot.id === 'PREVIA' ? 'PREVIA'
+                    : (slot.id === 'CIERRE' ? 'CAMPEONES'
+                    : (slot.id.startsWith('ELIM') || slot.id === 'FINALES' ? 'PLAYOFFS' : phase));
+                const pool = getPhaseHypeSlides(effectivePhase);
+                const chosen = pool[step % pool.length];
+                const pctBadge = (pct > 0 && pct < 100) ? ` · ${pct}% TORNEO` : '';
+                return { ...chosen, kicker: `${chosen.kicker} · ${slot.range}${pctBadge}` };
+            }
+
+            // Director IA Autónomo: sincronizado por % transcurrido / reloj real (nunca vuelve al principio tras recargar o caer internet)
+            let lastDeterministicStep = -1;
             setInterval(() => {
                 const cfg = getTvConfig();
                 if (!cfg.hypeEnabled) return;
                 const overlay = document.getElementById('tv-show-overlay');
                 if (overlay && overlay.classList.contains('is-active')) return;
-                const item = hypeSlides[hypeIdx % hypeSlides.length];
-                hypeIdx++;
-                triggerTvShowBanner({ ...item, duration: 5000 });
-            }, 75000);
+                const now = new Date();
+                const step = getDeterministicStep(now, 180);
+                if (step === lastDeterministicStep) return;
+                lastDeterministicStep = step;
+                const matches = (window.tournamentData && Array.isArray(window.tournamentData.matches))
+                    ? window.tournamentData.matches : [];
+                const phase = detectTournamentPhase(matches);
+                const item = buildRealAutoHighlight(matches, phase, step);
+                if (item) triggerTvShowBanner(item);
+            }, 10000);
 
-            // Escuchar órdenes en vivo desde el Panel Admin (Control TV Show)
+            function handleIncomingEvent(evt) {
+                if (!evt || !evt.ts || evt.ts <= lastHandledEventTs) return;
+                lastHandledEventTs = evt.ts;
+                triggerTvShowBanner(evt);
+            }
+
+            // Triple canal infalible: BroadcastChannel + storage + polling 1.5s + Firebase
+            if (tvChannel) {
+                tvChannel.onmessage = (e) => {
+                    if (e.data?.type === 'cfg') applyTvConfig();
+                    if (e.data?.type === 'event') handleIncomingEvent(e.data.data);
+                };
+            }
             window.addEventListener('storage', (e) => {
                 if (e.key === CFG_KEY) applyTvConfig();
                 if (e.key === EVT_KEY && e.newValue) {
-                    try {
-                        const evt = JSON.parse(e.newValue);
-                        triggerTvShowBanner(evt);
-                    } catch (_) {}
+                    try { handleIncomingEvent(JSON.parse(e.newValue)); } catch (_) {}
                 }
             });
+            setInterval(() => {
+                applyTvConfig();
+                try {
+                    const raw = localStorage.getItem(EVT_KEY);
+                    if (raw) handleIncomingEvent(JSON.parse(raw));
+                } catch (_) {}
+            }, 1500);
+            setTimeout(() => {
+                try {
+                    const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+                    if (db) {
+                        const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+                        db.ref(`${root}/tvShowConfig`).on('value', snap => {
+                            const v = snap.val();
+                            if (v) { localStorage.setItem(CFG_KEY, JSON.stringify(v)); applyTvConfig(); }
+                        });
+                        db.ref(`${root}/tvShowEvent`).on('value', snap => {
+                            const v = snap.val();
+                            if (v) handleIncomingEvent(v);
+                        });
+                    }
+                } catch (_) {}
+            }, 2500);
+
+            // Llamada automática a pista por reloj suizo (5 min antes de cada turno, TODAS las pistas ordenadas 1..14)
+            setInterval(() => {
+                const cfg = getTvConfig();
+                if (!cfg.autoDirector) return;
+                const matches = (window.tournamentData && Array.isArray(window.tournamentData.matches))
+                    ? window.tournamentData.matches : [];
+                const now = new Date();
+                const pending = matches.filter(m => m.status !== 'finished' && m.status !== 'live' && m.time);
+                const dueGroups = {};
+                pending.forEach(m => {
+                    const dt = parseMatchTimeToday(m.time, now);
+                    if (!dt) return;
+                    const diffMin = (dt.getTime() - now.getTime()) / 60000;
+                    // Ventana exacta: entre 0 y 5 minutos antes del turno (nunca turnos pasados ni lejanos)
+                    if (diffMin >= 0 && diffMin <= 5 && !announcedTurns.has(m.time)) {
+                        dueGroups[m.time] = dueGroups[m.time] || [];
+                        dueGroups[m.time].push(m);
+                    }
+                });
+                const dueTime = Object.keys(dueGroups).sort()[0];
+                if (dueTime) {
+                    announcedTurns.add(dueTime);
+                    saveSetToStorage(ANNOUNCED_TURNS_KEY, announcedTurns);
+                    // TODAS las pistas de ese turno, ordenadas de Pista 1 a Pista 14
+                    const batch = dueGroups[dueTime].sort((a, b) => extractCourtNum(a.court) - extractCourtNum(b.court));
+                    const turnDt = parseMatchTimeToday(dueTime, now) || now;
+                    const slot = getCurrentScheduleSlot(turnDt);
+                    const subHtml = batch.map(m => `<div class="tv-show-court-item"><strong>${escapeHtmlSimple(m.court || 'Pista')}:</strong> ${escapeHtmlSimple(m.teamA)} vs ${escapeHtmlSimple(m.teamB)}</div>`).join('');
+                    const speechParts = batch.map(m => `${m.court || 'Pista'}, ${m.teamA} contra ${m.teamB}`).join('. ');
+                    triggerTvShowBanner({
+                        kicker: `📢 LLAMADA A PISTA · TURNO ${dueTime} · ${slot.label.toUpperCase()}`,
+                        title: `¡JUGADORES DE LAS ${dueTime} A PISTA!`,
+                        subHtml,
+                        speakText: `Atención jugadores del turno de las ${dueTime}, ${slot.label}. Llamada a pista. ${speechParts}.`,
+                        duration: Math.max(10000, Math.min(18000, batch.length * 1400))
+                    });
+                }
+            }, 15000);
 
             applyTvConfig();
         })();
