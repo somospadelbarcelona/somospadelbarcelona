@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.1-NAVIDAD-2026";
+const APP_VERSION = "4.2.2-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -148,18 +148,18 @@ const RAW_TEAMS = {
         "A": ["Sonia Lopez", "Sonia", "Cristina", "Dilia", "Marta", "Carla Soto", "Anna Gaseni", "Anna Polo"]
     },
     "3ª Masculina": {
-        "A": ["Luis Pino", "Pol Berenguer", "Xavi Perea", "Edgar", "JM Tena Crazy", "Pablo Kellerman", "Aitor Dava", "Izak Dava"],
+        "A": ["Luis Pino", "Pol Berenguer", "Xavi Perea", "Edgar", "Jose Manuel Tena", "Pablo Kellerman", "Aitor Dava", "Izak Dava"],
         "B": ["Iberio", "Pablo Brun", "Alex Espinosa", "Nil Espinosa", "Izan Tinoco", "David Otin", "Diego Valdes", "Diego Perea"]
     },
     "4ª Masculina": {
-        "A": ["Berni", "Pol Tregon", "Sergio Albert", "Joan Bernard", "Oscar Cosco", "Ness Rodera", "Miguel Muñoz", "Alberto Muñoz"],
-        "B": ["Eloy Arrabal", "Edu Pardo", "Julio", "Jose Barral", "Albert Est", "Joel Haro", "Amigo Perea", "Amigo Perea"]
+        "A": ["Bernat Pecharoman", "Pol Tregon", "Sergio Albert", "Joan Bernard", "Oscar Cosco", "Ness Rodera", "Miguel Muñoz", "Alberto Muñoz"],
+        "B": ["Eloy Arrabal", "Edu Pardo", "Julio Gimenez", "Jose Barral", "Albert Est", "Joel Haro", "Javier Gonzalez", "Jose Garcia"]
     },
     "4ª Mixta": {
         "A": ["Sonia Lopez", "Toni Millan", "Mario Sanz", "Sobrina Sonia", "Carlota", "Jordi Seuba", "Angel Naranjo", "Anna Soler"],
-        "B": ["Alex Cuadra", "Pili Jorques", "Natalia", "Javier Frauca", "Vlady", "Gemma Saveedra", "Tere", "Roberto"],
+        "B": ["Alex Cuadra", "Pili Jorques", "Natalia Guash", "Javier Frauca", "Vlady", "Gemma Saveedra", "Teresa Gomez", "Roberto"],
         "C": ["Montse", "Lorenzo", "Lola Caro", "Ant Navajas", "Jordi Diaz", "Mari Carmen", "Ntalia Madrig", "Miguel Alegria"],
-        "D": ["Coral", "Amigo Coral", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Maria Lluisa", "Enrique Fontoba"]
+        "D": ["Roger Prat", "Maria Anelo", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Maria Lluisa", "Enrique Fontoba"]
     }
 };
 
@@ -6781,6 +6781,10 @@ function toggleAdminSort() {
 }
 
 function updateScore(id, team, delta) {
+    if (typeof isAdminReadOnly === 'function' && isAdminReadOnly()) {
+        showToast('🔒 Modo Solo Lectura activo. Desbloquea el candado para editar.', 'warning', 3000);
+        return;
+    }
     const match = tournamentData.matches.find(m => m.id === id);
     if (!match) return;
 
@@ -6806,6 +6810,9 @@ function updateScore(id, team, delta) {
     }
 
     saveMatchAtomic(id, { immediate: false });
+    if (typeof recordAdminAudit === 'function') {
+        recordAdminAudit('score', `${match.teamA} ${match.scoreA}-${match.scoreB} ${match.teamB}`);
+    }
 
     // Si el partido sigue en el mismo estado (ej. ya estaba LIVE) y estamos en vista lista/pistas/cuadrante,
     // actualizar el marcador en el DOM a 0ms sin destruir el scroll ni perder foco ("como la seda")
@@ -6828,6 +6835,10 @@ function updateScore(id, team, delta) {
 }
 
 function toggleMatchStatus(id) {
+    if (typeof isAdminReadOnly === 'function' && isAdminReadOnly()) {
+        showToast('🔒 Modo Solo Lectura activo. Desbloquea el candado para cambiar estados.', 'warning', 3000);
+        return;
+    }
     const match = tournamentData.matches.find(m => m.id === id);
     if (!match) return;
 
@@ -6876,15 +6887,24 @@ function toggleMatchStatus(id) {
         match.status = 'pending';
     }
     saveMatchAtomic(id);
+    if (typeof recordAdminAudit === 'function') {
+        recordAdminAudit('status', `${match.teamA} vs ${match.teamB} → ${match.status.toUpperCase()} (${match.scoreA ?? 0}-${match.scoreB ?? 0})`);
+    }
     refreshAdminView();
     renderLiveFeed();
 }
 
 function simularGrupos() {
-    const check = prompt("⚠️ PELIGRO: Esto generará resultados aleatorios para TODOS los partidos de Fase de Grupos.\n\nEscribe SIMULAR para confirmar:");
+    const check = prompt("⚠️ PELIGRO: Esto generará resultados aleatorios para TODOS los partidos de Fase de Grupos.\n(Se guardará un Auto-Backup previo por seguridad)\n\nEscribe SIMULAR para confirmar:");
     if (!check || check.trim().toUpperCase() !== 'SIMULAR') {
         showToast('Simulación cancelada', 'info', 2000);
         return;
+    }
+    if (typeof createAutoCheckpoint === 'function') {
+        createAutoCheckpoint('Antes de Simular Grupos');
+    }
+    if (typeof recordAdminAudit === 'function') {
+        recordAdminAudit('danger', 'Ejecutada simulación de Fase de Grupos');
     }
     let counting = 0;
     tournamentData.matches.forEach(m => {
@@ -6903,10 +6923,16 @@ function simularGrupos() {
 }
 
 function resetTotalScores() {
-    const check = prompt("⛔ PELIGRO EXTREMO: Esto borrará TODOS los resultados del torneo y regenerará la estructura limpia.\n\nEscribe RESET para confirmar:");
+    const check = prompt("⛔ PELIGRO EXTREMO: Esto borrará TODOS los resultados del torneo y regenerará la estructura limpia.\n(Se guardará un Auto-Backup previo por seguridad)\n\nEscribe RESET para confirmar:");
     if (!check || check.trim().toUpperCase() !== 'RESET') {
         showToast('Reset cancelado', 'info', 2000);
         return;
+    }
+    if (typeof createAutoCheckpoint === 'function') {
+        createAutoCheckpoint('Antes de Resetear Torneo');
+    }
+    if (typeof recordAdminAudit === 'function') {
+        recordAdminAudit('danger', 'Torneo reseteado por completo');
     }
 
     localStorage.removeItem('tournamentData');
@@ -7702,6 +7728,9 @@ function importTournamentFromExcel(file) {
     if (typeof XLSX === 'undefined') {
         showToast('Librería Excel no cargada todavía. Inténtalo en unos segundos.', 'error');
         return;
+    }
+    if (typeof createAutoCheckpoint === 'function') {
+        createAutoCheckpoint(`Antes de Importar Excel (${file.name})`);
     }
 
     const reader = new FileReader();
@@ -8705,6 +8734,60 @@ const CA_PHRASE_REPLACEMENTS = [
     ['Americana final de consolación con premios especiales.', 'Americana final de consolació amb premis especials.'],
     ['Las eliminatorias aparecerán aquí cuando la fase de grupos finalice.', 'Les eliminatòries apareixeran aquí quan acabi la fase de grups.'],
 
+    // Hub del Jugador y Banner Mi Pareja (dinámico)
+    ['Viendo todos los partidos, pistas y cuadros en vivo', 'Veient tots els partits, pistes i quadres en directe'],
+    ['Sigue tu pista, horario y clasificación o entra como espectador', 'Segueix la teva pista, horari i classificació o entra com a espectador'],
+    ['¡Ya estáis clasificados en el cuadro final de Eliminatorias!', "Ja esteu classificats al quadre final d'Eliminatòries!"],
+    ['¡Has completado todos tus partidos programados!', 'Has completat tots els teus partits programats!'],
+    ['Consulta el cuadro de eliminatorias para ver los cruces finales.', "Consulta el quadre d'eliminatòries per veure els encreuaments finals."],
+    ['con todos tus partidos, horarios y pistas, y aquí puedes saltar directo a cada sección:', 'amb tots els teus partits, horaris i pistes, i aquí pots saltar directe a cada secció:'],
+    ['Consulta a qué hora y en qué pista juega cada partido', 'Consulta a quina hora i a quina pista juga cada partit'],
+    ['Guía rápida: tu fase de grupos, clasificación y pistas', 'Guia ràpida: la teva fase de grups, classificació i pistes'],
+    ['Selecciona tu pareja o entra como espectador', 'Selecciona la teva parella o entra com a espectador'],
+    ['Cruces y eliminatorias de tu categoría', 'Encreuaments i eliminatòries de la teva categoria'],
+    ['Solo ver torneo (Modo Espectador)', 'Només veure el torneig (Mode Espectador)'],
+    ['Modo Espectador (ver todo)', 'Mode Espectador (veure-ho tot)'],
+    ['Fase de Grupos y Clasificación', 'Fase de Grups i Classificació'],
+    ['Escribe tu nombre o apellido...', 'Escriu el teu nom o cognom...'],
+    ['Sin partidos asignados todavía.', 'Sense partits assignats encara.'],
+    ['Ver programación completa', 'Veure programació completa'],
+    ['En zona de clasificación', 'En zona de classificació'],
+    ['Modo Espectador Activo', 'Mode Espectador Actiu'],
+    ['TU AGENDA DEL TORNEO', 'LA TEVA AGENDA DEL TORNEIG'],
+    ['Rival confirmado para', 'Rival confirmat per a'],
+    ['Viendo todo el torneo', 'Veient tot el torneig'],
+    ['-- Selecciona tu pareja (', '-- Selecciona la teva parella ('],
+    ['Encuentra tu pareja', 'Troba la teva parella'],
+    ['¡En Eliminatorias!', 'A Eliminatòries!'],
+    ['Avisar a mi pareja', 'Avisar la meva parella'],
+    [', puntos y resultados', ', punts i resultats'],
+    ['MODO ESPECTADOR:', 'MODE ESPECTADOR:'],
+    ['Balance del duelo', 'Balanç del duel'],
+    ['Siguiente partido', 'Següent partit'],
+    ['Horarios y Pistas', 'Horaris i Pistes'],
+    ['Rival detectado:', 'Rival detectat:'],
+    ['Tabla del Grupo', 'Taula del Grup'],
+    ['PRÓXIMO DUELO', 'PRÒXIM DUEL'],
+    ['JUEGAS CONTRA', 'JUGUES CONTRA'],
+    ['Elegir pareja', 'Triar parella'],
+    ['Empiezas en ', 'Comences en '],
+    ['¡A PISTA YA!', 'A PISTA JA!'],
+    ['Cuadro Final', 'Quadre Final'],
+    ['Abajo tienes', 'A sota tens'],
+    ['TU PAREJA:', 'LA TEVA PARELLA:'],
+    ['TU PAREJA', 'LA TEVA PARELLA'],
+    ['% victoria ·', '% victòria ·'],
+    ['en grupo ·', 'al grup ·'],
+    ['Calendario', 'Calendari'],
+    ['Tu Agenda', 'La Teva Agenda'],
+    ['Juegas en', 'Jugues a'],
+    ['Minimizar', 'Minimitzar'],
+    ['VICTORIA', 'VICTÒRIA'],
+    ['Victoria', 'Victòria'],
+    ['Avísame', "Avisa'm"],
+    ['Cambiar', 'Canviar'],
+    ['Próx.', 'Pròx.'],
+
     // Hub / Inicio (frases largas y fragmentos con <strong>)
     ['Escribe tu nombre o pulsa sobre tu pareja abajo: se guardará automáticamente en este móvil para mostrarte siempre tu pista, tu rival y tus opciones de pasar.', 'Escriu el teu nom o prem sobre la teva parella a sota: es guardarà automàticament en aquest mòbil per mostrar-te sempre la teva pista, el teu rival i les teves opcions de passar.'],
     ['Escribe tu nombre o pulsa sobre tu pareja abajo:', 'Escriu el teu nom o prem sobre la teva parella a sota:'],
@@ -8940,7 +9023,91 @@ const CA_PHRASE_REPLACEMENTS = [
     ['4ª Mix', '4a Mix'],
     ['4ª Masc', '4a Masc'],
     ['3ª Mix', '3a Mix'],
-    ['3ª Masc', '3a Masc']
+    ['3ª Masc', '3a Masc'],
+
+    // Textos faltantes de index.html (Cabecera, Menú móvil, PWA, Banners, Modales, Footer, Ticker)
+    ['Saltar al contenido principal', 'Saltar al contingut principal'],
+    ['¡Tócame para saber más! 🎾', "Toca'm per saber-ne més! 🎾"],
+    ['Buscador Rápido de Jugadores', 'Cercador Ràpid de Jugadors'],
+    ['Cambiar Idioma (ES / CA)', 'Canviar Idioma (ES / CA)'],
+    ['Compartir App / Código QR', 'Compartir App / Codi QR'],
+    ['Cargando datos del torneo en directo...', 'Carregant dades del torneig en directe...'],
+    ['Instala la App Oficial', "Instal·la l'App Oficial"],
+    ['Acceso rápido en pantalla completa y resultados al instante', "Accés ràpid en pantalla completa i resultats a l'instant"],
+    ['Instalar', 'Instal·lar'],
+    ['Descargar PDF', 'Descarregar PDF'],
+    ['Buscar jugador o equipo...', 'Cercar jugador o equip...'],
+    ['Buscar partido por jugadora o equipo...', 'Cercar partit per jugadora o equip...'],
+    ['Cargando horarios y pistas...', 'Carregant horaris i pistes...'],
+    ['RESULTADOS', 'RESULTATS'],
+    ['Resultados', 'Resultats'],
+
+    // Normativa (fragmentos dentro de <strong> y textos restantes)
+    ['3 minutos', '3 minuts'],
+    ['Punto de Oro', "Punt d'Or"],
+    ['30 minutos', '30 minuts'],
+    ['5 minutos', '5 minuts'],
+    ['(si suena la bocina con empate a juegos, el punto decisivo otorga los 3 pts).', '(si sona la botzina amb empat a jocs, el punt decisiu atorga els 3 pts).'],
+    ['Victoria =', 'Victòria ='],
+    ['Empate =', 'Empat ='],
+    ['Derrota =', 'Derrota ='],
+
+    // Estadísticas / Data Lab
+    ['SOMOSPADEL BCN · DATOS EN DIRECTO', 'SOMOSPADEL BCN · DADES EN DIRECTE'],
+    ['ESTADÍSTICAS Y RENDIMIENTO DEL TORNEO', 'ESTADÍSTIQUES I RENDIMENT DEL TORNEIG'],
+    ['Consulta el rendimiento de cada pareja, compara rivales cara a cara, revisa los récords del torneo y descubre quién tiene más opciones de pasar de ronda.', 'Consulta el rendiment de cada parella, compara rivals cara a cara, revisa els rècords del torneig i descobreix qui té més opcions de passar de ronda.'],
+    ['Crónica IG / WhatsApp', 'Crònica IG / WhatsApp'],
+    ['Partidos Categoría', 'Partits Categoria'],
+    ['Partidos Apretados', 'Partits Ajustats'],
+    ['HALL OF FAME Y RÉCORDS DEL TORNEO', 'HALL OF FAME I RÈCORDS DEL TORNEIG'],
+    ['Actualizado con cada resultado', 'Actualitzat amb cada resultat'],
+    ['COMPARADOR CARA A CARA Y RADAR DE JUEGO', 'COMPARADOR CARA A CARA I RADAR DE JOC'],
+    ['Compara cualquier pareja de la categoría', 'Compara qualsevol parella de la categoria'],
+    ['PAREJA A', 'PARELLA A'],
+    ['PAREJA B', 'PARELLA B'],
+    ['RANKING DE RENDIMIENTO Y OPCIONES DE CLASIFICACIÓN', 'RÀNQUING DE RENDIMENT I OPCIONS DE CLASSIFICACIÓ'],
+    ['Basado en resultados reales y nivel de los rivales', 'Basat en resultats reals i nivell dels rivals'],
+    ['Pareja & DNA', 'Parella & DNA'],
+    ['Clasif. %', 'Classif. %'],
+    ['TERMÓMETRO DE GRUPOS (GRUPO DE LA MUERTE)', 'TERMÒMETRE DE GRUPS (GRUP DE LA MORT)'],
+    ['Mide paridad, partidos apretados e intensidad media por grupo', 'Mesura paritat, partits ajustats i intensitat mitjana per grup'],
+    ['Analítica de Pistas (Intensidad)', 'Analítica de Pistes (Intensitat)'],
+    ['Se necesitan al menos 2 parejas en esta categoría para el Cara a Cara IA.', 'Es necessiten almenys 2 parelles en aquesta categoria per al Cara a Cara IA.'],
+    ['No hay parejas registradas en esta categoría.', 'No hi ha parelles registrades en aquesta categoria.'],
+    ['Sin datos de grupos disponibles.', 'Sense dades de grups disponibles.'],
+    ['No hay suficientes datos para predicciones', 'No hi ha prou dades per a prediccions'],
+    ['Error calculando predicciones', 'Error calculant prediccions'],
+
+    // Colaboradores, Banner LIT, Footer, Ticker, Buscador y Modal PDF
+    ['COLABORADORES OFICIALES', 'COL·LABORADORS OFICIALS'],
+    ['COLABORADOR OFICIAL', 'COL·LABORADOR OFICIAL'],
+    ['Gracias a las marcas que hacen posible el 5º OPEN SOMOSPÁDEL BCN', 'Gràcies a les marques que fan possible el 5è OPEN SOMOSPÀDEL BCN'],
+    ['DE DESCUENTO', 'DE DESCOMPTE'],
+    ['VER OFERTA', 'VEURE OFERTA'],
+    ['-10 € DTO', '-10 € DTE'],
+    ['LIT · 10 € de descuento exclusivo', 'LIT · 10 € de descompte exclusiu'],
+    ['10 € de descuento exclusivo', '10 € de descompte exclusiu'],
+    ['Regalo especial de', 'Regal especial de'],
+    ['para nuestra comunidad de', 'per a la nostra comunitat de'],
+    ['Sin compra mínima · Compras únicas · No acumulable', 'Sense compra mínima · Compres úniques · No acumulable'],
+    ['Código:', 'Codi:'],
+    ['Copiar e ir a LIT', 'Copiar i anar a LIT'],
+    ['MARCADOR EN VIVO', 'MARCADOR EN DIRECTE'],
+    ['PISTA CENTRAL · LIVE', 'PISTA CENTRAL · EN DIRECTE'],
+    ['Buscador Instantáneo', 'Cercador Instantani'],
+    ['Busca tu nombre, rival o pista (ej: Pista 4)...', 'Cerca el teu nom, rival o pista (ex: Pista 4)...'],
+    ['Filtrar solo por mi pareja', 'Filtrar només per la meva parella'],
+    ['Categoría', 'Categoria'],
+    ['Ninguna', 'Cap'],
+    ['Sin empezar', 'Sense començar'],
+    ['Por jugar', 'Per jugar'],
+    ['Próximos partidos', 'Pròxims partits'],
+    ['Próximo turno', 'Pròxim torn'],
+    ['Ver detalles', 'Veure detalls'],
+    ['Compartir', 'Compartir'],
+    ['Cerrar', 'Tancar'],
+    ['Hoy', 'Avui'],
+    ['Mañana', 'Demà']
 ];
 
 let currentAppLang = 'es';
@@ -8970,10 +9137,10 @@ function translateSubtree(root, lang) {
                 const parent = node.parentElement;
                 if (!parent) return NodeFilter.FILTER_REJECT;
                 const tag = parent.tagName;
-                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'SVG' || tag === 'SELECT' || tag === 'OPTION') {
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'SVG') {
                     return NodeFilter.FILTER_REJECT;
                 }
-                if (parent.closest('[data-i18n]') || parent.closest('#lang-toggle-btn') || parent.closest('select')) {
+                if (parent.closest('[data-i18n]') || parent.closest('#lang-toggle-btn')) {
                     return NodeFilter.FILTER_REJECT;
                 }
                 if (!node.nodeValue || !node.nodeValue.trim()) {
@@ -8990,10 +9157,11 @@ function translateSubtree(root, lang) {
         for (let i = 0; i < nodes.length; i++) {
             const node = nodes[i];
             if (lang === 'ca') {
-                if (node.__origEsText === undefined) {
+                if (node.__origEsText === undefined || (node.__lastTranslatedCa !== undefined && node.nodeValue !== node.__lastTranslatedCa)) {
                     node.__origEsText = node.nodeValue;
                 }
                 const translated = translateTextEsToCa(node.__origEsText);
+                node.__lastTranslatedCa = translated;
                 if (node.nodeValue !== translated) {
                     node.nodeValue = translated;
                 }
@@ -9001,6 +9169,7 @@ function translateSubtree(root, lang) {
                 if (node.nodeValue !== node.__origEsText) {
                     node.nodeValue = node.__origEsText;
                 }
+                node.__lastTranslatedCa = undefined;
             }
         }
 
@@ -9008,15 +9177,18 @@ function translateSubtree(root, lang) {
         const inputs = root.querySelectorAll ? root.querySelectorAll('input[placeholder]') : [];
         inputs.forEach(inp => {
             if (lang === 'ca') {
-                if (inp.dataset.origEsPlaceholder === undefined) {
-                    inp.dataset.origEsPlaceholder = inp.getAttribute('placeholder') || '';
+                const currentPh = inp.getAttribute('placeholder') || '';
+                if (inp.dataset.origEsPlaceholder === undefined || (inp.dataset.lastCaPlaceholder !== undefined && currentPh !== inp.dataset.lastCaPlaceholder)) {
+                    inp.dataset.origEsPlaceholder = currentPh;
                 }
                 const tr = translateTextEsToCa(inp.dataset.origEsPlaceholder);
-                if (inp.getAttribute('placeholder') !== tr) {
+                inp.dataset.lastCaPlaceholder = tr;
+                if (currentPh !== tr) {
                     inp.setAttribute('placeholder', tr);
                 }
             } else if (inp.dataset.origEsPlaceholder !== undefined) {
                 inp.setAttribute('placeholder', inp.dataset.origEsPlaceholder);
+                delete inp.dataset.lastCaPlaceholder;
             }
         });
     } finally {

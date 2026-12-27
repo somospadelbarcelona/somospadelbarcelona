@@ -16872,7 +16872,6 @@ body:not(.admin-page) .section-chronicle-btn {
 /* 3. Cabecera Móvil Ultra-Limpia y Zonas Táctiles >= 48px */
 @media (max-width: 768px) {
     #pdf-export-trigger,
-    #lang-toggle-btn,
     #cloud-status-indicator {
         display: none !important;
     }
@@ -18910,4 +18909,918 @@ body:not(.admin-page) .results-ticker.master-finals-ticker.ticker-collapsed .tic
         background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
         box-shadow: 0 6px 16px rgba(5, 150, 105, 0.45) !important;
     }
+}
+
+/* ==========================================================================
+   ELIMINATORIAS — ESTILO OFICIAL PREMIER PADEL 2026 (BROADCAST DRAW)
+   ========================================================================== */
+body:not(.admin-page) #brackets-container .bracket-tree,
+body:not(.admin-page) #brackets-container .bracket-wrapper {
+    background:
+        linear-gradient(135deg, rgba(225, 29, 72, 0.14) 0%, transparent 32%),
+        linear-gradient(315deg, rgba(37, 99, 235, 0.16) 0%, transparent 38%),
+        linear-gradient(180deg, #06112a 0%, #0a1a3d 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-top: 3px solid #e11d48 !important;
+    border-radius: 16px !important;
+    padding: 1.4rem 1.15rem !important;
+    box-shadow: 0 20px 45px rgba(4, 12, 32, 0.40) !important;
+    position: relative;
+}
+
+body:not(.admin-page) #brackets-container .tree-round {
+    gap: 1rem !important;
+    justify-content: flex-start !important;
+}
+
+/* Cabeceras de ronda estilo Broadcast TV (fondo azul marino sólido Premier Padel -> contraste 100%) */
+body:not(.admin-page) #brackets-container .tree-round .round-title {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-left: 5px solid #e11d48 !important;
+    border-radius: 8px !important;
+    padding: 0.55rem 1.05rem !important;
+    font-size: 0.82rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    margin-bottom: 0.7rem !important;
+    box-shadow: 0 6px 16px rgba(6, 17, 42, 0.22) !important;
+    width: 100% !important;
+    text-align: left !important;
+}
+
+body:not(.admin-page) #brackets-container .tree-round .round-title.po-rt-quarter {
+    border-left-color: #38bdf8 !important;
+    background: linear-gradient(90deg, #06112a 0%, #0f2952 100%) !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) #brackets-container .tree-round .round-title.po-rt-semi {
+    border-left-color: #e11d48 !important;
+    background: linear-gradient(90deg, #06112a 0%, #1d1536 100%) !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) #brackets-container .tree-round .round-title.po-rt-final {
+    border-left-color: #fbbf24 !important;
+    background: linear-gradient(90deg, #06112a 0%, #2c1e08 100%) !important;
+    color: #fde68a !important;
+}
+
+/* Tarjetas de partido estilo Draw Premier Padel (blancas, nítidas, alto contraste) */
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow {
+    background: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 24px rgba(2, 8, 23, 0.38) !important;
+    overflow: hidden !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 30px rgba(2, 8, 23, 0.52) !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-top-bar {
+    background: #0d2149 !important;
+    border-bottom: 2px solid #e11d48 !important;
+    color: #ffffff !important;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-quarter .node-top-bar {
+    border-bottom-color: #38bdf8 !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-final {
+    border: 2px solid #fbbf24 !important;
+    box-shadow: 0 14px 34px rgba(251, 191, 36, 0.22), 0 10px 24px rgba(2, 8, 23, 0.45) !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-final .node-top-bar {
+    background: linear-gradient(90deg, #06112a 0%, #1e293b 100%) !important;
+    border-bottom: 2px solid #fbbf24 !important;
+    color: #fde68a !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow.is-my-bracket-match {
+    border: 2px solid #e11d48 !important;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.28), 0 12px 26px rgba(2, 8, 23, 0.45) !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-time {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 4px !important;
+    padding: 0.16rem 0.48rem !important;
+    font-size: 0.68rem !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-team-row {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0.65rem 0.85rem !important;
+    gap: 0.6rem !important;
+    border-left: 4px solid transparent !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-team-row + .node-team-row {
+    border-top: 1px solid #e2e8f0 !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-name {
+    color: #06112a !important;
+    font-weight: 800 !important;
+    font-size: 0.88rem !important;
+    letter-spacing: 0.01em !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-team-row.winner {
+    background: #f8fafc !important;
+    border-left: 4px solid #e11d48 !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-final .node-team-row.winner {
+    border-left-color: #f59e0b !important;
+    background: #fffbeb !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-team-row.winner .node-name {
+    color: #06112a !important;
+    font-weight: 900 !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-score-box {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    font-size: 0.95rem !important;
+    font-weight: 900 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-wow .node-score-box.is-win-score {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border-color: #06112a !important;
+    box-shadow: none !important;
+}
+
+body:not(.admin-page) #brackets-container .bracket-node.po-node-final .node-score-box.is-win-score {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) #brackets-container .po-score-split-bar {
+    background: #e2e8f0 !important;
+    height: 4px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+
+/* ==========================================================================
+   SISTEMA VISUAL UNIFICADO PREMIER PADEL 2026 EN TODAS LAS SUBSECCIONES
+   (Clasificación, Partidos, Programación, Estadísticas, Normativa y Modales)
+   ========================================================================== */
+
+/* 1. Cabeceras de sección y sub-pestañas de categoría (alto contraste blanco sobre azul marino) */
+body:not(.admin-page) .section-pdf-bar {
+    background: linear-gradient(90deg, #06112a 0%, #0d2149 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-bottom: 3px solid #e11d48 !important;
+    border-radius: 14px !important;
+    padding: 0.9rem 1.15rem !important;
+    box-shadow: 0 10px 24px rgba(6, 17, 42, 0.20) !important;
+}
+
+body:not(.admin-page) .section-pdf-bar .category-header,
+body:not(.admin-page) .section-pdf-bar .category-header i {
+    color: #ffffff !important;
+    border-left: 4px solid #e11d48 !important;
+    padding-left: 0.7rem !important;
+    letter-spacing: 0.06em !important;
+    font-weight: 900 !important;
+}
+
+body:not(.admin-page) .section-pdf-bar .category-header i {
+    border-left: none !important;
+    padding-left: 0 !important;
+    color: #e11d48 !important;
+}
+
+body:not(.admin-page) .section-pdf-btn {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) .section-pdf-btn:hover {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+}
+
+body:not(.admin-page) .sub-nav button,
+body:not(.admin-page) .sub-nav .sub-nav-btn,
+body:not(.admin-page) .sub-nav .cat-tab-btn {
+    background: #ffffff !important;
+    color: #06112a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+    transition: all 0.18s ease !important;
+}
+
+body:not(.admin-page) .sub-nav button.active,
+body:not(.admin-page) .sub-nav .sub-nav-btn.active,
+body:not(.admin-page) .sub-nav .cat-tab-btn.active {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border-color: #06112a !important;
+    box-shadow: inset 0 -3px 0 #e11d48, 0 6px 16px rgba(6, 17, 42, 0.22) !important;
+}
+
+/* Colores por categoría en las pestañas (.sub-nav) */
+/* Femenino -> Rosa */
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4fem,
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3fem {
+    background: #fdf2f8 !important;
+    color: #9d174d !important;
+    border: 2px solid #f472b6 !important;
+    box-shadow: inset 0 -3px 0 #ec4899 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4fem:hover:not(.active),
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3fem:hover:not(.active) {
+    background: #fce7f3 !important;
+    border-color: #ec4899 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4fem.active,
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3fem.active {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important;
+    color: #ffffff !important;
+    border-color: #be185d !important;
+    box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35) !important;
+}
+
+/* 3ª Masculina -> Rojo */
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3masc {
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+    border: 2px solid #f87171 !important;
+    box-shadow: inset 0 -3px 0 #dc2626 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3masc:hover:not(.active) {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3masc.active {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    border-color: #b91c1c !important;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35) !important;
+}
+
+/* 4ª Masculina -> Naranja */
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4masc {
+    background: #fff7ed !important;
+    color: #9a3412 !important;
+    border: 2px solid #fb923c !important;
+    box-shadow: inset 0 -3px 0 #f97316 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4masc:hover:not(.active) {
+    background: #ffedd5 !important;
+    border-color: #f97316 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4masc.active {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
+    box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35) !important;
+}
+
+/* Mixto -> Amarillo */
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4mix,
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3mix {
+    background: #fefce8 !important;
+    color: #854d0e !important;
+    border: 2px solid #facc15 !important;
+    box-shadow: inset 0 -3px 0 #eab308 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4mix:hover:not(.active),
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3mix:hover:not(.active) {
+    background: #fef9c3 !important;
+    border-color: #eab308 !important;
+}
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-4mix.active,
+body:not(.admin-page) .sub-nav .sub-nav-btn.cat-tab-3mix.active {
+    background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+    color: #0f172a !important;
+    border-color: #ca8a04 !important;
+    box-shadow: 0 6px 16px rgba(234, 179, 8, 0.38) !important;
+}
+
+/* 2. Clasificación (Tablas de Grupos) */
+body:not(.admin-page) #standings-tab .group-card,
+body:not(.admin-page) #groups-container .group-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    box-shadow: 0 8px 22px rgba(6, 17, 42, 0.08) !important;
+}
+
+body:not(.admin-page) #standings-tab .group-header,
+body:not(.admin-page) #groups-container .group-header,
+body:not(.admin-page) #standings-tab .group-title {
+    background: linear-gradient(90deg, #06112a 0%, #0d2149 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 3px solid #e11d48 !important;
+}
+
+body:not(.admin-page) #standings-tab table thead th {
+    background: #f1f5f9 !important;
+    color: #06112a !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.06em !important;
+}
+
+/* 3. Partidos / Resultados */
+body:not(.admin-page) #matches-container .match-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    box-shadow: 0 6px 18px rgba(6, 17, 42, 0.07) !important;
+}
+
+body:not(.admin-page) #matches-container .match-card .match-header,
+body:not(.admin-page) #matches-container .match-card .mc-header {
+    background: #0d2149 !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid #e11d48 !important;
+}
+
+/* 4. Programación */
+body:not(.admin-page) #schedule-tab .schedule-header-premium {
+    border-bottom: 2px solid #e2e8f0 !important;
+    padding-bottom: 0.85rem !important;
+}
+
+body:not(.admin-page) #schedule-tab .schedule-table th,
+body:not(.admin-page) #schedule-tab .sched-col-header,
+body:not(.admin-page) #schedule-tab .schedule-time-header {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid #e11d48 !important;
+}
+
+/* 5. Estadísticas / Data Lab */
+body:not(.admin-page) #stats-tab .datalab-hero {
+    background: linear-gradient(135deg, #06112a 0%, #0d2149 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-top: 4px solid #e11d48 !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 32px rgba(6, 17, 42, 0.22) !important;
+}
+
+body:not(.admin-page) #stats-tab .datalab-title {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) #stats-tab .datalab-subtitle {
+    color: #cbd5e1 !important;
+}
+
+body:not(.admin-page) #stats-tab .datalab-section,
+body:not(.admin-page) #stats-tab .chart-card,
+body:not(.admin-page) #stats-tab .kpi-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 18px rgba(6, 17, 42, 0.06) !important;
+}
+
+body:not(.admin-page) #stats-tab .datalab-section-header h3,
+body:not(.admin-page) #stats-tab .chart-header h3 {
+    color: #06112a !important;
+    border-left: 4px solid #e11d48 !important;
+    padding-left: 0.65rem !important;
+}
+
+body:not(.admin-page) #stats-tab .kpi-icon {
+    background: #06112a !important;
+    color: #ffffff !important;
+}
+
+/* 6. Normativa Oficial */
+body:not(.admin-page) #rules-tab .rules-hero {
+    background: linear-gradient(135deg, #06112a 0%, #0d2149 100%) !important;
+    border-top: 4px solid #e11d48 !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 32px rgba(6, 17, 42, 0.22) !important;
+}
+
+body:not(.admin-page) #rules-tab .rules-hero .category-header,
+body:not(.admin-page) #rules-tab .rules-subtitle {
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) #rules-tab .rule-card-premium {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3px solid #06112a !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 20px rgba(6, 17, 42, 0.06) !important;
+}
+
+body:not(.admin-page) #rules-tab .rcp-icon-box {
+    background: #06112a !important;
+    color: #ffffff !important;
+}
+
+body:not(.admin-page) #rules-tab .rcp-content h3 {
+    color: #06112a !important;
+}
+
+/* 7. Ficha de Partido (Bottom Sheet) */
+body:not(.admin-page) #match-detail-sheet .pro-sheet-panel {
+    border-top: 4px solid #e11d48 !important;
+    border-radius: 20px 20px 0 0 !important;
+}
+
+/* 8. Paleta unificada en Navegación Desktop, Menú Móvil y Barra Inferior (sin arcoíris) */
+body:not(.admin-page) .main-nav .nav-btn.active,
+body:not(.admin-page) .mobile-drawer .drawer-item.active {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border-color: #06112a !important;
+    box-shadow: inset 0 -3px 0 #e11d48 !important;
+}
+
+@media (max-width: 900px) {
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="hub"].active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="schedule"].active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="standings"].active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="playoffs"].active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="stats"].active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item:last-child.menu-open,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item:last-child.active {
+        background: #06112a !important;
+        color: #ffffff !important;
+        box-shadow: inset 0 -3px 0 #e11d48, 0 6px 14px rgba(6, 17, 42, 0.28) !important;
+    }
+}
+
+/* 9. Botones y acentos principales unificados (sin verdes/morados/naranjas sueltos) */
+body:not(.admin-page) .hhm-btn-primary,
+body:not(.admin-page) .hub-full-btn,
+body:not(.admin-page) .hub-guide-btn.is-primary,
+body:not(.admin-page) .pwa-btn-primary,
+body:not(.admin-page) .pdf-btn-primary,
+body:not(.admin-page) .pdf-quick-rules-btn,
+body:not(.admin-page) .section-chronicle-btn {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border-color: #06112a !important;
+    box-shadow: 0 6px 16px rgba(6, 17, 42, 0.18) !important;
+}
+
+body:not(.admin-page) .hhm-btn-primary:hover,
+body:not(.admin-page) .hub-full-btn:hover,
+body:not(.admin-page) .pdf-btn-primary:hover {
+    background: #e11d48 !important;
+    border-color: #e11d48 !important;
+}
+
+body:not(.admin-page) .hub-hero-active,
+body:not(.admin-page) .hub-matchday-box {
+    background: linear-gradient(160deg, #06112a 0%, #0d2149 100%) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body:not(.admin-page) .hpc-fill {
+    background: linear-gradient(90deg, #06112a 0%, #e11d48 100%) !important;
+}
+
+/* ==========================================================================
+   10. SUBSECCIONES, MODALES Y BOTTOM SHEETS (ESTÉTICA PROFESIONAL UNIFICADA)
+   ========================================================================== */
+
+/* Contenedor general de Bottom Sheets (Detalle de partido, Buscador, etc.) */
+body:not(.admin-page) .pro-sheet-backdrop {
+    background: rgba(6, 17, 42, 0.58) !important;
+    backdrop-filter: blur(6px) !important;
+}
+
+body:not(.admin-page) .pro-sheet-panel {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -16px 42px rgba(6, 17, 42, 0.22) !important;
+    padding: 0.75rem 1.15rem 1.35rem !important;
+}
+
+@media (min-width: 640px) {
+    body:not(.admin-page) .pro-sheet-panel {
+        border-radius: 20px !important;
+        box-shadow: 0 24px 60px rgba(6, 17, 42, 0.28) !important;
+    }
+}
+
+body:not(.admin-page) .pro-sheet-handle {
+    background: #cbd5e1 !important;
+    width: 40px !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    margin: 0 auto 0.85rem !important;
+}
+
+body:not(.admin-page) .pro-sheet-header {
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding-bottom: 0.75rem !important;
+    margin-bottom: 0.9rem !important;
+}
+
+body:not(.admin-page) .pro-sheet-header h3 {
+    color: #06112a !important;
+    font-weight: 900 !important;
+    font-size: 1.05rem !important;
+    letter-spacing: -0.01em !important;
+}
+
+body:not(.admin-page) .pro-sheet-close {
+    background: #f1f5f9 !important;
+    color: #06112a !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    width: 34px !important;
+    height: 34px !important;
+    transition: all 0.16s ease !important;
+}
+
+body:not(.admin-page) .pro-sheet-close:hover {
+    background: #e2e8f0 !important;
+    color: #06112a !important;
+}
+
+/* --- Ficha de Detalle de Partido (#match-detail-sheet / .mds-*) --- */
+body:not(.admin-page) .mds-hero-banner {
+    background: linear-gradient(155deg, #06112a 0%, #0d2149 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-radius: 14px !important;
+    padding: 0.95rem 1rem !important;
+    box-shadow: 0 8px 20px rgba(6, 17, 42, 0.16) !important;
+    border-top: 4px solid #64748b !important;
+}
+
+/* Acento fino superior según el color oficial de cada categoría */
+body:not(.admin-page) .mds-hero-banner.mds-cat-4fem,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3fem  { border-top-color: #ec4899 !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-3masc { border-top-color: #ef4444 !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-4masc { border-top-color: #f97316 !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-4mix,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3mix  { border-top-color: #facc15 !important; }
+
+body:not(.admin-page) .mds-close-pro {
+    background: rgba(255, 255, 255, 0.10) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 10px !important;
+}
+
+body:not(.admin-page) .mds-close-pro:hover {
+    background: rgba(255, 255, 255, 0.20) !important;
+}
+
+body:not(.admin-page) .mds-cat-pill {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 8px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    padding: 0.28rem 0.65rem !important;
+}
+
+body:not(.admin-page) .mds-status-pill {
+    border-radius: 8px !important;
+    font-size: 0.70rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    padding: 0.28rem 0.65rem !important;
+}
+
+body:not(.admin-page) .mds-status-pill.is-live {
+    background: rgba(239, 68, 68, 0.18) !important;
+    color: #fecaca !important;
+    border: 1px solid rgba(248, 113, 113, 0.45) !important;
+}
+
+body:not(.admin-page) .mds-status-pill.is-fin {
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #a7f3d0 !important;
+    border: 1px solid rgba(52, 211, 153, 0.35) !important;
+}
+
+body:not(.admin-page) .mds-status-pill.is-pend {
+    background: rgba(255, 255, 255, 0.10) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Strip de Pista y Hora: protagonistas con alto contraste y color de categoría */
+body:not(.admin-page) .mds-meta-strip {
+    margin-top: 0.85rem !important;
+    gap: 0.6rem !important;
+}
+
+body:not(.admin-page) .mds-meta-pill {
+    border-radius: 10px !important;
+    padding: 0.62rem 0.85rem !important;
+    font-size: 0.94rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.01em !important;
+}
+
+body:not(.admin-page) .mds-meta-pill.mds-meta-court {
+    background: #ffffff !important;
+    color: #06112a !important;
+    border: 1.5px solid #ffffff !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22) !important;
+}
+
+body:not(.admin-page) .mds-meta-pill.mds-meta-court i {
+    color: #e11d48 !important;
+}
+
+body:not(.admin-page) .mds-meta-pill.mds-meta-time {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16) !important;
+}
+
+body:not(.admin-page) .mds-meta-pill.mds-meta-time i {
+    color: #facc15 !important;
+}
+
+/* Acento de color de categoría en Pista y Hora */
+body:not(.admin-page) .mds-hero-banner.mds-cat-4fem .mds-meta-court i,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3fem .mds-meta-court i { color: #db2777 !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-4fem .mds-meta-time,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3fem .mds-meta-time {
+    background: rgba(236, 72, 153, 0.24) !important;
+    border-color: rgba(244, 114, 182, 0.65) !important;
+}
+body:not(.admin-page) .mds-hero-banner.mds-cat-4fem .mds-meta-time i,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3fem .mds-meta-time i { color: #f9a8d4 !important; }
+
+body:not(.admin-page) .mds-hero-banner.mds-cat-3masc .mds-meta-court i { color: #dc2626 !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-3masc .mds-meta-time {
+    background: rgba(239, 68, 68, 0.24) !important;
+    border-color: rgba(248, 113, 113, 0.65) !important;
+}
+body:not(.admin-page) .mds-hero-banner.mds-cat-3masc .mds-meta-time i { color: #fca5a5 !important; }
+
+body:not(.admin-page) .mds-hero-banner.mds-cat-4masc .mds-meta-court i { color: #ea580c !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-4masc .mds-meta-time {
+    background: rgba(249, 115, 22, 0.26) !important;
+    border-color: rgba(251, 146, 60, 0.65) !important;
+}
+body:not(.admin-page) .mds-hero-banner.mds-cat-4masc .mds-meta-time i { color: #fdba74 !important; }
+
+body:not(.admin-page) .mds-hero-banner.mds-cat-4mix .mds-meta-court i,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3mix .mds-meta-court i { color: #ca8a04 !important; }
+body:not(.admin-page) .mds-hero-banner.mds-cat-4mix .mds-meta-time,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3mix .mds-meta-time {
+    background: rgba(250, 204, 21, 0.24) !important;
+    border-color: rgba(250, 204, 21, 0.65) !important;
+}
+body:not(.admin-page) .mds-hero-banner.mds-cat-4mix .mds-meta-time i,
+body:not(.admin-page) .mds-hero-banner.mds-cat-3mix .mds-meta-time i { color: #fde047 !important; }
+
+/* Marcador y Tarjetas de Parejas: limpias y neutras */
+body:not(.admin-page) .mds-scoreboard {
+    margin: 0.9rem 0 !important;
+    gap: 0 !important;
+}
+
+body:not(.admin-page) .mds-team-row,
+body:not(.admin-page) .mds-team-row.mds-team-a,
+body:not(.admin-page) .mds-team-row.mds-team-b {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid #06112a !important;
+    border-radius: 12px !important;
+    padding: 0.85rem 0.95rem !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+
+body:not(.admin-page) .mds-team-row.is-winner {
+    background: #f0fdf4 !important;
+    border-color: #bbf7d0 !important;
+    border-left-color: #16a34a !important;
+}
+
+body:not(.admin-page) .mds-team-side-tag,
+body:not(.admin-page) .mds-team-a .mds-team-side-tag,
+body:not(.admin-page) .mds-team-b .mds-team-side-tag {
+    color: #64748b !important;
+    font-size: 0.66rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+}
+
+body:not(.admin-page) .mds-team-info strong {
+    color: #06112a !important;
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.01em !important;
+}
+
+body:not(.admin-page) .mds-team-stats {
+    color: #64748b !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+}
+
+body:not(.admin-page) .mds-score-box {
+    background: #06112a !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    font-size: 1.25rem !important;
+    font-weight: 900 !important;
+    box-shadow: 0 4px 10px rgba(6, 17, 42, 0.14) !important;
+}
+
+body:not(.admin-page) .mds-score-box.is-live {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22) !important;
+}
+
+body:not(.admin-page) .mds-score-box.is-win {
+    background: #16a34a !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22) !important;
+}
+
+body:not(.admin-page) .mds-vs-divider {
+    margin: -0.35rem 0 !important;
+    z-index: 2 !important;
+}
+
+body:not(.admin-page) .mds-vs-divider span {
+    background: #ffffff !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+    font-size: 0.68rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.08em !important;
+    padding: 0.18rem 0.65rem !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Botones de acción en ficha de partido: jerarquía limpia y profesional */
+body:not(.admin-page) .mds-actions-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.55rem !important;
+    margin-top: 0.9rem !important;
+}
+
+body:not(.admin-page) .mds-btn {
+    border-radius: 10px !important;
+    padding: 0.72rem 0.9rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.005em !important;
+    box-shadow: none !important;
+    transition: all 0.16s ease !important;
+}
+
+body:not(.admin-page) .mds-btn-primary {
+    grid-column: 1 / -1 !important;
+    background: #06112a !important;
+    color: #ffffff !important;
+    border: 1px solid #06112a !important;
+}
+
+body:not(.admin-page) .mds-btn-primary:hover {
+    background: #0f2454 !important;
+    border-color: #0f2454 !important;
+}
+
+body:not(.admin-page) .mds-btn-blue {
+    grid-column: 1 / -1 !important;
+    background: #ffffff !important;
+    color: #06112a !important;
+    border: 1.5px solid #cbd5e1 !important;
+}
+
+body:not(.admin-page) .mds-btn-blue:hover {
+    background: #f8fafc !important;
+    border-color: #06112a !important;
+}
+
+body:not(.admin-page) .mds-btn-follow-a,
+body:not(.admin-page) .mds-btn-follow-b {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+    font-size: 0.78rem !important;
+    padding: 0.62rem 0.7rem !important;
+}
+
+body:not(.admin-page) .mds-btn-follow-a i,
+body:not(.admin-page) .mds-btn-follow-b i {
+    color: #eab308 !important;
+}
+
+body:not(.admin-page) .mds-btn-follow-a:hover,
+body:not(.admin-page) .mds-btn-follow-b:hover {
+    background: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+    color: #06112a !important;
+}
+
+/* --- Buscador Instantáneo (#quick-search-modal / .qsm-*) --- */
+body:not(.admin-page) .qsm-input-wrap {
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+body:not(.admin-page) .qsm-input-wrap:focus-within {
+    border-color: #06112a !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(6, 17, 42, 0.08) !important;
+}
+
+body:not(.admin-page) .qsm-input-wrap input {
+    color: #06112a !important;
+    font-weight: 600 !important;
+}
+
+/* --- Modal Centro de Descargas PDF (#pdf-export-modal / .pdf-modal-*) --- */
+body:not(.admin-page) .pdf-modal-backdrop {
+    background: rgba(6, 17, 42, 0.58) !important;
+    backdrop-filter: blur(6px) !important;
+}
+
+body:not(.admin-page) .pdf-modal-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 24px 60px rgba(6, 17, 42, 0.26) !important;
+    overflow: hidden !important;
+}
+
+body:not(.admin-page) .pdf-modal-header {
+    background: linear-gradient(155deg, #06112a 0%, #0d2149 100%) !important;
+    border-bottom: 3px solid #e11d48 !important;
+}
+
+body:not(.admin-page) .pdf-check-card {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+}
+
+body:not(.admin-page) .pdf-btn-secondary {
+    background: #ffffff !important;
+    color: #06112a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+}
+
+body:not(.admin-page) .pdf-btn-secondary:hover {
+    background: #f8fafc !important;
+    border-color: #06112a !important;
 }
