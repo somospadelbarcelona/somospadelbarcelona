@@ -42,10 +42,10 @@
 
     <!-- Security Layer -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <script src="security.js?v=20261227143024"></script>
+    <script src="security.js?v=20261227161133"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261227143024">
-    <link rel="stylesheet" href="mascot-style.css?v=20261227143024">
+    <link rel="stylesheet" href="style.css?v=20261227161133">
+    <link rel="stylesheet" href="mascot-style.css?v=20261227161133">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -950,21 +950,24 @@
         </div>
     </footer>
 
-    <!-- Breaking News Ticker (Footer Colapsable) -->
-    <div id="results-ticker" class="results-ticker">
+    <!-- Marcador Profesional Broadcast Estilo Master Finals (Footer Colapsable) -->
+    <div id="results-ticker" class="results-ticker master-finals-ticker">
         <div class="ticker-header">
-            <div class="ticker-title">
-                <i class="fas fa-bolt"></i>
-                <span>ÚLTIMA HORA</span>
+            <div class="ticker-brand-top">
+                <span class="ticker-live-beacon" aria-hidden="true"></span>
+                <span class="ticker-brand-kicker">MASTER FINALS · BCN</span>
             </div>
-            <div class="ticker-subtitle">RESULTADOS EN VIVO</div>
+            <div class="ticker-title">
+                <span>MARCADOR EN VIVO</span>
+            </div>
+            <div class="ticker-subtitle" id="ticker-live-count">PISTA CENTRAL · LIVE</div>
         </div>
         <div class="ticker-content-wrapper">
             <div class="ticker-results" id="ticker-results">
                 <!-- Populated by JS -->
             </div>
         </div>
-        <button id="ticker-toggle-btn" class="ticker-toggle-btn" onclick="toggleTickerCollapse()" title="Ocultar / Mostrar barra de resultados" aria-label="Ocultar o mostrar barra de resultados">
+        <button id="ticker-toggle-btn" class="ticker-toggle-btn" onclick="toggleTickerCollapse()" title="Ocultar / Mostrar marcador en vivo" aria-label="Ocultar o mostrar marcador en vivo">
             <i class="fas fa-chevron-down"></i>
         </button>
     </div>
@@ -1178,9 +1181,9 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227143024"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261227161133"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261227143024"></script>
+    <script src="firebase-config.js?v=20261227161133"></script>
 
     <!-- jsPDF + AutoTable + QRCode for Official PDF Downloads -->
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1191,15 +1194,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <!-- Analytics & AI Scripts -->
-    <script src="analytics.js?v=20261227143024"></script>
-    <script src="ai-predictor.js?v=20261227143024"></script>
-    <script src="stats-integration.js?v=20261227143024"></script>
+    <script src="analytics.js?v=20261227161133"></script>
+    <script src="ai-predictor.js?v=20261227161133"></script>
+    <script src="stats-integration.js?v=20261227161133"></script>
 
-    <script src="app.js?v=20261227143024"></script>
+    <script src="app.js?v=20261227161133"></script>
     <script src="pdf-logo-data.js?v=20261226123500"></script>
     <script src="pdf-export.js?v=20261226123500"></script>
-    <script src="mascot-bot.js?v=20261227143024"></script>
-    <script src="pro-features.js?v=20261227140500"></script>
+    <script src="mascot-bot.js?v=20261227161133"></script>
+    <script src="pro-features.js?v=20261227150500"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

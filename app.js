@@ -1239,6 +1239,18 @@ function renderTicker() {
     // 1. Collect priority matches (pareja seleccionada primero en el ticker)
     const live = tournamentData.matches.filter(m => m.status === 'live' || m.status === 'playing' || m.status === 'in-play');
 
+    // Actualizar contador de partidos en directo en la cabecera Master Finals
+    const liveCountEl = document.getElementById('ticker-live-count');
+    if (liveCountEl) {
+        if (live.length > 0) {
+            liveCountEl.textContent = `${live.length} ${live.length === 1 ? 'PARTIDO' : 'PARTIDOS'} EN JUEGO`;
+            liveCountEl.classList.add('has-live');
+        } else {
+            liveCountEl.textContent = 'MARCADOR OFICIAL';
+            liveCountEl.classList.remove('has-live');
+        }
+    }
+
     const finished = tournamentData.matches
         .filter(m => m.status === 'finished' && m.scoreA !== null)
         .sort((a, b) => b.id - a.id)
@@ -1278,7 +1290,16 @@ function renderTicker() {
     itemsToDisplay.forEach((match, idx) => {
         const isLive = match.status === 'live' || match.status === 'playing' || match.status === 'in-play';
         const isFinished = match.status === 'finished';
+        const isMyMatch = favTeam && (match.teamA === favTeam || match.teamB === favTeam);
         const catSlug = (match.category || "").toLowerCase().replace(/ª/g, 'a').replace(/\s+/g, '-');
+        const scoreA = match.scoreA ?? 0;
+        const scoreB = match.scoreB ?? 0;
+        const winA = isFinished && scoreA > scoreB;
+        const winB = isFinished && scoreB > scoreA;
+        const leadA = isLive && scoreA > scoreB;
+        const leadB = isLive && scoreB > scoreA;
+        const courtRaw = match.court ? String(match.court).trim() : '';
+        const courtLabel = courtRaw ? (/^pista/i.test(courtRaw) ? courtRaw.toUpperCase() : `PISTA ${courtRaw.toUpperCase()}`) : '';
 
         let statusHtml = "";
         if (isLive) {
@@ -1286,37 +1307,40 @@ function renderTicker() {
         } else if (isFinished) {
             statusHtml = `<div class="ticker-status-finished">FINAL</div>`;
         } else {
-            statusHtml = `<div class="ticker-status-upcoming">${match.time || 'PRÓX.'}</div>`;
+            statusHtml = `<div class="ticker-status-upcoming">${safeHtml(match.time || 'PRÓX.')}</div>`;
         }
 
         htmlChunks.push(`
-            <div class="ticker-card ticker-cat-${catSlug} ${isLive ? 'is-live' : ''}" onclick="navigateToMatch(${match.id})">
+            <div class="ticker-card ticker-cat-${catSlug} ${isLive ? 'is-live' : ''} ${isFinished ? 'is-finished' : ''} ${isMyMatch ? 'is-my-match' : ''}" onclick="navigateToMatch(${match.id})">
                 <div class="ticker-info">
-                    <span class="ticker-cat-label tag-${catSlug}">${safeHtml(match.category)}</span>
+                    <div class="ticker-meta-left">
+                        <span class="ticker-cat-label tag-${catSlug}">${safeHtml(match.category)}</span>
+                        ${courtLabel ? `<span class="ticker-court-chip">${safeHtml(courtLabel)}</span>` : ''}
+                    </div>
                     ${statusHtml}
                 </div>
                 <div class="ticker-teams">
-                    <div class="ticker-team-row ${isFinished && match.scoreA > match.scoreB ? 'winner' : ''}">
+                    <div class="ticker-team-row ${winA ? 'winner' : ''} ${leadA ? 'leading' : ''}">
                         <span class="name">${safeHtml(match.teamA)}</span>
-                        <span class="score">${match.scoreA ?? 0}</span>
+                        <span class="score">${scoreA}</span>
                     </div>
-                    <div class="ticker-team-row ${isFinished && match.scoreB > match.scoreA ? 'winner' : ''}">
+                    <div class="ticker-team-row ${winB ? 'winner' : ''} ${leadB ? 'leading' : ''}">
                         <span class="name">${safeHtml(match.teamB)}</span>
-                        <span class="score">${match.scoreB ?? 0}</span>
+                        <span class="score">${scoreB}</span>
                     </div>
                 </div>
             </div>
         `);
 
-        // Insertar un colaborador cada 3 resultados
+        // Insertar un colaborador cada 3 resultados (estilo valla LED de pista central)
         if ((idx + 1) % 3 === 0 && activeCollaborators.length > 0) {
             const colab = activeCollaborators[sponsorIdx % activeCollaborators.length];
             sponsorIdx++;
-            const colabName = safeHtml(colab.name || 'Colaborador Oficial');
+            const colabName = safeHtml(colab.name || 'Partner Oficial');
             const colabLogo = colab.logo || '';
             const colabLink = typeof formatCollaboratorLink === 'function' ? formatCollaboratorLink(colab.url) : null;
             const innerHtml = `
-                <span class="tsc-label">COLABORADOR</span>
+                <span class="tsc-label">PARTNER OFICIAL</span>
                 <div class="tsc-logo-wrap">
                     <img src="${colabLogo}" alt="${colabName}" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
                 </div>
@@ -2964,30 +2988,374 @@ function toggleCollaboratorPreviewBg() {
 }
 window.toggleCollaboratorPreviewBg = toggleCollaboratorPreviewBg;
 
+function copySponsorsReportWhatsApp() {
+    const list = getCollaboratorsList(true);
+    if (!list.length) {
+        if (typeof showToast === 'function') showToast('No hay patrocinadores visibles para compartir', 'warning');
+        return;
+    }
+    const tierLabel = { oro: '🥇 PATROCINADOR OFICIAL', plata: '🥈 PARTNER', colaborador: '🤝 COLABORADOR' };
+    const lines = [
+        `🤝✨ *GRACIAS A NUESTROS PATROCINADORES · 5º OPEN SOMOSPÁDEL BCN* 🎾🏆`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `Este torneo es posible gracias al apoyo de nuestras marcas colaboradoras:`,
+        ``
+    ];
+    list.forEach(c => {
+        const t = tierLabel[c.tier || 'colaborador'] || '🤝 COLABORADOR';
+        lines.push(`• *${c.name}* (${t})${c.url ? ` — ${c.url}` : ''}`);
+    });
+    lines.push(``, `📲 ¡Descubre sus ventajas y síguelos en redes! #SomosPadelBCN`);
+    const text = lines.join('\n');
+    navigator.clipboard?.writeText(text).then(() => {
+        if (typeof showToast === 'function') showToast('Informe de patrocinadores copiado para WhatsApp', 'success');
+    }).catch(() => {});
+}
+window.copySponsorsReportWhatsApp = copySponsorsReportWhatsApp;
+
+async function downloadSponsorsPhotocallImage() {
+    const list = getCollaboratorsList(true);
+    if (!list.length) {
+        if (typeof showToast === 'function') showToast('Activa al menos un patrocinador para generar el muro', 'warning');
+        return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+    bg.addColorStop(0, '#070c16');
+    bg.addColorStop(0.55, '#0b111d');
+    bg.addColorStop(1, '#121d33');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    ctx.strokeStyle = 'rgba(204, 255, 0, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 36, 1008, 1278);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ccff00';
+    ctx.font = '900 40px Outfit, sans-serif';
+    ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 540, 118);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 28px Outfit, sans-serif';
+    ctx.fillText('GRACIAS A NUESTROS PATROCINADORES Y COLABORADORES', 540, 166);
+
+    const loadImg = (src) => new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+
+    const loaded = await Promise.all(list.slice(0, 12).map(async c => ({ ...c, img: await loadImg(c.logo) })));
+    const cols = loaded.length <= 4 ? 2 : 3;
+    const rows = Math.ceil(loaded.length / cols);
+    const padX = 76;
+    const gap = 28;
+    const cardW = (1080 - padX * 2 - gap * (cols - 1)) / cols;
+    const cardH = Math.min(230, (960 - gap * (rows - 1)) / Math.max(rows, 1));
+    const startY = 225;
+
+    loaded.forEach((item, i) => {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = padX + col * (cardW + gap);
+        const y = startY + row * (cardH + gap);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, cardW, cardH);
+        if (item.tier === 'oro') {
+            ctx.strokeStyle = '#ccff00';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(x, y, cardW, cardH);
+        }
+
+        if (item.img) {
+            const maxW = cardW - 36;
+            const maxH = cardH - 58;
+            const ratio = Math.min(maxW / item.img.width, maxH / item.img.height, 1);
+            const dw = item.img.width * ratio;
+            const dh = item.img.height * ratio;
+            ctx.drawImage(item.img, x + (cardW - dw) / 2, y + 14 + (maxH - dh) / 2, dw, dh);
+        }
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 18px Outfit, sans-serif';
+        ctx.fillText((item.name || '').slice(0, 24), x + cardW / 2, y + cardH - 16);
+    });
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 22px Outfit, sans-serif';
+    ctx.fillText('#SomosPadelBCN · Patrocinio Oficial del Torneo', 540, 1280);
+
+    const a = document.createElement('a');
+    a.download = 'SomosPadelBCN_Muro_Patrocinadores.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    if (typeof showToast === 'function') showToast('Muro de Patrocinadores (PNG) descargado', 'success');
+}
+window.downloadSponsorsPhotocallImage = downloadSponsorsPhotocallImage;
+
+async function downloadQrPosterImage() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240;
+    canvas.height = 1754;
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1240, 1754);
+    bg.addColorStop(0, '#070c16');
+    bg.addColorStop(0.55, '#0b111d');
+    bg.addColorStop(1, '#121d33');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1240, 1754);
+
+    ctx.strokeStyle = 'rgba(204, 255, 0, 0.4)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(42, 42, 1156, 1670);
+
+    const loadImg = (src) => new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+
+    const [logoImg, qrImg] = await Promise.all([
+        loadImg('logo-somospadel-bcn.png'),
+        loadImg('qr-app-oficial.svg')
+    ]);
+
+    if (logoImg) {
+        ctx.drawImage(logoImg, 540, 95, 160, 160);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ccff00';
+    ctx.font = '900 54px Outfit, sans-serif';
+    ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 620, 325);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Outfit, sans-serif';
+    ctx.fillText('ESCANEA Y SIGUE EL TORNEO EN DIRECTO', 620, 385);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 26px Outfit, sans-serif';
+    ctx.fillText('Tu próxima pista · Cuenta atrás · Clasificación · Cuadros', 620, 432);
+
+    // Caja blanca QR
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(320, 490, 600, 600);
+    ctx.strokeStyle = '#ccff00';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(320, 490, 600, 600);
+
+    if (qrImg) {
+        ctx.drawImage(qrImg, 360, 530, 520, 520);
+    } else {
+        ctx.fillStyle = '#0b111d';
+        ctx.font = '900 34px Outfit, sans-serif';
+        ctx.fillText('QR APP OFICIAL', 620, 800);
+    }
+
+    ctx.fillStyle = '#ccff00';
+    ctx.font = '900 30px Outfit, sans-serif';
+    ctx.fillText('APUNTA CON LA CÁMARA DE TU MÓVIL', 620, 1165);
+
+    // Patrocinadores al pie
+    const sponsors = getCollaboratorsList(true).slice(0, 6);
+    if (sponsors.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 22px Outfit, sans-serif';
+        ctx.fillText('CON EL APOYO DE NUESTROS PATROCINADORES', 620, 1275);
+
+        const loadedSponsors = await Promise.all(sponsors.map(async s => ({ ...s, img: await loadImg(s.logo) })));
+        const cols = Math.min(loadedSponsors.length, 3);
+        const cardW = 310;
+        const cardH = 125;
+        const gap = 26;
+        const totalW = cols * cardW + (cols - 1) * gap;
+        const startX = (1240 - totalW) / 2;
+
+        loadedSponsors.forEach((s, i) => {
+            const col = i % 3;
+            const row = Math.floor(i / 3);
+            const x = startX + col * (cardW + gap);
+            const y = 1315 + row * (cardH + 22);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x, y, cardW, cardH);
+            if (s.img) {
+                const ratio = Math.min((cardW - 30) / s.img.width, (cardH - 26) / s.img.height, 1);
+                const dw = s.img.width * ratio;
+                const dh = s.img.height * ratio;
+                ctx.drawImage(s.img, x + (cardW - dw) / 2, y + (cardH - dh) / 2, dw, dh);
+            }
+        });
+    }
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 24px Outfit, sans-serif';
+    ctx.fillText('#SomosPadelBCN · App Oficial del Torneo', 620, 1675);
+
+    const a = document.createElement('a');
+    a.download = 'SomosPadelBCN_Cartel_QR_Pistas.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    if (typeof showToast === 'function') showToast('Cartel QR A4 listo para imprimir descargado', 'success');
+}
+window.downloadQrPosterImage = downloadQrPosterImage;
+
+function getCheckinMap() {
+    try { return JSON.parse(localStorage.getItem('somospadel_checkin_teams') || '{}'); }
+    catch (_) { return {}; }
+}
+
+function toggleTeamCheckin(teamName) {
+    const map = getCheckinMap();
+    map[teamName] = !map[teamName];
+    localStorage.setItem('somospadel_checkin_teams', JSON.stringify(map));
+    renderAdminCheckinList();
+}
+window.toggleTeamCheckin = toggleTeamCheckin;
+
+function renderAdminCheckinList() {
+    const body = document.getElementById('admin-checkin-list');
+    const counter = document.getElementById('admin-checkin-counter');
+    if (!body) return;
+
+    const q = (document.getElementById('admin-checkin-search')?.value || '').trim().toLowerCase();
+    const onlyMissing = !!document.getElementById('admin-checkin-missing')?.checked;
+    const matches = Array.isArray(tournamentData?.matches) ? tournamentData.matches : [];
+    const teamSet = new Set();
+    matches.forEach(m => {
+        if (m.teamA && !/ganador|perdedor|1º|2º|bye/i.test(m.teamA)) teamSet.add(m.teamA);
+        if (m.teamB && !/ganador|perdedor|1º|2º|bye/i.test(m.teamB)) teamSet.add(m.teamB);
+    });
+    const allTeams = [...teamSet].sort((a, b) => a.localeCompare(b, 'es'));
+    const map = getCheckinMap();
+    const presentCount = allTeams.filter(t => map[t]).length;
+
+    if (counter) counter.textContent = `${presentCount} / ${allTeams.length} presentes`;
+
+    const filtered = allTeams.filter(t => {
+        if (q && !t.toLowerCase().includes(q)) return false;
+        if (onlyMissing && map[t]) return false;
+        return true;
+    });
+
+    body.innerHTML = filtered.length ? filtered.map(t => {
+        const checked = !!map[t];
+        const safeName = safeHtml(t).replace(/'/g, "\\'");
+        const waMsg = encodeURIComponent(`🎾 ¡Hola ${t}! Os esperamos en pista en el 5º Open SomosPádel BCN. Confirmad llegada en mesa de control.`);
+        return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.6rem 0.75rem;border:1px solid ${checked ? '#bbf7d0' : '#e2e8f0'};background:${checked ? '#f0fdf4' : '#ffffff'};border-radius:10px;">
+                <button type="button" onclick="toggleTeamCheckin('${safeName}')" style="display:flex;align-items:center;gap:0.6rem;background:none;border:none;cursor:pointer;text-align:left;flex:1;font-family:inherit;">
+                    <span style="width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:${checked ? '#16a34a' : '#f1f5f9'};color:${checked ? '#fff' : '#94a3b8'};font-size:0.8rem;">
+                        <i class="fas fa-check"></i>
+                    </span>
+                    <strong style="font-size:0.88rem;color:#0f172a;">${safeHtml(t)}</strong>
+                </button>
+                ${!checked ? `<a href="https://wa.me/?text=${waMsg}" target="_blank" rel="noopener" title="Avisar por WhatsApp" style="padding:0.32rem 0.6rem;border-radius:8px;background:#0b111d;color:#ccff00;font-size:0.75rem;font-weight:800;text-decoration:none;"><i class="fab fa-whatsapp"></i> Avisar</a>` : '<span style="font-size:0.74rem;font-weight:800;color:#15803d;">En club</span>'}
+            </div>
+        `;
+    }).join('') : '<div style="text-align:center;padding:1.5rem;color:#64748b;font-size:0.86rem;">No hay parejas que coincidan con el filtro.</div>';
+}
+window.renderAdminCheckinList = renderAdminCheckinList;
+
+function openAdminCheckinModal() {
+    const existing = document.getElementById('admin-checkin-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'admin-checkin-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100060;background:rgba(11,17,29,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+    overlay.innerHTML = `
+        <div style="width:100%;max-width:560px;max-height:86vh;background:#ffffff;border-radius:18px;padding:1.1rem;display:flex;flex-direction:column;gap:0.8rem;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                <div>
+                    <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#0b111d;"><i class="fas fa-user-check" style="color:#16a34a;"></i> Check-in de Parejas</h3>
+                    <span id="admin-checkin-counter" style="font-size:0.78rem;font-weight:800;color:#64748b;"></span>
+                </div>
+                <button type="button" onclick="document.getElementById('admin-checkin-overlay')?.remove()" style="width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;font-size:1.2rem;cursor:pointer;">&times;</button>
+            </div>
+            <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;">
+                <input id="admin-checkin-search" type="text" placeholder="Buscar pareja..." oninput="renderAdminCheckinList()" style="flex:1;min-width:180px;padding:0.55rem 0.75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">
+                <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;font-weight:700;color:#334155;cursor:pointer;">
+                    <input id="admin-checkin-missing" type="checkbox" onchange="renderAdminCheckinList()"> Solo faltan por llegar
+                </label>
+            </div>
+            <div id="admin-checkin-list" style="display:flex;flex-direction:column;gap:0.45rem;overflow-y:auto;padding-right:0.2rem;"></div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    renderAdminCheckinList();
+}
+window.openAdminCheckinModal = openAdminCheckinModal;
+
 function renderAdminCollaboratorsView() {
     const container = document.getElementById('admin-collaborators-view');
     if (!container) return;
 
     const list = getCollaboratorsList(false);
-    const activeCount = list.filter(c => c.active).length;
+    const activeList = list.filter(c => c.active);
+    const activeCount = activeList.length;
+    const withUrlCount = activeList.filter(c => (c.url || '').trim().length > 0).length;
+    const goldCount = activeList.filter(c => c.tier === 'oro').length;
 
     container.innerHTML = `
-        <div class="colab-header-card">
+        <div class="colab-header-card colab-pro-header">
             <div>
-                <h2><i class="fas fa-handshake" style="color:#2563eb;"></i> COLABORADORES Y PATROCINADORES</h2>
-                <p>Sube todos los logos de tus colaboradores. Se sincronizan automáticamente en la app, el ticker en directo, las tarjetas compartibles y el Modo TV. <strong>(${activeCount} visibles de ${list.length})</strong></p>
+                <h2><i class="fas fa-handshake" style="color:#0b111d;"></i> COLABORADORES Y PATROCINADORES</h2>
+                <p>Gestiona tus marcas por nivel (Oro, Plata, Colaborador), previsualiza el ticker en directo y genera el Muro de Patrocinadores para redes y TV.</p>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="hdr-btn colab-btn-volt" onclick="downloadSponsorsPhotocallImage()">
+                    <i class="fas fa-camera-retro"></i> Muro Sponsors (PNG)
+                </button>
+                <button type="button" class="hdr-btn colab-btn-dark" onclick="downloadQrPosterImage()">
+                    <i class="fas fa-qrcode"></i> Cartel QR Pistas
+                </button>
+                <button type="button" class="hdr-btn colab-btn-dark" onclick="copySponsorsReportWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Informe Sponsors
+                </button>
                 <button type="button" class="hdr-btn" onclick="toggleCollaboratorPreviewBg()">
                     <i class="fas fa-${colabPreviewDarkBg ? 'sun' : 'moon'}"></i> Fondo ${colabPreviewDarkBg ? 'Claro' : 'Oscuro'}
                 </button>
                 <button type="button" class="hdr-btn" onclick="resetDefaultCollaborators()">
-                    <i class="fas fa-undo"></i> Restaurar por defecto
+                    <i class="fas fa-undo"></i> Restaurar
                 </button>
             </div>
         </div>
 
-        <div class="colab-upload-panel" id="colab-dropzone"
+        <div class="colab-roi-strip">
+            <div class="colab-roi-item"><strong>${activeCount} / ${list.length}</strong><span>Logos visibles</span></div>
+            <div class="colab-roi-item"><strong>${goldCount}</strong><span>Patrocinadores Oro</span></div>
+            <div class="colab-roi-item"><strong>${withUrlCount}</strong><span>Con enlace web/IG</span></div>
+            <div class="colab-roi-item"><strong>4 canales</strong><span>App · Ticker · Story · TV</span></div>
+        </div>
+
+        ${activeList.length > 0 ? `
+            <div class="colab-live-ticker-preview">
+                <div class="colab-live-ticker-label"><i class="fas fa-tv"></i> VISTA PREVIA EN DIRECTO (APP &amp; MODO TV)</div>
+                <div class="colab-live-ticker-track">
+                    ${activeList.map(c => `
+                        <div class="colab-ticker-chip ${c.tier === 'oro' ? 'is-gold' : ''}">
+                            <img src="${safeHtml(c.logo)}" alt="${safeHtml(c.name)}" onerror="this.style.display='none'">
+                            <span>${safeHtml(c.name)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        ` : ''}
+
+        <div class="colab-upload-panel colab-pro-dropzone" id="colab-dropzone"
              onclick="document.getElementById('colab-file-input').click()"
              ondragover="event.preventDefault(); this.classList.add('drag-over');"
              ondragleave="this.classList.remove('drag-over');"
@@ -2995,7 +3363,7 @@ function renderAdminCollaboratorsView() {
             <i class="fas fa-cloud-upload-alt"></i>
             <h3>Arrastra aquí tus logos o haz clic para subir</h3>
             <p>Puedes seleccionar varios archivos a la vez (PNG con fondo transparente, JPG, WebP o SVG). Se optimizan automáticamente.</p>
-            <span class="hdr-btn hdr-btn-primary" style="pointer-events:none;">
+            <span class="hdr-btn colab-btn-volt" style="pointer-events:none;">
                 <i class="fas fa-plus"></i> Seleccionar Logos
             </span>
             <input type="file" id="colab-file-input" accept="image/*" multiple style="display:none;"
@@ -3015,7 +3383,7 @@ function renderAdminCollaboratorsView() {
                 <label for="colab-new-web-url">Web / Instagram (opcional)</label>
                 <input type="text" id="colab-new-web-url" placeholder="https://instagram.com/...">
             </div>
-            <button type="button" class="hdr-btn hdr-btn-primary" onclick="addCollaboratorByUrl()" style="height:38px;">
+            <button type="button" class="hdr-btn colab-btn-dark" onclick="addCollaboratorByUrl()" style="height:38px;">
                 <i class="fas fa-link"></i> Añadir por URL
             </button>
         </div>
@@ -3028,13 +3396,18 @@ function renderAdminCollaboratorsView() {
         ` : `
             <div class="colab-grid">
                 ${list.map((c, idx) => `
-                    <div class="colab-card ${c.active ? '' : 'is-hidden-colab'}">
+                    <div class="colab-card ${c.active ? '' : 'is-hidden-colab'} ${c.tier === 'oro' ? 'is-gold-card' : ''}">
                         <div class="colab-logo-preview ${colabPreviewDarkBg ? 'dark-bg' : ''}">
                             <span class="colab-order-badge">#${idx + 1}</span>
                             <span class="colab-status-badge ${c.active ? 'active' : 'hidden-badge'}">${c.active ? 'Visible' : 'Oculto'}</span>
                             <img src="${safeHtml(c.logo)}" alt="${safeHtml(c.name)}" onerror="this.style.opacity='0.25'">
                         </div>
                         <div class="colab-card-body">
+                            <select class="colab-tier-select" onchange="updateCollaboratorField('${c.id}', 'tier', this.value)" aria-label="Nivel de patrocinio">
+                                <option value="oro" ${c.tier === 'oro' ? 'selected' : ''}>🥇 Patrocinador Oficial (Oro)</option>
+                                <option value="plata" ${c.tier === 'plata' ? 'selected' : ''}>🥈 Partner (Plata)</option>
+                                <option value="colaborador" ${(!c.tier || c.tier === 'colaborador') ? 'selected' : ''}>🤝 Colaborador</option>
+                            </select>
                             <input type="text" value="${safeHtml(c.name)}" placeholder="Nombre del colaborador"
                                    onchange="updateCollaboratorField('${c.id}', 'name', this.value)">
                             <input type="text" class="colab-url-input" value="${safeHtml(c.url || '')}" placeholder="Web o Instagram (opcional)"
@@ -8783,6 +9156,20 @@ function buildTournamentChronicleData() {
     const progressBarEmoji = '🟩'.repeat(filledBlocks) + '⬜'.repeat(Math.max(0, 10 - filledBlocks));
 
     const cats = [...new Set(matches.map(m => m.category).filter(Boolean))];
+    const categoryStats = cats.map(cat => {
+        const cm = matches.filter(m => m.category === cat);
+        const cf = cm.filter(m => m.status === 'finished');
+        const cl = cm.filter(m => m.status === 'live');
+        const cGames = cf.reduce((sum, m) => sum + (parseInt(m.scoreA) || 0) + (parseInt(m.scoreB) || 0), 0);
+        return {
+            name: cat,
+            total: cm.length,
+            finished: cf.length,
+            live: cl.length,
+            pct: cm.length > 0 ? Math.round((cf.length / cm.length) * 100) : 0,
+            games: cGames
+        };
+    });
     const leaders = [];
     cats.forEach(cat => {
         const catGroups = [...new Set(matches.filter(m => m.category === cat && m.group).map(m => m.group))];
@@ -8842,6 +9229,32 @@ function buildTournamentChronicleData() {
     if (closestMatch) igLines.push(`⚡ Partido de infarto: ${closestMatch.teamA} ${closestMatch.scoreA}-${closestMatch.scoreB} ${closestMatch.teamB}`);
     igLines.push(``, `👇 ¿Qué pareja se lleva el trofeo hoy? ¡Menciona a tu compi! 🎾🔥`, ``, `#SomosPadelBCN #PadelBarcelona #TorneoPadel #PadelLovers #PadelTime #PadelCatalunya`);
 
+    const pressHeadline = finished.length === 0
+        ? 'Arranca el 5º Open SomosPádel Barcelona con las pistas listas para el espectáculo'
+        : (pct >= 90
+            ? 'Recta final de infarto en el 5º Open SomosPádel Barcelona'
+            : (leaders[0]
+                ? `${leaders[0].team} marca el ritmo en un vibrante 5º Open SomosPádel BCN`
+                : 'El 5º Open SomosPádel Barcelona coge velocidad con grandes duelos en pista'));
+
+    const pressParagraphs = [
+        `📰 ${pressHeadline.toUpperCase()}`,
+        ``,
+        `El 5º Open SomosPádel Barcelona avanza con fuerza y alcanza ya el ${pct}% de su programa oficial, con ${finished.length} de los ${total} partidos completados y un total de ${totalGames} juegos disputados en pista (una media de ${avgGames} juegos por encuentro).${live.length > 0 ? ` En este mismo instante hay ${live.length} partido(s) en juego.` : ''}`
+    ];
+    if (leaders.length) {
+        const leaderSummary = leaders.map(l => `${l.team} en ${l.category} (${l.points} pts)`).join(', ');
+        pressParagraphs.push(``, `En la lucha por las plazas de playoff destacan en lo más alto de la tabla: ${leaderSummary}.`);
+    }
+    const highlights = [];
+    if (topAttack) highlights.push(`el poder ofensivo de ${topAttack.name} (${topAttack.gf} juegos a favor)`);
+    if (closestMatch) highlights.push(`la emoción del duelo ${closestMatch.teamA} ${closestMatch.scoreA}-${closestMatch.scoreB} ${closestMatch.teamB} (${closestMatch.category})`);
+    if (biggestWin && biggestDiff >= 3) highlights.push(`la autoridad de ${biggestWin.teamA} ${biggestWin.scoreA}-${biggestWin.scoreB} ${biggestWin.teamB}`);
+    if (highlights.length) {
+        pressParagraphs.push(``, `Entre los momentos más comentados de la jornada sobresalen ${highlights.join('; ')}.`);
+    }
+    pressParagraphs.push(``, `Toda la clasificación, horarios y pistas en directo siguen actualizándose minuto a minuto en la App Oficial de SomosPádel Barcelona.`);
+
     return {
         total,
         finishedCount: finished.length,
@@ -8850,14 +9263,46 @@ function buildTournamentChronicleData() {
         pct,
         totalGames,
         avgGames,
+        categoryStats,
         leaders,
         topAttack,
         topDefense,
         closestMatch,
         biggestWin,
+        pressHeadline,
         waText: waLines.join('\n'),
-        igText: igLines.join('\n')
+        igText: igLines.join('\n'),
+        pressText: pressParagraphs.join('\n')
     };
+}
+
+function buildChronicleLiveChartsHtml(data) {
+    const catRows = (data.categoryStats || []).map(c => `
+        <div class="chronicle-cat-row">
+            <div class="chronicle-cat-meta">
+                <strong>${c.name}</strong>
+                <span>${c.finished}/${c.total} partidos · ${c.games} juegos · <b>${c.pct}%</b></span>
+            </div>
+            <div class="chronicle-bar-track">
+                <div class="chronicle-bar-fill" style="width:${Math.max(c.pct, c.finished > 0 ? 6 : 0)}%;"></div>
+            </div>
+        </div>
+    `).join('');
+
+    return `
+        <div class="chronicle-live-charts">
+            <div class="chronicle-chart-head">
+                <span><i class="fas fa-chart-bar"></i> GRÁFICO EN VIVO · PROGRESO POR CATEGORÍA</span>
+                <span class="chronicle-chart-pill">${data.pct}% GLOBAL</span>
+            </div>
+            <div class="chronicle-global-bar">
+                <div class="chronicle-global-fill" style="width:${Math.max(data.pct, data.finishedCount > 0 ? 4 : 0)}%;"></div>
+            </div>
+            <div class="chronicle-cat-list">
+                ${catRows || '<div style="font-size:0.82rem;color:#94a3b8;">Sin categorías registradas aún.</div>'}
+            </div>
+        </div>
+    `;
 }
 
 function renderAdminChronicleSection() {
@@ -8868,43 +9313,48 @@ function renderAdminChronicleSection() {
     const mode = window.__chronicleMode || 'wa';
 
     container.innerHTML = `
-        <div class="chronicle-modal-card" style="max-width:100%; max-height:none; box-shadow:0 10px 30px rgba(15,23,42,0.08);">
+        <div class="chronicle-modal-card chronicle-pro-card" style="max-width:100%; max-height:none;">
             <div class="chronicle-modal-head">
-                <h3><i class="fas fa-newspaper"></i> Crónica Global del Torneo · Instagram y WhatsApp</h3>
+                <h3><i class="fas fa-newspaper"></i> Crónica Global · Gráfico, Texto y Prensa</h3>
                 <button type="button" class="hdr-btn" onclick="renderAdminChronicleSection()" title="Actualizar con los últimos resultados">
                     <i class="fas fa-sync-alt"></i> Actualizar datos
                 </button>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.6rem;">
-                <div style="background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; padding:0.7rem; text-align:center;">
-                    <div style="font-size:1.45rem; font-weight:900; color:#0369a1;">${data.pct}%</div>
-                    <div style="font-size:0.74rem; font-weight:800; color:#475569;">COMPLETADO (${data.finishedCount}/${data.total})</div>
+            <div class="chronicle-kpi-grid">
+                <div class="chronicle-kpi-box">
+                    <div class="chronicle-kpi-val">${data.pct}%</div>
+                    <div class="chronicle-kpi-lbl">COMPLETADO (${data.finishedCount}/${data.total})</div>
                 </div>
-                <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:12px; padding:0.7rem; text-align:center;">
-                    <div style="font-size:1.45rem; font-weight:900; color:#15803d;">${data.totalGames} 🔥</div>
-                    <div style="font-size:0.74rem; font-weight:800; color:#475569;">JUEGOS EN PISTA</div>
+                <div class="chronicle-kpi-box">
+                    <div class="chronicle-kpi-val">${data.totalGames}</div>
+                    <div class="chronicle-kpi-lbl">JUEGOS EN PISTA</div>
                 </div>
-                <div style="background:#fefce8; border:1.5px solid #fde047; border-radius:12px; padding:0.7rem; text-align:center;">
-                    <div style="font-size:1.45rem; font-weight:900; color:#a16207;">${data.avgGames} 🎯</div>
-                    <div style="font-size:0.74rem; font-weight:800; color:#475569;">MEDIA / PARTIDO</div>
+                <div class="chronicle-kpi-box">
+                    <div class="chronicle-kpi-val">${data.avgGames}</div>
+                    <div class="chronicle-kpi-lbl">MEDIA / PARTIDO</div>
                 </div>
-                <div style="background:#fef2f2; border:1.5px solid #fecaca; border-radius:12px; padding:0.7rem; text-align:center;">
-                    <div style="font-size:1.45rem; font-weight:900; color:#dc2626;">${data.liveCount} 🔴</div>
-                    <div style="font-size:0.74rem; font-weight:800; color:#475569;">EN JUEGO AHORA</div>
+                <div class="chronicle-kpi-box ${data.liveCount > 0 ? 'is-live' : ''}">
+                    <div class="chronicle-kpi-val">${data.liveCount}</div>
+                    <div class="chronicle-kpi-lbl">EN JUEGO AHORA</div>
                 </div>
             </div>
+
+            ${buildChronicleLiveChartsHtml(data)}
 
             <div class="chronicle-tabs">
                 <button type="button" class="chronicle-tab-btn ${mode === 'wa' ? 'active' : ''}" data-mode="wa" onclick="switchChronicleMode('wa')">
-                    <i class="fab fa-whatsapp"></i> Formato WhatsApp
+                    <i class="fab fa-whatsapp"></i> WhatsApp
                 </button>
                 <button type="button" class="chronicle-tab-btn ${mode === 'ig' ? 'active' : ''}" data-mode="ig" onclick="switchChronicleMode('ig')">
-                    <i class="fab fa-instagram"></i> Formato Instagram
+                    <i class="fab fa-instagram"></i> Instagram
+                </button>
+                <button type="button" class="chronicle-tab-btn ${mode === 'press' ? 'active' : ''}" data-mode="press" onclick="switchChronicleMode('press')">
+                    <i class="fas fa-pen-nib"></i> Crónica Prensa
                 </button>
             </div>
 
-            <textarea id="chronicle-textarea" class="chronicle-textarea" style="min-height:280px;"></textarea>
+            <textarea id="chronicle-textarea" class="chronicle-textarea" style="min-height:260px;"></textarea>
 
             <div class="chronicle-actions">
                 <button type="button" class="chronicle-act-btn is-wa" onclick="shareChronicleWhatsApp()">
@@ -8913,15 +9363,18 @@ function renderAdminChronicleSection() {
                 <button type="button" class="chronicle-act-btn is-copy" onclick="copyChronicleText()">
                     <i class="fas fa-copy"></i> Copiar texto
                 </button>
+                <button type="button" class="chronicle-act-btn is-info" onclick="downloadChronicleInfographicImage()">
+                    <i class="fas fa-chart-pie"></i> Infografía 4:5 (Gráfico + Crónica)
+                </button>
                 <button type="button" class="chronicle-act-btn is-ig" onclick="downloadChronicleInstagramImage()">
-                    <i class="fab fa-instagram"></i> Descargar Story 9:16 con Gráficos (PNG)
+                    <i class="fab fa-instagram"></i> Story 9:16 con Gráficos (PNG)
                 </button>
             </div>
         </div>
     `;
 
     const ta = document.getElementById('chronicle-textarea');
-    if (ta) ta.value = mode === 'ig' ? data.igText : data.waText;
+    if (ta) ta.value = mode === 'ig' ? data.igText : (mode === 'press' ? data.pressText : data.waText);
 }
 
 function openTournamentChronicleModal() {
@@ -8980,10 +9433,143 @@ function switchChronicleMode(mode) {
     window.__chronicleMode = mode;
     const data = window.__chronicleData;
     const ta = document.getElementById('chronicle-textarea');
-    if (ta && data) ta.value = mode === 'ig' ? data.igText : data.waText;
+    if (ta && data) {
+        ta.value = mode === 'ig' ? data.igText : (mode === 'press' ? data.pressText : data.waText);
+    }
     document.querySelectorAll('.chronicle-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === mode);
     });
+}
+
+function downloadChronicleInfographicImage() {
+    const data = window.__chronicleData || buildTournamentChronicleData();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+
+    // Fondo Obsidian Premier Pro
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+    bg.addColorStop(0, '#070c16');
+    bg.addColorStop(0.55, '#0b111d');
+    bg.addColorStop(1, '#121d33');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // Marco fino Volt
+    ctx.strokeStyle = 'rgba(204, 255, 0, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 36, 1008, 1278);
+
+    // Cabecera
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ccff00';
+    ctx.font = '900 38px Outfit, sans-serif';
+    ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 72, 118);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 24px Outfit, sans-serif';
+    ctx.fillText('INFOGRAFÍA OFICIAL · GRÁFICO + CRÓNICA EN DIRECTO', 72, 158);
+
+    // 4 KPIs
+    const kpis = [
+        { val: `${data.pct}%`, lbl: `COMPLETADO (${data.finishedCount}/${data.total})` },
+        { val: `${data.totalGames}`, lbl: 'JUEGOS EN PISTA' },
+        { val: `${data.avgGames}`, lbl: 'MEDIA / PARTIDO' },
+        { val: `${data.liveCount}`, lbl: 'EN JUEGO AHORA' }
+    ];
+    kpis.forEach((k, idx) => {
+        const x = 72 + idx * 238;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fillRect(x, 195, 222, 120);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, 195, 222, 120);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = idx === 3 && data.liveCount > 0 ? '#fb7185' : '#ccff00';
+        ctx.font = '900 46px Outfit, sans-serif';
+        ctx.fillText(k.val, x + 111, 258);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 16px Outfit, sans-serif';
+        ctx.fillText(k.lbl, x + 111, 294);
+    });
+
+    // Gráfico de barras por categoría
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 26px Outfit, sans-serif';
+    ctx.fillText('PROGRESO POR CATEGORÍA', 72, 385);
+
+    const cats = (data.categoryStats || []).slice(0, 5);
+    cats.forEach((c, idx) => {
+        const y = 418 + idx * 78;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 22px Outfit, sans-serif';
+        ctx.fillText(`${c.name}  (${c.finished}/${c.total} · ${c.games} juegos)`, 72, y + 20);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ccff00';
+        ctx.font = '900 22px Outfit, sans-serif';
+        ctx.fillText(`${c.pct}%`, 1008, y + 20);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fillRect(72, y + 34, 936, 18);
+        ctx.fillStyle = '#ccff00';
+        ctx.fillRect(72, y + 34, Math.max(936 * (c.pct / 100), c.finished > 0 ? 18 : 0), 18);
+    });
+
+    // Bloque Crónica
+    const boxY = 840;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.fillRect(72, boxY, 936, 390);
+    ctx.fillStyle = '#ccff00';
+    ctx.fillRect(72, boxY, 8, 390);
+
+    ctx.fillStyle = '#ccff00';
+    ctx.font = '900 22px Outfit, sans-serif';
+    ctx.fillText('CRÓNICA DEL TORNEO', 104, boxY + 46);
+
+    const wrapText = (text, x, y, maxWidth, lineHeight, maxLines) => {
+        const words = String(text || '').split(/\s+/);
+        let line = '';
+        let lines = 0;
+        for (let i = 0; i < words.length; i++) {
+            const test = line ? line + ' ' + words[i] : words[i];
+            if (ctx.measureText(test).width > maxWidth && line) {
+                ctx.fillText(line, x, y + lines * lineHeight);
+                line = words[i];
+                lines++;
+                if (lines >= maxLines) return;
+            } else {
+                line = test;
+            }
+        }
+        if (line && lines < maxLines) ctx.fillText(line, x, y + lines * lineHeight);
+    };
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 28px Outfit, sans-serif';
+    wrapText(data.pressHeadline || 'Crónica en directo SomosPádel BCN', 104, boxY + 92, 876, 36, 2);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '600 23px Outfit, sans-serif';
+    const summaryBody = (data.pressText || '').split('\n').filter(l => l.trim() && !l.startsWith('📰')).join(' ');
+    wrapText(summaryBody, 104, boxY + 184, 876, 34, 5);
+
+    // Footer
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 22px Outfit, sans-serif';
+    ctx.fillText('#SomosPadelBCN · App Oficial 5º Open SomosPádel Barcelona', 540, 1285);
+
+    const a = document.createElement('a');
+    a.download = `SomosPadelBCN_Infografia_Cronica.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    if (typeof showToast === 'function') showToast('Infografía 4:5 (Gráfico + Crónica) descargada', 'success');
 }
 
 function shareChronicleWhatsApp() {

@@ -18027,3 +18027,887 @@ body:not(.admin-page) .manual-refresh-btn:hover {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* Consejo Rápido Inteligente para el Jugador */
+.sp-pro-tip-slot {
+    margin-bottom: 0.9rem;
+}
+
+.sp-pro-tip {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #ccff00;
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem;
+    box-shadow: 0 2px 10px rgba(11, 17, 29, 0.05);
+}
+
+.sp-pro-tip-icon {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #0b111d;
+    color: #ccff00;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.sp-pro-tip-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-pro-tip-tag {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #0b111d;
+    background: #ecfccb;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    margin-bottom: 0.2rem;
+}
+
+.sp-pro-tip-body p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #334155;
+    line-height: 1.38;
+}
+
+.sp-pro-tip-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.sp-pro-tip-next {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 9px;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sp-pro-tip-next:hover {
+    background: #0b111d;
+    color: #ccff00;
+    border-color: #0b111d;
+}
+
+.sp-pro-tip-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.sp-pro-tip-close:hover {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+@media (max-width: 540px) {
+    .sp-pro-tip {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+    .sp-pro-tip-controls {
+        width: 100%;
+        justify-content: flex-end;
+        margin-top: 0.2rem;
+    }
+}
+
+/* ==========================================================================
+   CRÓNICA GLOBAL PRO (KPIs LIMPIOS + GRÁFICO EN VIVO + INFOGRAFÍA)
+   ========================================================================== */
+.chronicle-pro-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 26px rgba(11, 17, 29, 0.07);
+}
+
+.chronicle-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.65rem;
+}
+
+.chronicle-kpi-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-bottom: 3px solid #0b111d;
+    border-radius: 12px;
+    padding: 0.75rem 0.6rem;
+    text-align: center;
+}
+
+.chronicle-kpi-box.is-live {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    border-bottom-color: #e11d48;
+}
+
+.chronicle-kpi-val {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #0b111d;
+    line-height: 1.1;
+}
+
+.chronicle-kpi-box.is-live .chronicle-kpi-val {
+    color: #e11d48;
+}
+
+.chronicle-kpi-lbl {
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #64748b;
+    letter-spacing: 0.03em;
+}
+
+.chronicle-live-charts {
+    background: linear-gradient(145deg, #0b111d 0%, #162033 100%);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    color: #ffffff;
+    border: 1px solid rgba(204, 255, 0, 0.22);
+}
+
+.chronicle-chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #ccff00;
+    margin-bottom: 0.6rem;
+}
+
+.chronicle-chart-pill {
+    background: rgba(204, 255, 0, 0.16);
+    color: #ccff00;
+    border: 1px solid rgba(204, 255, 0, 0.35);
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+}
+
+.chronicle-global-bar {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.85rem;
+}
+
+.chronicle-global-fill {
+    height: 100%;
+    background: #ccff00;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.chronicle-cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.chronicle-cat-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    margin-bottom: 0.22rem;
+}
+
+.chronicle-cat-meta b {
+    color: #ccff00;
+}
+
+.chronicle-bar-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.chronicle-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ccff00 0%, #84cc16 100%);
+    border-radius: 999px;
+}
+
+.chronicle-act-btn.is-info {
+    background: #0b111d;
+    color: #ccff00;
+    border: 1px solid #0b111d;
+}
+
+.chronicle-act-btn.is-info:hover {
+    background: #162033;
+}
+
+/* ==========================================================================
+   COLABORADORES Y PATROCINADORES — HUB COMERCIAL PREMIER PRO
+   ========================================================================== */
+.colab-btn-volt {
+    background: #ccff00 !important;
+    color: #0b111d !important;
+    border: 1px solid #ccff00 !important;
+    font-weight: 900 !important;
+}
+
+.colab-btn-dark {
+    background: #0b111d !important;
+    color: #ffffff !important;
+    border: 1px solid #0b111d !important;
+    font-weight: 800 !important;
+}
+
+.colab-btn-dark:hover {
+    color: #ccff00 !important;
+}
+
+.colab-roi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+}
+
+.colab-roi-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-bottom: 3px solid #0b111d;
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.colab-roi-item strong {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #0b111d;
+}
+
+.colab-roi-item span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.colab-live-ticker-preview {
+    background: linear-gradient(145deg, #0b111d 0%, #162033 100%);
+    border: 1px solid rgba(204, 255, 0, 0.28);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.colab-live-ticker-label {
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #ccff00;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.colab-live-ticker-track {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.colab-ticker-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 0.4rem 0.75rem;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.colab-ticker-chip.is-gold {
+    border-color: #ccff00;
+    background: rgba(204, 255, 0, 0.12);
+}
+
+.colab-ticker-chip img {
+    height: 24px;
+    width: auto;
+    max-width: 64px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 4px;
+    padding: 2px 4px;
+}
+
+.colab-pro-dropzone {
+    border-color: #cbd5e1 !important;
+}
+
+.colab-pro-dropzone i.fa-cloud-upload-alt {
+    color: #0b111d !important;
+}
+
+.colab-tier-select {
+    width: 100%;
+    padding: 0.42rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+}
+
+.colab-card.is-gold-card {
+    border-color: #84cc16 !important;
+    box-shadow: 0 6px 18px rgba(132, 204, 22, 0.16) !important;
+}
+
+/* ==========================================================================
+   MARCADOR PROFESIONAL ESTILO PALAU SANT JORDI · CLEAN BROADCAST PRO
+   Paleta coherente con la web: Blanco Nítido + Obsidian (#0b111d) + Acento Volt
+   ========================================================================== */
+@keyframes masterLivePulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+    }
+    50% {
+        opacity: 0.75;
+        transform: scale(1.15);
+        box-shadow: 0 0 0 5px rgba(220, 38, 38, 0);
+    }
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker {
+    height: 78px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+    border-top: 2px solid #0b111d !important;
+    border-image: none !important;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.10) !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    z-index: 10005 !important;
+    transition: transform 0.25s ease, height 0.25s ease !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker::before {
+    display: none !important;
+}
+
+/* Cabecera izquierda estilo Broadcast Obsidian + Acento Volt */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header {
+    min-width: 176px !important;
+    padding: 0 22px 0 16px !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    background: #0b111d !important;
+    border-right: none !important;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+    box-shadow: 6px 0 16px rgba(11, 17, 29, 0.16) !important;
+    position: relative !important;
+    z-index: 25 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 6px;
+    width: 3px;
+    height: 100%;
+    background: #bef264;
+    transform: skewX(-10deg);
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-brand-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-live-beacon {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef4444;
+    display: inline-block;
+    animation: masterLivePulse 1.6s ease-in-out infinite;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-brand-kicker {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #bef264;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-title {
+    font-size: 0.86rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.6px !important;
+    color: #ffffff !important;
+    text-transform: uppercase;
+    line-height: 1.05;
+    margin-bottom: 2px !important;
+    text-shadow: none !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-subtitle {
+    font-size: 0.62rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    color: #94a3b8 !important;
+    text-transform: uppercase;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-subtitle.has-live {
+    color: #bef264 !important;
+    text-shadow: none !important;
+}
+
+/* Carril de scroll con máscara suave */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-content-wrapper {
+    position: relative;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-results {
+    gap: 10px !important;
+    padding: 0 24px !important;
+}
+
+/* Tarjeta de partido Broadcast Clean: Blanca nítida + Display Scoreboard Obsidian */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card {
+    min-width: 242px !important;
+    padding: 6px 10px !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-left: 3px solid #0b111d !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    gap: 4px !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card:hover {
+    transform: translateY(-1px) !important;
+    border-color: #0b111d !important;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12) !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.is-live {
+    border-color: #94a3b8 !important;
+    border-left-color: #dc2626 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.is-my-match {
+    border-color: #84cc16 !important;
+    border-left-color: #65a30d !important;
+    background: #f7fee7 !important;
+}
+
+/* Acentos discretos y sobrios por categoría (sin neones chillones) */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-femenina {
+    border-left-color: #be185d !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-mixta {
+    border-left-color: #6d28d9 !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-masculina {
+    border-left-color: #0369a1 !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-3a-mixta {
+    border-left-color: #b45309 !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-3a-masculina {
+    border-left-color: #15803d !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-cat-label {
+    font-size: 0.6rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-court-chip {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #0b111d;
+    color: #bef264;
+    white-space: nowrap;
+}
+
+/* Badges de estado sobrios */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.6rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.6px;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    border: 1px solid #fecaca !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-status-live .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #dc2626;
+    animation: masterLivePulse 1.4s infinite;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-status-finished {
+    font-size: 0.6rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-status-upcoming {
+    font-size: 0.62rem !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    background: #f8fafc !important;
+    color: #475569 !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+/* Filas de parejas + Caja Scoreboard Obsidian estilo TV */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-teams {
+    gap: 3px !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row {
+    padding: 0 0 0 5px;
+    border-left: 2px solid transparent;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row.winner,
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row.leading {
+    border-left-color: #65a30d;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row .name {
+    color: #334155 !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    max-width: 180px !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row.winner .name,
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row.leading .name {
+    color: #0b111d !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row .score {
+    min-width: 24px !important;
+    height: 19px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #0b111d !important;
+    border: 1px solid #0b111d !important;
+    border-radius: 4px !important;
+    color: #ffffff !important;
+    font-size: 0.8rem !important;
+    font-weight: 900 !important;
+    font-variant-numeric: tabular-nums;
+    padding: 0 5px !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row.winner .score {
+    background: #0b111d !important;
+    border-color: #65a30d !important;
+    color: #bef264 !important;
+    box-shadow: none !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-team-row.leading .score {
+    background: #0b111d !important;
+    border-color: #0b111d !important;
+    color: #bef264 !important;
+}
+
+/* Colaboradores limpios y elegantes */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-sponsor-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-left: 3px solid #0b111d !important;
+    border-radius: 9px !important;
+    height: 62px !important;
+    padding: 5px 12px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .tsc-label {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    font-size: 0.56rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.6px !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .tsc-logo-wrap {
+    background: #ffffff !important;
+    border-radius: 6px !important;
+    padding: 2px 4px !important;
+    box-shadow: none !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .tsc-name {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .tsc-url {
+    color: #0369a1 !important;
+}
+
+/* Botón colapsar limpio */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-toggle-btn {
+    background: #f8fafc !important;
+    color: #334155 !important;
+    border-left: 1px solid #cbd5e1 !important;
+    width: 36px !important;
+    height: 100% !important;
+    cursor: pointer;
+    z-index: 25;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-toggle-btn:hover {
+    background: #0b111d !important;
+    color: #bef264 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker.ticker-collapsed {
+    height: 30px !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker.ticker-collapsed .ticker-brand-top,
+body:not(.admin-page) .results-ticker.master-finals-ticker.ticker-collapsed .ticker-subtitle,
+body:not(.admin-page) .results-ticker.master-finals-ticker.ticker-collapsed .ticker-content-wrapper {
+    display: none !important;
+}
+
+/* MÓVIL: Situar el marcador JUSTO ENCIMA del menú inferior para que NUNCA choquen */
+@media (max-width: 768px) {
+    body:not(.admin-page) .results-ticker.master-finals-ticker {
+        bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        height: 64px !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker.ticker-collapsed {
+        height: 28px !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header {
+        min-width: 112px !important;
+        width: auto !important;
+        padding: 0 14px 0 10px !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-brand-kicker {
+        font-size: 0.5rem;
+        letter-spacing: 0.6px;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-title {
+        font-size: 0.68rem !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-title span {
+        display: inline !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-subtitle {
+        display: none !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card {
+        min-width: 210px !important;
+        height: 52px !important;
+        padding: 4px 8px !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-sponsor-card {
+        height: 52px !important;
+    }
+}
+
+/* ==========================================================================
+   MENÚ INFERIOR MÓVIL: AMARILLO LIMA SOMOS PÁDEL + COLOR WOW POR SECCIÓN
+   ========================================================================== */
+@keyframes mbnPopWow {
+    0%   { transform: scale(0.92) translateY(0); }
+    55%  { transform: scale(1.06) translateY(-3px); }
+    100% { transform: scale(1.02) translateY(-2px); }
+}
+
+@media (max-width: 768px) {
+    body:not(.admin-page) .mobile-bottom-nav {
+        background: linear-gradient(180deg, #d9ff00 0%, #c6f600 100%) !important;
+        border-top: 2px solid #0b111d !important;
+        box-shadow: 0 -8px 24px rgba(11, 17, 29, 0.22) !important;
+        padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 4px !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item {
+        background: transparent !important;
+        color: #0b111d !important;
+        border-radius: 12px !important;
+        font-weight: 800 !important;
+        opacity: 1 !important;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item span {
+        color: #0b111d !important;
+        text-shadow: none !important;
+        font-weight: 800 !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item::before {
+        display: none !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item:active {
+        transform: scale(0.94) !important;
+    }
+
+    /* Estado activo WOW con animación elástica */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open {
+        animation: mbnPopWow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+        transform: translateY(-2px) scale(1.02) !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.active span,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item.menu-open span {
+        color: #ffffff !important;
+    }
+
+    /* 1. INICIO -> Obsidian Negro Pro + Icono Lima Volt */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="hub"].active {
+        background: linear-gradient(135deg, #0b111d 0%, #1e293b 100%) !important;
+        box-shadow: 0 6px 16px rgba(11, 17, 29, 0.42) !important;
+    }
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="hub"].active i,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="hub"].active span {
+        color: #d9ff00 !important;
+    }
+
+    /* 2. RESULTADOS -> Azul Eléctrico Premier */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="schedule"].active {
+        background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45) !important;
+    }
+
+    /* 3. CLASIFICACIÓN -> Violeta / Púrpura Eléctrico */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="standings"].active {
+        background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%) !important;
+        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.45) !important;
+    }
+
+    /* 4. ELIMINATORIAS -> Naranja / Dorado Trofeo */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="playoffs"].active {
+        background: linear-gradient(135deg, #ea580c 0%, #f59e0b 100%) !important;
+        box-shadow: 0 6px 16px rgba(234, 88, 12, 0.45) !important;
+    }
+
+    /* 5. STATS -> Fucsia / Rosa Pro */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item[data-tab="stats"].active {
+        background: linear-gradient(135deg, #db2777 0%, #e11d48 100%) !important;
+        box-shadow: 0 6px 16px rgba(219, 39, 119, 0.45) !important;
+    }
+
+    /* 6. MÁS -> Esmeralda / Teal */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item:last-child.menu-open,
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item:last-child.active {
+        background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
+        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.45) !important;
+    }
+}

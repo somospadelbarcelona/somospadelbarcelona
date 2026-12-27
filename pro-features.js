@@ -20,6 +20,46 @@
     let countdownTimer = null;
     let alertScheduledKey = null;
     let alertTimeoutId = null;
+    let currentTipIndex = 0;
+
+    const PLAYER_TIPS = [
+        { icon: 'fa-bell', text: 'Pulsa <b>"Avisarme 10 min antes"</b> en tu próximo partido y el móvil te avisará antes de entrar a pista.' },
+        { icon: 'fa-instagram', fab: true, text: 'Al terminar tu partido, pulsa <b>"Compartir Story"</b> para generar la imagen oficial con tu marcador para Instagram o WhatsApp.' },
+        { icon: 'fa-broadcast-tower', text: 'Consulta el <b>Radar · Pistas Ahora</b> para ver qué se está jugando y quién entra justo después en cada pista.' },
+        { icon: 'fa-calculator', text: 'La <b>Calculadora de Playoffs</b> te dice en tiempo real cuántos puntos o juegos necesitáis para clasificaros.' },
+        { icon: 'fa-search', text: 'Usa la <b>lupa superior</b> para encontrar en 1 segundo cualquier jugador, pista o partido del torneo.' }
+    ];
+
+    function buildPlayerTipHtml(myTeam) {
+        if (localStorage.getItem('sp_pro_tip_dismissed') === '1') return '';
+        if (!myTeam) {
+            return `
+                <div class="sp-pro-tip" id="sp-pro-tip">
+                    <div class="sp-pro-tip-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div class="sp-pro-tip-body">
+                        <span class="sp-pro-tip-tag">CONSEJO RÁPIDO</span>
+                        <p>Selecciona tu pareja en <b>Mi Torneo</b> (o con la lupa 🔍) para activar tu cuenta atrás, avisos de pista y calculadora de playoffs.</p>
+                    </div>
+                    <button type="button" class="sp-pro-tip-close" id="sp-tip-close-btn" aria-label="Ocultar consejo" title="No volver a mostrar">&times;</button>
+                </div>
+            `;
+        }
+        const tip = PLAYER_TIPS[currentTipIndex % PLAYER_TIPS.length];
+        const iconClass = tip.fab ? `fab ${tip.icon}` : `fas ${tip.icon}`;
+        return `
+            <div class="sp-pro-tip" id="sp-pro-tip">
+                <div class="sp-pro-tip-icon"><i class="${iconClass}"></i></div>
+                <div class="sp-pro-tip-body">
+                    <span class="sp-pro-tip-tag">CONSEJO RÁPIDO · ${(currentTipIndex % PLAYER_TIPS.length) + 1}/${PLAYER_TIPS.length}</span>
+                    <p>${tip.text}</p>
+                </div>
+                <div class="sp-pro-tip-controls">
+                    <button type="button" class="sp-pro-tip-next" id="sp-tip-next-btn" title="Siguiente consejo">Siguiente &rsaquo;</button>
+                    <button type="button" class="sp-pro-tip-close" id="sp-tip-close-btn" aria-label="Ocultar consejo" title="No volver a mostrar">&times;</button>
+                </div>
+            </div>
+        `;
+    }
 
     function getMatches() {
         return (window.tournamentData && Array.isArray(window.tournamentData.matches))
@@ -382,19 +422,32 @@
 
     // --- RENDER PRINCIPAL DEL SUITE PRO EN EL HUB ---
     function renderProSuite() {
+        const hubTab = document.getElementById('hub-tab');
         const hubContainer = document.getElementById('player-hub-container');
-        if (!hubContainer) return;
+        if (!hubTab || !hubContainer) return;
 
+        const matches = getMatches();
+        const myTeam = getMyTeam();
+
+        // 0. Consejo Rápido Inteligente SIEMPRE visible arriba del todo en #hub-tab
+        let tipSlot = document.getElementById('sp-pro-tip-slot');
+        if (!tipSlot) {
+            tipSlot = document.createElement('div');
+            tipSlot.id = 'sp-pro-tip-slot';
+            tipSlot.className = 'sp-pro-tip-slot';
+            hubTab.insertBefore(tipSlot, hubContainer);
+        }
+        tipSlot.innerHTML = buildPlayerTipHtml(myTeam);
+
+        // Contenedor hermano de #player-hub-container (inmune a innerHTML de app.js)
         let root = document.getElementById('sp-pro-suite');
         if (!root) {
             root = document.createElement('div');
             root.id = 'sp-pro-suite';
             root.className = 'sp-pro-suite';
-            hubContainer.appendChild(root);
+            hubTab.appendChild(root);
         }
 
-        const matches = getMatches();
-        const myTeam = getMyTeam();
         const nextInfo = getMyTeamNextOrLiveMatch(matches, myTeam);
         const radarCards = buildCourtRadar(matches);
         const forecast = computePlayoffForecast(matches, myTeam);
@@ -510,6 +563,23 @@
             ${clubHtml}
         `;
 
+        // Wire tip events
+        const tipCloseBtn = document.getElementById('sp-tip-close-btn');
+        if (tipCloseBtn) {
+            tipCloseBtn.onclick = () => {
+                localStorage.setItem('sp_pro_tip_dismissed', '1');
+                const el = document.getElementById('sp-pro-tip');
+                if (el) el.remove();
+            };
+        }
+        const tipNextBtn = document.getElementById('sp-tip-next-btn');
+        if (tipNextBtn) {
+            tipNextBtn.onclick = () => {
+                currentTipIndex = (currentTipIndex + 1) % PLAYER_TIPS.length;
+                renderProSuite();
+            };
+        }
+
         // Wire events
         const alertBtn = document.getElementById('sp-pro-alert-btn');
         if (alertBtn && nextInfo && nextInfo.match) {
@@ -543,7 +613,7 @@
         }, 1000);
     }
 
-    // Hook no invasivo tras renderPlayerHub y eventos de cambio
+    // Hook no invasivo + MutationObserver sobre #player-hub-container
     function hookIntoApp() {
         if (typeof window.renderPlayerHub === 'function' && !window.renderPlayerHub._proWrapped) {
             const orig = window.renderPlayerHub;
@@ -553,6 +623,16 @@
                 return res;
             };
             window.renderPlayerHub._proWrapped = true;
+        }
+        const hubContainer = document.getElementById('player-hub-container');
+        if (hubContainer && !hubContainer._proObserved) {
+            let t = null;
+            const obs = new MutationObserver(() => {
+                clearTimeout(t);
+                t = setTimeout(() => { try { renderProSuite(); } catch (_) {} }, 120);
+            });
+            obs.observe(hubContainer, { childList: true });
+            hubContainer._proObserved = true;
         }
         renderProSuite();
     }
