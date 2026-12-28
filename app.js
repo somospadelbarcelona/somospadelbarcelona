@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.2-NAVIDAD-2026";
+const APP_VERSION = "4.2.7-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -60,9 +60,17 @@ console.log(`🚀 SOMOSPADEL Dashboard v${APP_VERSION} ready.`);
 
 // Helper global para sumar minutos a una hora HH:MM
 function addTime(baseTime, mins) {
-    const [h, m] = (baseTime || '13:30').split(':').map(Number);
+    const [h, m] = (baseTime || '13:00').split(':').map(Number);
     const date = new Date(2026, 0, 1, h || 0, (m || 0) + mins);
     return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+}
+
+// Helper global para mostrar franja horaria "HH:MM - HH:MM" (por defecto 30 min)
+function formatMatchTimeRange(startTime, durationMins = 30) {
+    if (!startTime || typeof startTime !== 'string') return 'TBD';
+    const clean = startTime.trim();
+    if (!/^\d{1,2}:\d{2}$/.test(clean)) return clean;
+    return `${clean} - ${addTime(clean, durationMins)}`;
 }
 
 function safeHtml(str) {
@@ -145,37 +153,39 @@ document.addEventListener('DOMContentLoaded', initLiveUsersGadget);
 
 const RAW_TEAMS = {
     "4ª Femenina": {
-        "A": ["Sonia Lopez", "Sonia", "Cristina", "Dilia", "Marta", "Carla Soto", "Anna Gaseni", "Anna Polo"]
+        "A": ["Sonia Lopez", "Sonja", "Cristina", "Dilia", "Coral", "Carla Soto", "Anna Gaseni", "Anna Polo"]
     },
     "3ª Masculina": {
-        "A": ["Luis Pino", "Pol Berenguer", "Xavi Perea", "Edgar", "Jose Manuel Tena", "Pablo Kellerman", "Aitor Dava", "Izak Dava"],
-        "B": ["Iberio", "Pablo Brun", "Alex Espinosa", "Nil Espinosa", "Izan Tinoco", "David Otin", "Diego Valdes", "Diego Perea"]
+        "A": ["Luis Pino", "Pol Berenguer", "Xavi Perea", "Edgar", "Octavi Navarro", "Hector Lopez", "Aitor Dava", "Izak Dava"],
+        "B": ["Iberio", "Pablo Brun", "Alex Espinosa", "Pablo Kellerman", "Izan Tinoco", "David Otin", "Diego Valdes", "Diego Perea"]
     },
     "4ª Masculina": {
-        "A": ["Bernat Pecharoman", "Pol Tregon", "Sergio Albert", "Joan Bernard", "Oscar Cosco", "Ness Rodera", "Miguel Muñoz", "Alberto Muñoz"],
-        "B": ["Eloy Arrabal", "Edu Pardo", "Julio Gimenez", "Jose Barral", "Albert Est", "Joel Haro", "Javier Gonzalez", "Jose Garcia"]
+        "A": ["Berni", "Pol Tregon", "Sergio Albert", "Joan Bernard", "Oscar Cosco", "Ness Rodera", "Miguel Muñoz", "Alberto Muñoz"],
+        "B": ["Eloy Arrabal", "Edu Pardo", "Julio", "Jose Barral", "Albert Est", "Joel Haro", "Javier Gonzalez", "Jose Garcia"]
     },
     "4ª Mixta": {
         "A": ["Sonia Lopez", "Toni Millan", "Mario Sanz", "Sobrina Sonia", "Carlota", "Jordi Seuba", "Angel Naranjo", "Anna Soler"],
         "B": ["Alex Cuadra", "Pili Jorques", "Natalia Guash", "Javier Frauca", "Vlady", "Gemma Saveedra", "Teresa Gomez", "Roberto"],
-        "C": ["Montse", "Lorenzo", "Lola Caro", "Ant Navajas", "Jordi Diaz", "Mari Carmen", "Ntalia Madrig", "Miguel Alegria"],
-        "D": ["Roger Prat", "Maria Anelo", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Maria Lluisa", "Enrique Fontoba"]
+        "C": ["Cris", "Javi Leon", "Lola Caro", "Ant Navajas", "Jordi Diaz", "Mari Carmen", "Natalia Madrig", "Miguel Alegria"],
+        "D": ["Roger Prat", "Maria Anelo", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Maria Lluisa", "Enrique Fontoba"],
+        "E": ["David Messeger", "Esther Carrillo", "Pau Mena", "Falta Pareja M3", "Xavi Perea", "Laura", "Falta Pareja M1", "Falta Pareja M2"]
     }
 };
 
 const SCHEDULE_CONFIG = {
-    "13:30": [
+    "13:00": [
         { cat: "3ª Masculina", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
         { cat: "3ª Masculina", groups: ["B"], courts: ["Pista 7", "Pista 10"] },
-        { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
-        { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
-        { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
-        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 11", "Pista 12", "Pista 13", "Pista 14"] }
+        { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
+        { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 5", "Pista 6"] },
+        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 2", "Pista 3"] }
     ],
-    "15:00": [
-        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 5", "Pista 6"] },
+    "14:30": [
+        { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
+        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 7", "Pista 10"] },
-        { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 8", "Pista 9"] }
+        { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 6", "Pista 9"] },
+        { cat: "4ª Mixta", groups: ["E"], courts: ["Pista 5", "Pista 8"] }
     ]
 };
 
@@ -215,11 +225,11 @@ function generateInitialData() {
             }
 
             // Find schedule config
-            let startBase = "13:30"; // Default
+            let startBase = "13:00"; // Default
             let courts = [];
 
             // Determine Shift and Courts
-            ["13:30", "15:00"].forEach(timeBlock => {
+            ["13:00", "14:30"].forEach(timeBlock => {
                 const config = SCHEDULE_CONFIG[timeBlock].find(c => c.cat === category && c.groups.includes(groupName));
                 if (config) {
                     startBase = timeBlock;
@@ -293,29 +303,29 @@ function generateInitialData() {
         const PLAYOFF_CONFIG = {
             "4ª Femenina": {
                 hasQuarters: false,
-                s_courts: ["Pista 2", "Pista 3"],
-                s_time: "16:30",
-                f_court: "Pista 1",
-                f_time: "17:00"
+                s_courts: ["Pista 5", "Pista 6"],
+                s_time: "16:00",
+                f_court: "Pista 5",
+                f_time: "16:30"
             },
             "3ª Masculina": {
                 hasQuarters: false,
                 s_courts: ["Pista 3", "Pista 4"],
-                s_time: "15:30",
-                f_court: "Pista 4",
+                s_time: "16:00",
+                f_court: "Pista 2",
                 f_time: "16:30"
             },
             "4ª Masculina": {
                 hasQuarters: false,
                 s_courts: ["Pista 1", "Pista 2"],
-                s_time: "15:30",
-                f_court: "Pista 1",
+                s_time: "16:00",
+                f_court: "Pista 3",
                 f_time: "16:30"
             },
             "4ª Mixta": {
                 hasQuarters: true,
-                q_courts: ["Pista 5", "Pista 6", "Pista 7", "Pista 8"],
-                q_time: "16:30",
+                q_courts: ["Pista 7", "Pista 8", "Pista 9", "Pista 10"],
+                q_time: "16:00",
                 s_courts: ["Pista 2", "Pista 3"],
                 s_time: "17:00",
                 f_court: "Pista 1",
@@ -493,9 +503,9 @@ function forceSyncSchedule() {
         const key = `${m.category}-${m.group}`;
         if (!groupCounters[key]) groupCounters[key] = 0;
 
-        let startBase = "13:30";
+        let startBase = "13:00";
         let courts = [];
-        ["13:30", "15:00"].forEach(timeBlock => {
+        ["13:00", "14:30"].forEach(timeBlock => {
             const config = SCHEDULE_CONFIG[timeBlock].find(c => c.cat === m.category && c.groups.includes(m.group));
             if (config) {
                 startBase = timeBlock;
@@ -688,7 +698,7 @@ function undoLastAction() {
         return;
     }
     const entry = adminUndoStack.pop();
-    const idx = tournamentData.matches.findIndex(m => m.id === entry.matchId);
+    const idx = tournamentData.matches.findIndex(m => String(m.id) === String(entry.matchId));
     if (idx !== -1) {
         tournamentData.matches[idx] = entry.snapshot;
         saveMatchAtomic(entry.matchId).then(() => {
@@ -770,11 +780,12 @@ function saveMatchAtomic(matchId, options = {}) {
     const immediate = options.immediate !== false;
 
     return new Promise((resolve, reject) => {
-        const matchIdx = tournamentData.matches.findIndex(m => m.id === matchId);
+        const matchIdx = tournamentData.matches.findIndex(m => String(m.id) === String(matchId));
         if (matchIdx === -1) {
             resolve();
             return;
         }
+        matchId = tournamentData.matches[matchIdx].id;
 
         const nowTs = Date.now();
         lastLocalWriteTs = nowTs;
@@ -2461,6 +2472,7 @@ function setAdminViewMode(mode) {
     const editorView = document.getElementById('admin-schedule-editor');
     const collaboratorsView = document.getElementById('admin-collaborators-view');
     const chronicleView = document.getElementById('admin-chronicle-view');
+    const launchKitView = document.getElementById('admin-launchkit-view');
     const catNav = document.getElementById('admin-categories');
     const phaseNav = document.getElementById('admin-phase-nav');
     const subFilters = document.getElementById('admin-subfilters-bar');
@@ -2471,6 +2483,7 @@ function setAdminViewMode(mode) {
     if (editorView) editorView.style.display = mode === 'schedule' ? 'block' : 'none';
     if (collaboratorsView) collaboratorsView.style.display = mode === 'collaborators' ? 'block' : 'none';
     if (chronicleView) chronicleView.style.display = mode === 'chronicle' ? 'block' : 'none';
+    if (launchKitView) launchKitView.style.display = mode === 'launchkit' ? 'block' : 'none';
     if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
     if (phaseNav) phaseNav.style.display = mode === 'list' ? 'flex' : 'none';
     if (subFilters) subFilters.style.display = mode === 'list' ? 'flex' : 'none';
@@ -2483,6 +2496,11 @@ function setAdminViewMode(mode) {
 
     if (mode === 'chronicle' && typeof renderAdminChronicleSection === 'function') {
         renderAdminChronicleSection();
+        return;
+    }
+
+    if (mode === 'launchkit' && typeof renderAdminLaunchKitSection === 'function') {
+        renderAdminLaunchKitSection();
         return;
     }
 
@@ -3503,11 +3521,11 @@ window.triggerRealTvHighlight = function (type) {
 };
 
 const TV_MANUAL_PHASES = [
-    { id: 'GRUPOS_1', start: 13 * 60 + 30, end: 15 * 60,      label: '1ª Fase de Grupos',   range: '13:30 - 15:00' },
-    { id: 'GRUPOS_2', start: 15 * 60,      end: 16 * 60 + 30, label: '2ª Fase de Grupos',   range: '15:00 - 16:30' },
-    { id: 'ELIM_1',   start: 16 * 60 + 30, end: 17 * 60,      label: 'Eliminatorias',       range: '16:30 - 17:00' },
-    { id: 'ELIM_2',   start: 17 * 60,      end: 17 * 60 + 30, label: 'Eliminatorias',       range: '17:00 - 17:30' },
-    { id: 'FINALES',  start: 17 * 60 + 30, end: 18 * 60 + 15, label: 'Gran Final',          range: '17:30 - 18:15' }
+    { id: 'GRUPOS_1', start: 13 * 60,      end: 14 * 60 + 30, label: '1ª Fase de Grupos',   range: '13:00 - 14:30' },
+    { id: 'GRUPOS_2', start: 14 * 60 + 30, end: 16 * 60,      label: '2ª Fase de Grupos',   range: '14:30 - 16:00' },
+    { id: 'ELIM_1',   start: 16 * 60,      end: 16 * 60 + 30, label: 'Eliminatorias',       range: '16:00 - 16:30' },
+    { id: 'ELIM_2',   start: 16 * 60 + 30, end: 17 * 60,      label: 'Eliminatorias',       range: '16:30 - 17:00' },
+    { id: 'FINALES',  start: 17 * 60,      end: 18 * 60,      label: 'Gran Final',          range: '17:00 - 18:00' }
 ];
 
 window.triggerManualPhaseCourtCall = function (phaseId) {
@@ -3840,23 +3858,23 @@ function openAdminTvShowModal() {
                 <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">📢 LLAMADA A PISTA MANUAL POR FASES (TODAS LAS PISTAS 1-14)</div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.45rem;">
                     <button type="button" onclick="triggerManualPhaseCourtCall('GRUPOS_1')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(204,255,0,0.35);background:rgba(204,255,0,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#ccff00;font-size:0.68rem;">13:30 - 15:00</div>
+                        <div style="color:#ccff00;font-size:0.68rem;">13:00 - 14:30</div>
                         1ª Fase de Grupos
                     </button>
                     <button type="button" onclick="triggerManualPhaseCourtCall('GRUPOS_2')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(204,255,0,0.35);background:rgba(204,255,0,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#ccff00;font-size:0.68rem;">15:00 - 16:30</div>
+                        <div style="color:#ccff00;font-size:0.68rem;">14:30 - 16:00</div>
                         2ª Fase de Grupos
                     </button>
                     <button type="button" onclick="triggerManualPhaseCourtCall('ELIM_1')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#38bdf8;font-size:0.68rem;">16:30 - 17:00</div>
+                        <div style="color:#38bdf8;font-size:0.68rem;">16:00 - 16:30</div>
                         Eliminatorias (1)
                     </button>
                     <button type="button" onclick="triggerManualPhaseCourtCall('ELIM_2')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#38bdf8;font-size:0.68rem;">17:00 - 17:30</div>
+                        <div style="color:#38bdf8;font-size:0.68rem;">16:30 - 17:00</div>
                         Eliminatorias (2)
                     </button>
                     <button type="button" onclick="triggerManualPhaseCourtCall('FINALES')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:rgba(251,191,36,0.15);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#fbbf24;font-size:0.68rem;">17:30 - 18:15</div>
+                        <div style="color:#fbbf24;font-size:0.68rem;">17:00 - 18:00</div>
                         🏆 Gran Final
                     </button>
                 </div>
@@ -4178,12 +4196,59 @@ function resetScheduleFilters() {
     renderSchedule(false);
 }
 
+let adminScheduleCat = 'ALL';
+let adminScheduleSearch = '';
+let adminSelectedMoveId = null;
+let adminDraggedMatchId = null;
+
 function renderSchedule(isAdmin = false) {
     const containerId = isAdmin ? 'admin-schedule-grid-container' : 'schedule-grid-container';
     const container = document.getElementById(containerId);
     if (!container) return;
 
     const favTeam = !isAdmin ? (localStorage.getItem('somospadel_my_team') || '') : '';
+
+    // Renderizar barra de filtros y acciones en el Admin
+    if (isAdmin) {
+        const adminBar = document.getElementById('admin-schedule-toolbar');
+        if (adminBar && !adminBar.dataset.initialized) {
+            adminBar.dataset.initialized = 'true';
+            const cats = ['ALL', ...(tournamentData.categories || [])];
+            adminBar.innerHTML = `
+                <div class="admin-sched-cats">
+                    ${cats.map(c => {
+                        const dot = c === 'ALL' ? '' : `<span class="sched-cat-dot" style="background:${getCategoryColorVar(c)};"></span>`;
+                        return `<button type="button" class="admin-sched-cat-btn ${c === adminScheduleCat ? 'active' : ''}" data-cat="${safeHtml(c)}">${dot}${c === 'ALL' ? 'Todas' : safeHtml(c)}</button>`;
+                    }).join('')}
+                </div>
+                <div class="admin-sched-actions">
+                    <div class="admin-sched-search">
+                        <i class="fas fa-search" style="color:#6b7280;font-size:0.8rem;"></i>
+                        <input type="text" id="admin-sched-search-input" placeholder="Buscar jugador o pista..." value="${safeHtml(adminScheduleSearch)}">
+                    </div>
+                    <button type="button" class="admin-sched-new-btn" onclick="adminAddMatch('16:00', 'Pista 11')">
+                        <i class="fas fa-plus"></i> Nuevo Partido
+                    </button>
+                </div>
+            `;
+
+            adminBar.querySelectorAll('.admin-sched-cat-btn[data-cat]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    adminScheduleCat = btn.dataset.cat;
+                    adminBar.querySelectorAll('.admin-sched-cat-btn').forEach(b => b.classList.toggle('active', b === btn));
+                    renderSchedule(true);
+                });
+            });
+
+            const aInput = document.getElementById('admin-sched-search-input');
+            if (aInput) {
+                aInput.addEventListener('input', (e) => {
+                    adminScheduleSearch = e.target.value.trim();
+                    renderSchedule(true);
+                });
+            }
+        }
+    }
 
     // Renderizar controles de filtro en la vista pública
     if (!isAdmin) {
@@ -4266,9 +4331,19 @@ function renderSchedule(isAdmin = false) {
     }
 
     const allMatches = tournamentData.matches || [];
-    const normQuery = normalizeText(scheduleSearchTerm);
+    const normQuery = normalizeText(isAdmin ? adminScheduleSearch : scheduleSearchTerm);
 
-    const baseFilteredMatches = isAdmin ? allMatches : allMatches.filter(m => {
+    const baseFilteredMatches = isAdmin ? allMatches.filter(m => {
+        if (adminScheduleCat !== 'ALL' && m.category !== adminScheduleCat) return false;
+        if (normQuery) {
+            return normalizeText(m.teamA).includes(normQuery) ||
+                normalizeText(m.teamB).includes(normQuery) ||
+                normalizeText(m.court).includes(normQuery) ||
+                normalizeText(m.category).includes(normQuery) ||
+                normalizeText(m.time).includes(normQuery);
+        }
+        return true;
+    }) : allMatches.filter(m => {
         if (scheduleOnlyMyTeam && favTeam) {
             if (m.teamA !== favTeam && m.teamB !== favTeam) return false;
         }
@@ -4287,7 +4362,7 @@ function renderSchedule(isAdmin = false) {
     const pendingCount = baseFilteredMatches.filter(m => m.status !== 'live' && m.status !== 'playing' && m.status !== 'in-play' && m.status !== 'finished').length;
     const finishedCount = baseFilteredMatches.filter(m => m.status === 'finished').length;
 
-    const visibleMatches = isAdmin ? allMatches : baseFilteredMatches.filter(m => {
+    const visibleMatches = isAdmin ? baseFilteredMatches : baseFilteredMatches.filter(m => {
         const isM_Live = m.status === 'live' || m.status === 'playing' || m.status === 'in-play';
         if (activeScheduleStatus === 'live') return isM_Live;
         if (activeScheduleStatus === 'finished') return m.status === 'finished';
@@ -4295,7 +4370,11 @@ function renderSchedule(isAdmin = false) {
         return true;
     });
 
-    const uniqueTimes = [...new Set(allMatches.map(m => m.time || 'TBD'))].sort((a, b) => {
+    const defaultAdminSlots = ["13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00"];
+    const rawTimes = isAdmin
+        ? [...new Set([...defaultAdminSlots, ...allMatches.map(m => m.time || 'TBD')])]
+        : [...new Set(allMatches.map(m => m.time || 'TBD'))];
+    const uniqueTimes = rawTimes.sort((a, b) => {
         if (a === 'TBD') return 1;
         if (b === 'TBD') return -1;
         return a.localeCompare(b);
@@ -4570,7 +4649,9 @@ function renderSchedule(isAdmin = false) {
     // --- VISTA CUADRANTE CLÁSICA (ADMIN O MODO GRID) ---
     container.classList.remove('is-agenda-mode');
 
-    let courts = Array.from({ length: 14 }, (_, i) => `Pista ${i + 1}`);
+    let courts = isAdmin
+        ? Array.from({ length: 14 }, (_, i) => `Pista ${i + 1}`)
+        : [...uniqueCourts];
     uniqueCourts.forEach(c => { if (!courts.includes(c)) courts.push(c); });
 
     const hasPublicFilter = !isAdmin && (activeScheduleCat !== 'ALL' || Boolean(normQuery) || scheduleOnlyMyTeam);
@@ -4605,9 +4686,13 @@ function renderSchedule(isAdmin = false) {
 
     displayTimes.forEach(time => {
         const isNow = time === currentSlot;
+        const endTime = (time && time.includes(':')) ? addTime(time, 30) : '';
+        const timeRangeHtml = endTime
+            ? `<div style="line-height:1.15;"><strong>${safeHtml(time)}</strong><div style="font-size:0.72em;opacity:0.72;font-weight:700;">a ${safeHtml(endTime)}</div></div>`
+            : safeHtml(time);
         const timeCell = document.createElement('div');
         timeCell.className = `time-cell ${isNow ? 'time-cell-now' : ''}`;
-        timeCell.innerHTML = isNow ? `${safeHtml(time)}<span class="now-badge">AHORA</span>` : safeHtml(time);
+        timeCell.innerHTML = isNow ? `${timeRangeHtml}<span class="now-badge">AHORA</span>` : timeRangeHtml;
         grid.appendChild(timeCell);
 
         displayCourts.forEach(court => {
@@ -4615,19 +4700,80 @@ function renderSchedule(isAdmin = false) {
             const cell = document.createElement('div');
             cell.className = `grid-match-cell ${isNow ? 'grid-cell-now' : ''}`;
 
+            if (isAdmin) {
+                cell.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+                    cell.classList.add('drag-over');
+                });
+                cell.addEventListener('dragleave', (e) => {
+                    if (!cell.contains(e.relatedTarget)) cell.classList.remove('drag-over');
+                });
+                cell.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    cell.classList.remove('drag-over');
+                    const rawId = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || adminDraggedMatchId;
+                    adminDraggedMatchId = null;
+                    if (rawId) adminMoveMatch(rawId, time, court);
+                });
+                if (adminSelectedMoveId !== null) {
+                    cell.classList.add('move-target-cell');
+                    cell.addEventListener('click', (e) => {
+                        if (e.target.closest('button')) return;
+                        e.stopPropagation();
+                        const idToMove = adminSelectedMoveId;
+                        adminSelectedMoveId = null;
+                        adminMoveMatch(idToMove, time, court);
+                    });
+                }
+            }
+
             if (matches.length > 0) {
                 matches.forEach(match => {
                     const catClass = getCategoryClass(match.category);
                     const stageClass = match.stage ? `pill-stage-${match.stage}` : '';
                     const statusClass = match.status === 'live' ? 'pill-live' : (match.status === 'finished' ? 'pill-finished' : '');
                     const isMyMatch = Boolean(favTeam && (match.teamA === favTeam || match.teamB === favTeam));
+                    const isSelectedToMove = isAdmin && adminSelectedMoveId !== null && String(adminSelectedMoveId) === String(match.id);
 
                     const pill = document.createElement('div');
-                    pill.className = `schedule-match-pill pill-cat-${catClass} ${stageClass} ${statusClass} ${isMyMatch ? 'pill-my-match' : ''}`;
+                    pill.className = `schedule-match-pill pill-cat-${catClass} ${stageClass} ${statusClass} ${isMyMatch ? 'pill-my-match' : ''} ${isSelectedToMove ? 'is-move-selected' : ''}`;
+                    if (isAdmin) {
+                        pill.setAttribute('draggable', 'true');
+                        pill.title = 'Arrastra para mover a otra pista/hora o haz clic para editar';
+                        pill.addEventListener('dragstart', (e) => {
+                            adminDraggedMatchId = String(match.id);
+                            if (e.dataTransfer) {
+                                e.dataTransfer.setData('text/plain', String(match.id));
+                                e.dataTransfer.effectAllowed = 'move';
+                            }
+                            pill.classList.add('is-dragging');
+                        });
+                        pill.addEventListener('dragend', () => {
+                            adminDraggedMatchId = null;
+                            pill.classList.remove('is-dragging');
+                            document.querySelectorAll('.grid-match-cell.drag-over').forEach(c => c.classList.remove('drag-over'));
+                        });
+                    }
                     pill.onclick = (ev) => {
                         if (ev.target.closest('button')) return;
-                        if (isAdmin) adminEditMatch(match.id);
-                        else navigateToMatch(match.id);
+                        if (isAdmin) {
+                            if (adminSelectedMoveId !== null) {
+                                ev.stopPropagation();
+                                const idToMove = adminSelectedMoveId;
+                                adminSelectedMoveId = null;
+                                if (String(idToMove) === String(match.id)) {
+                                    renderSchedule(true);
+                                    return;
+                                }
+                                adminMoveMatch(idToMove, time, court);
+                                return;
+                            }
+                            adminEditMatch(match.id);
+                        } else {
+                            navigateToMatch(match.id);
+                        }
                     };
 
                     let scoreHtml = '';
@@ -4639,22 +4785,28 @@ function renderSchedule(isAdmin = false) {
                         const stTxt = match.status === 'pending' ? '▶ INICIAR' : (isLive ? '✔ FINALIZAR' : '↺ REABRIR');
                         scoreHtml = `
                             <div class="sched-inline-controls" onclick="event.stopPropagation()">
-                                <div style="display:flex; flex-direction:column; gap:3px; width:100%;">
-                                    <div class="sic-row">
-                                        <span style="font-size:0.7rem; font-weight:900;">A: <strong data-score-a="${match.id}">${match.scoreA ?? 0}</strong></span>
-                                        <div style="display:flex; gap:3px;">
-                                            <button type="button" class="sic-btn" ${disAttr} onclick="updateScore(${match.id}, 'teamA', -1)" aria-label="Restar juego A">−</button>
+                                ${isFin ? '<div class="sic-finished-banner">✔ FINALIZADO</div>' : ''}
+                                <div class="sic-scoreboard">
+                                    <div class="sic-row sic-row-a">
+                                        <span class="sic-label sic-badge-a">A</span>
+                                        <div class="sic-stepper">
+                                            <button type="button" class="sic-btn sic-minus" ${disAttr} onclick="updateScore(${match.id}, 'teamA', -1)" aria-label="Restar juego A">−</button>
+                                            <strong class="sic-score-val" data-score-a="${match.id}">${match.scoreA ?? 0}</strong>
                                             <button type="button" class="sic-btn sic-plus" ${disAttr} onclick="updateScore(${match.id}, 'teamA', 1)" aria-label="Sumar juego A">+</button>
                                         </div>
                                     </div>
-                                    <div class="sic-row">
-                                        <span style="font-size:0.7rem; font-weight:900;">B: <strong data-score-b="${match.id}">${match.scoreB ?? 0}</strong></span>
-                                        <div style="display:flex; gap:3px;">
-                                            <button type="button" class="sic-btn" ${disAttr} onclick="updateScore(${match.id}, 'teamB', -1)" aria-label="Restar juego B">−</button>
+                                    <div class="sic-row sic-row-b">
+                                        <span class="sic-label sic-badge-b">B</span>
+                                        <div class="sic-stepper">
+                                            <button type="button" class="sic-btn sic-minus" ${disAttr} onclick="updateScore(${match.id}, 'teamB', -1)" aria-label="Restar juego B">−</button>
+                                            <strong class="sic-score-val" data-score-b="${match.id}">${match.scoreB ?? 0}</strong>
                                             <button type="button" class="sic-btn sic-plus" ${disAttr} onclick="updateScore(${match.id}, 'teamB', 1)" aria-label="Sumar juego B">+</button>
                                         </div>
                                     </div>
-                                    <button type="button" class="sic-status-btn ${stCls}" onclick="toggleMatchStatus(${match.id})">${stTxt}</button>
+                                </div>
+                                <div class="sic-actions-row">
+                                    <button type="button" class="sic-status-btn ${stCls}" onclick="toggleMatchStatus('${String(match.id).replace(/'/g, "\\'")}')">${stTxt}</button>
+                                    <button type="button" class="sic-move-btn ${isSelectedToMove ? 'is-active' : ''}" title="Mover partido a otra pista u hora" onclick="toggleAdminMoveMatch('${String(match.id).replace(/'/g, "\\'")}')">${isSelectedToMove ? '✕' : '⇄'}</button>
                                 </div>
                             </div>
                         `;
@@ -4668,8 +4820,9 @@ function renderSchedule(isAdmin = false) {
                             <span class="sm-pill-group">${match.group ? 'G.' + safeHtml(match.group) : safeHtml(match.matchName || '')}</span>
                         </div>
                         <div class="sm-pill-players">
-                            ${safeHtml(match.teamA)}<br>
-                            ${safeHtml(match.teamB)}
+                            <div class="sm-pill-team">${isAdmin ? '<span class="sic-team-tag sic-badge-a">A</span>' : ''}${safeHtml(match.teamA)}</div>
+                            <div class="sm-pill-vs">vs</div>
+                            <div class="sm-pill-team">${isAdmin ? '<span class="sic-team-tag sic-badge-b">B</span>' : ''}${safeHtml(match.teamB)}</div>
                         </div>
                         ${scoreHtml}
                     `;
@@ -4714,6 +4867,51 @@ function adminEditMatch(matchId) {
         window.openAdminMatchModal(matchId);
         return;
     }
+}
+
+function toggleAdminMoveMatch(matchId) {
+    if (adminSelectedMoveId !== null && String(adminSelectedMoveId) === String(matchId)) {
+        adminSelectedMoveId = null;
+        showToast('Movimiento cancelado', 'info', 2000);
+    } else {
+        adminSelectedMoveId = String(matchId);
+        showToast('Haz clic en la celda destino (pista/hora) para mover o intercambiar', 'info', 4000);
+    }
+    renderSchedule(true);
+}
+
+function adminMoveMatch(matchId, newTime, newCourt) {
+    const match = (tournamentData.matches || []).find(m => String(m.id) === String(matchId));
+    if (!match) return;
+    if (match.time === newTime && match.court === newCourt) return;
+
+    const prevTime = match.time;
+    const prevCourt = match.court;
+    const targetMatches = (tournamentData.matches || []).filter(m => String(m.id) !== String(matchId) && m.time === newTime && m.court === newCourt);
+
+    if (typeof pushUndoSnapshot === 'function') {
+        pushUndoSnapshot(match, `Mover ${match.teamA} vs ${match.teamB}`);
+    }
+
+    let msg = `Partido movido a ${newCourt} (${newTime})`;
+    if (targetMatches.length === 1) {
+        // Intercambiar directamente con el partido que estaba en la celda destino
+        const other = targetMatches[0];
+        other.time = prevTime;
+        other.court = prevCourt;
+        match.time = newTime;
+        match.court = newCourt;
+        msg = `Intercambiado: ${prevCourt} (${prevTime}) ↔ ${newCourt} (${newTime})`;
+    } else {
+        match.time = newTime;
+        match.court = newCourt;
+    }
+
+    saveState().then(() => {
+        showToast(msg, 'success', 3500);
+        if (typeof refreshAdminView === 'function') refreshAdminView();
+        else renderSchedule(true);
+    });
 }
 
 // Vista rápida "Ahora en Pistas" (Pista 1 a 14) para móvil/tablet en pista
@@ -5908,7 +6106,7 @@ function buildMatchCardElement(match, favTeam, isPrioritySection = false) {
                 <span>${safeHtml(match.category)} · ${safeHtml(stageLabel)}</span>
                 ${renderCourtPillHtml(match.court || 'Pista ?')}
             </span>
-            <span class="court-badge"><i class="far fa-clock"></i> ${safeHtml(match.time)}</span>
+            <span class="court-badge"><i class="far fa-clock"></i> ${safeHtml(formatMatchTimeRange(match.time))}</span>
         </div>
         ${isMyMatch ? `<div class="mc-my-subbar"><div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">${myOutcomeBadge}${renderCourtPillHtml(match.court || 'Pista ?', '', true)}</div><span class="mc-my-rival-hint">${isTeamAFav ? 'Rival: ' + safeHtml(match.teamB) : 'Rival: ' + safeHtml(match.teamA)}</span></div>` : ''}
         <div class="card-body">
@@ -6084,7 +6282,7 @@ function renderMatches() {
                     fHtml += `<div class="msb-group"><span class="msb-label"><i class="far fa-clock"></i> Hora:</span>`;
                     fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === 'ALL' ? 'active' : ''}" onclick="setPublicMatchesTime('ALL')">Todas</button>`;
                     availTimes.forEach(t => {
-                        fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === t ? 'active' : ''}" onclick="setPublicMatchesTime('${safeHtml(t)}')">${safeHtml(t)}</button>`;
+                        fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === t ? 'active' : ''}" onclick="setPublicMatchesTime('${safeHtml(t)}')">${safeHtml(formatMatchTimeRange(t))}</button>`;
                     });
                     fHtml += `</div>`;
                 }
@@ -6144,7 +6342,7 @@ function renderMatches() {
                 fHtml += `<div class="msb-group"><span class="msb-label"><i class="far fa-clock"></i> Hora:</span>`;
                 fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === 'ALL' ? 'active' : ''}" onclick="setPublicMatchesTime('ALL')">Todas</button>`;
                 availTimes.forEach(t => {
-                    fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === t ? 'active' : ''}" onclick="setPublicMatchesTime('${safeHtml(t)}')">${safeHtml(t)}</button>`;
+                    fHtml += `<button type="button" class="msb-chip ${activeMatchesTime === t ? 'active' : ''}" onclick="setPublicMatchesTime('${safeHtml(t)}')">${safeHtml(formatMatchTimeRange(t))}</button>`;
                 });
                 fHtml += `</div>`;
             }
@@ -6430,7 +6628,7 @@ function initAdmin() {
         subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === 'ALL' ? 'is-active' : ''}" onclick="setAdminTimeFilter('ALL')">Todas (${listAfterGroup.length})</button>`;
         availableTimes.forEach(t => {
             const cnt = listAfterGroup.filter(m => (m.time || 'TBD') === t).length;
-            subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === t ? 'is-active' : ''}" onclick="setAdminTimeFilter('${safeHtml(t).replace(/'/g, "\\'")}')">${safeHtml(t)} <span>(${cnt})</span></button>`;
+            subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === t ? 'is-active' : ''}" onclick="setAdminTimeFilter('${safeHtml(t).replace(/'/g, "\\'")}')">${safeHtml(formatMatchTimeRange(t))} <span>(${cnt})</span></button>`;
         });
         subHtml += `</div>`;
     }
@@ -6517,12 +6715,13 @@ function initAdmin() {
 
         item.className = `admin-match-card ${specialClass} ${catCardClass} ${statusCardClass}`;
 
+        const timeRangeLabel = formatMatchTimeRange(match.time);
         const headerHTML = activeAdminPhase === 'playoff'
             ? `
                 <div style="display:flex; flex-direction:column; gap:2px;">
                     <div class="amc-stage-title">${safeHtml(match.matchName || '')}</div>
                     <div class="amc-header-details">
-                        <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${safeHtml(match.time || 'TBD')}</span>
+                        <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${safeHtml(timeRangeLabel)}</span>
                         <span>·</span>
                         <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'court')">${safeHtml(match.court || 'TBD')}</span>
                     </div>
@@ -6530,7 +6729,7 @@ function initAdmin() {
             `
             : `
                 <div class="amc-header-details">
-                    <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${safeHtml(match.time)}</span>
+                    <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'time')">${safeHtml(timeRangeLabel)}</span>
                     <span>·</span>
                     <span class="editable-detail" onclick="editMatchDetail(${match.id}, 'court')">${safeHtml(match.court)}</span>
                     ${match.group ? `<span class="amc-group-tag">G.${safeHtml(match.group)}</span>` : ''}
@@ -6785,7 +6984,7 @@ function updateScore(id, team, delta) {
         showToast('🔒 Modo Solo Lectura activo. Desbloquea el candado para editar.', 'warning', 3000);
         return;
     }
-    const match = tournamentData.matches.find(m => m.id === id);
+    const match = tournamentData.matches.find(m => String(m.id) === String(id));
     if (!match) return;
 
     // Bloquear edición accidental en partidos ya finalizados
@@ -6839,7 +7038,7 @@ function toggleMatchStatus(id) {
         showToast('🔒 Modo Solo Lectura activo. Desbloquea el candado para cambiar estados.', 'warning', 3000);
         return;
     }
-    const match = tournamentData.matches.find(m => m.id === id);
+    const match = tournamentData.matches.find(m => String(m.id) === String(id));
     if (!match) return;
 
     const isPlayoff = match.stage && match.stage !== 'group';
@@ -6886,7 +7085,7 @@ function toggleMatchStatus(id) {
     } else {
         match.status = 'pending';
     }
-    saveMatchAtomic(id);
+    saveMatchAtomic(match.id);
     if (typeof recordAdminAudit === 'function') {
         recordAdminAudit('status', `${match.teamA} vs ${match.teamB} → ${match.status.toUpperCase()} (${match.scoreA ?? 0}-${match.scoreB ?? 0})`);
     }
@@ -7799,9 +7998,9 @@ function importTournamentFromExcel(file) {
                     const teams = Array.from(pairsMap.values()).map(arr => arr.join(' / '));
                     totalTeams += teams.length;
 
-                    let startBase = "13:30";
+                    let startBase = "13:00";
                     let courts = ["Pista 1", "Pista 2"];
-                    ["13:30", "15:00"].forEach(timeBlock => {
+                    ["13:00", "14:30"].forEach(timeBlock => {
                         const cfg = SCHEDULE_CONFIG[timeBlock]?.find(c => c.cat === category && c.groups.includes(groupName));
                         if (cfg) {
                             startBase = timeBlock;
@@ -7860,7 +8059,7 @@ function importTournamentFromExcel(file) {
                             teamA: `TBD Q${i}A`, teamB: `TBD Q${i}B`,
                             scoreA: null, scoreB: null,
                             status: "pending", stage: "quarter",
-                            category: category, time: "16:30", court: `Pista ${i}`
+                            category: category, time: "16:00", court: `Pista ${i}`
                         });
                     }
                 }
@@ -7873,7 +8072,7 @@ function importTournamentFromExcel(file) {
                             teamB: numGroups >= 3 ? `Ganador Cuartos ${i * 2}` : `TBD S${i}B`,
                             scoreA: null, scoreB: null,
                             status: "pending", stage: "semi",
-                            category: category, time: "17:00", court: `Pista ${i}`
+                            category: category, time: "16:30", court: `Pista ${i}`
                         });
                     }
                 }
@@ -7884,7 +8083,7 @@ function importTournamentFromExcel(file) {
                     teamB: numGroups >= 2 ? "Ganador Semi 2" : "2º Grupo A",
                     scoreA: null, scoreB: null,
                     status: "pending", stage: "final",
-                    category: category, time: "17:45", court: "Pista 1"
+                    category: category, time: "17:00", court: "Pista 1"
                 });
             });
 
