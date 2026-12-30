@@ -20631,3 +20631,274 @@ body:not(.admin-page) .schedule-matrix .time-cell {
     border-radius: 999px;
     padding: 1px 6px;
 }
+
+/* --- BOTÓN Y MODAL EXPLICATIVO: GRUPO ÚNICO DE 6 PAREJAS (4ª Femenina / 3ª Mixta) --- */
+.six-team-rules-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid #0f172a;
+    background: linear-gradient(135deg, #ccff00 0%, #bef264 100%);
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    letter-spacing: 0.01em;
+}
+
+.six-team-rules-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    filter: brightness(0.97);
+}
+
+.six-team-rules-btn:active {
+    transform: translateY(0);
+}
+
+.six-rules-modal-card {
+    max-width: 620px;
+}
+
+.six-rules-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #ccff00;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+
+.oa-modal-close {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.oa-modal-close:hover {
+    background: #ccff00;
+    color: #0f172a;
+}
+
+.six-rules-highlight {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (max-width: 560px) {
+    .six-rules-highlight {
+        grid-template-columns: 1fr;
+    }
+}
+
+.srh-item {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.8rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.srh-item p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #334155;
+}
+
+.srh-badge {
+    align-self: flex-start;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #ccff00;
+}
+
+.srh-badge.is-green {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.six-rules-subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.six-rules-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.six-rules-steps li {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0f172a;
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.six-rules-steps li strong {
+    color: #0f172a;
+}
+
+.six-rules-fairplay-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfccb 100%);
+    border: 1.5px solid #84cc16;
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+    color: #1e293b;
+}
+
+.six-rules-fairplay-note i {
+    color: #15803d;
+    font-size: 1.15rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+}
+
+.six-rules-fairplay-note strong {
+    display: block;
+    font-size: 0.86rem;
+    margin-bottom: 0.25rem;
+    color: #14532d;
+}
+
+.six-rules-fairplay-note p {
+    margin: 0;
+    font-size: 0.81rem;
+    line-height: 1.48;
+    color: #334155;
+}
+
+.six-rules-footer {
+    padding: 0.75rem 1.15rem 1rem;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    background: #f8fafc;
+}
+
+.six-rules-close-btn {
+    background: #0f172a;
+    color: #ccff00;
+    border: none;
+    border-radius: 10px;
+    padding: 0.55rem 1.35rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.six-rules-close-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   GARANTÍA PROFESIONAL DE CLIC Y RESPUESTA TÁCTIL EN TODOS LOS BOTONES
+   ========================================================================== */
+button,
+[role="button"],
+[role="tab"],
+.nav-btn,
+.sub-nav-btn,
+.filter-btn,
+.mbn-item,
+.drawer-item,
+.six-team-rules-btn,
+.admin-mode-btn,
+.admin-sched-cat-btn {
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+button > i,
+button > svg,
+.sub-nav-btn > *,
+.nav-btn > *,
+.filter-btn > *,
+.mbn-item > *,
+.six-team-rules-btn > * {
+    pointer-events: none !important;
+}
+
+/* Evitar recorte lateral en las pestañas de categorías (como 4ª Femenina) y garantizar clic limpio */
+body:not(.admin-page) .sub-nav {
+    position: relative !important;
+    z-index: 5 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    overflow: visible !important;
+    gap: 0.55rem !important;
+    padding: 0.65rem 0.75rem !important;
+}
+
+body:not(.admin-page) .sub-nav .sub-nav-btn {
+    position: relative !important;
+    z-index: 2 !important;
+    min-height: 44px !important;
+    padding: 0.55rem 1.15rem !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease !important;
+}
+
+body:not(.admin-page) .sub-nav .sub-nav-btn:hover:not(.active) {
+    transform: none !important;
+}
+
+body:not(.admin-page) .sub-nav .sub-nav-btn:active,
+.nav-btn:active,
+.filter-btn:active,
+.six-team-rules-btn:active {
+    transform: scale(0.97) !important;
+}

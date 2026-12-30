@@ -1919,7 +1919,7 @@ function getStandings(category, group, options = {}) {
     Object.values(tieGroups).forEach(tiedNames => {
         if (tiedNames.length < 2) return;
         const nameSet = new Set(tiedNames);
-        tiedNames.forEach(n => { miniTable[n] = { pts: 0, diff: 0, gf: 0, played: 0 }; });
+        tiedNames.forEach(n => { miniTable[n] = { pts: 0, diff: 0, gf: 0, played: 0, isComplete: false, tiedCount: tiedNames.length }; });
         matches.forEach(m => {
             const countThis = m.status === 'finished' || (includeLive && (m.status === 'live' || m.status === 'playing' || m.status === 'in-play'));
             if (!countThis) return;
@@ -1936,6 +1936,11 @@ function getStandings(category, group, options = {}) {
             else if (sB > sA || (sA === sB && m.tiebreakWinner === 'B')) miniTable[m.teamB].pts += 3;
             else { miniTable[m.teamA].pts += 1; miniTable[m.teamB].pts += 1; }
         });
+        // En grupos incompletos (ej. 6 parejas a 3 rondas), la mini-tabla H2H SOLO es justa y aplicable
+        // si TODAS las parejas empatadas se han enfrentado entre sí (cada una con N-1 duelos directos).
+        const expectedDirectMatches = tiedNames.length - 1;
+        const isCompleteH2H = tiedNames.every(n => miniTable[n].played >= expectedDirectMatches);
+        tiedNames.forEach(n => { miniTable[n].isComplete = isCompleteH2H; });
     });
 
     teamList.forEach(t => {
@@ -1947,9 +1952,10 @@ function getStandings(category, group, options = {}) {
         if (b.diff !== a.diff) return b.diff - a.diff;
 
         // 3º Enfrentamiento directo / mini-tabla entre empatados a Puntos y Diferencia
+        // Solo se aplica si todas las parejas empatadas se han enfrentado entre sí (evita sesgos en grupos de 6 a 3 rondas)
         const mA = miniTable[a.name];
         const mB = miniTable[b.name];
-        if (mA && mB) {
+        if (mA && mB && mA.isComplete && mB.isComplete) {
             if (mB.pts !== mA.pts) return mB.pts - mA.pts;
             if (mB.diff !== mA.diff) return mB.diff - mA.diff;
             if (mB.gf !== mA.gf) return mB.gf - mA.gf;
@@ -2043,11 +2049,12 @@ function analyzeGroupTiebreakers(category, group, qualLimit = 2) {
                 const dm = findDirectMatch(above.name, below.name);
                 const hA = above.h2h;
                 const hB = below.h2h;
-                const resolvedByH2H = hA && hB && (hA.pts !== hB.pts || hA.diff !== hB.diff || hA.gf !== hB.gf);
+                const h2hIsComplete = Boolean(hA && hB && hA.isComplete && hB.isComplete);
+                const resolvedByH2H = h2hIsComplete && (hA.pts !== hB.pts || hA.diff !== hB.diff || hA.gf !== hB.gf);
 
                 if (resolvedByH2H) {
                     stepNum = 3;
-                    if (tiedTeams.length === 2 && dm && dm.status === 'finished') {
+                    if (hA.tiedCount === 2 && dm && dm.status === 'finished') {
                         const s1 = dm.teamA === above.name ? (parseInt(dm.scoreA, 10) || 0) : (parseInt(dm.scoreB, 10) || 0);
                         const s2 = dm.teamA === above.name ? (parseInt(dm.scoreB, 10) || 0) : (parseInt(dm.scoreA, 10) || 0);
                         const tbNote = (s1 === s2 && dm.tiebreakWinner) ? ' (por tanto del juego en curso al sonar bocina)' : '';
@@ -2055,15 +2062,22 @@ function analyzeGroupTiebreakers(category, group, qualLimit = 2) {
                         detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif. ${above.name} ganó ${s1} - ${s2}${tbNote} a ${below.name} en su duelo directo.`;
                     } else {
                         stepTitle = '3º Criterio · Mini-tabla Directa (Triple Empate)';
-                        detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif. En los duelos directos entre empatados: ${above.name} (${hA.pts} pts, ${fmtDiff(hA.diff)} dif, ${hA.gf} GF) supera a ${below.name} (${hB.pts} pts, ${fmtDiff(hB.diff)} dif, ${hB.gf} GF).`;
+                        detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif. En los duelos directos entre todas las empatadas: ${above.name} (${hA.pts} pts, ${fmtDiff(hA.diff)} dif, ${hA.gf} GF) supera a ${below.name} (${hB.pts} pts, ${fmtDiff(hB.diff)} dif, ${hB.gf} GF).`;
                     }
                 } else if (above.gf !== below.gf) {
                     stepNum = 4;
                     stepTitle = '4º Criterio · Mayor nº de Juegos a Favor (GF)';
-                    const h2hPendingNote = (dm && dm.status !== 'finished')
-                        ? ' (su duelo directo aún está pendiente)'
-                        : ' (igualdad en duelos directos)';
-                    detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif${h2hPendingNote}. ${above.name} suma ${above.gf} juegos a favor frente a ${below.gf} GF de ${below.name}.`;
+                    let h2hReasonNote = ' (igualdad en duelos directos)';
+                    if (!h2hIsComplete) {
+                        if (hA && hA.tiedCount >= 3) {
+                            h2hReasonNote = ' (no todas las empatadas se han enfrentado entre sí; no se aplica mini-tabla parcial)';
+                        } else if (!dm) {
+                            h2hReasonNote = ' (no se enfrentan entre sí en esta liguilla de 3 rondas)';
+                        } else if (dm.status !== 'finished') {
+                            h2hReasonNote = ' (su duelo directo aún está pendiente)';
+                        }
+                    }
+                    detail = `Empatados a ${pts} pts y ${fmtDiff(above.diff)} dif${h2hReasonNote}. ${above.name} suma ${above.gf} juegos a favor frente a ${below.gf} GF de ${below.name}.`;
                 } else {
                     stepNum = 5;
                     isAbsoluteTie = true;
@@ -2072,7 +2086,7 @@ function analyzeGroupTiebreakers(category, group, qualLimit = 2) {
                         detail = `${above.name} y ${below.name} están idénticos (${pts} pts, ${fmtDiff(above.diff)} dif, ${above.gf} GF). Se definirá con los partidos pendientes del grupo.`;
                     } else {
                         stepTitle = '5º Criterio · Sorteo Técnico (Empate Absoluto)';
-                        detail = `Igualdad total entre ${above.name} y ${below.name} (${pts} pts, ${fmtDiff(above.diff)} dif, duelo directo y ${above.gf} GF). Decide sorteo técnico de Organización.`;
+                        detail = `Igualdad total entre ${above.name} y ${below.name} (${pts} pts, ${fmtDiff(above.diff)} dif, ${h2hIsComplete ? 'duelo directo' : 'sin duelo directo completo'} y ${above.gf} GF). Decide sorteo técnico de Organización.`;
                     }
                 }
             }
@@ -2771,7 +2785,7 @@ function renderCategoryTabs(containerId, activeCat, onSelect) {
         btn.innerHTML = isMyCat ? `<i class="fas fa-star" style="color:#eab308; margin-right:4px;"></i>${safeHtml(cat)}` : safeHtml(cat);
         if (isMyCat) btn.title = `Tu categoría (${favMeta.name})`;
         btn.onclick = () => {
-            onSelect(cat);
+            if (btn.classList.contains('active')) return;
             const all = container.querySelectorAll('.sub-nav-btn');
             all.forEach(b => {
                 b.classList.remove('active');
@@ -2779,6 +2793,7 @@ function renderCategoryTabs(containerId, activeCat, onSelect) {
             });
             btn.classList.add('active');
             btn.setAttribute('aria-selected', 'true');
+            onSelect(cat);
         };
         container.appendChild(btn);
     });
@@ -7242,6 +7257,13 @@ function renderStandings() {
             const section = document.createElement('div');
             section.className = `group-section ${isMyGroup ? 'is-my-group-section' : ''}`;
 
+            const isSingleGroupSix = catGroups.length === 1 && standings.length === 6;
+            const sixTeamRulesBtnHtml = isSingleGroupSix ? `
+                <button type="button" class="six-team-rules-btn" onclick="openSixTeamRulesModal('${safeHtml(cat)}')">
+                    <i class="fas fa-info-circle"></i> ¿Cómo funciona el Grupo de 6 y los Desempates?
+                </button>
+            ` : '';
+
             let html = `
                 <div class="group-card-container ${isMyGroup ? 'is-my-group-card' : ''}">
                     ${isMyGroup ? `
@@ -7258,7 +7280,10 @@ function renderStandings() {
                             <span>${safeHtml(cat)} - GRUPO ${safeHtml(grp)}</span>
                             ${grpCourtsHtml}
                         </span>
-                        ${isMyGroup ? '<span class="my-group-tag"><i class="fas fa-user-check"></i> TU CLASIFICACIÓN</span>' : ''}
+                        <span style="display:inline-flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                            ${sixTeamRulesBtnHtml}
+                            ${isMyGroup ? '<span class="my-group-tag"><i class="fas fa-user-check"></i> TU CLASIFICACIÓN</span>' : ''}
+                        </span>
                     </h3>
                     <div class="table-container">
                         <table class="premium-table">
@@ -7354,6 +7379,92 @@ function renderStandings() {
         container.innerHTML = '<div style="text-align:center; padding: 2rem; color: #888;">No se encontraron resultados.</div>';
     }
 }
+
+function openSixTeamRulesModal(categoryName) {
+    let modal = document.getElementById('six-team-rules-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'six-team-rules-modal';
+        modal.className = 'oa-modal-backdrop';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeSixTeamRulesModal();
+        });
+        document.body.appendChild(modal);
+    }
+
+    const catLabel = safeHtml(categoryName || 'Grupo Único de 6 Parejas');
+    modal.innerHTML = `
+        <div class="oa-modal-card six-rules-modal-card">
+            <div class="oa-modal-header">
+                <div class="oa-modal-title-wrap">
+                    <span class="six-rules-eyebrow"><i class="fas fa-balance-scale"></i> NORMATIVA DE GRUPO ÚNICO (6 PAREJAS)</span>
+                    <h3>${catLabel} · Formato y Desempates</h3>
+                </div>
+                <button type="button" class="oa-modal-close" onclick="closeSixTeamRulesModal()" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="oa-modal-body six-rules-body">
+                <div class="six-rules-highlight">
+                    <div class="srh-item">
+                        <span class="srh-badge">6 PAREJAS</span>
+                        <p><strong>Liguilla de 3 rondas:</strong> Cada pareja juega <strong>3 partidos garantizados</strong> contra 3 rivales distintos del grupo único.</p>
+                    </div>
+                    <div class="srh-item">
+                        <span class="srh-badge is-green">TOP 4 A SEMIS</span>
+                        <p><strong>Clasificación directa:</strong> Pasan a Semifinales las <strong>4 primeras</strong> parejas de la tabla general: <strong>1º vs 4º</strong> (Semi 1) y <strong>2º vs 3º</strong> (Semi 2).</p>
+                    </div>
+                </div>
+
+                <h4 class="six-rules-subtitle"><i class="fas fa-list-ol"></i> Orden estricto de criterios de desempate</h4>
+                <ol class="six-rules-steps">
+                    <li>
+                        <strong>1º · Puntos totales (PTS):</strong>
+                        <span>Victoria = <strong>3 pts</strong> · Empate = <strong>1 pt</strong> · Derrota = <strong>0 pts</strong>. Si suena la bocina con empate a juegos, el tanto del juego en curso decide al ganador (+3 pts).</span>
+                    </li>
+                    <li>
+                        <strong>2º · Diferencia de Juegos General (DIF = GF − GC):</strong>
+                        <span>Balance total de juegos ganados menos perdidos en los 3 partidos del grupo.</span>
+                    </li>
+                    <li>
+                        <strong>3º · Enfrentamiento Directo / Mini-tabla (solo si es completo):</strong>
+                        <span>Si empatan 2 parejas y <strong>jugaron entre sí</strong>, pasa la ganadora de su duelo directo. Si empatan 3 o más parejas, la mini-tabla solo se aplica si <strong>todas las empatadas se han enfrentado entre sí</strong>.</span>
+                    </li>
+                    <li>
+                        <strong>4º · Mayor nº de Juegos a Favor (GF):</strong>
+                        <span>Si las parejas empatadas <strong>no se enfrentaron entre sí</strong> (o no jugaron todas contra todas en un empate múltiple), o si persiste la igualdad, decide quien haya ganado más juegos totales.</span>
+                    </li>
+                    <li>
+                        <strong>5º · Sorteo Técnico de Organización:</strong>
+                        <span>Únicamente si al finalizar el grupo persiste empate absoluto en los 4 criterios anteriores.</span>
+                    </li>
+                </ol>
+
+                <div class="six-rules-fairplay-note">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <strong>¿Por qué el 3º criterio exige enfrentamiento completo?</strong>
+                        <p>En un grupo de 6 parejas a 3 rondas cada pareja juega contra 3 de los 5 rivales posibles. Si en un triple empate solo dos parejas jugaron entre sí y la tercera no, aplicar una mini-tabla parcial perjudicaría injustamente a quien perdió ese duelo frente a quien no lo jugó. Por eso, cuando el enfrentamiento directo no es completo, el sistema salta automáticamente al <strong>4º criterio (Juegos a Favor)</strong> garantizando 100% de igualdad deportiva.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="six-rules-footer">
+                <button type="button" class="six-rules-close-btn" onclick="closeSixTeamRulesModal()">Entendido</button>
+            </div>
+        </div>
+    `;
+
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeSixTeamRulesModal() {
+    const modal = document.getElementById('six-team-rules-modal');
+    if (modal) modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+}
+window.openSixTeamRulesModal = openSixTeamRulesModal;
+window.closeSixTeamRulesModal = closeSixTeamRulesModal;
 
 function buildMatchCardElement(match, favTeam, isPrioritySection = false) {
     const isFinished = match.status === 'finished';
@@ -9041,7 +9152,7 @@ function renderBrackets() {
                 <span class="pot-crit-num">3º</span>
                 <div>
                     <strong>Enfrentamiento Directo (o Mini-tabla)</strong>
-                    <p>Si empatan 2 parejas a PTS y DIF, pasa la ganadora de su duelo directo. Si empatan <strong>3 o más parejas</strong>, se calcula una mini-tabla contando solo los partidos jugados entre ellas.</p>
+                    <p>Si empatan 2 parejas a PTS y DIF, pasa la ganadora de su duelo directo. Si empatan <strong>3 o más parejas</strong>, se calcula una mini-tabla entre ellas. <em>En grupos de 6 a 3 rondas, solo se aplica si todas las parejas empatadas se han enfrentado entre sí; si no, pasa directamente al 4º criterio (GF).</em></p>
                 </div>
             </div>
             <div class="pot-crit-step">
