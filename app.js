@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.12-NAVIDAD-2026";
+const APP_VERSION = "4.2.13-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -212,7 +212,8 @@ function initLiveUsersGadget() {
                 const myRef = presenceListRef.push();
                 myRef.onDisconnect().remove();
                 const basePayload = {
-                    joinedAt: firebase.database.ServerValue.TIMESTAMP,
+                    ts: firebase.database.ServerValue.TIMESTAMP,
+                    joinedAt: Date.now(),
                     page,
                     device,
                     city: (window.__myVisitorLocation && window.__myVisitorLocation.city) || 'Conectando...',
@@ -220,16 +221,19 @@ function initLiveUsersGadget() {
                     country: (window.__myVisitorLocation && window.__myVisitorLocation.country) || 'España',
                     countryCode: (window.__myVisitorLocation && window.__myVisitorLocation.countryCode) || 'ES'
                 };
-                myRef.set(basePayload);
-
-                detectVisitorLocation().then((loc) => {
-                    if (!loc) return;
-                    myRef.update({
-                        city: loc.city,
-                        region: loc.region,
-                        country: loc.country,
-                        countryCode: loc.countryCode
-                    }).catch(() => {});
+                myRef.set(basePayload).then(() => {
+                    detectVisitorLocation().then((loc) => {
+                        if (!loc) return;
+                        myRef.update({
+                            ts: firebase.database.ServerValue.TIMESTAMP,
+                            city: loc.city,
+                            region: loc.region,
+                            country: loc.country,
+                            countryCode: loc.countryCode
+                        }).catch(() => {});
+                    });
+                }).catch((err) => {
+                    console.warn('No se pudo registrar presencia online:', err);
                 });
             }
         });
@@ -247,7 +251,7 @@ function initLiveUsersGadget() {
                         countryCode: val.countryCode || 'ES',
                         device: val.device || 'Móvil',
                         page: val.page || 'dashboard',
-                        joinedAt: val.joinedAt || Date.now()
+                        joinedAt: val.ts || val.joinedAt || Date.now()
                     });
                 }
             });
@@ -434,17 +438,17 @@ const RAW_TEAMS = {
         "B": ["Clara Bassols", "Reka Sugar", "Coral Nova", "Carla Soto", "Anna Gaseni", "Anna Polo"]
     },
     "4ª Masculina": {
-        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Vlady Starciuc", "Pau Mena", "Eloy Arrabal", "Edu Pardo"],
+        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Diego Valdes", "Diego Perea", "Eloy Arrabal", "Edu Pardo"],
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
     },
     "3ª Masculina": {
-        "A": ["Alex Espinosa", "Pablo Kellerman", "Diego Valdes", "Diego Perea", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
+        "A": ["Alex Espinosa", "Pablo Kellerman", "Sergio Albert", "Pau Mena", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
         "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
     },
     "4ª Mixta": {
         "A": ["Alex Cuadra", "Pili Jorques", "Lola Caro", "Ant Navajas", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
         "B": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Teresa Gomez", "Roberto Sanchis"],
-        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
+        "C": ["Vlady Starciuc", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
         "D": ["Cristina Lopez", "Javi Leon", "Julio Jimenez", "Sonja Nijhof", "Angel Naranjo", "Anna Soler", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
