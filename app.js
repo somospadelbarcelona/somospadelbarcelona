@@ -1036,7 +1036,11 @@ function notifyLocalTabsInstant() {
     } catch (_) {}
 }
 
-function refreshAllLiveViews(isAdminPage = window.location.pathname.includes('admin.html')) {
+let __liveRefreshTimer = null;
+let __lastLiveRefreshTs = 0;
+
+function runRefreshAllLiveViewsNow(isAdminPage = window.location.pathname.includes('admin.html')) {
+    __lastLiveRefreshTs = Date.now();
     if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
     if (typeof invalidatePlayoffProbCache === 'function') invalidatePlayoffProbCache();
     if (typeof invalidateStatsCache === 'function') invalidateStatsCache();
@@ -1074,6 +1078,23 @@ function refreshAllLiveViews(isAdminPage = window.location.pathname.includes('ad
             openMatchDetailSheet(window.__openMatchDetailId);
         }
     }
+}
+
+function refreshAllLiveViews(isAdminPage = window.location.pathname.includes('admin.html')) {
+    if (isAdminPage) {
+        runRefreshAllLiveViewsNow(true);
+        return;
+    }
+    const elapsed = Date.now() - __lastLiveRefreshTs;
+    if (elapsed >= 250 && !__liveRefreshTimer) {
+        runRefreshAllLiveViewsNow(false);
+        return;
+    }
+    clearTimeout(__liveRefreshTimer);
+    __liveRefreshTimer = setTimeout(() => {
+        __liveRefreshTimer = null;
+        runRefreshAllLiveViewsNow(false);
+    }, 180);
 }
 window.refreshAllLiveViews = refreshAllLiveViews;
 

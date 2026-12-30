@@ -20902,3 +20902,35 @@ body:not(.admin-page) .sub-nav .sub-nav-btn:active,
 .six-team-rules-btn:active {
     transform: scale(0.97) !important;
 }
+
+/* ==========================================================================
+   OPTIMIZACIÓN DE ESTABILIDAD Y RENDIMIENTO EN MÓVIL (EVITA PANTALLA EN BLANCO / BLOQUEO GPU)
+   ========================================================================== */
+@media (max-width: 900px) {
+    html,
+    body {
+        background-attachment: scroll !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Desactivar capa fija de nieve en móvil: evita saturación de capas GPU y desaparición de contenido al hacer scroll en iOS / WhatsApp WebView */
+    .xmas-snow-layer,
+    .xmas-snow-layer span {
+        display: none !important;
+        animation: none !important;
+        will-change: auto !important;
+    }
+
+    /* Liberar capas GPU innecesarias en las luces navideñas */
+    .xmas-lightrope li {
+        will-change: auto !important;
+    }
+
+    /* Desactivar backdrop-filter en móvil (40+ capas blur bloquean el compositor en Safari/Android WebView) */
+    body:not(.admin-page) *,
+    body:not(.admin-page) *::before,
+    body:not(.admin-page) *::after {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}

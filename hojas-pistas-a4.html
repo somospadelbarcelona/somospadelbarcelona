@@ -455,15 +455,13 @@
                 { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
                 { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
                 { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
-                { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] },
-                { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 12", "Pista 14"] }
+                { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] }
             ],
             "14:40": [
-                { cat: "4ª Femenina", groups: ["B"], courts: ["Pista 1", "Pista 4"] },
+                { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 1", "Pista 4", "Pista 7"] },
                 { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
                 { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
-                { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12"] },
-                { cat: "3ª Mixta", groups: ["B"], courts: ["Pista 13", "Pista 14"] }
+                { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12", "Pista 13"] }
             ]
         };
 
@@ -535,6 +533,12 @@
                     let pairings = [];
                     if (teams.length === 4) {
                         pairings = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+                    } else if (teams.length === 6) {
+                        pairings = [
+                            [[0, 1], [2, 3], [4, 5]],
+                            [[0, 2], [1, 4], [3, 5]],
+                            [[0, 3], [1, 5], [2, 4]]
+                        ];
                     } else if (teams.length === 3) {
                         pairings = [[[0, 1]], [[1, 2]], [[0, 2]]];
                     } else if (teams.length === 2) {
