@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.13-NAVIDAD-2026";
+const APP_VERSION = "4.2.14-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -452,8 +452,8 @@ const RAW_TEAMS = {
         "D": ["Cristina Lopez", "Javi Leon", "Julio Jimenez", "Sonja Nijhof", "Angel Naranjo", "Anna Soler", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
-        "A": ["Laura Naya", "Xavi Perez", "Silvia Leon", "Eric Galan", "Jessica Amores", "Sergio Gautier", "Laia Gomez", "Carlos Lao"],
-        "B": ["Roger Prat", "Maria Anelo", "Laura Morgado", "Rodrigo Carvallo"]
+        "A": ["Laura Naya", "Xavi Perez", "Silvia Leon", "Eric Galan", "Jessica Amores", "Sergio Gautier"],
+        "B": ["Roger Prat", "Maria Anelo", "Laura Morgado", "Rodrigo Carvallo", "Laia Gomez", "Carlos Lao"]
     }
 };
 
