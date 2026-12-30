@@ -2776,6 +2776,7 @@ function renderCategoryTabs(containerId, activeCat, onSelect) {
 
 // --- SCHEDULE HUB GENERATION ---
 let activeScheduleCat = 'ALL';
+let activeScheduleGroup = 'ALL';
 let scheduleSearchTerm = '';
 let activeScheduleTime = 'ALL';
 let activeScheduleCourt = 'ALL';
@@ -5361,6 +5362,7 @@ function buildScheduleCardHtml(match, mode, favTeam) {
 
 function resetScheduleFilters() {
     activeScheduleCat = 'ALL';
+    activeScheduleGroup = 'ALL';
     activeScheduleStatus = 'ALL';
     activeScheduleTime = 'ALL';
     activeScheduleCourt = 'ALL';
@@ -5375,10 +5377,15 @@ function resetScheduleFilters() {
     const filterBar = document.getElementById('schedule-filter-bar');
     if (filterBar) {
         filterBar.querySelectorAll('.sched-filter-btn[data-cat]').forEach(b => {
-            b.classList.toggle('active', b.dataset.cat === 'ALL');
+            const isAll = b.dataset.cat === 'ALL';
+            b.classList.toggle('active', isAll);
+            b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
         });
         const myBtn = document.getElementById('sched-my-team-btn');
-        if (myBtn) myBtn.classList.remove('active');
+        if (myBtn) {
+            myBtn.classList.remove('active');
+            myBtn.setAttribute('aria-pressed', 'false');
+        }
     }
     renderSchedule(false);
 }
@@ -5462,13 +5469,15 @@ function renderSchedule(isAdmin = false) {
                         <button type="button" id="schedule-search-clear" class="sched-search-clear" aria-label="Limpiar búsqueda" style="display: ${scheduleSearchTerm ? 'flex' : 'none'};">&times;</button>
                     </div>
                 </div>
-                <div class="schedule-cat-filters">
-                    ${favTeam ? `<button type="button" id="sched-my-team-btn" class="sched-filter-btn sched-my-btn ${scheduleOnlyMyTeam ? 'active' : ''}"><i class="fas fa-star"></i> Mis partidos</button>` : ''}
+                <div class="schedule-cat-filters" role="group" aria-label="Filtrar por categoría">
+                    ${favTeam ? `<button type="button" id="sched-my-team-btn" class="sched-filter-btn sched-my-btn ${scheduleOnlyMyTeam ? 'active' : ''}" aria-pressed="${scheduleOnlyMyTeam ? 'true' : 'false'}"><i class="fas fa-star"></i> Mis partidos</button>` : ''}
                     ${cats.map(c => {
                         const dot = c === 'ALL' ? '' : `<span class="sched-cat-dot" style="background:${getCategoryColorVar(c)};"></span>`;
-                        return `<button type="button" class="sched-filter-btn ${c === activeScheduleCat ? 'active' : ''}" data-cat="${safeHtml(c)}">${dot}${c === 'ALL' ? 'Todas' : safeHtml(c)}</button>`;
+                        const isActive = c === activeScheduleCat;
+                        return `<button type="button" class="sched-filter-btn ${isActive ? 'active' : ''}" data-cat="${safeHtml(c)}" aria-pressed="${isActive ? 'true' : 'false'}">${dot}${c === 'ALL' ? 'Todas' : safeHtml(c)}</button>`;
                     }).join('')}
                 </div>
+                <div id="schedule-group-filters" class="schedule-group-filters" role="group" aria-label="Filtrar por grupo de la categoría" style="display: none;"></div>
             `;
 
             filterBar.querySelectorAll('.sched-view-btn').forEach(btn => {
@@ -5482,7 +5491,12 @@ function renderSchedule(isAdmin = false) {
             filterBar.querySelectorAll('.sched-filter-btn[data-cat]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeScheduleCat = btn.dataset.cat;
-                    filterBar.querySelectorAll('.sched-filter-btn[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
+                    activeScheduleGroup = 'ALL';
+                    filterBar.querySelectorAll('.sched-filter-btn[data-cat]').forEach(b => {
+                        const isAct = b === btn;
+                        b.classList.toggle('active', isAct);
+                        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+                    });
                     renderSchedule(false);
                 });
             });
@@ -5492,6 +5506,7 @@ function renderSchedule(isAdmin = false) {
                 myBtn.addEventListener('click', () => {
                     scheduleOnlyMyTeam = !scheduleOnlyMyTeam;
                     myBtn.classList.toggle('active', scheduleOnlyMyTeam);
+                    myBtn.setAttribute('aria-pressed', scheduleOnlyMyTeam ? 'true' : 'false');
                     renderSchedule(false);
                 });
             }
@@ -5520,6 +5535,63 @@ function renderSchedule(isAdmin = false) {
     const allMatches = tournamentData.matches || [];
     const normQuery = normalizeText(isAdmin ? adminScheduleSearch : scheduleSearchTerm);
 
+    // Actualizar sub-filtros de grupos para la categoría seleccionada
+    if (!isAdmin) {
+        const groupBar = document.getElementById('schedule-group-filters');
+        if (groupBar) {
+            if (activeScheduleCat === 'ALL') {
+                activeScheduleGroup = 'ALL';
+                groupBar.style.display = 'none';
+                groupBar.innerHTML = '';
+            } else {
+                const catMatches = allMatches.filter(m => m.category === activeScheduleCat);
+                const catGroups = [...new Set(catMatches.filter(m => (!m.stage || m.stage === 'group') && m.group).map(m => m.group))].sort();
+                const hasPlayoffs = catMatches.some(m => m.stage && m.stage !== 'group');
+
+                if (catGroups.length === 0 && !hasPlayoffs) {
+                    activeScheduleGroup = 'ALL';
+                    groupBar.style.display = 'none';
+                    groupBar.innerHTML = '';
+                } else {
+                    if (activeScheduleGroup !== 'ALL' && activeScheduleGroup !== 'PLAYOFFS' && !catGroups.includes(activeScheduleGroup)) {
+                        activeScheduleGroup = 'ALL';
+                    }
+                    if (activeScheduleGroup === 'PLAYOFFS' && !hasPlayoffs) {
+                        activeScheduleGroup = 'ALL';
+                    }
+
+                    const catColor = getCategoryColorVar(activeScheduleCat);
+                    const formatGroupLabel = (g) => /^grupo\b/i.test(String(g).trim()) ? String(g).trim() : `Grupo ${String(g).trim()}`;
+                    const groupBtnsHtml = [
+                        `<span class="sched-group-label"><span class="sched-cat-dot" style="background:${catColor};"></span>Grupos de ${safeHtml(activeScheduleCat)}:</span>`,
+                        `<button type="button" class="sched-group-btn ${activeScheduleGroup === 'ALL' ? 'active' : ''}" data-group="ALL" aria-pressed="${activeScheduleGroup === 'ALL' ? 'true' : 'false'}">Todos <span class="sched-group-count">${catMatches.length}</span></button>`,
+                        ...catGroups.map(g => {
+                            const count = catMatches.filter(m => (!m.stage || m.stage === 'group') && m.group === g).length;
+                            const isAct = activeScheduleGroup === g;
+                            return `<button type="button" class="sched-group-btn ${isAct ? 'active' : ''}" data-group="${safeHtml(g)}" aria-pressed="${isAct ? 'true' : 'false'}">${safeHtml(formatGroupLabel(g))} <span class="sched-group-count">${count}</span></button>`;
+                        }),
+                        hasPlayoffs ? (() => {
+                            const pCount = catMatches.filter(m => m.stage && m.stage !== 'group').length;
+                            const isAct = activeScheduleGroup === 'PLAYOFFS';
+                            return `<button type="button" class="sched-group-btn sched-group-playoffs ${isAct ? 'active' : ''}" data-group="PLAYOFFS" aria-pressed="${isAct ? 'true' : 'false'}"><i class="fas fa-trophy"></i> Eliminatorias <span class="sched-group-count">${pCount}</span></button>`;
+                        })() : ''
+                    ].join('');
+
+                    groupBar.style.setProperty('--active-cat-color', catColor);
+                    groupBar.innerHTML = groupBtnsHtml;
+                    groupBar.style.display = 'flex';
+
+                    groupBar.querySelectorAll('.sched-group-btn[data-group]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            activeScheduleGroup = btn.dataset.group;
+                            renderSchedule(false);
+                        });
+                    });
+                }
+            }
+        }
+    }
+
     const baseFilteredMatches = isAdmin ? allMatches.filter(m => {
         if (adminScheduleCat !== 'ALL' && m.category !== adminScheduleCat) return false;
         if (normQuery) {
@@ -5535,6 +5607,13 @@ function renderSchedule(isAdmin = false) {
             if (m.teamA !== favTeam && m.teamB !== favTeam) return false;
         }
         if (activeScheduleCat !== 'ALL' && m.category !== activeScheduleCat) return false;
+        if (activeScheduleCat !== 'ALL' && activeScheduleGroup !== 'ALL') {
+            if (activeScheduleGroup === 'PLAYOFFS') {
+                if (!m.stage || m.stage === 'group') return false;
+            } else {
+                if ((m.stage && m.stage !== 'group') || m.group !== activeScheduleGroup) return false;
+            }
+        }
         if (normQuery) {
             return normalizeText(m.teamA).includes(normQuery) ||
                 normalizeText(m.teamB).includes(normQuery) ||
@@ -5589,7 +5668,7 @@ function renderSchedule(isAdmin = false) {
     if (!isAdmin && (scheduleViewMode === 'time' || scheduleViewMode === 'court')) {
         container.classList.add('is-agenda-mode');
 
-        const hasAnyFilter = activeScheduleCat !== 'ALL' || activeScheduleStatus !== 'ALL' || scheduleOnlyMyTeam || Boolean(normQuery) || activeScheduleTime !== 'ALL' || activeScheduleCourt !== 'ALL';
+        const hasAnyFilter = activeScheduleCat !== 'ALL' || activeScheduleGroup !== 'ALL' || activeScheduleStatus !== 'ALL' || scheduleOnlyMyTeam || Boolean(normQuery) || activeScheduleTime !== 'ALL' || activeScheduleCourt !== 'ALL';
 
         const statusBarHtml = `
             <div class="sched-status-bar" role="tablist" aria-label="Filtrar por estado">
@@ -5841,7 +5920,7 @@ function renderSchedule(isAdmin = false) {
         : [...uniqueCourts];
     uniqueCourts.forEach(c => { if (!courts.includes(c)) courts.push(c); });
 
-    const hasPublicFilter = !isAdmin && (activeScheduleCat !== 'ALL' || Boolean(normQuery) || scheduleOnlyMyTeam);
+    const hasPublicFilter = !isAdmin && (activeScheduleCat !== 'ALL' || activeScheduleGroup !== 'ALL' || Boolean(normQuery) || scheduleOnlyMyTeam);
     let displayTimes = timeSlots;
     let displayCourts = courts;
     if (hasPublicFilter && visibleMatches.length > 0) {
@@ -7767,6 +7846,47 @@ function initAdmin() {
         subFiltersBar = document.createElement('div');
         subFiltersBar.id = 'admin-subfilters-bar';
         subFiltersBar.className = 'admin-subfilters-bar';
+        subFiltersBar.addEventListener('click', (e) => {
+            const resetBtn = e.target.closest('[data-asf-reset]');
+            if (resetBtn) {
+                e.preventDefault();
+                resetAdminSubFilters();
+                return;
+            }
+            const groupBtn = e.target.closest('[data-asf-group]');
+            if (groupBtn) {
+                e.preventDefault();
+                const grp = groupBtn.getAttribute('data-asf-group');
+                if (grp === 'ALL') {
+                    setAdminGroupFilter('ALL');
+                } else if (activeAdminGroup === grp) {
+                    setAdminGroupFilter('ALL');
+                } else {
+                    const cnt = Number(groupBtn.getAttribute('data-asf-count') || '0');
+                    if (cnt === 0 && activeAdminTime !== 'ALL') {
+                        activeAdminTime = 'ALL';
+                    }
+                    setAdminGroupFilter(grp);
+                }
+                return;
+            }
+            const timeBtn = e.target.closest('[data-asf-time]');
+            if (timeBtn) {
+                e.preventDefault();
+                const tm = timeBtn.getAttribute('data-asf-time');
+                if (tm === 'ALL') {
+                    setAdminTimeFilter('ALL');
+                } else if (activeAdminTime === tm) {
+                    setAdminTimeFilter('ALL');
+                } else {
+                    const cnt = Number(timeBtn.getAttribute('data-asf-count') || '0');
+                    if (cnt === 0 && activeAdminGroup !== 'ALL') {
+                        activeAdminGroup = 'ALL';
+                    }
+                    setAdminTimeFilter(tm);
+                }
+            }
+        });
         if (adminCatContainer && adminCatContainer.parentNode) {
             adminCatContainer.parentNode.insertBefore(subFiltersBar, adminCatContainer.nextSibling);
         }
@@ -7801,27 +7921,27 @@ function initAdmin() {
     let subHtml = '';
     if (availableGroups.length > 0) {
         subHtml += `<div class="asf-group"><span class="asf-label"><i class="fas fa-layer-group"></i> ${groupLabelTitle}</span>`;
-        subHtml += `<button type="button" class="asf-chip ${activeAdminGroup === 'ALL' ? 'is-active' : ''}" onclick="setAdminGroupFilter('ALL')">Todos (${listAfterTimeOnly.length})</button>`;
+        subHtml += `<button type="button" class="asf-chip ${activeAdminGroup === 'ALL' ? 'is-active' : ''}" data-asf-group="ALL" data-asf-count="${listAfterTimeOnly.length}">Todos <span>(${listAfterTimeOnly.length})</span></button>`;
         availableGroups.forEach(g => {
             const cnt = listAfterTimeOnly.filter(m => activeAdminPhase === 'group' ? m.group === g : (m.matchName || m.stage) === g).length;
             const chipTxt = activeAdminPhase === 'group' ? `Grupo ${safeHtml(g)}` : safeHtml(g);
-            subHtml += `<button type="button" class="asf-chip ${activeAdminGroup === g ? 'is-active' : ''}" onclick="setAdminGroupFilter('${safeHtml(g).replace(/'/g, "\\'")}')">${chipTxt} <span>(${cnt})</span></button>`;
+            subHtml += `<button type="button" class="asf-chip ${activeAdminGroup === g ? 'is-active' : ''} ${cnt === 0 ? 'is-zero' : ''}" data-asf-group="${safeHtml(g)}" data-asf-count="${cnt}">${chipTxt} <span>(${cnt})</span></button>`;
         });
         subHtml += `</div>`;
     }
 
     if (availableTimes.length > 0) {
         subHtml += `<div class="asf-group"><span class="asf-label"><i class="far fa-clock"></i> HORA:</span>`;
-        subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === 'ALL' ? 'is-active' : ''}" onclick="setAdminTimeFilter('ALL')">Todas (${listAfterGroup.length})</button>`;
+        subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === 'ALL' ? 'is-active' : ''}" data-asf-time="ALL" data-asf-count="${listAfterGroup.length}">Todas <span>(${listAfterGroup.length})</span></button>`;
         availableTimes.forEach(t => {
             const cnt = listAfterGroup.filter(m => (m.time || 'TBD') === t).length;
-            subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === t ? 'is-active' : ''}" onclick="setAdminTimeFilter('${safeHtml(t).replace(/'/g, "\\'")}')">${safeHtml(formatMatchTimeRange(t))} <span>(${cnt})</span></button>`;
+            subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === t ? 'is-active' : ''} ${cnt === 0 ? 'is-zero' : ''}" data-asf-time="${safeHtml(t)}" data-asf-count="${cnt}">${safeHtml(formatMatchTimeRange(t))} <span>(${cnt})</span></button>`;
         });
         subHtml += `</div>`;
     }
 
     if (activeAdminGroup !== 'ALL' || activeAdminTime !== 'ALL') {
-        subHtml += `<button type="button" class="asf-reset-btn" onclick="resetAdminSubFilters()"><i class="fas fa-times-circle"></i> Quitar filtro</button>`;
+        subHtml += `<button type="button" class="asf-reset-btn" data-asf-reset="1"><i class="fas fa-times-circle"></i> Quitar filtro</button>`;
     }
     subFiltersBar.innerHTML = subHtml;
 

@@ -9487,22 +9487,17 @@ select {
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        flex-wrap: nowrap !important;
-        overflow-x: auto;
+        flex-wrap: wrap !important;
+        gap: 0.45rem;
+        overflow-x: visible;
         padding-bottom: 2px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
         box-sizing: border-box;
-    }
-
-    .schedule-cat-filters::-webkit-scrollbar {
-        display: none;
     }
 
     .sched-filter-btn {
         flex: 0 0 auto;
-        padding: 0.42rem 0.78rem !important;
-        font-size: 0.8rem !important;
+        padding: 0.46rem 0.82rem !important;
+        font-size: 0.82rem !important;
     }
 
     .sched-cards-list {
@@ -13747,6 +13742,83 @@ body:not(.admin-page) .schedule-filter-bar {
     border-radius: 16px !important;
 }
 
+.schedule-group-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-left: 4px solid var(--active-cat-color, #0284c7);
+}
+
+.sched-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-right: 0.25rem;
+    white-space: nowrap;
+}
+
+.sched-group-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.82rem;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.sched-group-btn:hover {
+    border-color: #0284c7;
+    background: #f0f9ff;
+}
+
+.sched-group-btn:focus-visible,
+.sched-filter-btn:focus-visible {
+    outline: 3px solid #0284c7;
+    outline-offset: 2px;
+}
+
+.sched-group-btn.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+}
+
+.sched-group-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #1e293b;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.sched-group-btn.active .sched-group-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
 body:not(.admin-page) .schedule-view-switcher {
     background: #e0f2fe !important;
     border: 1.5px solid #7dd3fc !important;
@@ -14546,6 +14618,9 @@ body:not(.admin-page) .main-header .brand-subtitle {
 
 /* 5. SUB-FILTROS RÁPIDOS POR GRUPO DE LA CATEGORÍA Y HORA (ADMIN + PARTIDOS WEB) */
 .admin-subfilters-bar {
+    position: relative;
+    z-index: 30;
+    pointer-events: auto;
     max-width: 1752px;
     width: calc(100% - 3rem);
     margin: 0 auto 1rem;
@@ -14590,6 +14665,8 @@ body:not(.admin-page) .main-header .brand-subtitle {
 
 .asf-chip,
 .msb-chip {
+    position: relative;
+    z-index: 1;
     background: #f8fafc;
     color: #0f172a;
     border: 1.5px solid #cbd5e1;
@@ -14599,11 +14676,18 @@ body:not(.admin-page) .main-header .brand-subtitle {
     font-size: 0.8rem;
     font-weight: 800;
     cursor: pointer;
+    user-select: none;
     display: inline-flex;
     align-items: center;
     gap: 0.28rem;
     transition: all 0.15s ease;
     white-space: nowrap;
+}
+
+.asf-chip span,
+.asf-chip i,
+.asf-reset-btn i {
+    pointer-events: none;
 }
 
 .asf-chip span {
