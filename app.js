@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.17-NAVIDAD-2026";
+const APP_VERSION = "4.2.18-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -444,11 +444,11 @@ const RAW_TEAMS = {
         ]
     },
     "4ª Masculina": {
-        "A": ["Julio Jimenez", "Jose Barral", "Albert Estrella", "Joel Haro", "Vlady Starciuc", "Pau Mena", "Eloy Arrabal", "Edu Pardo"],
+        "A": ["Julio Jimenez", "Jose Barral", "Albert Estrella", "Joel Haro", "Diego Valdes", "Diego Perea", "Eloy Arrabal", "Edu Pardo"],
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
     },
     "3ª Masculina": {
-        "A": ["Alex Espinosa", "Pablo Kellerman", "Diego Valdes", "Diego Perea", "Octavi Navarro", "Nestor Lopez", "Aitor Davalillo", "Izak Davalillo"],
+        "A": ["Alex Espinosa", "Pablo Kellerman", "Vlady Starciuc", "Pau Mena", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
         "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
     },
     "4ª Mixta": {
