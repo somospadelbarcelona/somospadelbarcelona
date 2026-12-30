@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.7-NAVIDAD-2026";
+const APP_VERSION = "4.2.11-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -153,22 +153,26 @@ document.addEventListener('DOMContentLoaded', initLiveUsersGadget);
 
 const RAW_TEAMS = {
     "4ª Femenina": {
-        "A": ["Sonia Lopez", "Sonja", "Cristina", "Dilia", "Coral", "Carla Soto", "Anna Gaseni", "Anna Polo"]
-    },
-    "3ª Masculina": {
-        "A": ["Luis Pino", "Pol Berenguer", "Xavi Perea", "Edgar", "Octavi Navarro", "Hector Lopez", "Aitor Dava", "Izak Dava"],
-        "B": ["Iberio", "Pablo Brun", "Alex Espinosa", "Pablo Kellerman", "Izan Tinoco", "David Otin", "Diego Valdes", "Diego Perea"]
+        "A": ["Yolanda Gaset", "Vanessa Saura", "Cristina Lopez", "Dilia Rodriguez", "Sonia Lo.", "Sonja Nijhof"],
+        "B": ["Clara Bassols", "Reka Sugar", "Coral Nova", "Carla Soto", "Anna Gaseni", "Anna Polo"]
     },
     "4ª Masculina": {
-        "A": ["Berni", "Pol Tregon", "Sergio Albert", "Joan Bernard", "Oscar Cosco", "Ness Rodera", "Miguel Muñoz", "Alberto Muñoz"],
-        "B": ["Eloy Arrabal", "Edu Pardo", "Julio", "Jose Barral", "Albert Est", "Joel Haro", "Javier Gonzalez", "Jose Garcia"]
+        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Sergio Albert", "Joan Bernard", "Eloy Arrabal", "Edu Pardo"],
+        "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
+    },
+    "3ª Masculina": {
+        "A": ["Alex Espinosa", "Pablo Kellerman", "Diego Valdes", "Diego Perea", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
+        "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
     },
     "4ª Mixta": {
-        "A": ["Sonia Lopez", "Toni Millan", "Mario Sanz", "Sobrina Sonia", "Carlota", "Jordi Seuba", "Angel Naranjo", "Anna Soler"],
-        "B": ["Alex Cuadra", "Pili Jorques", "Natalia Guash", "Javier Frauca", "Vlady", "Gemma Saveedra", "Teresa Gomez", "Roberto"],
-        "C": ["Cris", "Javi Leon", "Lola Caro", "Ant Navajas", "Jordi Diaz", "Mari Carmen", "Natalia Madrig", "Miguel Alegria"],
-        "D": ["Roger Prat", "Maria Anelo", "Julio", "Sonja", "Laura Morgado", "Rodrigo", "Maria Lluisa", "Enrique Fontoba"],
-        "E": ["David Messeger", "Esther Carrillo", "Pau Mena", "Falta Pareja M3", "Xavi Perea", "Laura", "Falta Pareja M1", "Falta Pareja M2"]
+        "A": ["Alex Cuadra", "Pili Jorques", "Lola Caro", "Ant Navajas", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
+        "B": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Teresa Gomez", "Roberto Sanchis"],
+        "C": ["Vlady Starciuc", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
+        "D": ["Cristina Lopez", "Javi Leon", "Julio Jimenez", "Sonja Nijhof", "Angel Naranjo", "Anna Soler", "Maria Lluisa", "Enrique Fontoba"]
+    },
+    "3ª Mixta": {
+        "A": ["Laura Naya", "Xavi Perez", "Silvia Leon", "Eric Galan", "Jessica Amores", "Sergio Gautier", "Laia Gomez", "Carlos Lao"],
+        "B": ["Roger Prat", "Maria Anelo", "Laura Morgado", "Rodrigo Carvallo"]
     }
 };
 
@@ -176,16 +180,18 @@ const SCHEDULE_CONFIG = {
     "13:00": [
         { cat: "3ª Masculina", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
         { cat: "3ª Masculina", groups: ["B"], courts: ["Pista 7", "Pista 10"] },
-        { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
-        { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 5", "Pista 6"] },
-        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 2", "Pista 3"] }
+        { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
+        { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
+        { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
+        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] },
+        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 12", "Pista 14"] }
     ],
-    "14:30": [
-        { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
-        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 2", "Pista 3"] },
-        { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 7", "Pista 10"] },
-        { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 6", "Pista 9"] },
-        { cat: "4ª Mixta", groups: ["E"], courts: ["Pista 5", "Pista 8"] }
+    "14:40": [
+        { cat: "4ª Femenina", groups: ["B"], courts: ["Pista 1", "Pista 4"] },
+        { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
+        { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
+        { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12"] },
+        { cat: "3ª Mixta", groups: ["B"], courts: ["Pista 13", "Pista 14"] }
     ]
 };
 
@@ -229,7 +235,7 @@ function generateInitialData() {
             let courts = [];
 
             // Determine Shift and Courts
-            ["13:00", "14:30"].forEach(timeBlock => {
+            Object.keys(SCHEDULE_CONFIG).forEach(timeBlock => {
                 const config = SCHEDULE_CONFIG[timeBlock].find(c => c.cat === category && c.groups.includes(groupName));
                 if (config) {
                     startBase = timeBlock;
@@ -254,6 +260,13 @@ function generateInitialData() {
                     [[0, 1], [2, 3], [4, 5]], // Round 1
                     [[0, 2], [1, 4], [3, 5]], // Round 2
                     [[0, 3], [1, 5], [2, 4]]  // Round 3
+                ];
+            } else if (teamCount === 3) {
+                // Standard 3-team Round Robin (3 rounds, 1 match per round)
+                pairings = [
+                    [[0, 1]], // Round 1
+                    [[1, 2]], // Round 2
+                    [[0, 2]]  // Round 3
                 ];
             } else if (teamCount === 2) {
                 // Special case for groups with only 2 teams (e.g. 3ª Masculina B)
@@ -304,32 +317,39 @@ function generateInitialData() {
             "4ª Femenina": {
                 hasQuarters: false,
                 s_courts: ["Pista 5", "Pista 6"],
-                s_time: "16:00",
-                f_court: "Pista 5",
-                f_time: "16:30"
+                s_time: "16:40",
+                f_court: "Pista 3",
+                f_time: "17:10"
             },
             "3ª Masculina": {
                 hasQuarters: false,
-                s_courts: ["Pista 3", "Pista 4"],
-                s_time: "16:00",
+                s_courts: ["Pista 7", "Pista 10"],
+                s_time: "14:40",
                 f_court: "Pista 2",
-                f_time: "16:30"
+                f_time: "16:40"
             },
             "4ª Masculina": {
                 hasQuarters: false,
-                s_courts: ["Pista 1", "Pista 2"],
-                s_time: "16:00",
+                s_courts: ["Pista 5", "Pista 6"],
+                s_time: "16:10",
                 f_court: "Pista 3",
-                f_time: "16:30"
+                f_time: "16:40"
             },
             "4ª Mixta": {
                 hasQuarters: true,
-                q_courts: ["Pista 7", "Pista 8", "Pista 9", "Pista 10"],
-                q_time: "16:00",
+                q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
+                q_time: "16:10",
+                s_courts: ["Pista 4", "Pista 7"],
+                s_time: "16:40",
+                f_court: "Pista 2",
+                f_time: "17:10"
+            },
+            "3ª Mixta": {
+                hasQuarters: false,
                 s_courts: ["Pista 2", "Pista 3"],
-                s_time: "17:00",
+                s_time: "16:10",
                 f_court: "Pista 1",
-                f_time: "17:30"
+                f_time: "16:40"
             }
         };
 
@@ -505,7 +525,7 @@ function forceSyncSchedule() {
 
         let startBase = "13:00";
         let courts = [];
-        ["13:00", "14:30"].forEach(timeBlock => {
+        Object.keys(SCHEDULE_CONFIG).forEach(timeBlock => {
             const config = SCHEDULE_CONFIG[timeBlock].find(c => c.cat === m.category && c.groups.includes(m.group));
             if (config) {
                 startBase = timeBlock;
@@ -2473,6 +2493,7 @@ function setAdminViewMode(mode) {
     const collaboratorsView = document.getElementById('admin-collaborators-view');
     const chronicleView = document.getElementById('admin-chronicle-view');
     const launchKitView = document.getElementById('admin-launchkit-view');
+    const tvView = document.getElementById('admin-tv-view');
     const catNav = document.getElementById('admin-categories');
     const phaseNav = document.getElementById('admin-phase-nav');
     const subFilters = document.getElementById('admin-subfilters-bar');
@@ -2484,6 +2505,7 @@ function setAdminViewMode(mode) {
     if (collaboratorsView) collaboratorsView.style.display = mode === 'collaborators' ? 'block' : 'none';
     if (chronicleView) chronicleView.style.display = mode === 'chronicle' ? 'block' : 'none';
     if (launchKitView) launchKitView.style.display = mode === 'launchkit' ? 'block' : 'none';
+    if (tvView) tvView.style.display = mode === 'tv' ? 'block' : 'none';
     if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
     if (phaseNav) phaseNav.style.display = mode === 'list' ? 'flex' : 'none';
     if (subFilters) subFilters.style.display = mode === 'list' ? 'flex' : 'none';
@@ -2493,6 +2515,11 @@ function setAdminViewMode(mode) {
         b.classList.toggle('active-mode', isCurrent);
         b.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
     });
+
+    if (mode === 'tv' && typeof renderAdminTvControlView === 'function') {
+        renderAdminTvControlView();
+        return;
+    }
 
     if (mode === 'chronicle' && typeof renderAdminChronicleSection === 'function') {
         renderAdminChronicleSection();
@@ -3402,11 +3429,14 @@ window.openAdminCheckinModal = openAdminCheckinModal;
 
 function getTvDirectorConfig() {
     const def = {
-        autoDirector: true,
+        autoDirector: false,
         xmasEnabled: true,
         confettiEnabled: true,
-        hypeEnabled: true,
+        hypeEnabled: false,
         voiceEnabled: true,
+        voiceEngine: 'edge',
+        freeVoicePref: 'alvaro',
+        voiceRate: 0.96,
         elevenApiKey: 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50',
         elevenVoiceId: 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew'
     };
@@ -3437,8 +3467,24 @@ function saveTvDirectorConfig(partial) {
 }
 window.saveTvDirectorConfig = saveTvDirectorConfig;
 
+let _lastTvDispatchSig = '';
+let _lastTvDispatchAt = 0;
+
 function dispatchTvShowEvent(payload) {
-    const evt = { ...payload, ts: Date.now() };
+    const sig = `${payload?.title || ''}|${payload?.speakText || ''}`;
+    const now = Date.now();
+    if (sig === _lastTvDispatchSig && (now - _lastTvDispatchAt) < 1500) return;
+    _lastTvDispatchSig = sig;
+    _lastTvDispatchAt = now;
+
+    const cfg = getTvDirectorConfig();
+    const voiceCfg = {
+        voiceEnabled: cfg.voiceEnabled !== false,
+        voiceEngine: cfg.voiceEngine || 'free',
+        freeVoicePref: cfg.freeVoicePref || 'alvaro',
+        voiceRate: Number(cfg.voiceRate) || 0.96
+    };
+    const evt = { ...payload, voiceCfg, ts: now };
     localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
     if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
     try {
@@ -3451,6 +3497,36 @@ function dispatchTvShowEvent(payload) {
     if (typeof showToast === 'function') showToast('📺 Señal enviada a la TV en directo', 'success');
 }
 window.dispatchTvShowEvent = dispatchTvShowEvent;
+
+function clearTvShowBanner() {
+    const evt = { clear: true, ts: Date.now() };
+    localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
+    if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db) {
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(root).update({ ts: Date.now(), tvShowEvent: evt, announcement: null }).catch(() => {});
+        }
+    } catch (_) {}
+    if (typeof showToast === 'function') showToast('🔇 Pantalla TV limpiada', 'info', 2000);
+}
+window.clearTvShowBanner = clearTvShowBanner;
+
+function stopTvVoiceNow() {
+    const evt = { stopVoice: true, ts: Date.now() };
+    localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
+    if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db) {
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(root).update({ ts: Date.now(), tvShowEvent: evt }).catch(() => {});
+        }
+    } catch (_) {}
+    if (typeof showToast === 'function') showToast('🔇 Locución detenida en la TV', 'info', 2000);
+}
+window.stopTvVoiceNow = stopTvVoiceNow;
 function buildRealTvHighlightEvent(type) {
     const matches = Array.isArray(tournamentData?.matches) ? tournamentData.matches : [];
     const finished = matches.filter(m => m.status === 'finished');
@@ -3507,12 +3583,12 @@ function buildRealTvHighlightEvent(type) {
         .filter(m => m.time === pending[0].time)
         .sort((a, b) => extractCourtN(a.court) - extractCourtN(b.court));
     const subHtml = nextBatch.map(m => `<div class="tv-show-court-item"><strong>${safeHtml(m.court || 'Pista')}:</strong> ${safeHtml(m.teamA)} vs ${safeHtml(m.teamB)}</div>`).join('');
-    const speechParts = nextBatch.map(m => `${m.court || 'Pista'}, ${m.teamA} contra ${m.teamB}`).join('. ');
+    const speechParts = nextBatch.map(m => `${m.court || 'Pista'}, ${m.teamA}, contra ${m.teamB}.`).join(' ');
     return {
         kicker: `📢 LLAMADA A PISTA · TURNO ${nextTime}`,
         title: `¡JUGADORES DE LAS ${nextTime} A PISTA!`,
         subHtml,
-        speakText: `Atención jugadores del turno de las ${nextTime}. Llamada a pista. ${speechParts}.`,
+        speakText: `Atención jugadores. Llamada a pista para el turno de las ${nextTime}. ${speechParts} Muchas gracias y buen partido.`,
         duration: Math.max(10000, Math.min(18000, nextBatch.length * 1400))
     };
 }
@@ -3585,12 +3661,12 @@ window.triggerManualPhaseCourtCall = function (phaseId) {
         const timeTag = (m.time && firstTimeRef && m.time !== firstTimeRef) ? ` (${m.time})` : '';
         return `<div class="tv-show-court-item"><strong>${safeHtml(m.court || 'Pista')}${safeHtml(timeTag)}:</strong> ${safeHtml(m.teamA)} vs ${safeHtml(m.teamB)}</div>`;
     }).join('');
-    const speechParts = targetMatches.map(m => `${m.court || 'Pista'}, ${m.teamA} contra ${m.teamB}`).join('. ');
+    const speechParts = targetMatches.map(m => `${m.court || 'Pista'}, ${m.teamA}, contra ${m.teamB}.`).join(' ');
     dispatchTvShowEvent({
         kicker: `📢 LLAMADA A PISTA · ${turnLabel} · ${phase.label.toUpperCase()}`,
         title: `¡${phase.label.toUpperCase()} A PISTA! (${targetMatches.length} PISTAS)`,
         subHtml,
-        speakText: `Atención jugadores de ${phase.label}, ${turnLabel}. Llamada a pista. ${speechParts}.`,
+        speakText: `Atención jugadores. Llamada a pista para ${phase.label}, ${turnLabel}. ${speechParts} Por favor, acudid a vuestras pistas. Buen partido.`,
         duration: Math.max(10000, Math.min(18000, targetMatches.length * 1400))
     });
 };
@@ -3598,10 +3674,11 @@ window.triggerManualPhaseCourtCall = function (phaseId) {
 const DEFAULT_TV_SHOW_MOMENTS = [
     {
         id: 'moment-fin-partido',
+        cat: 'partido',
         kicker: '🚨 FIN DE TIEMPO',
         title: 'FIN DEL PARTIDO',
         sub: 'Terminad el punto en juego y comunicad el resultado al staff',
-        speakText: '¡Fin del partido! Por favor, terminad el punto en juego y comunicad el resultado al staff de la organización.',
+        speakText: 'Fin del partido. Por favor, terminad el punto en juego y comunicad el resultado al staff de la organización.',
         horn: true,
         hot: true,
         confetti: false,
@@ -3609,23 +3686,90 @@ const DEFAULT_TV_SHOW_MOMENTS = [
         duration: 9000
     },
     {
-        id: 'moment-resultados-staff',
-        kicker: '📋 ORGANIZACIÓN',
-        title: 'LOS RESULTADOS SE TIENEN QUE DECIR AL STAFF DE LA ORGANIZACIÓN O VENIR A PISTA',
-        sub: 'Acércate a la mesa de organización o avisa al staff al terminar tu partido',
-        speakText: 'Atención jugadores. Los resultados se tienen que decir al staff de la organización o venir a pista.',
+        id: 'moment-ultimos-5',
+        cat: 'partido',
+        kicker: '⏱️ AVISO DE TIEMPO',
+        title: 'ÚLTIMOS 5 MINUTOS DE PARTIDO',
+        sub: 'Recta final del turno actual · ¡A darlo todo en pista!',
+        speakText: 'Atención pistas. Entramos en los últimos cinco minutos del turno actual.',
+        horn: false,
+        hot: true,
+        confetti: false,
+        voice: true,
+        duration: 7500
+    },
+    {
+        id: 'moment-calentamiento',
+        cat: 'partido',
+        kicker: '🎾 INICIO DE TURNO',
+        title: '3 MINUTOS DE CALENTAMIENTO Y ARRANCAMOS',
+        sub: 'Todos los jugadores a sus pistas asignadas',
+        speakText: 'Atención jugadores. Disponéis de tres minutos de calentamiento antes de comenzar los partidos. Mucha suerte a todos.',
         horn: false,
         hot: false,
         confetti: false,
         voice: true,
-        duration: 9000
+        duration: 8000
+    },
+    {
+        id: 'moment-resultados-staff',
+        cat: 'org',
+        kicker: '📋 ORGANIZACIÓN',
+        title: 'COMUNICAD EL RESULTADO AL STAFF O EN LA CARPA',
+        sub: 'Acércate a la mesa de organización al terminar tu partido para actualizar la clasificación',
+        speakText: 'Recordatorio de la organización. Al finalizar cada partido, por favor comunicad el resultado al staff o acercaos a la carpa central.',
+        horn: false,
+        hot: false,
+        confetti: false,
+        voice: true,
+        duration: 8500
+    },
+    {
+        id: 'moment-normativa-oro',
+        cat: 'org',
+        kicker: '⚖️ NORMATIVA DEL TORNEO',
+        title: 'PUNTO DE ORO Y CAMBIO RÁPIDO DE PISTA',
+        sub: 'En caso de 40 iguales se juega Punto de Oro · Agilizad los cambios de pista',
+        speakText: 'Recordatorio de normativa. Todos los juegos con cuarenta iguales se resuelven con punto de oro. Os agradecemos agilizar los cambios de pista.',
+        horn: false,
+        hot: false,
+        confetti: false,
+        voice: true,
+        duration: 8500
     },
     {
         id: 'moment-sorteo-breves',
-        kicker: '🎁 GRAN SORTEO',
+        cat: 'show',
+        kicker: '🎁 GRAN SORTEO OFICIAL',
         title: 'EL SORTEO SE REALIZARÁ EN BREVES',
-        sub: '¡Estad muy atentos a la pantalla gigante y a la megafonía!',
-        speakText: '¡Atención en todo el club! El sorteo se realizará en breves. Estad muy atentos.',
+        sub: '¡Acercaos a la carpa central y estad muy atentos a la pantalla!',
+        speakText: 'Atención en todo el club. El gran sorteo de premios comenzará en unos minutos en la carpa central. Estad muy atentos.',
+        horn: false,
+        hot: false,
+        confetti: true,
+        voice: true,
+        duration: 9000
+    },
+    {
+        id: 'moment-trofeos',
+        cat: 'show',
+        kicker: '🏆 CEREMONIA DE CLAUSURA',
+        title: 'ENTREGA DE TROFEOS Y FOTO OFICIAL',
+        sub: 'Campeones, subcampeones y participantes en la carpa central',
+        speakText: 'Atención jugadores y acompañantes. Vamos a dar comienzo a la entrega de trofeos y foto oficial del Quinto Open Somos Pádel Barcelona en la carpa central.',
+        horn: false,
+        hot: false,
+        confetti: true,
+        voice: true,
+        duration: 9500
+    },
+    {
+        id: 'moment-jamon-carpa',
+        cat: 'club',
+        kicker: '🍖 ZONA GASTRONÓMICA',
+        title: 'DISPONEMOS DE JAMÓN EN NUESTRA CARPA',
+        sub: '¡Pásate entre partidos y disfruta del mejor ambiente!',
+        speakText: 'Aviso para todos los asistentes. Disponemos de jamón recién cortado en nuestra carpa central. Pasaos entre partidos a disfrutarlo.',
         horn: false,
         hot: false,
         confetti: true,
@@ -3633,18 +3777,588 @@ const DEFAULT_TV_SHOW_MOMENTS = [
         duration: 8500
     },
     {
-        id: 'moment-jamon-carpa',
-        kicker: '🍖 ZONA GASTRONÓMICA',
-        title: 'DISPONEMOS DE JAMÓN EN NUESTRA CARPA',
-        sub: '¡Pásate por nuestra carpa entre partidos y disfruta del mejor jamón!',
-        speakText: '¡Aviso delicioso! Disponemos de jamón en nuestra carpa. Pasaos entre partidos a disfrutarlo.',
+        id: 'moment-redes-ig',
+        cat: 'club',
+        kicker: '📸 REDES SOCIALES',
+        title: '¡SUBE TU STORY Y ETIQUETA A @SOMOSPADELBARCELONA!',
+        sub: 'Comparte los mejores momentos del 5º Open SomosPádel BCN',
+        speakText: 'Comparte tus mejores fotos y vídeos del torneo etiquetando a Somos Pádel Barcelona en Instagram.',
         horn: false,
         hot: false,
         confetti: true,
+        voice: true,
+        duration: 8000
+    },
+    {
+        id: 'moment-patrocinadores',
+        cat: 'club',
+        kicker: '🤝 COLABORADORES OFICIALES',
+        title: 'GRACIAS A TODOS NUESTROS PATROCINADORES',
+        sub: 'Su apoyo hace posible el 5º Open SomosPádel Barcelona',
+        speakText: 'Desde la organización queremos agradecer a todos nuestros patrocinadores y colaboradores por hacer posible este Quinto Open Somos Pádel Barcelona.',
+        horn: false,
+        hot: false,
+        confetti: true,
+        voice: true,
+        duration: 8500
+    },
+    {
+        id: 'moment-qr-horarios',
+        cat: 'org',
+        kicker: '📲 APP DEL TORNEO EN DIRECTO',
+        title: 'CONSULTA TU PRÓXIMA PISTA Y CLASIFICACIÓN EN EL QR',
+        sub: 'Resultados y cruces actualizados al instante en tu móvil',
+        speakText: 'Recordad que podéis consultar vuestra próxima pista, horarios y clasificación en tiempo real escaneando el código QR de la pantalla.',
+        horn: false,
+        hot: false,
+        confetti: false,
+        voice: true,
+        duration: 8500
+    },
+    {
+        id: 'moment-parking',
+        cat: 'org',
+        kicker: '🚗 AVISO URGENTE',
+        title: 'AVISO DE PARKING · ACERCARSE A RECEPCIÓN',
+        sub: 'Por favor, revisad que ningún vehículo obstaculice accesos',
+        speakText: 'Atención, aviso de organización. Rogamos al propietario del vehículo mal estacionado que se acerque a recepción lo antes posible. Gracias.',
+        horn: true,
+        hot: true,
+        confetti: false,
         voice: true,
         duration: 8500
     }
 ];
+
+const TV_DIRECTOR_RUNDOWN = [
+    { id: 'rd-welcome', time: '12:45', title: 'Bienvenida y Check-in', action: 'event', payload: { kicker: '🎾 BIENVENIDOS AL TORNEO', title: '¡BIENVENIDOS AL 5º OPEN SOMOSPÁDEL BCN!', sub: 'Pasad por la carpa de check-in y consultad vuestras pistas en el QR', speakText: 'Bienvenidos al Quinto Open Somos Pádel Barcelona. Por favor, pasad por la carpa de check in para confirmar vuestra llegada y consultar vuestra primera pista.', confetti: true, duration: 9000 } },
+    { id: 'rd-rules', time: '12:55', title: 'Normativa Express', action: 'event', payload: { kicker: '⚖️ NORMATIVA OFICIAL', title: 'CALENTAMIENTO 3 MIN · PUNTO DE ORO', sub: 'Al acabar cada partido comunicad el resultado al staff', speakText: 'Antes de empezar, recordatorio rápido de normativa. Tres minutos de calentamiento, punto de oro en cuarenta iguales, y al terminar cada partido comunicad el resultado al staff.', duration: 9000 } },
+    { id: 'rd-g1', time: '13:00', title: 'Llamada 1ª Fase Grupos', action: 'phase', phaseId: 'GRUPOS_1' },
+    { id: 'rd-g2', time: '14:30', title: 'Llamada 2ª Fase Grupos', action: 'phase', phaseId: 'GRUPOS_2' },
+    { id: 'rd-carpa', time: '15:15', title: 'Jamón, Carpa y Redes', action: 'event', payload: { kicker: '🍖 AMBIENTE EN EL CLUB', title: '¡PÁSATE POR LA CARPA Y SUBE TU STORY!', sub: 'Jamón recién cortado · Etiqueta a @somospadelbarcelona', speakText: 'Gran ambiente en el club. Recordad que tenéis jamón en la carpa central y podéis compartir vuestros mejores momentos etiquetando a Somos Pádel Barcelona.', confetti: true, duration: 8500 } },
+    { id: 'rd-e1', time: '16:00', title: 'Eliminatorias (Ronda 1)', action: 'phase', phaseId: 'ELIM_1' },
+    { id: 'rd-e2', time: '16:30', title: 'Eliminatorias (Ronda 2)', action: 'phase', phaseId: 'ELIM_2' },
+    { id: 'rd-final', time: '17:00', title: '🏆 Gran Final', action: 'phase', phaseId: 'FINALES' },
+    { id: 'rd-sorteo', time: '17:45', title: '🎁 Gran Sorteo', action: 'event', payload: { kicker: '🎁 GRAN SORTEO OFICIAL', title: '¡EMPIEZA EL SORTEO EN LA CARPA CENTRAL!', sub: '¡Todos atentos, repartimos premios!', speakText: 'Atención en todo el club. Comienza el gran sorteo oficial en la carpa central. Acercaos todos, mucha suerte.', confetti: true, horn: true, duration: 9500 } },
+    { id: 'rd-trofeos', time: '18:10', title: '🏆 Entrega de Trofeos', action: 'event', payload: { kicker: '🏆 CLAUSURA OFICIAL', title: '¡ENTREGA DE TROFEOS Y FOTO DE FAMILIA!', sub: 'Gracias a todos por hacer grande el 5º Open SomosPádel BCN', speakText: 'Llegamos al momento más esperado. Comienza la entrega de trofeos y la foto oficial de familia del Quinto Open Somos Pádel Barcelona. Enhorabuena a todos los participantes.', confetti: true, duration: 10000 } }
+];
+
+function getTvRundownDone() {
+    try { return JSON.parse(localStorage.getItem('somospadel_tv_rundown_done') || '{}'); }
+    catch (_) { return {}; }
+}
+
+window.runTvRundownItem = function (id) {
+    const item = TV_DIRECTOR_RUNDOWN.find(x => x.id === id);
+    if (!item) return;
+    if (item.action === 'phase' && item.phaseId) {
+        triggerManualPhaseCourtCall(item.phaseId);
+    } else if (item.payload) {
+        dispatchTvShowEvent(item.payload);
+    }
+    const done = getTvRundownDone();
+    done[id] = true;
+    localStorage.setItem('somospadel_tv_rundown_done', JSON.stringify(done));
+    renderAdminTvControlView();
+};
+
+window.resetTvRundownDone = function () {
+    localStorage.removeItem('somospadel_tv_rundown_done');
+    renderAdminTvControlView();
+};
+
+const DEFAULT_TV_RAFFLE_PRIZES = [
+    { id: 'pr-1', name: '🏆 Pala de Pádel Oficial', winner: '' },
+    { id: 'pr-2', name: '🎒 Paletero Pro SomosPádel', winner: '' },
+    { id: 'pr-3', name: '🎾 Pack 3 Botes de Bolas', winner: '' },
+    { id: 'pr-4', name: '👕 Camiseta Técnica Oficial', winner: '' },
+    { id: 'pr-5', name: '🍖 Vale Consumición Carpa Central', winner: '' }
+];
+
+function getTvRafflePrizes() {
+    try {
+        const raw = localStorage.getItem('somospadel_tv_raffle_prizes');
+        if (!raw) return DEFAULT_TV_RAFFLE_PRIZES.map(p => ({ ...p }));
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+    } catch (_) {}
+    return DEFAULT_TV_RAFFLE_PRIZES.map(p => ({ ...p }));
+}
+
+function saveTvRafflePrizes(list) {
+    localStorage.setItem('somospadel_tv_raffle_prizes', JSON.stringify(list));
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db) {
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(root).update({ ts: Date.now(), tvRafflePrizes: list }).catch(() => {});
+        }
+    } catch (_) {}
+}
+
+function getAllTournamentPlayersForRaffle() {
+    const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const playerSet = new Set();
+    const addTeamStr = (t) => {
+        if (!t) return;
+        String(t).split('/').forEach(p => {
+            const name = p.trim();
+            if (name && name.length > 2 && !/^(TBD|Ganador|Perdedor|Falta|1º|2º|3º|4º|BYE)/i.test(name)) {
+                playerSet.add(name);
+            }
+        });
+    };
+    matches.forEach(m => { addTeamStr(m.teamA); addTeamStr(m.teamB); });
+    return Array.from(playerSet).sort((a, b) => a.localeCompare(b));
+}
+
+function renderTvRafflePrizesList() {
+    const container = document.getElementById('tv-raffle-prizes-list');
+    const countEl = document.getElementById('tv-raffle-players-count');
+    const allPlayers = getAllTournamentPlayersForRaffle();
+    const prizes = getTvRafflePrizes();
+    const alreadyWon = new Set(prizes.map(p => p.winner).filter(Boolean));
+    const eligibleCount = allPlayers.filter(p => !alreadyWon.has(p)).length;
+
+    if (countEl) {
+        countEl.textContent = `👥 ${eligibleCount} de ${allPlayers.length} jugadores/as en el bombo`;
+    }
+    if (!container) return;
+    if (!prizes.length) {
+        container.innerHTML = `<div style="text-align:center;padding:0.9rem;color:#94a3b8;font-size:0.76rem;border:1px dashed #334155;border-radius:10px;">No hay premios en la lista. Añade el primero arriba.</div>`;
+        return;
+    }
+    container.innerHTML = prizes.map(p => {
+        const safeId = safeHtml(p.id).replace(/'/g, "\\'");
+        return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.52rem 0.7rem;border-radius:10px;border:1px solid ${p.winner ? 'rgba(34,197,94,0.45)' : 'rgba(255,255,255,0.14)'};background:${p.winner ? 'rgba(22,163,74,0.16)' : 'rgba(255,255,255,0.06)'};">
+                <div style="min-width:0;flex:1;">
+                    <div style="font-size:0.82rem;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeHtml(p.name)}</div>
+                    ${p.winner ? `<div style="font-size:0.72rem;font-weight:800;color:#86efac;margin-top:2px;">🎉 Ganador/a: ${safeHtml(p.winner)}</div>` : `<div style="font-size:0.69rem;color:#94a3b8;margin-top:1px;">Pendiente de sortear</div>`}
+                </div>
+                <div style="display:flex;align-items:center;gap:0.3rem;flex-shrink:0;">
+                    <button type="button" onclick="launchTvLiveRaffle('${safeId}')" style="padding:0.4rem 0.72rem;border-radius:8px;border:none;background:${p.winner ? '#334155' : '#ccff00'};color:${p.winner ? '#e2e8f0' : '#0b111d'};font-weight:900;font-size:0.74rem;cursor:pointer;white-space:nowrap;">${p.winner ? '🎲 Re-sortear' : '🎰 Sortear'}</button>
+                    ${p.winner ? `<button type="button" onclick="replayPrizeTvRaffle('${safeId}', false)" title="Repetir animación con este ganador" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;cursor:pointer;">🔁</button>
+                    <button type="button" onclick="replayPrizeTvRaffle('${safeId}', true)" title="Descargar vídeo de este sorteo" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#7dd3fc;cursor:pointer;">📥</button>` : ''}
+                    <button type="button" onclick="editTvRafflePrize('${safeId}')" title="Editar premio" style="width:30px;height:30px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;">✏️</button>
+                    <button type="button" onclick="deleteTvRafflePrize('${safeId}')" title="Borrar premio" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(248,113,113,0.45);background:rgba(239,68,68,0.16);color:#fecaca;cursor:pointer;">🗑️</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+window.addTvRafflePrize = function () {
+    const input = document.getElementById('tv-raffle-prize');
+    const name = (input?.value || '').trim();
+    if (!name) {
+        if (typeof showToast === 'function') showToast('Escribe el nombre del premio primero', 'error');
+        return;
+    }
+    const list = getTvRafflePrizes();
+    list.push({ id: 'pr-' + Date.now(), name, winner: '' });
+    saveTvRafflePrizes(list);
+    if (input) input.value = '';
+    renderTvRafflePrizesList();
+};
+
+window.editTvRafflePrize = function (id) {
+    const list = getTvRafflePrizes();
+    const item = list.find(x => x.id === id);
+    if (!item) return;
+    const next = prompt('Editar nombre del premio:', item.name);
+    if (next && next.trim()) {
+        item.name = next.trim();
+        saveTvRafflePrizes(list);
+        renderTvRafflePrizesList();
+    }
+};
+
+window.deleteTvRafflePrize = function (id) {
+    const list = getTvRafflePrizes().filter(x => x.id !== id);
+    saveTvRafflePrizes(list);
+    renderTvRafflePrizesList();
+};
+
+window.resetTvRaffleWinners = function () {
+    const list = getTvRafflePrizes().map(p => ({ ...p, winner: '' }));
+    saveTvRafflePrizes(list);
+    renderTvRafflePrizesList();
+    if (typeof showToast === 'function') showToast('Bombo reiniciado: todos los jugadores vuelven a entrar', 'info');
+};
+
+let _lastRafflePayload = (() => {
+    try { return JSON.parse(localStorage.getItem('somospadel_tv_last_raffle') || 'null'); } catch (_) { return null; }
+})();
+
+window.launchTvLiveRaffle = function (prizeId = null) {
+    const list = getTvRafflePrizes();
+    let prizeObj = prizeId ? list.find(x => x.id === prizeId) : null;
+    const prizeName = prizeObj ? prizeObj.name : ((document.getElementById('tv-raffle-prize')?.value || '').trim() || 'PREMIO OFICIAL SOMOSPÁDEL');
+    const allPlayers = getAllTournamentPlayersForRaffle();
+    if (!allPlayers.length) {
+        if (typeof showToast === 'function') showToast('No hay jugadores cargados para el sorteo', 'error');
+        return;
+    }
+    const alreadyWon = new Set(list.filter(p => p.id !== prizeId && p.winner).map(p => p.winner));
+    let pool = allPlayers.filter(p => !alreadyWon.has(p));
+    if (!pool.length) pool = allPlayers;
+
+    const winner = pool[Math.floor(Math.random() * pool.length)];
+    if (prizeObj) {
+        prizeObj.winner = winner;
+        saveTvRafflePrizes(list);
+        renderTvRafflePrizesList();
+    }
+    _lastRafflePayload = {
+        raffle: true,
+        prize: prizeName,
+        participants: pool,
+        winner,
+        title: `SORTEO: ${prizeName} -> ${winner}`
+    };
+    try { localStorage.setItem('somospadel_tv_last_raffle', JSON.stringify(_lastRafflePayload)); } catch (_) {}
+    dispatchTvShowEvent(_lastRafflePayload);
+    if (typeof showToast === 'function') showToast(`🎰 Sorteo "${prizeName}" · Ganador/a: ${winner}`, 'success', 4500);
+};
+
+function recordAndDownloadRaffleVideoDirect(payload) {
+    if (!payload || !payload.winner) return;
+    if (typeof MediaRecorder === 'undefined') {
+        if (typeof showToast === 'function') showToast('Tu navegador no soporta grabación de vídeo WebM', 'error');
+        return;
+    }
+    const pool = Array.isArray(payload.participants) && payload.participants.length ? payload.participants : [payload.winner];
+    const winner = payload.winner;
+    const winnerIdx = Math.max(0, pool.indexOf(winner));
+    const prize = payload.prize || 'SORTEO OFICIAL';
+
+    // Canvas Full HD (1080x1350) en el DOM para máxima nitidez en Instagram/WhatsApp
+    const recCanvas = document.createElement('canvas');
+    recCanvas.width = 1080;
+    recCanvas.height = 1350;
+    recCanvas.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;';
+    document.body.appendChild(recCanvas);
+    const recCtx = recCanvas.getContext('2d');
+
+    const wheelCanvas = document.createElement('canvas');
+    wheelCanvas.width = 840;
+    wheelCanvas.height = 840;
+    const wCtx = wheelCanvas.getContext('2d');
+
+    const canDrawImgSafely = location.protocol !== 'file:';
+    const logoImg = new Image();
+    if (canDrawImgSafely) {
+        logoImg.crossOrigin = 'anonymous';
+        logoImg.src = 'logo-somospadel-bcn.png';
+    }
+
+    const palette = [
+        { bg: '#ccff00', fg: '#0b111d' },
+        { bg: '#0ea5e9', fg: '#ffffff' },
+        { bg: '#f97316', fg: '#ffffff' },
+        { bg: '#ec4899', fg: '#ffffff' },
+        { bg: '#10b981', fg: '#ffffff' },
+        { bg: '#8b5cf6', fg: '#ffffff' },
+        { bg: '#facc15', fg: '#0b111d' }
+    ];
+
+    const drawWheel = (angleRad, ledPhase, highlightIdx) => {
+        const w = 840, h = 840, cx = 420, cy = 420, outerR = 414, r = 388;
+        const n = pool.length, slice = (Math.PI * 2) / n;
+        wCtx.clearRect(0, 0, w, h);
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.beginPath();
+        wCtx.arc(0, 0, outerR, 0, Math.PI * 2);
+        wCtx.fillStyle = '#0b111d';
+        wCtx.fill();
+        wCtx.strokeStyle = '#ccff00';
+        wCtx.lineWidth = 5;
+        wCtx.stroke();
+
+        for (let k = 0; k < 24; k++) {
+            const a = (k / 24) * Math.PI * 2;
+            const isLit = (k + ledPhase) % 2 === 0;
+            wCtx.beginPath();
+            wCtx.arc(Math.cos(a) * (outerR - 13), Math.sin(a) * (outerR - 13), isLit ? 7.5 : 5, 0, Math.PI * 2);
+            wCtx.fillStyle = isLit ? '#ccff00' : 'rgba(255,255,255,0.35)';
+            wCtx.fill();
+        }
+
+        wCtx.rotate(angleRad);
+        const fontSize = Math.max(12, Math.min(26, Math.floor(520 / n)));
+        wCtx.font = `900 ${fontSize}px system-ui, sans-serif`;
+        wCtx.textBaseline = 'middle';
+        for (let i = 0; i < n; i++) {
+            const startA = i * slice, endA = startA + slice;
+            const col = i === highlightIdx ? { bg: '#ccff00', fg: '#0b111d' } : palette[i % palette.length];
+            wCtx.beginPath();
+            wCtx.moveTo(0, 0);
+            wCtx.arc(0, 0, r, startA, endA);
+            wCtx.closePath();
+            wCtx.fillStyle = col.bg;
+            wCtx.fill();
+            wCtx.strokeStyle = '#0b111d';
+            wCtx.lineWidth = 1.8;
+            wCtx.stroke();
+
+            wCtx.save();
+            wCtx.rotate(startA + slice / 2);
+            wCtx.fillStyle = col.fg;
+            wCtx.textAlign = 'right';
+            const txt = String(pool[i] || '');
+            wCtx.fillText(txt.length > 17 ? txt.slice(0, 16) + '…' : txt, r - 18, 0);
+            wCtx.restore();
+        }
+        wCtx.restore();
+
+        // Centro fijo con logo (o emblema vectorial HD si está en file://)
+        wCtx.save();
+        wCtx.translate(cx, cy);
+        wCtx.beginPath();
+        wCtx.arc(0, 0, 78, 0, Math.PI * 2);
+        wCtx.fillStyle = '#ccff00';
+        wCtx.fill();
+        wCtx.beginPath();
+        wCtx.arc(0, 0, 72, 0, Math.PI * 2);
+        wCtx.fillStyle = '#0b111d';
+        wCtx.fill();
+        if (canDrawImgSafely && logoImg.complete && logoImg.naturalWidth > 0) {
+            wCtx.save();
+            wCtx.beginPath();
+            wCtx.arc(0, 0, 68, 0, Math.PI * 2);
+            wCtx.clip();
+            wCtx.drawImage(logoImg, -68, -68, 136, 136);
+            wCtx.restore();
+        } else {
+            wCtx.fillStyle = '#ccff00';
+            wCtx.font = '900 20px system-ui, sans-serif';
+            wCtx.textAlign = 'center';
+            wCtx.fillText('SOMOS', 0, -14);
+            wCtx.fillStyle = '#ffffff';
+            wCtx.fillText('PÁDEL', 0, 10);
+            wCtx.fillStyle = '#ccff00';
+            wCtx.font = '900 14px system-ui, sans-serif';
+            wCtx.fillText('BCN', 0, 32);
+        }
+        wCtx.restore();
+    };
+
+    const drawFrame = (angleRad, ledPhase, currentName, isFinished) => {
+        drawWheel(angleRad, ledPhase, isFinished ? winnerIdx : -1);
+        recCtx.fillStyle = '#ffffff';
+        recCtx.fillRect(0, 0, 1080, 1350);
+        recCtx.fillStyle = '#0b111d';
+        recCtx.font = '900 32px system-ui, sans-serif';
+        recCtx.textAlign = 'center';
+        recCtx.fillText('5º OPEN SOMOSPÁDEL BARCELONA', 540, 78);
+        recCtx.fillStyle = '#0ea5e9';
+        recCtx.font = '900 44px system-ui, sans-serif';
+        const pLabel = String(prize).toUpperCase();
+        recCtx.fillText(pLabel.length > 28 ? pLabel.slice(0, 27) + '…' : pLabel, 540, 144);
+        recCtx.drawImage(wheelCanvas, 120, 215, 840, 840);
+        recCtx.beginPath();
+        recCtx.moveTo(514, 198);
+        recCtx.lineTo(566, 198);
+        recCtx.lineTo(540, 248);
+        recCtx.closePath();
+        recCtx.fillStyle = '#ccff00';
+        recCtx.fill();
+        recCtx.strokeStyle = '#0b111d';
+        recCtx.lineWidth = 4;
+        recCtx.stroke();
+        recCtx.fillStyle = isFinished ? '#16a34a' : '#64748b';
+        recCtx.font = '900 32px system-ui, sans-serif';
+        recCtx.fillText(isFinished ? '🎉 ¡GANADOR / A DEL SORTEO! 🎉' : 'GIRANDO RULETA...', 540, 1135);
+        recCtx.fillStyle = '#0b111d';
+        recCtx.font = `900 ${isFinished ? 60 : 48}px system-ui, sans-serif`;
+        recCtx.fillText(String(currentName || '').toUpperCase(), 540, 1218);
+        if (isFinished) {
+            recCtx.fillStyle = '#0ea5e9';
+            recCtx.font = '800 30px system-ui, sans-serif';
+            recCtx.fillText('¡ENHORABUENA! · @SOMOSPADELBARCELONA 🏆', 540, 1295);
+        }
+    };
+
+    drawFrame(0, 0, 'GIRANDO RULETA...', false);
+    const chunks = [];
+    let recorder;
+    try {
+        const stream = recCanvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+            ? 'video/webm;codecs=vp9'
+            : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm');
+        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
+    } catch (err) {
+        recCanvas.remove();
+        if (typeof showToast === 'function') showToast('Error preparando vídeo: ' + (err.message || err), 'error', 5000);
+        return;
+    }
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+        recCanvas.remove();
+        if (!chunks.length) {
+            if (typeof showToast === 'function') showToast('No se pudo generar el vídeo', 'error');
+            return;
+        }
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = String(prize).toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 32);
+        a.href = url;
+        a.download = `sorteo-somospadel-${safeName}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+        if (typeof showToast === 'function') showToast(`✅ Vídeo descargado: sorteo-somospadel-${safeName}.webm`, 'success', 4000);
+    };
+
+    recorder.start(100);
+    if (typeof showToast === 'function') showToast('🎬 Generando vídeo de la ruleta (6 seg)...', 'info', 6000);
+
+    const n = pool.length, slice = (Math.PI * 2) / n;
+    const targetAngle = 6 * Math.PI * 2 + (-Math.PI / 2) - (winnerIdx * slice + slice / 2);
+    const durationMs = 5500;
+    const startTime = performance.now();
+    let lastSliceIdx = -1, ledPhase = 0;
+
+    const stepAnim = (now) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 4);
+        const curA = targetAngle * eased;
+        const norm = (((-Math.PI / 2 - curA) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const curIdx = Math.floor(norm / slice) % n;
+        if (curIdx !== lastSliceIdx) { lastSliceIdx = curIdx; ledPhase++; }
+        if (t < 1) {
+            drawFrame(curA, ledPhase, pool[curIdx], false);
+            requestAnimationFrame(stepAnim);
+        } else {
+            drawFrame(targetAngle, ledPhase + 1, winner, true);
+            const hold = setInterval(() => drawFrame(targetAngle, ++ledPhase, winner, true), 180);
+            setTimeout(() => {
+                clearInterval(hold);
+                try { recorder.stop(); } catch (_) {}
+            }, 2000);
+        }
+    };
+    requestAnimationFrame(stepAnim);
+}
+
+window.replayPrizeTvRaffle = function (prizeId, record = false) {
+    const item = getTvRafflePrizes().find(x => x.id === prizeId);
+    if (!item || !item.winner) return;
+    const allPlayers = getAllTournamentPlayersForRaffle();
+    const pool = allPlayers.includes(item.winner) ? allPlayers : [item.winner, ...allPlayers];
+    _lastRafflePayload = {
+        raffle: true,
+        prize: item.name,
+        participants: pool,
+        winner: item.winner,
+        title: `SORTEO: ${item.name} -> ${item.winner}`
+    };
+    try { localStorage.setItem('somospadel_tv_last_raffle', JSON.stringify(_lastRafflePayload)); } catch (_) {}
+    if (record) {
+        recordAndDownloadRaffleVideoDirect(_lastRafflePayload);
+        return;
+    }
+    _lastTvDispatchAt = 0;
+    dispatchTvShowEvent(_lastRafflePayload);
+    if (typeof showToast === 'function') showToast(`🔁 Repitiendo ruleta de "${item.name}"`, 'info', 3000);
+};
+
+window.replayLastTvRaffle = function (record = false) {
+    if (!_lastRafflePayload) {
+        if (typeof showToast === 'function') showToast('Primero sortea un premio para poder repetirlo o descargarlo', 'info');
+        return;
+    }
+    if (record) {
+        recordAndDownloadRaffleVideoDirect(_lastRafflePayload);
+        return;
+    }
+    _lastTvDispatchAt = 0;
+    dispatchTvShowEvent(_lastRafflePayload);
+    if (typeof showToast === 'function') showToast('🔁 Repitiendo animación de la ruleta en la TV', 'info', 3000);
+};
+
+window.launchTvChampionsPhotoBoard = function () {
+    const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const finals = matches.filter(m => m.status === 'finished' && (m.stage === 'final' || /final/i.test(m.matchName || '')));
+    const items = [];
+    finals.forEach(m => {
+        const a = parseInt(m.scoreA) || 0, b = parseInt(m.scoreB) || 0;
+        const champ = a >= b ? m.teamA : m.teamB;
+        const runner = a >= b ? m.teamB : m.teamA;
+        items.push(`<div class="tv-show-court-item"><strong>🏆 ${safeHtml(m.category || 'FINAL')}:</strong> ${safeHtml(champ)} <span style="opacity:0.75;">(Subcampeones: ${safeHtml(runner)})</span></div>`);
+    });
+    dispatchTvShowEvent({
+        kicker: '🏆 PALMARÉS OFICIAL · 5º OPEN SOMOSPÁDEL BCN',
+        title: '¡ENHORABUENA CAMPEONES!',
+        subHtml: items.length ? items.join('') : '',
+        sub: items.length ? '' : '¡Gracias a todos por hacer grande el 5º Open SomosPádel Barcelona! 🎾',
+        speakText: 'Enhorabuena a todos los campeones y participantes del Quinto Open Somos Pádel Barcelona. Os esperamos para la foto oficial.',
+        confetti: true,
+        sticky: true
+    });
+};
+
+window.triggerSmartTimeSlotCall = function (timeSlot) {
+    const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const extractCourtN = (c) => { const m = String(c || '').match(/\d+/); return m ? parseInt(m[0], 10) : 999; };
+    const slotMatches = matches
+        .filter(m => String(m.time || '').trim() === String(timeSlot).trim() && m.status !== 'finished')
+        .sort((a, b) => extractCourtN(a.court) - extractCourtN(b.court));
+
+    if (!slotMatches.length) {
+        if (typeof showToast === 'function') showToast(`No quedan partidos pendientes en el turno ${timeSlot}`, 'info');
+        return;
+    }
+
+    const stages = [...new Set(slotMatches.map(m => m.stage && m.stage !== 'group' ? (m.matchName || m.stage.toUpperCase()) : 'FASE DE GRUPOS'))];
+    const stageLabel = stages.length === 1 ? stages[0] : 'SIGUIENTE TURNO';
+
+    const subHtml = slotMatches.map(m =>
+        `<div class="tv-show-court-item"><strong>${safeHtml(m.court || 'Pista')}:</strong> ${safeHtml(m.teamA)} vs ${safeHtml(m.teamB)}</div>`
+    ).join('');
+    const speechParts = slotMatches.map(m => `${m.court || 'Pista'}, ${m.teamA}, contra ${m.teamB}.`).join(' ');
+
+    dispatchTvShowEvent({
+        kicker: `📢 LLAMADA A PISTA · TURNO ${timeSlot} · ${stageLabel.toUpperCase()}`,
+        title: `¡TURNO DE LAS ${timeSlot} A PISTA! (${slotMatches.length} PISTAS)`,
+        subHtml,
+        speakText: `Atención jugadores. Llamada a pista para el turno de las ${timeSlot}. ${speechParts} Por favor, acudid a vuestras pistas. Buen partido.`,
+        duration: Math.max(10000, Math.min(20000, slotMatches.length * 1500))
+    });
+};
+
+window.callSpecificCourtToTv = function (courtNum) {
+    const n = parseInt(courtNum, 10);
+    if (!n) return;
+    const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const courtMatches = matches.filter(m => {
+        const mt = String(m.court || '').match(/\d+/);
+        return mt && parseInt(mt[0], 10) === n;
+    });
+    const target = courtMatches.find(m => m.status === 'live') || courtMatches.find(m => m.status !== 'finished');
+    if (target) {
+        dispatchTvShowEvent({
+            kicker: `📢 LLAMADA DIRECTA · PISTA ${n}`,
+            title: `¡JUGADORES DE PISTA ${n} A PISTA!`,
+            sub: `${target.teamA} vs ${target.teamB}${target.time ? ` · Turno ${target.time}` : ''}`,
+            speakText: `Atención, llamada directa a Pista ${n}. ${target.teamA}, contra ${target.teamB}. Por favor, acudid a Pista ${n}.`,
+            hot: true,
+            duration: 9000
+        });
+    } else {
+        dispatchTvShowEvent({
+            kicker: `📢 AVISO PISTA ${n}`,
+            title: `¡ATENCIÓN JUGADORES DE PISTA ${n}!`,
+            sub: 'Por favor, acudid a vuestra pista o a la mesa de organización',
+            speakText: `Atención jugadores de Pista ${n}. Por favor, acudid a vuestra pista.`,
+            duration: 8000
+        });
+    }
+};
 
 function getTvShowMoments() {
     try {
@@ -3791,6 +4505,7 @@ window.saveTvShowMomentFromForm = function () {
     saveTvShowMoments(list);
     toggleTvMomentForm(false);
     renderTvShowMomentsList();
+    renderTvRafflePrizesList();
     if (typeof showToast === 'function') showToast(idx >= 0 ? 'Momento actualizado' : 'Momento guardado en tu botonera', 'success');
 };
 
@@ -3798,148 +4513,318 @@ window.deleteTvShowMoment = function (id) {
     const list = getTvShowMoments().filter(x => x.id !== id);
     saveTvShowMoments(list);
     renderTvShowMomentsList();
+    renderTvRafflePrizesList();
     if (typeof showToast === 'function') showToast('Momento eliminado', 'info');
 };
 
 window.resetDefaultTvShowMoments = function () {
     saveTvShowMoments(DEFAULT_TV_SHOW_MOMENTS.map(m => ({ ...m })));
     renderTvShowMomentsList();
+    renderTvRafflePrizesList();
     if (typeof showToast === 'function') showToast('Momentos predeterminados restaurados', 'success');
 };
 
-function openAdminTvShowModal() {
-    const existing = document.getElementById('admin-tvshow-overlay');
-    if (existing) existing.remove();
+function renderAdminTvControlView() {
+    const container = document.getElementById('admin-tv-view');
+    if (!container) return;
     const cfg = getTvDirectorConfig();
+    const isManual = !cfg.autoDirector && !cfg.hypeEnabled;
+    const doneMap = getTvRundownDone();
+    const doneCount = TV_DIRECTOR_RUNDOWN.filter(x => doneMap[x.id]).length;
 
-    const overlay = document.createElement('div');
-    overlay.id = 'admin-tvshow-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:100065;background:rgba(11,17,29,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    const rundownHtml = TV_DIRECTOR_RUNDOWN.map(item => {
+        const isDone = !!doneMap[item.id];
+        return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.5rem 0.7rem;border-radius:10px;border:1px solid ${isDone ? '#bbf7d0' : '#e2e8f0'};background:${isDone ? '#f0fdf4' : '#f8fafc'};">
+                <div style="display:flex;align-items:center;gap:0.55rem;min-width:0;">
+                    <span style="font-size:0.7rem;font-weight:900;padding:0.18rem 0.45rem;border-radius:6px;background:${isDone ? '#16a34a' : '#0b111d'};color:${isDone ? '#fff' : '#ccff00'};white-space:nowrap;">${item.time}</span>
+                    <span style="font-size:0.79rem;font-weight:800;color:${isDone ? '#166534' : '#0b111d'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isDone ? '✅ ' : ''}${safeHtml(item.title)}</span>
+                </div>
+                <button type="button" onclick="runTvRundownItem('${item.id}')" style="padding:0.35rem 0.65rem;border-radius:8px;border:none;background:${isDone ? '#e2e8f0' : '#0b111d'};color:${isDone ? '#334155' : '#ccff00'};font-weight:900;font-size:0.72rem;cursor:pointer;white-space:nowrap;">▶ Lanzar</button>
+            </div>
+        `;
+    }).join('');
 
-    overlay.innerHTML = `
-        <div style="width:100%;max-width:720px;max-height:92vh;overflow-y:auto;background:#ffffff;border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
-            <div style="display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;padding-bottom:0.4rem;z-index:2;border-bottom:1px solid #f1f5f9;">
+    const matchesAll = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const courtButtonsHtml = Array.from({ length: 14 }, (_, i) => i + 1).map(n => {
+        const cm = matchesAll.filter(m => {
+            const mt = String(m.court || '').match(/\d+/);
+            return mt && parseInt(mt[0], 10) === n;
+        });
+        const nextM = cm.find(m => m.status === 'live') || cm.find(m => m.status !== 'finished');
+        const subTag = nextM ? (nextM.time || 'Activo') : 'Fin';
+        const isDone = !nextM;
+        return `<button type="button" onclick="callSpecificCourtToTv(${n})" style="padding:0.42rem 0.2rem;border-radius:8px;border:1px solid ${isDone ? '#e2e8f0' : '#cbd5e1'};background:${isDone ? '#f1f5f9' : '#f8fafc'};color:${isDone ? '#94a3b8' : '#0b111d'};font-weight:900;font-size:0.74rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15;" title="${nextM ? `${nextM.teamA} vs ${nextM.teamB} (${nextM.time || ''})` : `Pista ${n} completada`}">
+            <span>P${n}</span>
+            <span style="font-size:0.6rem;font-weight:700;color:${isDone ? '#94a3b8' : '#16a34a'};">${safeHtml(subTag)}</span>
+        </button>`;
+    }).join('');
+
+    // Radar Inteligente de Turnos en Vivo (se actualiza solo al meter resultados y clasificados)
+    const timeGroups = {};
+    matchesAll.forEach(m => {
+        const t = String(m.time || '').trim();
+        if (!t || t === 'TBD') return;
+        if (!timeGroups[t]) timeGroups[t] = { time: t, total: 0, pending: 0, finished: 0, readyNames: 0, hasPlayoff: false };
+        timeGroups[t].total++;
+        if (m.status === 'finished') timeGroups[t].finished++;
+        else timeGroups[t].pending++;
+        if (m.stage && m.stage !== 'group') timeGroups[t].hasPlayoff = true;
+        const aOk = m.teamA && !/^(TBD|Ganador|Perdedor|1º|2º|3º|4º|Falta)/i.test(String(m.teamA).trim());
+        const bOk = m.teamB && !/^(TBD|Ganador|Perdedor|1º|2º|3º|4º|Falta)/i.test(String(m.teamB).trim());
+        if (aOk && bOk) timeGroups[t].readyNames++;
+    });
+    const sortedSlots = Object.values(timeGroups).sort((a, b) => a.time.localeCompare(b.time));
+    const nextActiveSlot = sortedSlots.find(s => s.pending > 0)?.time || '';
+    const smartSlotsHtml = sortedSlots.length ? sortedSlots.map(s => {
+        const isNext = s.time === nextActiveSlot;
+        const isDone = s.pending === 0;
+        const safeT = safeHtml(s.time).replace(/'/g, "\\'");
+        return `
+            <button type="button" onclick="triggerSmartTimeSlotCall('${safeT}')" ${isDone ? 'disabled' : ''} style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid ${isNext ? '#ccff00' : (s.hasPlayoff ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.18)')};background:${isNext ? 'rgba(204,255,0,0.18)' : (isDone ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.08)')};color:${isDone ? '#64748b' : '#fff'};font-weight:800;font-size:0.76rem;cursor:${isDone ? 'default' : 'pointer'};text-align:left;opacity:${isDone ? '0.6' : '1'};">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.3rem;">
+                    <span style="color:${isNext ? '#ccff00' : (s.hasPlayoff ? '#38bdf8' : '#e2e8f0')};font-size:0.82rem;font-weight:900;">${safeHtml(s.time)}</span>
+                    <span style="font-size:0.64rem;padding:1px 5px;border-radius:5px;background:${isNext ? '#ccff00' : (isDone ? '#1e293b' : 'rgba(255,255,255,0.14)')};color:${isNext ? '#0b111d' : '#cbd5e1'};font-weight:900;">${isNext ? 'SIGUIENTE' : (isDone ? '✓ FIN' : `${s.pending} pend.`)}</span>
+                </div>
+                <div style="font-size:0.68rem;color:#94a3b8;margin-top:2px;">${s.hasPlayoff ? '🏆 Eliminatoria / Final' : '🎾 Grupos'} · ${s.readyNames}/${s.total} listas</div>
+            </button>
+        `;
+    }).join('') : `<div style="color:#94a3b8;font-size:0.78rem;">No hay turnos con hora cargados todavía.</div>`;
+
+    container.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+            <!-- Cabecera Control TV -->
+            <div style="background:#0b111d;color:#fff;border-radius:16px;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
                 <div>
-                    <h3 style="margin:0;font-size:1.15rem;font-weight:900;color:#0b111d;"><i class="fas fa-tv" style="color:#0b111d;"></i> Control TV Show · Mesa de Realización</h3>
-                    <span style="font-size:0.78rem;color:#64748b;font-weight:700;">Gestiona el Director Autónomo, lanza bocinas y guarda tus momentos del torneo</span>
+                    <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                        <h2 style="margin:0;font-size:1.15rem;font-weight:900;color:#fff;"><i class="fas fa-tv" style="color:#ccff00;"></i> Control TV · Mesa de Realización PRO</h2>
+                        <button type="button" onclick="saveTvDirectorConfig({autoDirector:false,hypeEnabled:false}); renderAdminTvControlView();" title="Pulsa para asegurar Modo 100% Manual" style="border:none;cursor:pointer;padding:0.22rem 0.65rem;border-radius:999px;font-size:0.7rem;font-weight:900;letter-spacing:0.04em;background:${isManual ? '#ccff00' : '#f97316'};color:#0b111d;">
+                            ${isManual ? '🎛️ MODO MANUAL (TÚ DECIDES)' : '🤖 AUTOMÁTICO ACTIVO · Clic para pasar a Manual'}
+                        </button>
+                    </div>
+                    <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.25rem;">Escaleta oficial, llamadas por pista (1–14), bocina, megafonía IA HD y botonera de momentos.</div>
                 </div>
-                <button type="button" onclick="document.getElementById('admin-tvshow-overlay')?.remove()" style="width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;font-size:1.2rem;cursor:pointer;">&times;</button>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.5rem;">
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
-                    <input type="checkbox" ${cfg.autoDirector ? 'checked' : ''} onchange="saveTvDirectorConfig({autoDirector:this.checked})"> 🤖 Director Autónomo
-                </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
-                    <input type="checkbox" ${cfg.confettiEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({confettiEnabled:this.checked})"> 🎉 Confeti en Victorias
-                </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
-                    <input type="checkbox" ${cfg.hypeEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({hypeEnabled:this.checked})"> 🔥 Flashes Hype Estadio
-                </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;">
-                    <input type="checkbox" ${cfg.xmasEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({xmasEnabled:this.checked})"> 👑 Efecto Reyes Magos
-                </label>
-                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;grid-column:1 / -1;">
-                    <input type="checkbox" ${cfg.voiceEnabled !== false ? 'checked' : ''} onchange="saveTvDirectorConfig({voiceEnabled:this.checked})"> 🔊 Megafonía Automática con Voz (Speaker + Timbre)
-                </label>
-            </div>
-
-            <div style="background:#0b111d;border-radius:14px;padding:0.9rem;display:flex;flex-direction:column;gap:0.6rem;">
-                <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">MOMENTOS REALES EN VIVO (CON DATOS DE JUGADORES)</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0.5rem;">
-                    <button type="button" onclick="triggerRealTvHighlight('mvp')" style="padding:0.6rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.8rem;cursor:pointer;">🔥 MVP / Pareja On Fire</button>
-                    <button type="button" onclick="triggerRealTvHighlight('match')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">⚡ Partidazo Jornada</button>
-                    <button type="button" onclick="triggerRealTvHighlight('next')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.8rem;cursor:pointer;">📢 Llamada a Pista</button>
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🚨 FIN DE TIEMPO',title:'¡FIN DEL PARTIDO!',sub:'Terminad el punto en juego y comunicad el resultado al staff',speakText:'Fin del partido. Por favor, terminad el punto en juego y comunicad el resultado al staff.',horn:true,hot:true,duration:9000})" style="padding:0.55rem 0.9rem;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                        🎺 Bocina Fin Partido
+                    </button>
+                    <button type="button" onclick="stopTvVoiceNow()" style="padding:0.55rem 0.9rem;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(245,158,11,0.2);color:#fde68a;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                        🔇 Parar Voz
+                    </button>
+                    <button type="button" onclick="clearTvShowBanner()" style="padding:0.55rem 0.9rem;border-radius:10px;border:1px solid rgba(248,113,113,0.5);background:rgba(239,68,68,0.18);color:#fecaca;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                        <i class="fas fa-eye-slash"></i> Limpiar TV
+                    </button>
+                    <a href="tv.html" target="_blank" style="padding:0.55rem 0.9rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.78rem;text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;">
+                        <i class="fas fa-external-link-alt"></i> Abrir TV
+                    </a>
                 </div>
             </div>
 
-            <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;padding:0.9rem;display:flex;flex-direction:column;gap:0.6rem;">
-                <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">📢 LLAMADA A PISTA MANUAL POR FASES (TODAS LAS PISTAS 1-14)</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.45rem;">
-                    <button type="button" onclick="triggerManualPhaseCourtCall('GRUPOS_1')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(204,255,0,0.35);background:rgba(204,255,0,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#ccff00;font-size:0.68rem;">13:00 - 14:30</div>
-                        1ª Fase de Grupos
-                    </button>
-                    <button type="button" onclick="triggerManualPhaseCourtCall('GRUPOS_2')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(204,255,0,0.35);background:rgba(204,255,0,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#ccff00;font-size:0.68rem;">14:30 - 16:00</div>
-                        2ª Fase de Grupos
-                    </button>
-                    <button type="button" onclick="triggerManualPhaseCourtCall('ELIM_1')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#38bdf8;font-size:0.68rem;">16:00 - 16:30</div>
-                        Eliminatorias (1)
-                    </button>
-                    <button type="button" onclick="triggerManualPhaseCourtCall('ELIM_2')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#38bdf8;font-size:0.68rem;">16:30 - 17:00</div>
-                        Eliminatorias (2)
-                    </button>
-                    <button type="button" onclick="triggerManualPhaseCourtCall('FINALES')" style="padding:0.55rem 0.65rem;border-radius:10px;border:1px solid rgba(251,191,36,0.5);background:rgba(251,191,36,0.15);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;text-align:left;">
-                        <div style="color:#fbbf24;font-size:0.68rem;">17:00 - 18:00</div>
-                        🏆 Gran Final
-                    </button>
-                </div>
-            </div>
-
-            <div style="border:1px solid #e2e8f0;border-radius:16px;padding:0.95rem;display:flex;flex-direction:column;gap:0.75rem;background:#ffffff;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <!-- ESCALETA PROFESIONAL DE REALIZACIÓN DEL TORNEO -->
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.7rem;box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
                     <div>
-                        <div style="font-size:0.86rem;font-weight:900;color:#0b111d;">🎬 Botonera de Momentos del Torneo</div>
-                        <div style="font-size:0.72rem;color:#64748b;font-weight:600;">Guarda avisos recurrentes y lánzalos a la TV con 1 clic (con bocina, voz o confeti)</div>
+                        <div style="font-size:0.9rem;font-weight:900;color:#0b111d;">🎬 Escaleta Oficial de Realización (${doneCount}/${TV_DIRECTOR_RUNDOWN.length} lanzados)</div>
+                        <div style="font-size:0.73rem;color:#64748b;font-weight:600;">Guion profesional paso a paso del torneo · Lanza cada momento a su hora con 1 clic</div>
                     </div>
-                    <div style="display:flex;gap:0.4rem;">
-                        <button type="button" onclick="resetDefaultTvShowMoments()" title="Restaurar los 4 momentos base" style="padding:0.42rem 0.65rem;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:800;font-size:0.74rem;cursor:pointer;">↺ Restaurar</button>
-                        <button type="button" onclick="toggleTvMomentForm(true, true)" style="padding:0.42rem 0.8rem;border-radius:9px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;">+ Nuevo Momento</button>
-                    </div>
+                    <button type="button" onclick="resetTvRundownDone()" style="padding:0.35rem 0.65rem;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:800;font-size:0.72rem;cursor:pointer;">↺ Reiniciar Escaleta</button>
                 </div>
-
-                <div id="tvshow-moment-form" style="display:none;flex-direction:column;gap:0.55rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:0.8rem;">
-                    <input type="hidden" id="tvm-id">
-                    <div style="display:grid;grid-template-columns:1fr 2fr;gap:0.5rem;">
-                        <input id="tvm-kicker" type="text" placeholder="Etiqueta (Ej: 🚨 FIN DE TIEMPO)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;font-weight:700;">
-                        <input id="tvm-title" type="text" placeholder="Mensaje gigante en TV (Ej: FIN DEL PARTIDO)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.8rem;font-family:inherit;font-weight:800;">
-                    </div>
-                    <input id="tvm-sub" type="text" placeholder="Subtítulo opcional en pantalla (Ej: Venid a la mesa de organización)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;">
-                    <input id="tvm-speak" type="text" placeholder="Texto para megafonía (opcional; si lo dejas vacío lee el mensaje gigante)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;">
-                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.78rem;font-weight:800;color:#1e293b;">
-                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-horn"> 🎺 Sonar Bocina</label>
-                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-hot"> 🔥 Alerta Urgente</label>
-                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-confetti"> 🎉 Confeti</label>
-                        <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-voice" checked> 🎙️ Leer por Voz</label>
-                    </div>
-                    <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.2rem;">
-                        <button type="button" onclick="toggleTvMomentForm(false)" style="padding:0.45rem 0.85rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:0.76rem;cursor:pointer;">Cancelar</button>
-                        <button type="button" id="tvm-save-btn" onclick="saveTvShowMomentFromForm()" style="padding:0.45rem 0.95rem;border-radius:8px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;">💾 Guardar Momento</button>
-                    </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.45rem;">
+                    ${rundownHtml}
                 </div>
-
-                <div id="tvshow-moments-grid" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
             </div>
 
-            <div style="display:flex;flex-direction:column;gap:0.45rem;">
-                <label style="font-size:0.78rem;font-weight:800;color:#334155;">📢 Aviso puntual rápido a la TV (sin guardar)</label>
-                <div style="display:flex;gap:0.5rem;align-items:center;">
-                    <input id="tvshow-custom-msg" type="text" placeholder="Ej: ¡Turno de las 17:00 a pista ya!" style="flex:1;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">
-                    <label style="display:flex;align-items:center;gap:0.3rem;font-size:0.76rem;font-weight:800;color:#334155;white-space:nowrap;cursor:pointer;">
-                        <input type="checkbox" id="tvshow-custom-horn"> 🎺 Bocina
+            <!-- Grid Principal en 2 Columnas -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem;align-items:start;">
+                <!-- COLUMNA IZQUIERDA: Lanzamiento Manual Directo -->
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <!-- 1. Aviso Puntual Rápido -->
+                    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.65rem;box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+                        <div style="font-size:0.86rem;font-weight:900;color:#0b111d;">📢 Lanzar Mensaje Manual a la TV</div>
+                        <input id="tvshow-custom-msg" type="text" placeholder="Escribe el aviso... Ej: ¡Turno de las 17:00 a pista ya!" style="width:100%;box-sizing:border-box;padding:0.7rem 0.85rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:0.88rem;font-weight:700;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;font-size:0.78rem;font-weight:800;color:#334155;">
+                                <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="tvshow-custom-horn"> 🎺 Bocina</label>
+                                <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="tvshow-custom-voice" checked> 🎙️ Voz</label>
+                                <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="tvshow-custom-confetti"> 🎉 Confeti</label>
+                            </div>
+                            <button type="button" onclick="const v=document.getElementById('tvshow-custom-msg').value.trim(); const h=!!document.getElementById('tvshow-custom-horn')?.checked; const vc=!!document.getElementById('tvshow-custom-voice')?.checked; const cf=!!document.getElementById('tvshow-custom-confetti')?.checked; if(v){dispatchTvShowEvent({kicker:'📢 AVISO ORGANIZACIÓN',title:v,sub:'5º Open SomosPádel Barcelona',horn:h,hot:h,confetti:cf,speakText:vc?('Atención jugadores. '+v):'',duration:9000}); document.getElementById('tvshow-custom-msg').value='';}" style="padding:0.6rem 1.15rem;border-radius:10px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.82rem;cursor:pointer;">▶ Enviar a TV</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Llamada Directa a una Pista (P1–P14) -->
+                    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.55rem;">
+                        <div style="font-size:0.84rem;font-weight:900;color:#0b111d;">🎾 Llamada Rápida por Pista Individual (1–14)</div>
+                        <div style="font-size:0.72rem;color:#64748b;font-weight:600;">Pulsa una pista para llamar por megafonía a las parejas de ese partido</div>
+                        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:0.35rem;">
+                            ${courtButtonsHtml}
+                        </div>
+                    </div>
+
+                    <!-- 3. Radar Inteligente de Turnos en Vivo (se actualiza solo al meter resultados) -->
+                    <div style="background:#0f172a;border:1px solid #334155;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.65rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                            <div>
+                                <div style="font-size:0.74rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">🧠 RADAR INTELIGENTE DE TURNOS (ACTUALIZACIÓN EN VIVO)</div>
+                                <div style="font-size:0.69rem;color:#94a3b8;margin-top:2px;">Detecta automáticamente cada turno y los nuevos clasificados en eliminatorias/finales</div>
+                            </div>
+                            <button type="button" onclick="triggerRealTvHighlight('next')" style="padding:0.35rem 0.65rem;border-radius:8px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.16);color:#ccff00;font-weight:900;font-size:0.72rem;cursor:pointer;">⚡ Llamar Siguiente</button>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0.45rem;">
+                            ${smartSlotsHtml}
+                        </div>
+                    </div>
+
+                    <!-- 4. Show Especial: Gestor de Premios + Ruleta en Vivo + Foto Campeones -->
+                    <div style="background:#0b111d;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.7rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                            <div>
+                                <div style="font-size:0.76rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">🎰 RULETA Y GESTOR DE PREMIOS DEL SORTEO</div>
+                                <div id="tv-raffle-players-count" style="font-size:0.7rem;color:#94a3b8;font-weight:700;margin-top:2px;">Cargando bombo de jugadores...</div>
+                            </div>
+                            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                                <button type="button" onclick="replayLastTvRaffle(false)" title="Volver a lanzar la animación del último sorteo" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;font-weight:800;font-size:0.7rem;cursor:pointer;">🔁 Repetir Animación</button>
+                                <button type="button" onclick="replayLastTvRaffle(true)" title="Grabar y descargar vídeo de la ruleta en la TV" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:800;font-size:0.7rem;cursor:pointer;">📥 Descargar Vídeo</button>
+                                <button type="button" onclick="resetTvRaffleWinners()" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:800;font-size:0.7rem;cursor:pointer;">↺ Reiniciar Bombo</button>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                            <input id="tv-raffle-prize" type="text" placeholder="Nuevo premio (Ej: Pala Oficial / Paletero / Cena)" onkeydown="if(event.key==='Enter') addTvRafflePrize()" style="flex:1;min-width:170px;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-family:inherit;font-size:0.8rem;font-weight:700;">
+                            <button type="button" onclick="addTvRafflePrize()" style="padding:0.55rem 0.9rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.8rem;cursor:pointer;white-space:nowrap;">+ Añadir Premio</button>
+                        </div>
+                        <div id="tv-raffle-prizes-list" style="display:flex;flex-direction:column;gap:0.45rem;max-height:260px;overflow-y:auto;padding-right:0.15rem;"></div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.1);">
+                            <button type="button" onclick="launchTvChampionsPhotoBoard()" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.16);color:#fde68a;font-weight:900;font-size:0.78rem;cursor:pointer;">🏆 Foto Campeones</button>
+                            <button type="button" onclick="triggerRealTvHighlight('mvp')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.78rem;cursor:pointer;">🔥 MVP / On Fire</button>
+                            <button type="button" onclick="triggerRealTvHighlight('match')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.78rem;cursor:pointer;">⚡ Partidazo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: Botonera de Momentos del Torneo -->
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:0.88rem;font-weight:900;color:#0b111d;">🎬 Botonera PRO de Momentos del Torneo</div>
+                            <div style="font-size:0.73rem;color:#64748b;font-weight:600;">12 mensajes profesionales listos para lanzar con 1 clic (editables y sincronizados)</div>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;">
+                            <button type="button" onclick="resetDefaultTvShowMoments()" title="Cargar los 12 mensajes PRO predeterminados" style="padding:0.42rem 0.65rem;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-weight:800;font-size:0.74rem;cursor:pointer;">↺ Cargar Pack PRO (12)</button>
+                            <button type="button" onclick="toggleTvMomentForm(true, true)" style="padding:0.42rem 0.8rem;border-radius:9px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;">+ Nuevo</button>
+                        </div>
+                    </div>
+
+                    <div id="tvshow-moment-form" style="display:none;flex-direction:column;gap:0.55rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:0.8rem;">
+                        <input type="hidden" id="tvm-id">
+                        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0.5rem;">
+                            <input id="tvm-kicker" type="text" placeholder="Etiqueta (Ej: 🚨 FIN DE TIEMPO)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;font-weight:700;">
+                            <input id="tvm-title" type="text" placeholder="Mensaje gigante en TV (Ej: FIN DEL PARTIDO)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.8rem;font-family:inherit;font-weight:800;">
+                        </div>
+                        <input id="tvm-sub" type="text" placeholder="Subtítulo opcional en pantalla (Ej: Venid a la mesa de organización)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;">
+                        <input id="tvm-speak" type="text" placeholder="Texto para megafonía (opcional; si lo dejas vacío lee el mensaje gigante)" style="padding:0.5rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;">
+                        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.78rem;font-weight:800;color:#1e293b;">
+                            <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-horn"> 🎺 Sonar Bocina</label>
+                            <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-hot"> 🔥 Alerta Urgente</label>
+                            <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-confetti"> 🎉 Confeti</label>
+                            <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" id="tvm-voice" checked> 🎙️ Leer por Voz</label>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;gap:0.45rem;margin-top:0.2rem;">
+                            <button type="button" onclick="toggleTvMomentForm(false)" style="padding:0.45rem 0.85rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:0.76rem;cursor:pointer;">Cancelar</button>
+                            <button type="button" id="tvm-save-btn" onclick="saveTvShowMomentFromForm()" style="padding:0.45rem 0.95rem;border-radius:8px;border:none;background:#0b111d;color:#ccff00;font-weight:900;font-size:0.76rem;cursor:pointer;">💾 Guardar Momento</button>
+                        </div>
+                    </div>
+
+                    <div id="tvshow-moments-grid" style="display:flex;flex-direction:column;gap:0.5rem;max-height:560px;overflow-y:auto;padding-right:0.2rem;"></div>
+                </div>
+            </div>
+
+            <!-- BLOQUE INFERIOR: Ajustes de Efectos, Voz y Automatización (Apagada por defecto) -->
+            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.85rem;">
+                <div style="font-size:0.84rem;font-weight:900;color:#0b111d;">⚙️ Ajustes de Pantalla TV, Efectos y Megafonía</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.5rem;">
+                    <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.75rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;background:#f8fafc;">
+                        <input type="checkbox" ${cfg.voiceEnabled !== false ? 'checked' : ''} onchange="saveTvDirectorConfig({voiceEnabled:this.checked})"> 🔊 Megafonía con Voz (Speaker)
                     </label>
-                    <button type="button" onclick="const v=document.getElementById('tvshow-custom-msg').value.trim(); const h=!!document.getElementById('tvshow-custom-horn')?.checked; if(v){dispatchTvShowEvent({kicker:'📢 AVISO ORGANIZACIÓN',title:v,sub:'5º Open SomosPádel Barcelona',horn:h,hot:h,speakText:'Atención jugadores. '+v,duration:8000}); document.getElementById('tvshow-custom-msg').value='';}" style="padding:0.6rem 1rem;border-radius:10px;border:none;background:#0b111d;color:#ccff00;font-weight:900;cursor:pointer;">Enviar</button>
+                    <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.75rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;background:#f8fafc;">
+                        <input type="checkbox" ${cfg.confettiEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({confettiEnabled:this.checked})"> 🎉 Confeti en Celebraciones
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.75rem;border:1px solid #e2e8f0;border-radius:12px;font-size:0.8rem;font-weight:800;cursor:pointer;background:#f8fafc;">
+                        <input type="checkbox" ${cfg.xmasEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({xmasEnabled:this.checked})"> 👑 Efecto Reyes Magos
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.75rem;border:1px dashed #cbd5e1;border-radius:12px;font-size:0.78rem;font-weight:800;cursor:pointer;color:#475569;">
+                        <input type="checkbox" ${cfg.autoDirector ? 'checked' : ''} onchange="saveTvDirectorConfig({autoDirector:this.checked}); renderAdminTvControlView();"> 🤖 Director Autónomo (opcional)
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 0.75rem;border:1px dashed #cbd5e1;border-radius:12px;font-size:0.78rem;font-weight:800;cursor:pointer;color:#475569;">
+                        <input type="checkbox" ${cfg.hypeEnabled ? 'checked' : ''} onchange="saveTvDirectorConfig({hypeEnabled:this.checked}); renderAdminTvControlView();"> 🔥 Flashes Automáticos (opcional)
+                    </label>
                 </div>
-            </div>
 
-            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.75rem;display:flex;flex-direction:column;gap:0.45rem;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
-                    <span style="font-size:0.78rem;font-weight:900;color:#0b111d;">🎙️ Voz Real de Radio (ElevenLabs · Opcional)</span>
-                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🎙️ PRUEBA DE MEGAFONÍA',title:'¡ATENCIÓN EN EL CLUB!',sub:'Probando voz oficial de radio · 5º Open SomosPádel BCN',speakText:'¡Atención en todo el club! ¡Qué partidazo se viene en pista central! Bienvenidos al Quinto Open Somos Pádel Barcelona.',duration:6500})" style="padding:0.32rem 0.65rem;border-radius:8px;border:none;background:#0b111d;color:#ccff00;font-size:0.72rem;font-weight:800;cursor:pointer;">Probar Voz</button>
-                </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
-                    <input type="password" value="${safeHtml(cfg.elevenApiKey || '')}" placeholder="API Key ElevenLabs (xi-...)" onchange="saveTvDirectorConfig({elevenApiKey:this.value.trim()})" style="padding:0.48rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.76rem;font-family:inherit;">
-                    <input type="text" value="${safeHtml(cfg.elevenVoiceId || 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew')}" placeholder="Voice IDs separados por coma (alternan)" onchange="saveTvDirectorConfig({elevenVoiceId:this.value.trim()})" style="padding:0.48rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.76rem;font-family:inherit;">
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.85rem;display:flex;flex-direction:column;gap:0.65rem;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                        <div>
+                            <span style="font-size:0.8rem;font-weight:900;color:#0b111d;">🎙️ Motor de Voz y Megafonía</span>
+                            <div style="font-size:0.72rem;color:#64748b;font-weight:600;">Recomendado: abre la TV en <strong>Microsoft Edge</strong> para usar las voces neuronales gratuitas Álvaro y Elvira sin límite.</div>
+                        </div>
+                        <button type="button" onclick="dispatchTvShowEvent({kicker:'🎙️ PRUEBA DE MEGAFONÍA',title:'¡ATENCIÓN EN EL CLUB!',sub:'Probando voz oficial · 5º Open SomosPádel BCN',speakText:'¡Atención en todo el club! ¡Qué partidazo se viene en pista central! Bienvenidos al Quinto Open Somos Pádel Barcelona.',duration:6500})" style="padding:0.42rem 0.85rem;border-radius:8px;border:none;background:#0b111d;color:#ccff00;font-size:0.76rem;font-weight:900;cursor:pointer;">🎙️ Probar Voz</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.5rem;">
+                        <select onchange="saveTvDirectorConfig({voiceEngine:this.value}); renderAdminTvControlView();" style="padding:0.52rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;font-weight:800;background:#fff;">
+                            <option value="edge" ${(!cfg.voiceEngine || cfg.voiceEngine === 'edge' || cfg.voiceEngine === 'free') ? 'selected' : ''}>🌊 Voz Natural Humana Gratis (Microsoft Edge)</option>
+                            <option value="piper" ${cfg.voiceEngine === 'piper' ? 'selected' : ''}>💻 Voz IA Offline Local (Piper)</option>
+                            <option value="elevenlabs" ${cfg.voiceEngine === 'elevenlabs' ? 'selected' : ''}>✨ ElevenLabs (requiere créditos)</option>
+                        </select>
+                        <select onchange="saveTvDirectorConfig({freeVoicePref:this.value})" style="padding:0.52rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;font-weight:800;background:#fff;${cfg.voiceEngine === 'elevenlabs' ? 'display:none;' : ''}">
+                            <option value="alvaro" ${(!cfg.freeVoicePref || cfg.freeVoicePref === 'alvaro') ? 'selected' : ''}>🇪🇸 Álvaro Online Natural (Hombre)</option>
+                            <option value="elvira" ${cfg.freeVoicePref === 'elvira' ? 'selected' : ''}>🇪🇸 Elvira Online Natural (Mujer)</option>
+                            <option value="alternate" ${cfg.freeVoicePref === 'alternate' ? 'selected' : ''}>🎙️ Alternar Álvaro y Elvira</option>
+                        </select>
+                        <select onchange="saveTvDirectorConfig({voiceRate:parseFloat(this.value)})" style="padding:0.52rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-family:inherit;font-weight:800;background:#fff;${cfg.voiceEngine === 'elevenlabs' ? 'display:none;' : ''}">
+                            <option value="0.90" ${Number(cfg.voiceRate) === 0.90 ? 'selected' : ''}>🐢 Pausada / Club con eco (0.90x)</option>
+                            <option value="0.96" ${!cfg.voiceRate || Number(cfg.voiceRate) === 0.96 || Number(cfg.voiceRate) === 0.98 ? 'selected' : ''}>🎯 Natural locutor profesional (0.96x)</option>
+                            <option value="1.03" ${Number(cfg.voiceRate) === 1.03 || Number(cfg.voiceRate) === 1.05 ? 'selected' : ''}>⚡ Dinámica (1.03x)</option>
+                        </select>
+                    </div>
+                    ${cfg.voiceEngine === 'elevenlabs' ? `
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.45rem;">
+                        <input type="password" value="${safeHtml(cfg.elevenApiKey || '')}" placeholder="API Key ElevenLabs (xi-...)" onchange="saveTvDirectorConfig({elevenApiKey:this.value.trim()})" style="padding:0.48rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.76rem;font-family:inherit;">
+                        <input type="text" value="${safeHtml(cfg.elevenVoiceId || 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew')}" placeholder="Voice IDs separados por coma (alternan)" onchange="saveTvDirectorConfig({elevenVoiceId:this.value.trim()})" style="padding:0.48rem 0.65rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.76rem;font-family:inherit;">
+                    </div>` : ''}
                 </div>
             </div>
         </div>
     `;
-    document.body.appendChild(overlay);
     renderTvShowMomentsList();
+    renderTvRafflePrizesList();
+
+    // Sincronizar momentos y config desde Firebase si hay cambios desde otro dispositivo
+    try {
+        const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+        if (db && !window._tvAdminSyncBound) {
+            window._tvAdminSyncBound = true;
+            const root = typeof FIREBASE_EVENT_ROOT !== 'undefined' ? FIREBASE_EVENT_ROOT : 'presence/online/__evento_navidad_2026';
+            db.ref(`${root}/tvShowMoments`).on('value', snap => {
+                const v = snap.val();
+                if (Array.isArray(v)) {
+                    localStorage.setItem('somospadel_tv_moments', JSON.stringify(v));
+                    if (adminViewMode === 'tv') renderTvShowMomentsList();
+                }
+            });
+            db.ref(`${root}/tvShowConfig`).on('value', snap => {
+                const v = snap.val();
+                if (v && typeof v === 'object') {
+                    localStorage.setItem('somospadel_tv_director_cfg', JSON.stringify(v));
+                }
+            });
+        }
+    } catch (_) {}
+}
+window.renderAdminTvControlView = renderAdminTvControlView;
+
+function openAdminTvShowModal() {
+    if (typeof setAdminViewMode === 'function') {
+        setAdminViewMode('tv');
+        return;
+    }
 }
 window.openAdminTvShowModal = openAdminTvShowModal;
 
@@ -8000,7 +8885,7 @@ function importTournamentFromExcel(file) {
 
                     let startBase = "13:00";
                     let courts = ["Pista 1", "Pista 2"];
-                    ["13:00", "14:30"].forEach(timeBlock => {
+                    Object.keys(SCHEDULE_CONFIG).forEach(timeBlock => {
                         const cfg = SCHEDULE_CONFIG[timeBlock]?.find(c => c.cat === category && c.groups.includes(groupName));
                         if (cfg) {
                             startBase = timeBlock;
@@ -8704,6 +9589,10 @@ function sendTvAnnouncement() {
 }
 
 function clearTvAnnouncement() {
+    if (typeof clearTvShowBanner === 'function') {
+        clearTvShowBanner();
+        return;
+    }
     if (window.isFirebaseActive && window.db) {
         window.db.ref(FIREBASE_EVENT_ROOT).update({ ts: Date.now(), announcement: null })
             .then(() => showToast('Aviso retirado de la TV', 'info', 2000));

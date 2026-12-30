@@ -20099,3 +20099,125 @@ body .pill-cat-3mix .sm-pill-score {
     background: rgba(5, 46, 22, 0.14) !important;
     color: #052e16 !important;
 }
+
+/* ==========================================================================
+   CORRECCIONES DE LAYOUT, HEADER, ICONOS Y ESTABILIDAD VISUAL
+   ========================================================================== */
+
+/* 1. Header superior: evitar desbordamiento horizontal en 1024px-1366px */
+body:not(.admin-page) .header-top-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+body:not(.admin-page) .header-brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+body:not(.admin-page) .header-right-controls {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0.45rem !important;
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+}
+
+body:not(.admin-page) .header-stats {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    flex-wrap: wrap !important;
+}
+
+body:not(.admin-page) .header-stats .stat-card {
+    padding: 0.35rem 0.65rem !important;
+    min-width: auto !important;
+    gap: 0.4rem !important;
+}
+
+/* Evitar que el punto verde tape el texto ONLINE */
+body:not(.admin-page) .stat-card.live-users-card {
+    padding-right: 0.7rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+body:not(.admin-page) .stat-card.live-users-card .online-dot-ring {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    transform: none !important;
+    flex-shrink: 0 !important;
+    margin-left: 6px !important;
+}
+
+/* 2. Icono visible en pestaña activa del menú */
+body:not(.admin-page) .main-nav .nav-btn.active i,
+body:not(.admin-page) .mobile-drawer .drawer-item.active i {
+    color: #ffffff !important;
+}
+
+/* 3. Evitar saltos/rebotes de nombres al cambiar de pestaña */
+body:not(.admin-page) .tab-content {
+    animation: none !important;
+    transform: none !important;
+}
+
+/* 4. Ticker inferior: que las tarjetas no pasen cortadas por debajo de la cabecera izquierda */
+body:not(.admin-page) .results-ticker {
+    display: flex !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-header {
+    position: relative !important;
+    z-index: 5 !important;
+    flex-shrink: 0 !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-header::after {
+    display: none !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-content-wrapper,
+body:not(.admin-page) .results-ticker .ticker-wrapper,
+body:not(.admin-page) .results-ticker .ticker-track-container {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+body:not(.admin-page) .results-ticker .ticker-toggle-btn {
+    position: relative !important;
+    z-index: 5 !important;
+    flex-shrink: 0 !important;
+}
+
+/* 5. Programación: mantener fijas cabeceras de pistas y columna de horas al hacer scroll */
+body:not(.admin-page) .schedule-matrix .grid-header-cell,
+body:not(.admin-page) .schedule-matrix .time-column-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 6 !important;
+}
+
+body:not(.admin-page) .schedule-matrix .time-column-header {
+    left: 0 !important;
+    z-index: 8 !important;
+}
+
+body:not(.admin-page) .schedule-matrix .time-cell {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 5 !important;
+}

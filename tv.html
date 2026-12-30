@@ -2552,6 +2552,54 @@
         .tv-show-court-item strong {
             color: #ccff00;
         }
+        .tv-raffle-wheel-wrap {
+            display: none;
+            position: relative;
+            width: min(460px, 54vh);
+            height: min(460px, 54vh);
+            margin: 0.6rem auto 0.2rem;
+            align-items: center;
+            justify-content: center;
+        }
+        .tv-raffle-wheel-wrap.is-visible {
+            display: flex;
+        }
+        .tv-show-card.is-raffle {
+            background: #ffffff !important;
+            border-color: #0b111d !important;
+            box-shadow: 0 24px 70px rgba(0,0,0,0.45), 0 0 0 5px #ccff00 !important;
+        }
+        .tv-show-card.is-raffle .tv-show-title {
+            color: #0b111d !important;
+            text-shadow: none !important;
+        }
+        .tv-show-card.is-raffle .tv-show-sub {
+            color: #334155 !important;
+        }
+        .tv-raffle-pointer {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            transform-origin: 50% 0%;
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 34px solid #ccff00;
+            filter: drop-shadow(0 4px 12px rgba(204,255,0,0.65));
+            transition: transform 0.06s ease-out;
+            z-index: 5;
+        }
+        .tv-raffle-pointer.is-tick {
+            transform: translateX(-50%) rotate(-18deg);
+        }
+        #tv-raffle-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 0 6px #ccff00, 0 0 40px rgba(204,255,0,0.35), 0 18px 40px rgba(0,0,0,0.6);
+        }
         .tv-confetti-piece {
             position: absolute;
             top: -20px;
@@ -2567,24 +2615,27 @@
         }
         body.tv-hide-xmas .tv-xmas-lights,
         body.tv-hide-xmas .tv-xmas-snow,
-        body.tv-hide-xmas .tv-xmas-santa-runner {
+        body.tv-hide-xmas .tv-xmas-santa-runner,
+        .tv-xmas-santa-runner {
             display: none !important;
         }
 
-        /* Barra bien visible de Audio / Música / Speaker en TV */
+        /* Botón muy discreto para parar la locución si hace falta */
         .tv-audio-dock {
             position: fixed;
-            top: 14px;
-            right: 18px;
+            bottom: 18px;
+            right: 16px;
             z-index: 2147483647;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            background: rgba(11, 17, 29, 0.96);
-            border: 2px solid #ccff00;
-            border-radius: 999px;
-            padding: 6px 12px;
-            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(204, 255, 0, 0.35);
+            background: transparent;
+            border: none;
+            padding: 0;
+            opacity: 0.25;
+            transition: opacity 0.25s ease;
+        }
+        .tv-audio-dock:hover {
+            opacity: 1;
         }
         .tv-audio-btn {
             border: none;
@@ -2606,6 +2657,17 @@
         }
         .tv-audio-btn.is-on {
             background: #16a34a;
+            color: #ffffff;
+        }
+        .tv-audio-btn.is-stop-quiet {
+            background: rgba(255, 255, 255, 0.07);
+            color: rgba(255, 255, 255, 0.55);
+            padding: 7px 9px;
+            font-size: 0.72rem;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .tv-audio-btn.is-stop-quiet:hover {
+            background: rgba(239, 68, 68, 0.85);
             color: #ffffff;
         }
     </style>
@@ -2709,11 +2771,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261229002328"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261230195733"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261229002328"></script>
-    <script src="firebase-config.js?v=20261229002328"></script>
-    <script src="app.js?v=20261229002328"></script>
+    <script src="security.js?v=20261230195733"></script>
+    <script src="firebase-config.js?v=20261230195733"></script>
+    <script src="app.js?v=20261230195733"></script>
 
     <script>
         /* =========================================================
@@ -4043,31 +4105,118 @@
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
                 const now = ctx.currentTime;
-                const master = ctx.createGain();
-                master.gain.setValueAtTime(0.001, now);
-                master.gain.exponentialRampToValueAtTime(0.45, now + 0.06);
-                master.gain.setValueAtTime(0.45, now + 1.25);
-                master.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
-                master.connect(ctx.destination);
 
-                // Doble tono de bocina de pabellón/estadio (efecto buzzer potente)
-                [220, 277.18, 440, 443].forEach((freq, idx) => {
-                    const osc = ctx.createOscillator();
-                    const g = ctx.createGain();
-                    osc.type = idx < 2 ? 'sawtooth' : 'square';
-                    osc.frequency.setValueAtTime(freq, now);
-                    g.gain.value = idx < 2 ? 0.35 : 0.16;
-                    osc.connect(g);
-                    g.connect(master);
-                    osc.start(now);
-                    osc.stop(now + 1.7);
+                // Filtro de trompeta de aire comprimido (airhorn típico de torneos de pádel)
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1150;
+                filter.Q.value = 0.85;
+
+                const shaper = ctx.createWaveShaper();
+                const curve = new Float32Array(256);
+                for (let i = 0; i < 256; i++) {
+                    const x = (i * 2) / 256 - 1;
+                    curve[i] = Math.tanh(x * 2.4);
+                }
+                shaper.curve = curve;
+
+                filter.connect(shaper);
+                shaper.connect(ctx.destination);
+
+                // Patrón clásico de torneo de pádel: ¡PIII! ¡PIII! ¡PIIIIIIIII! (2 cortos + 1 largo)
+                const blasts = [
+                    { start: 0.00, dur: 0.22 },
+                    { start: 0.30, dur: 0.22 },
+                    { start: 0.62, dur: 0.95 }
+                ];
+                const hornFreqs = [415, 418, 523, 622, 830];
+
+                blasts.forEach(({ start, dur }) => {
+                    const t0 = now + start;
+                    const env = ctx.createGain();
+                    env.gain.setValueAtTime(0.001, t0);
+                    env.gain.linearRampToValueAtTime(0.42, t0 + 0.025);
+                    env.gain.setValueAtTime(0.38, t0 + dur - 0.04);
+                    env.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                    env.connect(filter);
+
+                    hornFreqs.forEach((f, idx) => {
+                        const osc = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(f * 0.96, t0);
+                        osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.03);
+                        g.gain.value = idx < 2 ? 0.28 : (idx < 4 ? 0.18 : 0.10);
+                        osc.connect(g);
+                        g.connect(env);
+                        osc.start(t0);
+                        osc.stop(t0 + dur + 0.02);
+                    });
                 });
-                setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1900);
+
+                setTimeout(() => { try { ctx.close(); } catch (_) {} }, 2100);
             } catch (_) {
                 playTvBeep();
             }
         }
         window.playTvStadiumHorn = playTvStadiumHorn;
+
+        function playRaffleWinnerFanfare() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const master = ctx.createGain();
+                master.gain.value = 0.36;
+                master.connect(ctx.destination);
+
+                // Fanfarria alegre de premio / concurso TV: Do5 - Mi5 - Sol5 - Do6 (acorde final brillante)
+                const notes = [
+                    { freq: 523.25, start: 0.00, dur: 0.16, vol: 0.55 }, // C5
+                    { freq: 659.25, start: 0.13, dur: 0.16, vol: 0.60 }, // E5
+                    { freq: 783.99, start: 0.26, dur: 0.18, vol: 0.65 }, // G5
+                    { freq: 1046.50, start: 0.42, dur: 0.95, vol: 0.75 }, // C6 (nota principal)
+                    { freq: 783.99, start: 0.42, dur: 0.90, vol: 0.38 },  // G5 (armonía)
+                    { freq: 659.25, start: 0.42, dur: 0.85, vol: 0.32 },  // E5 (armonía)
+                    { freq: 1318.51, start: 0.52, dur: 0.75, vol: 0.28 }, // E6 (brillo)
+                    { freq: 1567.98, start: 0.60, dur: 0.65, vol: 0.22 }  // G6 (sparkle)
+                ];
+
+                notes.forEach(({ freq, start, dur, vol }) => {
+                    const t0 = now + start;
+                    const osc = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const env = ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc2.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t0);
+                    osc2.frequency.setValueAtTime(freq * 2, t0);
+
+                    const g2 = ctx.createGain();
+                    g2.gain.value = 0.22;
+
+                    env.gain.setValueAtTime(0.001, t0);
+                    env.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+                    env.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+                    osc.connect(env);
+                    osc2.connect(g2);
+                    g2.connect(env);
+                    env.connect(master);
+
+                    osc.start(t0);
+                    osc2.start(t0);
+                    osc.stop(t0 + dur + 0.03);
+                    osc2.stop(t0 + dur + 0.03);
+                });
+
+                setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1800);
+            } catch (_) {}
+        }
+        window.playRaffleWinnerFanfare = playRaffleWinnerFanfare;
 
         function renderTvTimer() {
             const box = document.getElementById('tv-turn-timer');
@@ -4219,13 +4368,10 @@
             setInterval(applyNextPhrase, 38000);
         })();
     </script>
-    <!-- Dock discreto Speaker + Música con Audio Ducking -->
+    <!-- Control mínimo discreto: solo parar locución si hace falta -->
     <div class="tv-audio-dock" id="tv-audio-dock">
-        <button type="button" id="tv-voice-unlock-btn" class="tv-audio-btn" title="Haz clic 1 vez para activar la megafonía automática con voz">
-            <i class="fas fa-volume-mute"></i> Activar Voz TV
-        </button>
-        <button type="button" id="tv-music-pick-btn" class="tv-audio-btn is-secondary" title="Cargar canciones MP3 para música ambiente con bajada automática">
-            <i class="fas fa-music"></i> Música MP3
+        <button type="button" id="tv-stop-speech-btn" class="tv-audio-btn is-stop-quiet" title="Parar locución actual" aria-label="Parar locución actual">
+            <i class="fas fa-stop"></i>
         </button>
         <input type="file" id="tv-music-input" accept="audio/*" multiple style="display:none;">
         <audio id="tv-bg-audio" style="display:none;"></audio>
@@ -4237,6 +4383,10 @@
         <div id="tv-show-card" class="tv-show-card">
             <div id="tv-show-kicker" class="tv-show-kicker">🔥 SHOW EN DIRECTO</div>
             <div id="tv-show-title" class="tv-show-title">¡SOMOSPÁDEL BCN!</div>
+            <div id="tv-raffle-wheel-wrap" class="tv-raffle-wheel-wrap">
+                <div class="tv-raffle-pointer"></div>
+                <canvas id="tv-raffle-canvas" width="600" height="600"></canvas>
+            </div>
             <div id="tv-show-sub" class="tv-show-sub">5º Open · Especial Reyes</div>
         </div>
     </div>
@@ -4322,7 +4472,7 @@
             let initializedFinished = knownFinishedIds.size > 0;
             let lastHotAlertAt = 0;
             let lastHandledEventTs = Date.now() - 2000;
-            let voiceUnlocked = localStorage.getItem(VOICE_LOCK_KEY) === '1';
+            let voiceUnlocked = true;
             let musicPlaylist = [];
             let musicIdx = 0;
             let announcedTurns = loadSetFromStorage(ANNOUNCED_TURNS_KEY);
@@ -4367,20 +4517,50 @@
                 }, durationMs / steps);
             }
 
-            function pickBestSpanishSportsVoice() {
+            let freeVoiceToggle = 0;
+
+            function pickBestSpanishSportsVoice(pref = 'alternate') {
                 const voices = window.speechSynthesis.getVoices() || [];
-                // Prioridad #1 exacta: Microsoft Alvaro Online (Natural) - Spanish (Spain)
-                const picked = (
+                const findAlvaro = () => (
                     voices.find(v => v.name === 'Microsoft Alvaro Online (Natural) - Spanish (Spain)') ||
-                    voices.find(v => /alvaro.*natural|alvaro.*online/i.test(v.name)) ||
+                    voices.find(v => /alvaro.*(natural|online)/i.test(v.name)) ||
                     voices.find(v => /es-ES/i.test(v.lang) && /(natural|neural|online)/i.test(v.name) && /(alvaro|jorge|pablo|dario|saul|arnau)/i.test(v.name)) ||
-                    voices.find(v => /es-ES/i.test(v.lang) && /(natural|neural|online)/i.test(v.name)) ||
-                    voices.find(v => /es-ES/i.test(v.lang) && /(pablo|jorge|alvaro|raul|male)/i.test(v.name)) ||
-                    voices.find(v => /google espa/i.test(v.name)) ||
-                    voices.find(v => /es-ES/i.test(v.lang)) ||
-                    voices.find(v => /^es/i.test(v.lang)) ||
-                    null
+                    voices.find(v => /es-ES/i.test(v.lang) && /(pablo|jorge|alvaro|raul|male)/i.test(v.name))
                 );
+                const findElvira = () => (
+                    voices.find(v => v.name === 'Microsoft Elvira Online (Natural) - Spanish (Spain)') ||
+                    voices.find(v => /elvira.*(natural|online)/i.test(v.name)) ||
+                    voices.find(v => /es-ES/i.test(v.lang) && /(natural|neural|online)/i.test(v.name) && /(elvira|triana|vera|irene|laia|estrella)/i.test(v.name)) ||
+                    voices.find(v => /google espa/i.test(v.name)) ||
+                    voices.find(v => /es-ES/i.test(v.lang) && /(helena|laura|elvira|female|sabina)/i.test(v.name))
+                );
+
+                let picked = null;
+                if (pref === 'elvira') {
+                    picked = findElvira() || findAlvaro();
+                } else if (pref === 'alvaro') {
+                    picked = findAlvaro() || findElvira();
+                } else {
+                    const alv = findAlvaro();
+                    const elv = findElvira();
+                    if (alv && elv) {
+                        picked = (freeVoiceToggle % 2 === 0) ? alv : elv;
+                        freeVoiceToggle++;
+                    } else {
+                        picked = alv || elv;
+                    }
+                }
+
+                if (!picked) {
+                    picked = (
+                        voices.find(v => /es-ES/i.test(v.lang) && /(natural|neural|online)/i.test(v.name)) ||
+                        voices.find(v => /google espa/i.test(v.name)) ||
+                        voices.find(v => /es-ES/i.test(v.lang) && /(pablo|jorge|alvaro|helena|laura)/i.test(v.name)) ||
+                        voices.find(v => /es-ES/i.test(v.lang)) ||
+                        voices.find(v => /^es/i.test(v.lang)) ||
+                        null
+                    );
+                }
                 if (picked && voiceBtn) {
                     voiceBtn.title = `Voz activa: ${picked.name}`;
                 }
@@ -4440,7 +4620,7 @@
                 return { id: chosenId, label: known ? known.label : 'Voz Radio' };
             }
 
-            async function speakWithElevenLabs(text, apiKey, voiceId) {
+            async function speakWithElevenLabs(text, apiKey, voiceId, isCancelled = null) {
                 const picked = pickNextElevenVoice(voiceId);
                 const vid = picked.id;
                 const vLabel = picked.label;
@@ -4476,9 +4656,12 @@
                     }
                     elevenAudioCache.set(cacheKey, blob);
                 }
+                if (isCancelled && isCancelled()) return false;
                 const url = URL.createObjectURL(blob);
                 return new Promise((resolve, reject) => {
+                    if (isCancelled && isCancelled()) { URL.revokeObjectURL(url); resolve(false); return; }
                     const player = ttsAudio || new Audio();
+                    ensureBroadcastVoiceChain(player);
                     player.pause();
                     player.src = url;
                     player.volume = 1.0;
@@ -4493,60 +4676,266 @@
                 });
             }
 
-            function speakFallbackBrowser(text) {
-                if (!('speechSynthesis' in window)) { fadeMusic(1.0, 400); return; }
+            function humanizeTextForSpeech(text) {
+                return String(text || '')
+                    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
+                    .replace(/\bFalta\s+Pareja\s*[A-Za-z0-9]*\b/gi, 'pareja por confirmar')
+                    .replace(/\b(\d{1,2}):00\b/g, '$1 horas')
+                    .replace(/\b(\d{1,2}):(\d{2})\b/g, '$1 y $2')
+                    .replace(/\b(\d{1,2})\s*[-–]\s*(\d{1,2})\b/g, '$1 a $2')
+                    .replace(/\bvs\.?\b/gi, ', contra ')
+                    .replace(/\s*\/\s*/g, ' y ')
+                    .replace(/\bBCN\b/g, 'Barcelona')
+                    .replace(/\b1ª\b/g, 'primera')
+                    .replace(/\b2ª\b/g, 'segunda')
+                    .replace(/\b3ª\b/g, 'tercera')
+                    .replace(/\b5º\b/g, 'Quinto')
+                    .replace(/\bG\.(\w)/g, 'Grupo $1')
+                    .replace(/\s*[·•|]\s*/g, '. ')
+                    .replace(/\s*,\s*,/g, ',')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function speakFallbackBrowser(text, overrides = null, onDone = null) {
+                if (!('speechSynthesis' in window)) { fadeMusic(1.0, 400); if (onDone) onDone(); return; }
                 window.speechSynthesis.cancel();
                 window.speechSynthesis.resume();
-                const bestVoice = pickBestSpanishSportsVoice();
-                // Trocear textos largos por frases para evitar el límite de Chrome/Edge (~200 chars)
-                const rawChunks = String(text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+                const cfg = { ...getTvConfig(), ...(overrides || {}) };
+                const pref = cfg.freeVoicePref || 'alvaro';
+                const bestVoice = pickBestSpanishSportsVoice(pref);
+                const isNeural = bestVoice && /(natural|neural|online)/i.test(bestVoice.name);
+                const shortLabel = bestVoice
+                    ? (/elvira/i.test(bestVoice.name) ? 'Elvira Natural' : (/alvaro/i.test(bestVoice.name) ? 'Álvaro Natural' : (isNeural ? 'Edge Natural' : 'Local')))
+                    : 'Local';
+                if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-broadcast-tower"></i> Hablando ${shortLabel}`;
+
+                const cleanText = humanizeTextForSpeech(text);
+                // Trocear textos largos por frases para pausas naturales y evitar corte de Chrome/Edge
+                const rawChunks = cleanText.split(/(?<=[.!?])\s+/).filter(Boolean);
                 const chunks = [];
                 rawChunks.forEach(c => {
-                    if (c.length <= 180) { chunks.push(c); }
+                    if (c.length <= 165) { chunks.push(c); }
                     else {
-                        const parts = c.match(/.{1,170}(\s|$)/g) || [c];
+                        const parts = c.match(/.{1,155}(\s|$)/g) || [c];
                         parts.forEach(p => { if (p.trim()) chunks.push(p.trim()); });
                     }
                 });
-                if (!chunks.length) { fadeMusic(1.0, 400); return; }
+                if (!chunks.length) { fadeMusic(1.0, 400); if (onDone) onDone(); return; }
+                const userRate = Number(cfg.voiceRate) || (isNeural ? 0.98 : 1.0);
                 chunks.forEach((chunk, idx) => {
                     const utter = new SpeechSynthesisUtterance(chunk);
                     utter.lang = 'es-ES';
-                    utter.rate = 1.07;
-                    utter.pitch = 0.95;
+                    utter.rate = userRate;
+                    utter.pitch = isNeural ? 1.0 : 0.98;
                     if (bestVoice) utter.voice = bestVoice;
                     if (idx === chunks.length - 1) {
-                        utter.onend = () => fadeMusic(1.0, 600);
-                        utter.onerror = () => fadeMusic(1.0, 600);
+                        utter.onend = () => {
+                            fadeMusic(1.0, 600);
+                            if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-microphone-alt"></i> Voz ${shortLabel} ON`;
+                            if (onDone) onDone();
+                        };
+                        utter.onerror = () => { fadeMusic(1.0, 600); if (onDone) onDone(); };
                     }
                     window.speechSynthesis.speak(utter);
                 });
             }
 
-            function speakTvAnnouncement(text) {
-                const cfg = getTvConfig();
-                if (!voiceUnlocked || cfg.voiceEnabled === false || !text) return;
-                fadeMusic(0.12, 350);
-                playChime();
-                setTimeout(async () => {
-                    if (cfg.elevenApiKey && cfg.elevenApiKey.trim().length > 10) {
-                        try {
-                            await speakWithElevenLabs(text, cfg.elevenApiKey, cfg.elevenVoiceId);
-                            fadeMusic(1.0, 600);
+            const freeNeuralCache = new Map();
+            let freeNeuralToggle = 0;
+
+            let broadcastAudioCtx = null;
+            let broadcastSourceBound = false;
+
+            function ensureBroadcastVoiceChain(player) {
+                try {
+                    if (!player || broadcastSourceBound) return;
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    broadcastAudioCtx = broadcastAudioCtx || new Ctx();
+                    if (broadcastAudioCtx.state === 'suspended') broadcastAudioCtx.resume().catch(() => {});
+                    const src = broadcastAudioCtx.createMediaElementSource(player);
+                    // EQ cálida y equilibrada de cabina: cuerpo suave y recorte de agudos estridentes
+                    const lowShelf = broadcastAudioCtx.createBiquadFilter();
+                    lowShelf.type = 'lowshelf';
+                    lowShelf.frequency.value = 160;
+                    lowShelf.gain.value = 2.0;
+
+                    const highShelf = broadcastAudioCtx.createBiquadFilter();
+                    highShelf.type = 'highshelf';
+                    highShelf.frequency.value = 4500;
+                    highShelf.gain.value = -2.5;
+
+                    // Compresor nivelador suave para volumen 100% uniforme sin picos fuertes
+                    const comp = broadcastAudioCtx.createDynamicsCompressor();
+                    comp.threshold.value = -18;
+                    comp.knee.value = 20;
+                    comp.ratio.value = 2.5;
+                    comp.attack.value = 0.01;
+                    comp.release.value = 0.2;
+
+                    src.connect(lowShelf);
+                    lowShelf.connect(highShelf);
+                    highShelf.connect(comp);
+                    comp.connect(broadcastAudioCtx.destination);
+                    broadcastSourceBound = true;
+                } catch (_) {}
+            }
+
+            async function speakWithLocalNeuralFree(text, cfg, isCancelled = null) {
+                const cleanText = humanizeTextForSpeech(text);
+                if (!cleanText) return false;
+                const voiceKey = 'alvaro';
+                const rate = Number(cfg.voiceRate) || 0.96;
+                const vLabel = 'Locutor ES HD';
+                const cacheKey = `${voiceKey}|${rate}|${cleanText}`;
+                let blob = freeNeuralCache.get(cacheKey);
+                if (!blob) {
+                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Voz ${vLabel}...`;
+                    const ttsBase = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'http://127.0.0.1:8080';
+                    const res = await fetch(`${ttsBase}/api/tts-free`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: cleanText, voice: voiceKey, rate })
+                    });
+                    if (!res.ok) throw new Error('Edge-TTS HTTP ' + res.status);
+                    blob = await res.blob();
+                    if (freeNeuralCache.size > 60) {
+                        freeNeuralCache.delete(freeNeuralCache.keys().next().value);
+                    }
+                    freeNeuralCache.set(cacheKey, blob);
+                }
+                if (isCancelled && isCancelled()) return false;
+                const url = URL.createObjectURL(blob);
+                return new Promise((resolve, reject) => {
+                    if (isCancelled && isCancelled()) { URL.revokeObjectURL(url); resolve(false); return; }
+                    const player = ttsAudio || new Audio();
+                    ensureBroadcastVoiceChain(player);
+                    player.pause();
+                    player.src = url;
+                    player.volume = 1.0;
+                    player.onended = () => {
+                        URL.revokeObjectURL(url);
+                        if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-microphone-alt"></i> Voz ${vLabel} ON`;
+                        resolve(true);
+                    };
+                    player.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Audio play error')); };
+                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-broadcast-tower"></i> Hablando ${vLabel}`;
+                    player.play().catch(err => reject(new Error('Play blocked: ' + err.message)));
+                });
+            }
+
+            let speakDelayTimer = null;
+            let hornSpeakTimer = null;
+            let speakSeq = 0;
+            let lastSpokenNormText = '';
+            let lastSpokenAt = 0;
+            const TV_TAB_ID = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            const LAST_SPOKEN_LOCK_KEY = 'somospadel_tv_last_spoken_lock';
+
+            function speakTvAnnouncement(text, overrides = null, onDone = null) {
+                const cfg = { ...getTvConfig(), ...(overrides || {}) };
+                if (!voiceUnlocked || cfg.voiceEnabled === false || !text) {
+                    if (onDone) onDone();
+                    return;
+                }
+                const normText = String(text).replace(/\s+/g, ' ').trim().toLowerCase();
+                const nowMs = Date.now();
+                // Evitar repetir exactamente el mismo mensaje dos veces en la misma pestaña
+                if (normText && normText === lastSpokenNormText && (nowMs - lastSpokenAt) < 8000) {
+                    if (onDone) onDone();
+                    return;
+                }
+                // Evitar doble locución si hay dos pestañas de tv.html abiertas en el mismo navegador
+                try {
+                    const rawLock = localStorage.getItem(LAST_SPOKEN_LOCK_KEY);
+                    if (rawLock) {
+                        const lock = JSON.parse(rawLock);
+                        if (lock && lock.text === normText && lock.tabId !== TV_TAB_ID && (nowMs - Number(lock.ts || 0)) < 6000) {
+                            if (onDone) onDone();
                             return;
-                        } catch (err) {
-                            console.warn('ElevenLabs fallback a voz local:', err);
-                            if (voiceBtn) {
-                                voiceBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Local (' + (err.message || 'err').slice(0, 22) + ')';
-                                voiceBtn.title = String(err.message || err);
-                            }
                         }
                     }
-                    try { speakFallbackBrowser(text); }
-                    catch (_) { fadeMusic(1.0, 400); }
+                    localStorage.setItem(LAST_SPOKEN_LOCK_KEY, JSON.stringify({ text: normText, tabId: TV_TAB_ID, ts: nowMs }));
+                } catch (_) {}
+
+                lastSpokenNormText = normText;
+                lastSpokenAt = nowMs;
+
+                const mySeq = ++speakSeq;
+                clearTimeout(speakDelayTimer);
+                clearTimeout(hornSpeakTimer);
+                try { if (ttsAudio) { ttsAudio.pause(); ttsAudio.currentTime = 0; } } catch (_) {}
+                try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+
+                fadeMusic(0.12, 350);
+                playChime();
+                speakDelayTimer = setTimeout(async () => {
+                    if (mySeq !== speakSeq) return;
+                    if (cfg.voiceEngine === 'elevenlabs' && cfg.elevenApiKey && cfg.elevenApiKey.trim().length > 10) {
+                        try {
+                            await speakWithElevenLabs(text, cfg.elevenApiKey, cfg.elevenVoiceId, () => mySeq !== speakSeq);
+                            if (mySeq !== speakSeq) return;
+                            fadeMusic(1.0, 600);
+                            if (onDone) onDone();
+                            return;
+                        } catch (err) {
+                            if (mySeq !== speakSeq) return;
+                            console.warn('ElevenLabs fallback a voz gratuita:', err);
+                        }
+                    }
+                    // Solo usar Piper local si se selecciona explícitamente 'piper'
+                    if (cfg.voiceEngine === 'piper' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:')) {
+                        try {
+                            await speakWithLocalNeuralFree(text, cfg, () => mySeq !== speakSeq);
+                            if (mySeq !== speakSeq) return;
+                            fadeMusic(1.0, 600);
+                            if (onDone) onDone();
+                            return;
+                        } catch (err) {
+                            if (mySeq !== speakSeq) return;
+                            console.warn('Piper IA local no disponible, usando voz del navegador:', err);
+                        }
+                    }
+                    if (mySeq !== speakSeq) return;
+                    try { speakFallbackBrowser(text, overrides, onDone); }
+                    catch (_) { fadeMusic(1.0, 400); if (onDone) onDone(); }
                 }, 520);
             }
             window.speakTvAnnouncement = speakTvAnnouncement;
+
+            function stopTvSpeech() {
+                speakSeq++;
+                clearTimeout(speakDelayTimer);
+                clearTimeout(hornSpeakTimer);
+                try {
+                    if (ttsAudio) {
+                        ttsAudio.pause();
+                        ttsAudio.currentTime = 0;
+                    }
+                } catch (_) {}
+                try {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (_) {}
+                fadeMusic(1.0, 400);
+                renderVoiceBtnState();
+                // Si el banner estaba esperando a que terminara la voz (tope 90s), cerrarlo en 1.5s
+                const overlay = document.getElementById('tv-show-overlay');
+                if (overlay && overlay.classList.contains('is-active')) {
+                    clearTimeout(showTimer);
+                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), 1500);
+                }
+            }
+            window.stopTvSpeech = stopTvSpeech;
+
+            const stopSpeechBtn = document.getElementById('tv-stop-speech-btn');
+            if (stopSpeechBtn) {
+                stopSpeechBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    stopTvSpeech();
+                });
+            }
+
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.onvoiceschanged = () => pickBestSpanishSportsVoice();
             }
@@ -4562,7 +4951,7 @@
                 }
             }
 
-            function unlockVoiceNow(announce = true) {
+            function unlockVoiceNow() {
                 voiceUnlocked = true;
                 try { localStorage.setItem(VOICE_LOCK_KEY, '1'); } catch (_) {}
                 renderVoiceBtnState();
@@ -4570,32 +4959,19 @@
                     ttsAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
                     ttsAudio.play().catch(() => {});
                 }
-                if (announce) {
-                    const now = new Date();
-                    const slot = getCurrentScheduleSlot(now);
-                    const pct = getTournamentProgressPct(now, window.tournamentData?.matches || []);
-                    const pctMsg = pct > 0 && pct < 100 ? `, al ${pct} por ciento del torneo` : '';
-                    speakTvAnnouncement(`Megafonía del Quinto Open Somos Pádel Barcelona activada. Estamos en ${slot.label}${pctMsg}.`);
-                }
             }
 
-            // Si estaba fijada como ON antes de recargar, restaurar el estado fijo sin repetir bienvenida
+            // Voz activa por defecto al entrar en TV, sin decir ningún mensaje automático
+            try { localStorage.setItem(VOICE_LOCK_KEY, '1'); } catch (_) {}
             renderVoiceBtnState();
-            if (voiceUnlocked) {
-                document.addEventListener('click', () => {
-                    if (ttsAudio) {
-                        ttsAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-                        ttsAudio.play().catch(() => {});
-                    }
-                }, { once: true });
-            } else {
-                // Desbloqueo automático al primer clic en cualquier punto de la TV
-                document.addEventListener('click', (e) => {
-                    if (!voiceUnlocked && !e.target.closest('#tv-voice-unlock-btn')) {
-                        unlockVoiceNow(false);
-                    }
-                }, { once: true });
-            }
+            const silentAudioUnlock = () => {
+                if (ttsAudio) {
+                    ttsAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                    ttsAudio.play().catch(() => {});
+                }
+            };
+            document.addEventListener('click', silentAudioUnlock, { once: true });
+            document.addEventListener('keydown', silentAudioUnlock, { once: true });
 
             if (voiceBtn) {
                 voiceBtn.onclick = () => {
@@ -4670,11 +5046,14 @@
 
             function getTvConfig() {
                 const def = {
-                    autoDirector: true,
+                    autoDirector: false,
                     xmasEnabled: true,
                     confettiEnabled: true,
-                    hypeEnabled: true,
+                    hypeEnabled: false,
                     voiceEnabled: true,
+                    voiceEngine: 'edge',
+                    freeVoicePref: 'alvaro',
+                    voiceRate: 0.96,
                     elevenApiKey: 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50',
                     elevenVoiceId: 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew'
                 };
@@ -4725,10 +5104,13 @@
                 return parts.join('. ');
             }
 
-            function triggerTvShowBanner({ kicker, title, sub, subHtml = '', hot = false, confetti = false, horn = false, duration = 6500, speakText = '' }) {
+            function triggerTvShowBanner({ kicker, title, sub, subHtml = '', hot = false, confetti = false, horn = false, duration = 6500, speakText = '', voiceCfg = null, sticky = false }) {
                 const overlay = document.getElementById('tv-show-overlay');
                 const card = document.getElementById('tv-show-card');
                 if (!overlay || !card) return;
+                const wheelWrap = document.getElementById('tv-raffle-wheel-wrap');
+                if (wheelWrap) wheelWrap.classList.remove('is-visible');
+                card.classList.remove('is-raffle');
                 document.getElementById('tv-show-kicker').textContent = kicker || '🔥 SHOW EN DIRECTO';
                 document.getElementById('tv-show-title').textContent = title || '5º OPEN SOMOSPÁDEL BCN';
                 const subEl = document.getElementById('tv-show-sub');
@@ -4748,20 +5130,37 @@
                 const finalSpeakText = (speakText && String(speakText).trim())
                     ? speakText
                     : formatBannerTextForSpeech(kicker, title, sub);
-                if (finalSpeakText) {
-                    if (horn) {
-                        setTimeout(() => speakTvAnnouncement(finalSpeakText), 1450);
-                    } else {
-                        speakTvAnnouncement(finalSpeakText);
-                    }
-                }
                 clearTimeout(showTimer);
-                showTimer = setTimeout(() => overlay.classList.remove('is-active'), duration);
+                const effCfg = { ...getTvConfig(), ...(voiceCfg || {}) };
+                const willSpeak = !!(finalSpeakText && voiceUnlocked && effCfg.voiceEnabled !== false);
+                const closeAfterSpeech = () => {
+                    clearTimeout(showTimer);
+                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), 1800);
+                };
+
+                if (sticky) {
+                    // Cartel fijo (ej. Foto de Campeones) hasta que el admin pulse Limpiar TV
+                    if (willSpeak) {
+                        speakTvAnnouncement(finalSpeakText, voiceCfg, null);
+                    }
+                } else if (willSpeak) {
+                    // No cerrar el pop-up hasta que acabe de hablar (tope de seguridad 90s)
+                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), 90000);
+                    clearTimeout(hornSpeakTimer);
+                    if (horn) {
+                        hornSpeakTimer = setTimeout(() => speakTvAnnouncement(finalSpeakText, voiceCfg, closeAfterSpeech), 1450);
+                    } else {
+                        speakTvAnnouncement(finalSpeakText, voiceCfg, closeAfterSpeech);
+                    }
+                } else {
+                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), duration);
+                }
             }
             window.triggerTvShowBanner = triggerTvShowBanner;
 
-            // Director Autónomo: vigila victorias nuevas y partidos calientes cada 6s
+            // Director Autónomo desactivado: todos los pop-ups se lanzan manualmente desde Control TV
             setInterval(() => {
+                return;
                 const cfg = getTvConfig();
                 if (!cfg.autoDirector) return;
                 const matches = (window.tournamentData && Array.isArray(window.tournamentData.matches))
@@ -4878,11 +5277,12 @@
                 return { ...chosen, kicker: `${chosen.kicker} · ${slot.range}${pctBadge}` };
             }
 
-            // Director IA Autónomo: sincronizado por % transcurrido / reloj real (nunca vuelve al principio tras recargar o caer internet)
+            // Flashes automáticos desactivados: solo se muestran cuando el admin los lanza manualmente
             let lastDeterministicStep = -1;
             setInterval(() => {
+                return;
                 const cfg = getTvConfig();
-                if (!cfg.hypeEnabled) return;
+                if (!cfg.autoDirector || !cfg.hypeEnabled) return;
                 const overlay = document.getElementById('tv-show-overlay');
                 if (overlay && overlay.classList.contains('is-active')) return;
                 const now = new Date();
@@ -4896,16 +5296,390 @@
                 if (item) triggerTvShowBanner(item);
             }, 10000);
 
+            let raffleRafId = null;
+            const raffleLogoImg = new Image();
+            raffleLogoImg.src = 'logo-somospadel-bcn.png';
+
+            function playRaffleTickSound() {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    const ctx = window._raffleTickCtx || (window._raffleTickCtx = new Ctx());
+                    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(920, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.03);
+                    g.gain.setValueAtTime(0.14, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
+                    osc.connect(g);
+                    g.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.04);
+                } catch (_) {}
+            }
+
+            function drawRaffleWheel(canvas, pool, angleRad, ledPhase = 0, highlightIdx = -1) {
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const cx = w / 2, cy = h / 2, outerR = w / 2 - 4, r = outerR - 18;
+                const n = pool.length;
+                const slice = (Math.PI * 2) / n;
+                // Paleta viva y divertida SomosPádel Barcelona
+                const palette = [
+                    { bg: '#ccff00', fg: '#0b111d' },
+                    { bg: '#0ea5e9', fg: '#ffffff' },
+                    { bg: '#f97316', fg: '#ffffff' },
+                    { bg: '#ec4899', fg: '#ffffff' },
+                    { bg: '#10b981', fg: '#ffffff' },
+                    { bg: '#8b5cf6', fg: '#ffffff' },
+                    { bg: '#facc15', fg: '#0b111d' }
+                ];
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Aro exterior de estadio con 24 bombillas LED animadas
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.beginPath();
+                ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+                ctx.fillStyle = '#0b111d';
+                ctx.fill();
+                ctx.strokeStyle = '#ccff00';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                const ledCount = 24;
+                for (let k = 0; k < ledCount; k++) {
+                    const a = (k / ledCount) * Math.PI * 2;
+                    const lx = Math.cos(a) * (outerR - 9);
+                    const ly = Math.sin(a) * (outerR - 9);
+                    const isLit = (k + ledPhase) % 2 === 0;
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, isLit ? 5.2 : 3.6, 0, Math.PI * 2);
+                    ctx.fillStyle = isLit ? '#ccff00' : 'rgba(255,255,255,0.35)';
+                    if (isLit) {
+                        ctx.shadowColor = '#ccff00';
+                        ctx.shadowBlur = 10;
+                    } else {
+                        ctx.shadowBlur = 0;
+                    }
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                // Gajos giratorios
+                ctx.rotate(angleRad);
+                const fontSize = Math.max(8, Math.min(18, Math.floor(360 / n)));
+                ctx.font = `900 ${fontSize}px system-ui, -apple-system, sans-serif`;
+                ctx.textBaseline = 'middle';
+
+                for (let i = 0; i < n; i++) {
+                    const startA = i * slice;
+                    const endA = startA + slice;
+                    const isWinner = (i === highlightIdx);
+                    const col = isWinner ? { bg: '#ccff00', fg: '#0b111d' } : palette[i % palette.length];
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, r, startA, endA);
+                    ctx.closePath();
+                    ctx.fillStyle = col.bg;
+                    ctx.fill();
+                    ctx.strokeStyle = isWinner ? '#ffffff' : '#0b111d';
+                    ctx.lineWidth = isWinner ? 3.5 : (n > 40 ? 1 : 1.6);
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.rotate(startA + slice / 2);
+                    ctx.fillStyle = col.fg;
+                    ctx.textAlign = 'right';
+                    const rawName = String(pool[i] || '');
+                    const label = rawName.length > 17 ? rawName.slice(0, 16) + '…' : rawName;
+                    ctx.fillText(label, r - 12, 0);
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                // Centro fijo con el Logo Oficial de SomosPádel Barcelona (no gira para que se lea siempre perfecto)
+                ctx.save();
+                ctx.translate(cx, cy);
+                const hubR = 54;
+                ctx.beginPath();
+                ctx.arc(0, 0, hubR + 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ccff00';
+                ctx.shadowColor = 'rgba(204,255,0,0.65)';
+                ctx.shadowBlur = 16;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+                ctx.fillStyle = '#0b111d';
+                ctx.fill();
+
+                if (raffleLogoImg.complete && raffleLogoImg.naturalWidth > 0) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(0, 0, hubR - 3, 0, Math.PI * 2);
+                    ctx.clip();
+                    ctx.drawImage(raffleLogoImg, -(hubR - 3), -(hubR - 3), (hubR - 3) * 2, (hubR - 3) * 2);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = '#ccff00';
+                    ctx.font = '900 13px system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('SOMOS', 0, -9);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText('PÁDEL', 0, 6);
+                    ctx.fillStyle = '#ccff00';
+                    ctx.font = '900 10px system-ui, sans-serif';
+                    ctx.fillText('BCN', 0, 19);
+                }
+                ctx.restore();
+            }
+
+            function runTvLiveRaffle(evt) {
+                const overlay = document.getElementById('tv-show-overlay');
+                const card = document.getElementById('tv-show-card');
+                const kickerEl = document.getElementById('tv-show-kicker');
+                const titleEl = document.getElementById('tv-show-title');
+                const subEl = document.getElementById('tv-show-sub');
+                const wheelWrap = document.getElementById('tv-raffle-wheel-wrap');
+                const canvas = document.getElementById('tv-raffle-canvas');
+                if (!overlay || !card || !titleEl || !canvas) return;
+
+                if (raffleRafId) cancelAnimationFrame(raffleRafId);
+                clearTimeout(showTimer);
+
+                const pool = Array.isArray(evt.participants) && evt.participants.length ? evt.participants : ['Jugador SomosPádel'];
+                const winner = evt.winner || pool[Math.floor(Math.random() * pool.length)];
+                const winnerIdx = Math.max(0, pool.indexOf(winner));
+                const prize = evt.prize || 'PREMIO OFICIAL';
+
+                card.classList.remove('is-hot');
+                card.classList.add('is-raffle');
+                overlay.classList.add('is-active');
+                if (wheelWrap) wheelWrap.classList.add('is-visible');
+                kickerEl.textContent = `🎰 SORTEO EN DIRECTO · ${prize.toUpperCase()}`;
+                titleEl.textContent = '¡GIRANDO RULETA!';
+                subEl.classList.remove('is-grid');
+                subEl.textContent = `${pool.length} jugadores/as en el bombo · ¡Mucha suerte!`;
+
+                const n = pool.length;
+                const slice = (Math.PI * 2) / n;
+                // El puntero está arriba (-Math.PI / 2). Calculamos el ángulo exacto para caer en el centro del gajo ganador
+                const fullSpins = 7 * Math.PI * 2;
+                const targetAngle = fullSpins + (-Math.PI / 2) - (winnerIdx * slice + slice / 2);
+                const durationMs = 6400;
+                const startTime = performance.now();
+                let lastSliceIdx = -1;
+
+                // Grabación de vídeo PRO (720x900 listo para Instagram/WhatsApp con premio + ruleta + ganador)
+                let recorder = null;
+                let recCanvas = null;
+                let recCtx = null;
+                const recChunks = [];
+                const prevDlBtn = document.getElementById('tv-raffle-dl-btn');
+                if (prevDlBtn) prevDlBtn.remove();
+
+                const drawRecordFrame = (currentName, isFinished) => {
+                    if (!recCtx || !recCanvas) return;
+                    const rw = recCanvas.width, rh = recCanvas.height;
+                    recCtx.fillStyle = '#ffffff';
+                    recCtx.fillRect(0, 0, rw, rh);
+
+                    // Cabecera de marca sobre fondo blanco
+                    recCtx.fillStyle = '#0b111d';
+                    recCtx.font = '900 22px system-ui, sans-serif';
+                    recCtx.textAlign = 'center';
+                    recCtx.fillText('5º OPEN SOMOSPÁDEL BARCELONA', rw / 2, 52);
+
+                    recCtx.fillStyle = '#0ea5e9';
+                    recCtx.font = '900 30px system-ui, sans-serif';
+                    const pLabel = String(prize || 'SORTEO OFICIAL').toUpperCase();
+                    recCtx.fillText(pLabel.length > 28 ? pLabel.slice(0, 27) + '…' : pLabel, rw / 2, 96);
+
+                    // Ruleta centrada
+                    recCtx.drawImage(canvas, (rw - 560) / 2, 145, 560, 560);
+
+                    // Puntero superior en el vídeo
+                    recCtx.beginPath();
+                    recCtx.moveTo(rw / 2 - 18, 132);
+                    recCtx.lineTo(rw / 2 + 18, 132);
+                    recCtx.lineTo(rw / 2, 166);
+                    recCtx.closePath();
+                    recCtx.fillStyle = '#ccff00';
+                    recCtx.fill();
+                    recCtx.strokeStyle = '#0b111d';
+                    recCtx.lineWidth = 2.5;
+                    recCtx.stroke();
+
+                    // Pie con ganador en vivo
+                    recCtx.fillStyle = isFinished ? '#16a34a' : '#64748b';
+                    recCtx.font = '900 22px system-ui, sans-serif';
+                    recCtx.fillText(isFinished ? '🎉 ¡GANADOR / A DEL SORTEO! 🎉' : 'GIRANDO RULETA...', rw / 2, 755);
+
+                    recCtx.fillStyle = '#0b111d';
+                    recCtx.font = `900 ${isFinished ? 42 : 34}px system-ui, sans-serif`;
+                    recCtx.fillText(String(currentName || '').toUpperCase(), rw / 2, 812);
+
+                    if (isFinished) {
+                        recCtx.fillStyle = '#0ea5e9';
+                        recCtx.font = '800 20px system-ui, sans-serif';
+                        recCtx.fillText('¡ENHORABUENA! · @SOMOSPADELBARCELONA 🏆', rw / 2, 862);
+                    }
+                };
+
+                if (evt.record && typeof MediaRecorder !== 'undefined') {
+                    try {
+                        recCanvas = document.createElement('canvas');
+                        recCanvas.width = 720;
+                        recCanvas.height = 900;
+                        recCtx = recCanvas.getContext('2d');
+                        drawRaffleWheel(canvas, pool, 0, 0, -1);
+                        drawRecordFrame('GIRANDO RULETA...', false);
+                        const stream = recCanvas.captureStream(30);
+                        const options = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+                            ? { mimeType: 'video/webm;codecs=vp8' }
+                            : (MediaRecorder.isTypeSupported('video/webm') ? { mimeType: 'video/webm' } : {});
+                        recorder = new MediaRecorder(stream, options);
+                        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+                        recorder.onstop = () => {
+                            if (!recChunks.length) return;
+                            const blob = new Blob(recChunks, { type: 'video/webm' });
+                            const url = URL.createObjectURL(blob);
+                            const safeName = String(prize || 'sorteo').toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 32);
+                            const fileName = `sorteo-somospadel-${safeName}.webm`;
+
+                            // 1) Intento de descarga automática
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = fileName;
+                            document.body.appendChild(a);
+                            a.click();
+                            setTimeout(() => a.remove(), 500);
+
+                            // 2) Botón visible en pantalla por si Edge/Chrome bloqueó la descarga automática
+                            const dlBtn = document.createElement('a');
+                            dlBtn.id = 'tv-raffle-dl-btn';
+                            dlBtn.href = url;
+                            dlBtn.download = fileName;
+                            dlBtn.textContent = '📥 Guardar Vídeo del Sorteo (.webm)';
+                            dlBtn.style.css?v=20261230195733Text = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b111d;color:#ccff00;border:2px solid #ccff00;padding:0.75rem 1.3rem;border-radius:999px;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
+                            dlBtn.onclick = () => setTimeout(() => dlBtn.remove(), 1200);
+                            document.body.appendChild(dlBtn);
+                            setTimeout(() => { if (dlBtn.parentNode) dlBtn.remove(); }, 25000);
+                        };
+                        recorder.start(100);
+                    } catch (recErr) {
+                        console.warn('Error iniciando grabación:', recErr);
+                        recorder = null; recCanvas = null; recCtx = null;
+                    }
+                }
+
+                const pointerEl = wheelWrap ? wheelWrap.querySelector('.tv-raffle-pointer') : null;
+                let ledPhase = 0;
+
+                const animate = (now) => {
+                    const t = Math.min(1, (now - startTime) / durationMs);
+                    // Ease-out cuártico realista (frenado suave con suspense)
+                    const eased = 1 - Math.pow(1 - t, 4);
+                    const currentAngle = targetAngle * eased;
+                    const winHighlight = t >= 1 ? winnerIdx : -1;
+                    drawRaffleWheel(canvas, pool, currentAngle, ledPhase, winHighlight);
+
+                    // Calcular qué gajo está pasando bajo el puntero superior (-PI/2)
+                    const norm = (((-Math.PI / 2 - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                    const curIdx = Math.floor(norm / slice) % n;
+                    if (curIdx !== lastSliceIdx) {
+                        lastSliceIdx = curIdx;
+                        ledPhase++;
+                        titleEl.textContent = pool[curIdx];
+                        playRaffleTickSound();
+                        if (pointerEl) {
+                            pointerEl.classList.add('is-tick');
+                            setTimeout(() => pointerEl.classList.remove('is-tick'), 55);
+                        }
+                    }
+
+                    if (t < 1) {
+                        drawRecordFrame(pool[curIdx], false);
+                        raffleRafId = requestAnimationFrame(animate);
+                    } else {
+                        raffleRafId = null;
+                        drawRecordFrame(winner, true);
+                        kickerEl.textContent = `🎉 ¡GANADOR/A DEL SORTEO! · ${prize.toUpperCase()}`;
+                        titleEl.textContent = winner;
+                        subEl.textContent = '¡Enhorabuena! Acércate a la carpa central a recoger tu premio 🏆';
+                        spawnConfetti(overlay);
+                        if (typeof window.playRaffleWinnerFanfare === 'function') window.playRaffleWinnerFanfare();
+                        if (recorder && recorder.state === 'recording') {
+                            // Mantener el fotograma ganador 2.5s en el vídeo antes de descargar
+                            const holdInterval = setInterval(() => drawRecordFrame(winner, true), 120);
+                            setTimeout(() => {
+                                clearInterval(holdInterval);
+                                try { recorder.stop(); } catch (_) {}
+                            }, 2500);
+                        }
+                        const speech = `Tenemos ganador del sorteo de ${prize}. Enhorabuena a ${winner}. Por favor, acércate a la carpa central a recoger tu premio.`;
+                        setTimeout(() => {
+                            speakTvAnnouncement(speech, evt.voiceCfg || null, () => {
+                                showTimer = setTimeout(() => {
+                                    overlay.classList.remove('is-active');
+                                    if (wheelWrap) wheelWrap.classList.remove('is-visible');
+                                }, 5000);
+                            });
+                        }, 1500);
+                    }
+                };
+                raffleRafId = requestAnimationFrame(animate);
+            }
+
+            let lastHandledSig = '';
+            let lastHandledSigAt = 0;
             function handleIncomingEvent(evt) {
                 if (!evt || !evt.ts || evt.ts <= lastHandledEventTs) return;
                 lastHandledEventTs = evt.ts;
+                if (evt.stopVoice) {
+                    speakSeq++;
+                    clearTimeout(speakDelayTimer);
+                    clearTimeout(hornSpeakTimer);
+                    try { if (ttsAudio) { ttsAudio.pause(); ttsAudio.currentTime = 0; } } catch (_) {}
+                    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+                    fadeMusic(1.0, 400);
+                    if (voiceBtn) voiceBtn.innerHTML = '<i class="fas fa-microphone-alt"></i> Voz TV ON';
+                    return;
+                }
+                if (evt.clear) {
+                    speakSeq++;
+                    clearTimeout(speakDelayTimer);
+                    clearTimeout(hornSpeakTimer);
+                    clearTimeout(showTimer);
+                    const overlay = document.getElementById('tv-show-overlay');
+                    if (overlay) overlay.classList.remove('is-active');
+                    try { if (ttsAudio) { ttsAudio.pause(); ttsAudio.currentTime = 0; } } catch (_) {}
+                    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+                    return;
+                }
+                if (evt.raffle) {
+                    runTvLiveRaffle(evt);
+                    return;
+                }
+                const sig = `${evt.title || ''}|${evt.speakText || ''}`;
+                if (sig === lastHandledSig && (Date.now() - lastHandledSigAt) < 2500) return;
+                lastHandledSig = sig;
+                lastHandledSigAt = Date.now();
                 triggerTvShowBanner(evt);
             }
 
             // Triple canal infalible: BroadcastChannel + storage + polling 1.5s + Firebase
             if (tvChannel) {
                 tvChannel.onmessage = (e) => {
-                    if (e.data?.type === 'cfg') applyTvConfig();
+                    if (e.data?.type === 'cfg' && e.data.data) {
+                        localStorage.setItem(CFG_KEY, JSON.stringify(e.data.data));
+                        applyTvConfig();
+                    }
                     if (e.data?.type === 'event') handleIncomingEvent(e.data.data);
                 };
             }

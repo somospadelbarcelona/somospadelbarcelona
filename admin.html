@@ -7,10 +7,9 @@
     <title>Admin - 5º OPEN SOMOSPÁDEL BCN</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20261229002328"></script>
-    <meta http-equiv="X-Frame-Options" content="DENY">
+    <script src="security.js?v=20261230195733"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261229002328">
+    <link rel="stylesheet" href="style.css?v=20261230195733">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -20,18 +19,26 @@
            ADMIN PANEL — TEMA CLARO PROFESIONAL (FONDO BLANCO / TEXTO NEGRO)
            ========================================================= */
         body.admin-page {
-            padding-top: 78px !important;
+            padding-top: 0 !important;
             padding-bottom: 3rem !important;
             background-color: #ffffff !important;
             background: #ffffff !important;
             color: #111111 !important;
             font-family: 'Outfit', sans-serif;
             font-size: 16px;
+            overflow-x: clip;
+            box-sizing: border-box;
+        }
+
+        body.admin-page *,
+        body.admin-page *::before,
+        body.admin-page *::after {
+            box-sizing: border-box;
         }
 
         /* Header minimalista y limpio */
         .admin-header-bar {
-            position: fixed;
+            position: sticky;
             top: 0;
             left: 0;
             width: 100%;
@@ -633,7 +640,7 @@
         /* Grid de Partidos y Pistas — Ventana con tinte muy flojito de la categoría activa */
         .admin-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
             gap: 1.1rem;
             padding: 1.25rem;
             max-width: 1752px;
@@ -641,6 +648,7 @@
             margin: 0 auto 2.5rem;
             border-radius: 18px;
             border: 1px solid transparent;
+            box-sizing: border-box;
             transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
@@ -1821,7 +1829,7 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
-        /* Protección contra reglas agresivas con !important de style.css?v=20261229002328 */
+        /* Protección contra reglas agresivas con !important de style.css?v=20261230195733 */
         body.admin-page #cloud-status-indicator.sync-online {
             background: #f0fdf4 !important;
             border-color: #bbf7d0 !important;
@@ -2201,7 +2209,7 @@
         }
 
         @media (max-width: 1024px) {
-            body.admin-page { padding-top: 90px !important; }
+            body.admin-page { padding-top: 0 !important; }
             .admin-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
         }
 
@@ -3415,9 +3423,9 @@
                 <i class="fas fa-spinner fa-spin"></i> Conectando...
             </button>
 
-            <!-- Deshacer último cambio -->
-            <button type="button" id="btn-admin-tvshow" onclick="openAdminTvShowModal()" class="hdr-btn" title="Controlar Director Autónomo y Show de la TV en directo">
-                <i class="fas fa-tv"></i> TV Show
+            <!-- Acceso rápido a Control TV -->
+            <button type="button" id="btn-admin-tvshow" onclick="setAdminViewMode('tv')" class="hdr-btn" title="Ir a la sección de Control TV en directo">
+                <i class="fas fa-tv"></i> Control TV
             </button>
             <button type="button" id="btn-admin-checkin" onclick="openAdminCheckinModal()" class="hdr-btn" title="Control de llegada de parejas al club">
                 <i class="fas fa-user-check"></i> Check-in
@@ -3513,6 +3521,9 @@
         <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="courts" onclick="setAdminViewMode('courts')">
             <i class="fas fa-table-tennis"></i> Ahora en Pistas (1–14)
         </button>
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="tv" onclick="setAdminViewMode('tv')">
+            <i class="fas fa-tv"></i> Control TV
+        </button>
         <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="standings" onclick="setAdminViewMode('standings')">
             <i class="fas fa-trophy"></i> Clasificación y Cruces
         </button>
@@ -3586,6 +3597,9 @@
 
     <!-- Vista 2.9: Kit de Difusión y Presentación para Jugadores -->
     <div id="admin-launchkit-view" style="display: none;"></div>
+
+    <!-- Vista 2.95: Control TV y Megafonía en Directo -->
+    <div id="admin-tv-view" style="display: none; max-width: 1180px; margin: 1.1rem auto; padding: 0 1rem;"></div>
 
     <!-- Vista 3: Editor de Programación -->
     <div id="admin-schedule-editor" class="tab-content schedule-tab" style="display: none;">
@@ -3710,14 +3724,14 @@
     </div>
 
     <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261229002328"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261230195733"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20261229002328"></script>
+    <script src="firebase-config.js?v=20261230195733"></script>
     <!-- Modal Centro de Seguridad y Etapas (Vault) -->
     <div id="admin-vault-modal" class="vault-modal-overlay" onclick="if(event.target === this) closeAdminVaultModal()">
         <div class="vault-modal-box" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
@@ -3740,7 +3754,7 @@
         </div>
     </div>
 
-    <script src="app.js?v=20261229002328"></script>
+    <script src="app.js?v=20261230195733"></script>
     <script src="admin-launch-kit.js"></script>
     <script src="admin-vault.js?v=20261227223733"></script>
 

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hojas de Pista A4 — Torneo SomosPadel BCN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #eef2f7;
+            color: #0f172a;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Barra de herramientas (solo en pantalla) */
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+        }
+
+        .toolbar-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-badge {
+            background: #ccff00;
+            color: #0f172a;
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #ffffff;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn-print {
+            background: #ccff00;
+            color: #0f172a;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        /* Contenedor de páginas A4 */
+        .pages-container {
+            padding: 24px 16px 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* Hoja A4 */
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            padding: 12mm 13mm;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            height: 46px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .brand-text p {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .court-badge {
+            background: #0f172a;
+            color: #ccff00;
+            padding: 8px 20px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .court-badge span {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .court-badge strong {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+
+        .instructions-strip {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-left: 5px solid #0f172a;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Tabla de partidos */
+        .matches-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        .matches-table th {
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 7px 8px;
+            text-align: left;
+            border: 1px solid #0f172a;
+        }
+
+        .matches-table th.center,
+        .matches-table td.center {
+            text-align: center;
+        }
+
+        .matches-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 8px;
+            vertical-align: middle;
+        }
+
+        .matches-table tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        .time-cell {
+            font-weight: 900;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            color: #0f172a;
+            width: 82px;
+        }
+
+        .cat-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+            margin-bottom: 3px;
+        }
+
+        .cat-4fem { background: #fce7f3; color: #9d174d; border: 1px solid #f472b6; }
+        .cat-3masc { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+        .cat-4masc { background: #ffedd5; color: #9a3412; border: 1px solid #fb923c; }
+        .cat-4mix { background: #fef9c3; color: #854d0e; border: 1px solid #facc15; }
+        .cat-3mix { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+
+        .stage-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #475569;
+            text-transform: uppercase;
+        }
+
+        .teams-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .team-line {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .team-line.tbd {
+            color: #64748b;
+            font-style: italic;
+            border-bottom: 1px dashed #94a3b8;
+            padding-bottom: 2px;
+            min-height: 20px;
+        }
+
+        .team-tag {
+            font-size: 0.65rem;
+            font-weight: 900;
+            background: #e2e8f0;
+            color: #334155;
+            padding: 1px 5px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Casillas para escribir resultado a mano */
+        .score-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .score-box {
+            width: 52px;
+            height: 28px;
+            border: 2px solid #0f172a;
+            border-radius: 6px;
+            background: #ffffff;
+        }
+
+        .check-box {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #64748b;
+            border-radius: 5px;
+            margin: 0 auto;
+            background: #ffffff;
+        }
+
+        .empty-court {
+            text-align: center;
+            padding: 36px 16px;
+            color: #64748b;
+            font-weight: 700;
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Pie de página */
+        .sheet-footer {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+        }
+
+        .notes-box {
+            flex: 1;
+            border: 1.5px dashed #94a3b8;
+            border-radius: 8px;
+            padding: 7px 10px;
+            min-height: 46px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .footer-meta {
+            text-align: right;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        /* Reglas de impresión A4 */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+            }
+            .toolbar {
+                display: none !important;
+            }
+            .pages-container {
+                padding: 0;
+                gap: 0;
+                display: block;
+            }
+            .a4-sheet {
+                width: 210mm;
+                height: 297mm;
+                min-height: 297mm;
+                margin: 0;
+                box-shadow: none;
+                border-radius: 0;
+                page-break-after: always;
+                break-after: page;
+            }
+            .a4-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-title">
+            <span>📋 Hojas de Pista A4 — Torneo SomosPadel BCN</span>
+            <span class="toolbar-badge">14 Pistas · Listo para imprimir</span>
+        </div>
+        <div class="toolbar-actions">
+            <select id="court-filter" onchange="renderSheets()">
+                <option value="all">Todas las pistas (Pista 1 a 14)</option>
+            </select>
+            <button type="button" class="btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF (A4)</button>
+        </div>
+    </div>
+
+    <div id="pages-container" class="pages-container"></div>
+
+    <script>
+        const RAW_TEAMS = {
+            "4ª Femenina": {
+                "A": ["Yolanda Gaset", "Vanessa Saura", "Cristina Lopez", "Dilia Rodriguez", "Sonia Lo.", "Sonja Nijhof"],
+                "B": ["Clara Bassols", "Reka Sugar", "Coral Nova", "Carla Soto", "Anna Gaseni", "Anna Polo"]
+            },
+            "4ª Masculina": {
+                "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Sergio Albert", "Joan Bernard", "Eloy Arrabal", "Edu Pardo"],
+                "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
+            },
+            "3ª Masculina": {
+                "A": ["Alex Espinosa", "Pablo Kellerman", "Diego Valdes", "Diego Perea", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
+                "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
+            },
+            "4ª Mixta": {
+                "A": ["Alex Cuadra", "Pili Jorques", "Lola Caro", "Ant Navajas", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
+                "B": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Teresa Gomez", "Roberto Sanchis"],
+                "C": ["Vlady Starciuc", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
+                "D": ["Cristina Lopez", "Javi Leon", "Julio Jimenez", "Sonja Nijhof", "Angel Naranjo", "Anna Soler", "Maria Lluisa", "Enrique Fontoba"]
+            },
+            "3ª Mixta": {
+                "A": ["Laura Naya", "Xavi Perez", "Silvia Leon", "Eric Galan", "Jessica Amores", "Sergio Gautier", "Laia Gomez", "Carlos Lao"],
+                "B": ["Roger Prat", "Maria Anelo", "Laura Morgado", "Rodrigo Carvallo"]
+            }
+        };
+
+        const SCHEDULE_CONFIG = {
+            "13:00": [
+                { cat: "3ª Masculina", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
+                { cat: "3ª Masculina", groups: ["B"], courts: ["Pista 7", "Pista 10"] },
+                { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
+                { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
+                { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
+                { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] },
+                { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 12", "Pista 14"] }
+            ],
+            "14:40": [
+                { cat: "4ª Femenina", groups: ["B"], courts: ["Pista 1", "Pista 4"] },
+                { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
+                { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
+                { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12"] },
+                { cat: "3ª Mixta", groups: ["B"], courts: ["Pista 13", "Pista 14"] }
+            ]
+        };
+
+        const PLAYOFF_CONFIG = {
+            "4ª Femenina": {
+                hasQuarters: false,
+                s_courts: ["Pista 5", "Pista 6"],
+                s_time: "16:40",
+                f_court: "Pista 3",
+                f_time: "17:10"
+            },
+            "3ª Masculina": {
+                hasQuarters: false,
+                s_courts: ["Pista 7", "Pista 10"],
+                s_time: "14:40",
+                f_court: "Pista 2",
+                f_time: "16:40"
+            },
+            "4ª Masculina": {
+                hasQuarters: false,
+                s_courts: ["Pista 5", "Pista 6"],
+                s_time: "16:10",
+                f_court: "Pista 3",
+                f_time: "16:40"
+            },
+            "4ª Mixta": {
+                hasQuarters: true,
+                q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
+                q_time: "16:10",
+                s_courts: ["Pista 4", "Pista 7"],
+                s_time: "16:40",
+                f_court: "Pista 2",
+                f_time: "17:10"
+            },
+            "3ª Mixta": {
+                hasQuarters: false,
+                s_courts: ["Pista 2", "Pista 3"],
+                s_time: "16:10",
+                f_court: "Pista 1",
+                f_time: "16:40"
+            }
+        };
+
+        function addTime(baseTime, mins) {
+            const [h, m] = baseTime.split(':').map(Number);
+            const d = new Date(2025, 0, 1, h, m + mins);
+            return `${d.getHours()}:${d.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function buildMatches() {
+            const matches = [];
+            Object.entries(RAW_TEAMS).forEach(([category, groups]) => {
+                Object.entries(groups).forEach(([groupName, rawPlayers]) => {
+                    const teams = [];
+                    for (let i = 0; i < rawPlayers.length; i += 2) {
+                        teams.push(rawPlayers[i + 1] ? `${rawPlayers[i]} / ${rawPlayers[i + 1]}` : rawPlayers[i]);
+                    }
+
+                    let startBase = "13:00";
+                    let courts = [];
+                    Object.keys(SCHEDULE_CONFIG).forEach(tb => {
+                        const cfg = SCHEDULE_CONFIG[tb].find(c => c.cat === category && c.groups.includes(groupName));
+                        if (cfg) {
+                            startBase = tb;
+                            courts = cfg.courts;
+                        }
+                    });
+
+                    let pairings = [];
+                    if (teams.length === 4) {
+                        pairings = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
+                    } else if (teams.length === 3) {
+                        pairings = [[[0, 1]], [[1, 2]], [[0, 2]]];
+                    } else if (teams.length === 2) {
+                        pairings = [[[0, 1]], [[0, 1]], [[0, 1]]];
+                    }
+
+                    pairings.forEach((roundPairs, rIdx) => {
+                        const time = addTime(startBase, rIdx * 30);
+                        roundPairs.forEach((pair, pIdx) => {
+                            const court = courts[pIdx % courts.length] || "Pista ?";
+                            matches.push({
+                                time,
+                                court,
+                                category,
+                                stageLabel: `Grupo ${groupName}`,
+                                teamA: teams[pair[0]],
+                                teamB: teams[pair[1]],
+                                isPlayoff: false
+                            });
+                        });
+                    });
+                });
+
+                const pCfg = PLAYOFF_CONFIG[category];
+                if (pCfg) {
+                    if (pCfg.hasQuarters) {
+                        for (let i = 1; i <= 4; i++) {
+                            matches.push({
+                                time: pCfg.q_time,
+                                court: pCfg.q_courts[i - 1],
+                                category,
+                                stageLabel: `Cuartos ${i}`,
+                                teamA: "",
+                                teamB: "",
+                                isPlayoff: true
+                            });
+                        }
+                    }
+                    for (let i = 1; i <= 2; i++) {
+                        matches.push({
+                            time: pCfg.s_time,
+                            court: pCfg.s_courts[i - 1],
+                            category,
+                            stageLabel: `Semifinal ${i}`,
+                            teamA: "",
+                            teamB: "",
+                            isPlayoff: true
+                        });
+                    }
+                    matches.push({
+                        time: pCfg.f_time,
+                        court: pCfg.f_court,
+                        category,
+                        stageLabel: "FINAL",
+                        teamA: "",
+                        teamB: "",
+                        isPlayoff: true
+                    });
+                }
+            });
+            return matches;
+        }
+
+        function getCatClass(cat) {
+            if (cat.includes("4ª Femenina")) return "cat-4fem";
+            if (cat.includes("3ª Masculina")) return "cat-3masc";
+            if (cat.includes("4ª Masculina")) return "cat-4masc";
+            if (cat.includes("4ª Mixta")) return "cat-4mix";
+            if (cat.includes("3ª Mixta")) return "cat-3mix";
+            return "";
+        }
+
+        function timeToMins(t) {
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        const ALL_MATCHES = buildMatches();
+
+        // Rellenar selector de pistas
+        const filterEl = document.getElementById('court-filter');
+        for (let i = 1; i <= 14; i++) {
+            const opt = document.createElement('option');
+            opt.value = `Pista ${i}`;
+            opt.textContent = `Solo Pista ${i}`;
+            filterEl.appendChild(opt);
+        }
+
+        function renderSheets() {
+            const selected = filterEl.value;
+            const container = document.getElementById('pages-container');
+            container.innerHTML = '';
+
+            const courtsToRender = selected === 'all'
+                ? Array.from({ length: 14 }, (_, i) => `Pista ${i + 1}`)
+                : [selected];
+
+            courtsToRender.forEach(courtName => {
+                const courtMatches = ALL_MATCHES
+                    .filter(m => m.court === courtName)
+                    .sort((a, b) => timeToMins(a.time) - timeToMins(b.time));
+
+                const courtNum = courtName.replace('Pista ', '');
+                const sheet = document.createElement('section');
+                sheet.className = 'a4-sheet';
+
+                const rowsHtml = courtMatches.length > 0
+                    ? courtMatches.map(m => `
+                        <tr>
+                            <td class="time-cell">${m.time}</td>
+                            <td>
+                                <span class="cat-pill ${getCatClass(m.category)}">${m.category}</span>
+                                <span class="stage-label">${m.stageLabel}</span>
+                            </td>
+                            <td>
+                                <div class="teams-stack">
+                                    <div class="team-line ${m.isPlayoff ? 'tbd' : ''}">
+                                        <span class="team-tag">P1</span>
+                                        <span>${m.teamA || 'Pareja 1: ________________________________'}</span>
+                                    </div>
+                                    <div class="team-line ${m.isPlayoff ? 'tbd' : ''}">
+                                        <span class="team-tag">P2</span>
+                                        <span>${m.teamB || 'Pareja 2: ________________________________'}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="center">
+                                <div class="score-stack">
+                                    <div class="score-box"></div>
+                                    <div class="score-box"></div>
+                                </div>
+                            </td>
+                            <td class="center">
+                                <div class="check-box"></div>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : `<tr><td colspan="5"><div class="empty-court">Pista libre / reserva para cruces o incidencias</div></td></tr>`;
+
+                sheet.innerHTML = `
+                    <div>
+                        <header class="sheet-header">
+                            <div class="brand-box">
+                                <img src="logo-somospadel-bcn.png" alt="SomosPadel BCN" class="brand-logo" onerror="this.style.display='none'">
+                                <div class="brand-text">
+                                    <h1>Torneo SomosPadel BCN</h1>
+                                    <p>Hoja Oficial de Control de Resultados</p>
+                                </div>
+                            </div>
+                            <div class="court-badge">
+                                <span>Control de</span>
+                                <strong>PISTA ${courtNum}</strong>
+                            </div>
+                        </header>
+
+                        <div class="instructions-strip">
+                            <span>✏️ Al finalizar cada partido, anotad el resultado en las casillas y marcad OK.</span>
+                            <span><strong>${courtMatches.length}</strong> partidos</span>
+                        </div>
+
+                        <table class="matches-table">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Categoría / Fase</th>
+                                    <th>Parejas</th>
+                                    <th class="center">Resultado</th>
+                                    <th class="center">OK</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <footer class="sheet-footer">
+                        <div class="notes-box">Observaciones / Incidencias en pista:</div>
+                        <div class="footer-meta">
+                            SomosPadel BCN<br>
+                            Pista ${courtNum} de 14
+                        </div>
+                    </footer>
+                `;
+
+                container.appendChild(sheet);
+            });
+        }
+
+        renderSheets();
+    </script>
+</body>
+</html>
