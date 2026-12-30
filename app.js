@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.14-NAVIDAD-2026";
+const APP_VERSION = "4.2.15-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -438,18 +438,18 @@ const RAW_TEAMS = {
         "B": ["Clara Bassols", "Reka Sugar", "Coral Nova", "Carla Soto", "Anna Gaseni", "Anna Polo"]
     },
     "4ª Masculina": {
-        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Diego Valdes", "Diego Perea", "Eloy Arrabal", "Edu Pardo"],
+        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Vlady Starciuc", "Pau Mena", "Eloy Arrabal", "Edu Pardo"],
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
     },
     "3ª Masculina": {
-        "A": ["Alex Espinosa", "Pablo Kellerman", "Sergio Albert", "Pau Mena", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
+        "A": ["Alex Espinosa", "Pablo Kellerman", "Diego Valdes", "Diego Perea", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
         "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
     },
     "4ª Mixta": {
-        "A": ["Alex Cuadra", "Pili Jorques", "Lola Caro", "Ant Navajas", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
-        "B": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Teresa Gomez", "Roberto Sanchis"],
-        "C": ["Vlady Starciuc", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
-        "D": ["Cristina Lopez", "Javi Leon", "Julio Jimenez", "Sonja Nijhof", "Angel Naranjo", "Anna Soler", "Maria Lluisa", "Enrique Fontoba"]
+        "A": ["Alex Cuadra", "Pili Jorques", "Julio Jimenez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
+        "B": ["Cristina Lopez", "Javi Leon", "Lola Caro", "Ant Navajas", "Angel Naranjo", "Anna Soler", "Teresa Gomez", "Roberto Sanchis"],
+        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
+        "D": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
         "A": ["Laura Naya", "Xavi Perez", "Silvia Leon", "Eric Galan", "Jessica Amores", "Sergio Gautier"],
@@ -464,10 +464,10 @@ const SCHEDULE_CONFIG = {
         { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
         { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
         { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
-        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] },
-        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 12", "Pista 14"] }
+        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] }
     ],
     "14:40": [
+        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 7", "Pista 10"] },
         { cat: "4ª Femenina", groups: ["B"], courts: ["Pista 1", "Pista 4"] },
         { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
