@@ -41,7 +41,7 @@
     <meta name="twitter:image" content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-somospadel-bcn.png">
 
     <!-- Security Layer -->
-    <script src="security.js?v=20261230195733"></script>
+    <script src="security.js?v=20261230201633"></script>
 
     <!-- Preconnect para acelerar fuentes, iconos y Firebase en móvil -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,7 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-    <link rel="stylesheet" href="style.css?v=20261230195733">
+    <link rel="stylesheet" href="style.css?v=20261230201633">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
@@ -131,7 +131,7 @@
 
             <div class="header-right-controls">
                 <div class="header-stats">
-                    <div class="stat-card">
+                    <div class="stat-card stat-card-clickable" role="button" tabindex="0" onclick="openHeaderStatTarget('finished')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHeaderStatTarget('finished');}" title="Ver partidos jugados">
                         <div class="stat-icon"><i class="fas fa-trophy"></i></div>
                         <div class="stat-content">
                             <div class="stat-value" id="totalMatches">–</div>
@@ -139,7 +139,7 @@
                         </div>
                     </div>
 
-                    <div class="stat-card live-stat">
+                    <div class="stat-card live-stat stat-card-clickable" role="button" tabindex="0" onclick="openHeaderStatTarget('live')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHeaderStatTarget('live');}" title="Ver partidos en juego">
                         <div class="stat-icon pulsing"><i class="fas fa-circle"></i></div>
                         <div class="stat-content">
                             <div class="stat-value" id="liveMatches">–</div>
@@ -147,7 +147,7 @@
                         </div>
                     </div>
 
-                    <div class="stat-card">
+                    <div class="stat-card stat-card-clickable" role="button" tabindex="0" onclick="openHeaderStatTarget('pending')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHeaderStatTarget('pending');}" title="Ver partidos pendientes">
                         <div class="stat-icon"><i class="fas fa-clock"></i></div>
                         <div class="stat-content">
                             <div class="stat-value" id="nextMatch">–</div>
@@ -155,7 +155,7 @@
                         </div>
                     </div>
 
-                    <div class="stat-card live-users-card">
+                    <div class="stat-card live-users-card stat-card-clickable" role="button" tabindex="0" onclick="openHeaderStatTarget('online')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHeaderStatTarget('online');}" title="Ver estadísticas en directo">
                         <div class="stat-icon pulse-icon"><i class="fas fa-users"></i></div>
                         <div class="stat-content">
                             <div class="stat-value" id="liveUsersCount">--</div>
@@ -1132,15 +1132,15 @@
     </style>
 
     <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261230195733"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261230201633"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261230195733"></script>
+    <script src="firebase-config.js?v=20261230201633"></script>
 
     <!-- Core App (arranque prioritario sin esperar a librerías pesadas de PDF/Gráficas) -->
-    <script src="analytics.js?v=20261230195733"></script>
-    <script src="ai-predictor.js?v=20261230195733"></script>
-    <script src="stats-integration.js?v=20261230195733"></script>
-    <script src="app.js?v=20261230195733"></script>
+    <script src="analytics.js?v=20261230201633"></script>
+    <script src="ai-predictor.js?v=20261230201633"></script>
+    <script src="stats-integration.js?v=20261230201633"></script>
+    <script src="app.js?v=20261230201633"></script>
 
     <!-- Librerías secundarias en diferido (PDF, QR, Chart.js, Mascota, Pro) -->
     <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>

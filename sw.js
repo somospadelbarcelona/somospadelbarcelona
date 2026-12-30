@@ -1,4 +1,4 @@
-const CACHE_NAME = 'somospadel-v20261230195733';
+const CACHE_NAME = 'somospadel-v20261230201633';
 const STATIC_ASSETS = [
     './',
     './index.html',

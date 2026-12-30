@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.11-NAVIDAD-2026";
+const APP_VERSION = "4.2.12-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -114,13 +114,94 @@ function triggerConfetti() {
     }, 5000);
 }
 
-// --- LIVE USERS GADGET LOGIC (Presencia Real con Firebase) ---
+// --- LIVE USERS GADGET LOGIC (Presencia Real con Firebase + Poblaciones en Directo) ---
+window.__liveOnlineUsers = [];
+window.__myVisitorLocation = null;
+
+function getCountryFlagEmoji(code) {
+    if (!code || typeof code !== 'string' || code.length !== 2) return '🌍';
+    const upper = code.toUpperCase();
+    return String.fromCodePoint(...[...upper].map(c => 127397 + c.charCodeAt(0)));
+}
+
+function getVisitorDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    if (/iPad|Tablet/i.test(ua)) return 'Tablet';
+    if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'Móvil';
+    return 'Ordenador';
+}
+
+async function detectVisitorLocation() {
+    if (window.__myVisitorLocation) return window.__myVisitorLocation;
+    try {
+        const cached = sessionStorage.getItem('sp_visitor_geo_v1');
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (parsed && parsed.city) {
+                window.__myVisitorLocation = parsed;
+                return parsed;
+            }
+        }
+    } catch (_) {}
+
+    const providers = [
+        async () => {
+            const r = await fetch('https://ipwho.is/?lang=es', { cache: 'no-store' });
+            if (!r.ok) return null;
+            const d = await r.json();
+            if (!d || d.success === false) return null;
+            return {
+                city: d.city || '',
+                region: d.region || '',
+                country: d.country || 'España',
+                countryCode: d.country_code || 'ES'
+            };
+        },
+        async () => {
+            const r = await fetch('https://get.geojs.io/v1/ip/geo.json', { cache: 'no-store' });
+            if (!r.ok) return null;
+            const d = await r.json();
+            if (!d || (!d.city && !d.country)) return null;
+            return {
+                city: d.city || '',
+                region: d.region || '',
+                country: d.country || 'España',
+                countryCode: d.country_code || 'ES'
+            };
+        }
+    ];
+
+    for (const fetchGeo of providers) {
+        try {
+            const loc = await fetchGeo();
+            if (loc && (loc.city || loc.region || loc.country)) {
+                const clean = {
+                    city: loc.city || loc.region || 'Barcelona',
+                    region: loc.region || '',
+                    country: loc.country || 'España',
+                    countryCode: loc.countryCode || 'ES'
+                };
+                window.__myVisitorLocation = clean;
+                try { sessionStorage.setItem('sp_visitor_geo_v1', JSON.stringify(clean)); } catch (_) {}
+                return clean;
+            }
+        } catch (_) {}
+    }
+
+    const fallback = { city: 'Barcelona', region: 'Cataluña', country: 'España', countryCode: 'ES' };
+    window.__myVisitorLocation = fallback;
+    return fallback;
+}
+
 function initLiveUsersGadget() {
     const el = document.getElementById('liveUsersCount');
     const feed = document.getElementById('userLocationFeed');
     if (!el) return;
 
     if (feed) feed.innerHTML = '';
+
+    const device = getVisitorDeviceLabel();
+    const page = window.location.pathname.includes('admin') ? 'admin' : 'dashboard';
 
     if (window.isFirebaseActive && window.db) {
         const presenceListRef = window.db.ref('presence/online');
@@ -130,24 +211,220 @@ function initLiveUsersGadget() {
             if (snap.val() === true) {
                 const myRef = presenceListRef.push();
                 myRef.onDisconnect().remove();
-                myRef.set({
+                const basePayload = {
                     joinedAt: firebase.database.ServerValue.TIMESTAMP,
-                    page: window.location.pathname.includes('admin') ? 'admin' : 'dashboard'
+                    page,
+                    device,
+                    city: (window.__myVisitorLocation && window.__myVisitorLocation.city) || 'Conectando...',
+                    region: (window.__myVisitorLocation && window.__myVisitorLocation.region) || '',
+                    country: (window.__myVisitorLocation && window.__myVisitorLocation.country) || 'España',
+                    countryCode: (window.__myVisitorLocation && window.__myVisitorLocation.countryCode) || 'ES'
+                };
+                myRef.set(basePayload);
+
+                detectVisitorLocation().then((loc) => {
+                    if (!loc) return;
+                    myRef.update({
+                        city: loc.city,
+                        region: loc.region,
+                        country: loc.country,
+                        countryCode: loc.countryCode
+                    }).catch(() => {});
                 });
             }
         });
 
         presenceListRef.on('value', (snap) => {
-            let count = 0;
+            const list = [];
             snap.forEach(child => {
-                if (child.key && !child.key.startsWith('__')) count++;
+                if (child.key && !child.key.startsWith('__')) {
+                    const val = child.val() || {};
+                    list.push({
+                        id: child.key,
+                        city: val.city || 'Barcelona',
+                        region: val.region || '',
+                        country: val.country || 'España',
+                        countryCode: val.countryCode || 'ES',
+                        device: val.device || 'Móvil',
+                        page: val.page || 'dashboard',
+                        joinedAt: val.joinedAt || Date.now()
+                    });
+                }
             });
-            el.textContent = count > 0 ? count : 1;
+            window.__liveOnlineUsers = list;
+            el.textContent = list.length > 0 ? list.length : 1;
+            if (document.getElementById('online-audience-modal')?.classList.contains('is-open')) {
+                renderOnlineAudienceModalContent();
+            }
         });
     } else {
         el.textContent = '1';
+        detectVisitorLocation().then((loc) => {
+            window.__liveOnlineUsers = [{
+                id: 'local',
+                city: loc.city,
+                region: loc.region,
+                country: loc.country,
+                countryCode: loc.countryCode,
+                device,
+                page,
+                joinedAt: Date.now()
+            }];
+            if (document.getElementById('online-audience-modal')?.classList.contains('is-open')) {
+                renderOnlineAudienceModalContent();
+            }
+        });
     }
 }
+
+function renderOnlineAudienceModalContent() {
+    const body = document.getElementById('online-audience-body');
+    if (!body) return;
+
+    const rawList = (window.__liveOnlineUsers && window.__liveOnlineUsers.length > 0)
+        ? window.__liveOnlineUsers
+        : [{
+            id: 'me',
+            city: (window.__myVisitorLocation && window.__myVisitorLocation.city) || 'Barcelona',
+            region: (window.__myVisitorLocation && window.__myVisitorLocation.region) || 'Cataluña',
+            country: (window.__myVisitorLocation && window.__myVisitorLocation.country) || 'España',
+            countryCode: (window.__myVisitorLocation && window.__myVisitorLocation.countryCode) || 'ES',
+            device: getVisitorDeviceLabel(),
+            page: 'dashboard',
+            joinedAt: Date.now()
+        }];
+
+    const total = rawList.length;
+    const byCityMap = new Map();
+    rawList.forEach(u => {
+        const cityLabel = (u.city && u.city !== 'Conectando...') ? u.city : 'Barcelona';
+        const key = `${cityLabel}|${u.region || ''}|${u.countryCode || 'ES'}`;
+        if (!byCityMap.has(key)) {
+            byCityMap.set(key, {
+                city: cityLabel,
+                region: u.region || '',
+                country: u.country || 'España',
+                countryCode: u.countryCode || 'ES',
+                count: 0,
+                devices: { Móvil: 0, Tablet: 0, Ordenador: 0 }
+            });
+        }
+        const entry = byCityMap.get(key);
+        entry.count += 1;
+        entry.devices[u.device] = (entry.devices[u.device] || 0) + 1;
+    });
+
+    const cities = [...byCityMap.values()].sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
+    const uniqueCitiesCount = cities.length;
+
+    const citiesHtml = cities.map((c, idx) => {
+        const pct = Math.max(8, Math.round((c.count / total) * 100));
+        const flag = getCountryFlagEmoji(c.countryCode);
+        const subLoc = [c.region, c.country].filter(Boolean).join(' · ');
+        const medal = idx === 0 ? '🏆' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '📍'));
+        return `
+            <div class="oa-city-row">
+                <div class="oa-city-top">
+                    <div class="oa-city-name">
+                        <span class="oa-medal">${medal}</span>
+                        <span class="oa-flag">${flag}</span>
+                        <div>
+                            <strong>${escapeHtml(c.city)}</strong>
+                            ${subLoc ? `<span class="oa-city-sub">${escapeHtml(subLoc)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="oa-city-count">
+                        <strong>${c.count}</strong>
+                        <span>${c.count === 1 ? 'persona' : 'personas'}</span>
+                    </div>
+                </div>
+                <div class="oa-bar-track">
+                    <div class="oa-bar-fill" style="width:${pct}%;"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const recentHtml = rawList
+        .slice()
+        .sort((a, b) => (b.joinedAt || 0) - (a.joinedAt || 0))
+        .slice(0, 12)
+        .map(u => {
+            const flag = getCountryFlagEmoji(u.countryCode);
+            const cityLabel = (u.city && u.city !== 'Conectando...') ? u.city : 'Barcelona';
+            const devIcon = u.device === 'Móvil' ? 'fa-mobile-alt' : (u.device === 'Tablet' ? 'fa-tablet-alt' : 'fa-laptop');
+            return `
+                <div class="oa-live-chip">
+                    <span class="oa-live-dot"></span>
+                    <span>${flag} <strong>${escapeHtml(cityLabel)}</strong>${u.region ? `, ${escapeHtml(u.region)}` : ''}</span>
+                    <span class="oa-dev-badge"><i class="fas ${devIcon}"></i> ${escapeHtml(u.device || 'Móvil')}</span>
+                </div>
+            `;
+        }).join('');
+
+    body.innerHTML = `
+        <div class="oa-hero-grid">
+            <div class="oa-kpi oa-kpi-live">
+                <div class="oa-kpi-num"><span class="oa-pulse-dot"></span>${total}</div>
+                <div class="oa-kpi-label">${total === 1 ? 'Persona viendo ahora' : 'Personas viendo ahora'}</div>
+            </div>
+            <div class="oa-kpi oa-kpi-cities">
+                <div class="oa-kpi-num">🌍 ${uniqueCitiesCount}</div>
+                <div class="oa-kpi-label">${uniqueCitiesCount === 1 ? 'Población conectada' : 'Poblaciones conectadas'}</div>
+            </div>
+        </div>
+
+        <div class="oa-section-title"><i class="fas fa-map-marker-alt"></i> ¿Desde qué poblaciones nos siguen?</div>
+        <div class="oa-cities-list">${citiesHtml}</div>
+
+        <div class="oa-section-title"><i class="fas fa-broadcast-tower"></i> Conexiones activas en directo</div>
+        <div class="oa-live-chips">${recentHtml}</div>
+    `;
+}
+
+function openOnlineAudienceModal() {
+    let modal = document.getElementById('online-audience-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'online-audience-modal';
+        modal.className = 'oa-modal-backdrop';
+        modal.innerHTML = `
+            <div class="oa-modal-card" role="dialog" aria-modal="true" aria-labelledby="oa-modal-title">
+                <div class="oa-modal-header">
+                    <div class="oa-modal-title-wrap">
+                        <span class="oa-live-pill"><span class="oa-pulse-dot"></span> EN DIRECTO</span>
+                        <h3 id="oa-modal-title">Audiencia del Torneo</h3>
+                    </div>
+                    <button type="button" class="oa-close-btn" onclick="closeOnlineAudienceModal()" aria-label="Cerrar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="online-audience-body" class="oa-modal-body"></div>
+            </div>
+        `;
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeOnlineAudienceModal();
+        });
+        document.body.appendChild(modal);
+    }
+
+    renderOnlineAudienceModalContent();
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+
+    // Si aún no tenemos la ubicación local, detectarla y refrescar
+    if (!window.__myVisitorLocation) {
+        detectVisitorLocation().then(() => renderOnlineAudienceModalContent());
+    }
+}
+
+function closeOnlineAudienceModal() {
+    const modal = document.getElementById('online-audience-modal');
+    if (modal) modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+}
+window.openOnlineAudienceModal = openOnlineAudienceModal;
+window.closeOnlineAudienceModal = closeOnlineAudienceModal;
 
 document.addEventListener('DOMContentLoaded', initLiveUsersGadget);
 
@@ -157,7 +434,7 @@ const RAW_TEAMS = {
         "B": ["Clara Bassols", "Reka Sugar", "Coral Nova", "Carla Soto", "Anna Gaseni", "Anna Polo"]
     },
     "4ª Masculina": {
-        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Sergio Albert", "Joan Bernard", "Eloy Arrabal", "Edu Pardo"],
+        "A": ["Julio Jimenez", "Jose Barral", "Albert Est", "Joel Haro", "Vlady Starciuc", "Pau Mena", "Eloy Arrabal", "Edu Pardo"],
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
     },
     "3ª Masculina": {
@@ -167,7 +444,7 @@ const RAW_TEAMS = {
     "4ª Mixta": {
         "A": ["Alex Cuadra", "Pili Jorques", "Lola Caro", "Ant Navajas", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
         "B": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Teresa Gomez", "Roberto Sanchis"],
-        "C": ["Vlady Starciuc", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
+        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
         "D": ["Cristina Lopez", "Javi Leon", "Julio Jimenez", "Sonja Nijhof", "Angel Naranjo", "Anna Soler", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
@@ -2254,6 +2531,27 @@ function closeMobileMenu() {
     if (bottomMenuBtn) bottomMenuBtn.classList.remove('menu-open');
     document.body.style.overflow = '';
 }
+
+function openHeaderStatTarget(target) {
+    if (typeof closeMobileMenu === 'function') closeMobileMenu();
+
+    if (target === 'finished' || target === 'live' || target === 'pending') {
+        if (typeof activeScheduleCat !== 'undefined') activeScheduleCat = 'ALL';
+        if (typeof activeScheduleStatus !== 'undefined') activeScheduleStatus = target;
+        if (typeof scheduleOnlyMyTeam !== 'undefined') scheduleOnlyMyTeam = false;
+        switchDashboardTab('schedule');
+        setTimeout(() => {
+            const el = document.getElementById('schedule-tab') || document.getElementById('main-dashboard');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+        return;
+    }
+
+    if (target === 'online') {
+        openOnlineAudienceModal();
+    }
+}
+window.openHeaderStatTarget = openHeaderStatTarget;
 
 function switchDashboardTab(tabName, updateHash = true) {
     if (!tabName) return;
