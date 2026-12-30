@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.16-NAVIDAD-2026";
+const APP_VERSION = "4.2.17-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -434,8 +434,14 @@ document.addEventListener('DOMContentLoaded', initLiveUsersGadget);
 
 const RAW_TEAMS = {
     "4ª Femenina": {
-        "A": ["Yolanda Gaset", "Vanessa Saura", "Cristina Lopez", "Dilia Rodriguez", "Sonia Lo.", "Sonja Nijhof"],
-        "B": ["Clara Bassols", "Reka Sugar", "Coral Nova", "Carla Soto", "Anna Gaseni", "Anna Polo"]
+        "A": [
+            "Yolanda Gaset", "Vanessa Saura",
+            "Cristina Lopez", "Dilia Rodriguez",
+            "Sonia Lo.", "Sonja Nijhof",
+            "Clara Bassols", "Reka Sugar",
+            "Coral Nova", "Carla Soto",
+            "Anna Gaseni", "Anna Polo"
+        ]
     },
     "4ª Masculina": {
         "A": ["Julio Jimenez", "Jose Barral", "Albert Estrella", "Joel Haro", "Vlady Starciuc", "Pau Mena", "Eloy Arrabal", "Edu Pardo"],
@@ -452,8 +458,14 @@ const RAW_TEAMS = {
         "D": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
-        "A": ["Laura Naya", "Xavi Perez", "Silvia Leon", "Eric Galan", "Jessica Amores", "Sergio Gautier"],
-        "B": ["Roger Prat", "Maria Anelo", "Laura Morgado", "Rodrigo Carvallo", "Laia Gomez", "Carlos Lao"]
+        "A": [
+            "Laura Naya", "Xavi Perez",
+            "Silvia Leon", "Eric Galan",
+            "Jessica Amores", "Sergio Gautier",
+            "Laia Gomez", "Carlos Lao",
+            "Roger Prat", "Maria Anelo",
+            "Laura Morgado", "Rodrigo Carvallo"
+        ]
     }
 };
 
@@ -467,12 +479,10 @@ const SCHEDULE_CONFIG = {
         { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] }
     ],
     "14:40": [
-        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 7", "Pista 10"] },
-        { cat: "4ª Femenina", groups: ["B"], courts: ["Pista 1", "Pista 4"] },
+        { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 1", "Pista 4", "Pista 7"] },
         { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
-        { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12"] },
-        { cat: "3ª Mixta", groups: ["B"], courts: ["Pista 13", "Pista 14"] }
+        { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12", "Pista 13"] }
     ]
 };
 
