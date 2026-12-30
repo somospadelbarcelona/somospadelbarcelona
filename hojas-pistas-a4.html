@@ -398,7 +398,7 @@
     <div class="toolbar">
         <div class="toolbar-title">
             <span>📋 Hojas de Pista A4 — Torneo SomosPadel BCN</span>
-            <span class="toolbar-badge">14 Pistas · Listo para imprimir</span>
+            <span class="toolbar-badge" id="sync-badge">🔄 Conectando con Admin...</span>
         </div>
         <div class="toolbar-actions">
             <select id="court-filter" onchange="renderSheets()">
@@ -409,6 +409,11 @@
     </div>
 
     <div id="pages-container" class="pages-container"></div>
+
+    <!-- Firebase SDKs para sincronización en vivo con el Panel Admin -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
 
     <script>
         const RAW_TEAMS = {
@@ -427,7 +432,7 @@
                 "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
             },
             "3ª Masculina": {
-                "A": ["Alex Espinosa", "Pablo Kellerman", "Vlady Starciuc", "Pau Mena", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
+                "A": ["Alex Espinosa", "Pablo Kellerman", "Vlady Starciuc", "Pau Mena", "Octavi Navarro", "Nestor Lopez", "Aitor Davalillo", "Izak Davalillo"],
                 "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
             },
             "4ª Mixta": {
@@ -452,13 +457,13 @@
             "13:00": [
                 { cat: "3ª Masculina", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
                 { cat: "3ª Masculina", groups: ["B"], courts: ["Pista 7", "Pista 10"] },
-                { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
-                { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
+                { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 5", "Pista 6"] },
                 { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
                 { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] }
             ],
             "14:40": [
                 { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 1", "Pista 4", "Pista 7"] },
+                { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
                 { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
                 { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
                 { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12", "Pista 13"] }
@@ -471,30 +476,30 @@
                 s_courts: ["Pista 5", "Pista 6"],
                 s_time: "16:40",
                 f_court: "Pista 3",
-                f_time: "17:10"
+                f_time: "17:40"
             },
             "3ª Masculina": {
                 hasQuarters: false,
-                s_courts: ["Pista 7", "Pista 10"],
-                s_time: "14:40",
+                s_courts: ["Pista 5", "Pista 6"],
+                s_time: "16:10",
                 f_court: "Pista 2",
                 f_time: "16:40"
             },
             "4ª Masculina": {
                 hasQuarters: false,
-                s_courts: ["Pista 5", "Pista 6"],
-                s_time: "16:10",
-                f_court: "Pista 3",
-                f_time: "16:40"
+                s_courts: ["Pista 3", "Pista 4"],
+                s_time: "16:40",
+                f_court: "Pista 2",
+                f_time: "17:10"
             },
             "4ª Mixta": {
                 hasQuarters: true,
                 q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
                 q_time: "16:10",
-                s_courts: ["Pista 4", "Pista 7"],
-                s_time: "16:40",
+                s_courts: ["Pista 3", "Pista 4"],
+                s_time: "17:10",
                 f_court: "Pista 2",
-                f_time: "17:10"
+                f_time: "17:40"
             },
             "3ª Mixta": {
                 hasQuarters: false,
@@ -612,19 +617,99 @@
         }
 
         function timeToMins(t) {
-            const [h, m] = t.split(':').map(Number);
-            return h * 60 + m;
+            const parts = String(t || '').split(':');
+            const h = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            return (isNaN(h) ? 99 : h) * 60 + (isNaN(m) ? 99 : m);
         }
 
-        const ALL_MATCHES = buildMatches();
+        let ALL_MATCHES = buildMatches();
 
-        // Rellenar selector de pistas
+        // Rellenar selector de pistas ANTES de suscribirse a Firebase
         const filterEl = document.getElementById('court-filter');
         for (let i = 1; i <= 14; i++) {
             const opt = document.createElement('option');
             opt.value = `Pista ${i}`;
             opt.textContent = `Solo Pista ${i}`;
             filterEl.appendChild(opt);
+        }
+
+        function normalizeCourt(c) {
+            const raw = String(c || '').trim();
+            if (!raw) return '';
+            if (/^\d+$/.test(raw)) return `Pista ${raw}`;
+            return raw.replace(/^pista\s*/i, 'Pista ');
+        }
+
+        // Sincronización en tiempo real con Firebase (toma los cambios exactos del Panel Admin)
+        const FIREBASE_STATE_PATH = "presence/online/__torneo_navidad_2026/state";
+        const syncBadge = document.getElementById('sync-badge');
+
+        function mapFirebaseMatch(m) {
+            const isPlayoff = Boolean(m.stage && m.stage !== 'group');
+            let stageLabel = '';
+            if (!isPlayoff) {
+                stageLabel = `Grupo ${m.group || 'A'}`;
+            } else {
+                stageLabel = m.matchName || (
+                    m.stage === 'quarter' ? 'Cuartos' :
+                    m.stage === 'semi' ? 'Semifinal' :
+                    m.stage === 'final' ? 'FINAL' : m.stage
+                );
+            }
+            const cleanTeam = (t) => (!t || String(t).trim().toUpperCase() === 'TBD') ? '' : String(t).trim();
+            return {
+                time: m.time || '00:00',
+                court: normalizeCourt(m.court),
+                category: m.category || '',
+                stageLabel,
+                teamA: cleanTeam(m.teamA),
+                teamB: cleanTeam(m.teamB),
+                isPlayoff
+            };
+        }
+
+        function initFirebaseSync() {
+            const container = document.getElementById('pages-container');
+            if (window.isFirebaseActive && window.db) {
+                if (container) {
+                    container.innerHTML = '<div style="padding:3rem;text-align:center;font-weight:700;color:#475569;">🔄 Cargando programación en vivo desde la app...</div>';
+                }
+                let loadedFromFirebase = false;
+                const fallbackTimer = setTimeout(() => {
+                    if (!loadedFromFirebase) {
+                        if (syncBadge) syncBadge.textContent = '⚠️ Modo local (sin respuesta de Firebase)';
+                        renderSheets();
+                    }
+                }, 4000);
+
+                window.db.ref(FIREBASE_STATE_PATH).on('value', (snapshot) => {
+                    const state = snapshot.val();
+                    if (state && state.matches) {
+                        const rawList = Array.isArray(state.matches)
+                            ? state.matches
+                            : Object.values(state.matches);
+                        const liveMatches = rawList.filter(Boolean).map(mapFirebaseMatch);
+                        if (liveMatches.length > 0) {
+                            loadedFromFirebase = true;
+                            clearTimeout(fallbackTimer);
+                            ALL_MATCHES = liveMatches;
+                            if (syncBadge) {
+                                syncBadge.textContent = `🟢 En vivo desde la App (${liveMatches.length} partidos)`;
+                            }
+                            renderSheets();
+                        }
+                    }
+                }, (err) => {
+                    console.warn('Error leyendo Firebase en hojas A4:', err);
+                    clearTimeout(fallbackTimer);
+                    if (syncBadge) syncBadge.textContent = '⚠️ Modo local (sin conexión)';
+                    renderSheets();
+                });
+            } else {
+                if (syncBadge) syncBadge.textContent = '14 Pistas · Modo local';
+                renderSheets();
+            }
         }
 
         function renderSheets() {
@@ -728,7 +813,7 @@
             });
         }
 
-        renderSheets();
+        initFirebaseSync();
     </script>
 </body>
 </html>

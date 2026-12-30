@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.18-NAVIDAD-2026";
+const APP_VERSION = "4.2.19-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -448,7 +448,7 @@ const RAW_TEAMS = {
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
     },
     "3ª Masculina": {
-        "A": ["Alex Espinosa", "Pablo Kellerman", "Vlady Starciuc", "Pau Mena", "Octavi Navarro", "Hector Lopez", "Aitor Davalillo", "Izak Davalillo"],
+        "A": ["Alex Espinosa", "Pablo Kellerman", "Vlady Starciuc", "Pau Mena", "Octavi Navarro", "Nestor Lopez", "Aitor Davalillo", "Izak Davalillo"],
         "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
     },
     "4ª Mixta": {
@@ -473,13 +473,13 @@ const SCHEDULE_CONFIG = {
     "13:00": [
         { cat: "3ª Masculina", groups: ["A"], courts: ["Pista 1", "Pista 4"] },
         { cat: "3ª Masculina", groups: ["B"], courts: ["Pista 7", "Pista 10"] },
-        { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 5", "Pista 6"] },
-        { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 8", "Pista 9"] },
+        { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 5", "Pista 6"] },
         { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] }
     ],
     "14:40": [
         { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 1", "Pista 4", "Pista 7"] },
+        { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
         { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
         { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12", "Pista 13"] }
@@ -610,30 +610,30 @@ function generateInitialData() {
                 s_courts: ["Pista 5", "Pista 6"],
                 s_time: "16:40",
                 f_court: "Pista 3",
-                f_time: "17:10"
+                f_time: "17:40"
             },
             "3ª Masculina": {
                 hasQuarters: false,
-                s_courts: ["Pista 7", "Pista 10"],
-                s_time: "14:40",
+                s_courts: ["Pista 5", "Pista 6"],
+                s_time: "16:10",
                 f_court: "Pista 2",
                 f_time: "16:40"
             },
             "4ª Masculina": {
                 hasQuarters: false,
-                s_courts: ["Pista 5", "Pista 6"],
-                s_time: "16:10",
-                f_court: "Pista 3",
-                f_time: "16:40"
+                s_courts: ["Pista 3", "Pista 4"],
+                s_time: "16:40",
+                f_court: "Pista 2",
+                f_time: "17:10"
             },
             "4ª Mixta": {
                 hasQuarters: true,
                 q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
                 q_time: "16:10",
-                s_courts: ["Pista 4", "Pista 7"],
-                s_time: "16:40",
+                s_courts: ["Pista 3", "Pista 4"],
+                s_time: "17:10",
                 f_court: "Pista 2",
-                f_time: "17:10"
+                f_time: "17:40"
             },
             "3ª Mixta": {
                 hasQuarters: false,
@@ -1474,7 +1474,7 @@ function syncWithFirebase() {
         const rawCloudData = snapshot.val();
         const cloudData = normalizeCloudTournamentData(rawCloudData);
 
-        if (cloudData && cloudData.editionVersion === APP_VERSION && Array.isArray(cloudData.matches) && cloudData.matches.length > 0) {
+        if (cloudData && Array.isArray(cloudData.matches) && cloudData.matches.length > 0) {
             if (!Array.isArray(cloudData.categories) || cloudData.categories.length === 0) {
                 cloudData.categories = [...new Set(cloudData.matches.map(m => m.category).filter(Boolean))];
             }
@@ -1535,8 +1535,8 @@ function syncWithFirebase() {
                 showToast('Resultados actualizados en tiempo real', 'success', 2200);
             }
             window.lastSyncTimestamp = now;
-        } else {
-            // Si el nodo de la nueva edición está vacío, inicializar automáticamente con el nuevo cuadro limpio
+        } else if (!cloudData || !Array.isArray(cloudData.matches) || cloudData.matches.length === 0) {
+            // Solo inicializar en la nube si el nodo está realmente vacío (evita bucles entre versiones abiertas)
             console.log(`🆕 Inicializando torneo limpio ${APP_VERSION} en la nube...`);
             if (!tournamentData || tournamentData.editionVersion !== APP_VERSION) {
                 tournamentData = generateInitialData();
