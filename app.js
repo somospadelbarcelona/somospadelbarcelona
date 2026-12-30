@@ -6597,6 +6597,12 @@ function renderPlayerHub() {
     const container = document.getElementById('player-hub-container');
     if (!container || !tournamentData || !Array.isArray(tournamentData.matches)) return;
 
+    // No destruir el DOM si el usuario está interactuando con el selector o buscador de pareja en Inicio
+    const activeEl = document.activeElement;
+    if (activeEl && container.contains(activeEl) && (activeEl.id === 'hub-direct-team-select' || activeEl.id === 'hub-team-search')) {
+        return;
+    }
+
     autoDetectTeamFromUrl();
 
     const spectatorActive = isSpectatorMode();
@@ -7013,12 +7019,21 @@ function renderMyTeamBanner() {
     const allTeams = getAllUniqueTeams();
 
     if (!fav || !allTeams.some(t => t.name === fav)) {
+        const selectorSig = `${spectatorNow ? '1' : '0'}|${allTeams.map(t => t.name).join('|')}`;
+        const existingSelect = container.querySelector('#my-team-select');
+        if (existingSelect) {
+            if (document.activeElement === existingSelect || container.dataset.selectorSig === selectorSig) {
+                return;
+            }
+        }
+
         const groupedByCat = {};
         allTeams.forEach(t => {
             if (!groupedByCat[t.category]) groupedByCat[t.category] = [];
             groupedByCat[t.category].push(t);
         });
 
+        container.dataset.selectorSig = selectorSig;
         container.innerHTML = `
             <div class="my-team-selector-bar is-compact-bar">
                 <div class="mts-left">
@@ -7090,6 +7105,7 @@ function renderMyTeamBanner() {
     const isExpanded = localStorage.getItem('somospadel_banner_expanded') === 'true';
     const compactStats = myStats ? `<span class="mta-mini-pill">${posIdx + 1}º · ${myStats.points} pts</span>` : '';
 
+    delete container.dataset.selectorSig;
     container.classList.add('mta-sticky-host');
     container.innerHTML = `
         <div class="my-team-active-card ${isExpanded ? 'is-expanded' : 'is-collapsed'}">
