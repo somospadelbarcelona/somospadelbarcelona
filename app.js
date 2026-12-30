@@ -7259,7 +7259,7 @@ function renderStandings() {
 
             const isSingleGroupSix = catGroups.length === 1 && standings.length === 6;
             const sixTeamRulesBtnHtml = isSingleGroupSix ? `
-                <button type="button" class="six-team-rules-btn" onclick="openSixTeamRulesModal('${safeHtml(cat)}')">
+                <button type="button" class="six-team-rules-btn" data-six-rules-cat="${safeHtml(cat)}" onclick="window.openSixTeamRulesModal && window.openSixTeamRulesModal('${safeHtml(cat)}')">
                     <i class="fas fa-info-circle"></i> ¿Cómo funciona el Grupo de 6 y los Desempates?
                 </button>
             ` : '';
@@ -7371,6 +7371,14 @@ function renderStandings() {
                 </div>
             </div>`;
             section.innerHTML = html;
+            const rulesBtn = section.querySelector('.six-team-rules-btn');
+            if (rulesBtn) {
+                rulesBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openSixTeamRulesModal(cat);
+                });
+            }
             container.appendChild(section);
         });
     });
@@ -7455,12 +7463,17 @@ function openSixTeamRulesModal(categoryName) {
     `;
 
     modal.classList.add('is-open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '2147483647';
     document.body.style.overflow = 'hidden';
 }
 
 function closeSixTeamRulesModal() {
     const modal = document.getElementById('six-team-rules-modal');
-    if (modal) modal.classList.remove('is-open');
+    if (modal) {
+        modal.classList.remove('is-open');
+        modal.style.display = 'none';
+    }
     document.body.style.overflow = '';
 }
 window.openSixTeamRulesModal = openSixTeamRulesModal;
