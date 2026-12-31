@@ -4,7 +4,7 @@
 <head>
     <!-- PWA Settings -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0b111d">
+    <meta name="theme-color" content="#ffffff">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="5º OPEN SOMOSPÁDEL BCN">
@@ -41,7 +41,7 @@
     <meta name="twitter:image" content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-somospadel-bcn.png">
 
     <!-- Security Layer -->
-    <script src="security.js?v=20261231210021"></script>
+    <script src="security.js?v=20270101002701"></script>
 
     <!-- Preconnect para acelerar fuentes, iconos y Firebase en móvil -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,9 +49,11 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-    <link rel="stylesheet" href="style.css?v=20261231210021">
+    <link rel="stylesheet" href="style.css?v=20270101002701">
+    <link rel="stylesheet" href="dormilona-shop.css?v=20270101001800">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 
 
 </head>
@@ -238,6 +240,9 @@
                 <i class="fas fa-book-open"></i> <span data-i18n="nav_rules">Normativa</span>
             </button>
             <div class="drawer-divider"></div>
+            <button type="button" class="drawer-item" onclick="closeMobileMenu(); openDormilonaShop();">
+                <i class="fas fa-shopping-bag" style="color:#be185d;"></i> <span>Outlet La Dormilona (Carpa)</span>
+            </button>
             <button type="button" class="drawer-item" onclick="closeMobileMenu(); openPdfExportModal();">
                 <i class="fas fa-file-pdf" style="color:#dc2626;"></i> <span>Descargar PDF del Torneo</span>
             </button>
@@ -892,7 +897,7 @@
     <footer class="pro-footer">
         <div class="pro-footer-inner">
             <div class="pro-footer-brand">
-                <img src="logo-somospadel-bcn.png" alt="5º OPEN SOMOSPÁDEL BCN">
+                <img src="logo-somospadel-bcn.png" alt="5º OPEN SOMOSPÁDEL BCN" loading="lazy" width="32" height="32">
                 <span><strong>5º OPEN SOMOSPÁDEL BCN</strong> · Oficial</span>
             </div>
             <div class="pro-footer-links">
@@ -918,7 +923,7 @@
                 <!-- Populated by JS -->
             </div>
         </div>
-        <button id="ticker-toggle-btn" class="ticker-toggle-btn" onclick="toggleTickerCollapse()" title="Ocultar / Mostrar marcador en vivo" aria-label="Ocultar o mostrar marcador en vivo">
+        <button id="ticker-toggle-btn" type="button" class="ticker-toggle-btn" onclick="toggleTickerCollapse()" title="Ocultar / Mostrar marcador en vivo" aria-label="Ocultar o mostrar marcador en vivo">
             <i class="fas fa-chevron-down"></i>
         </button>
     </div>
@@ -931,7 +936,7 @@
         </button>
         <button class="mbn-item" data-tab="schedule" type="button" role="tab" aria-selected="false" onclick="switchDashboardTab('schedule')">
             <i class="fas fa-calendar-check"></i>
-            <span data-i18n="nav_schedule_short">Resultados</span>
+            <span data-i18n="nav_schedule_short">Horarios</span>
         </button>
         <button class="mbn-item" data-tab="standings" type="button" role="tab" aria-selected="false" onclick="switchDashboardTab('standings')">
             <i class="fas fa-list-ol"></i>
@@ -1131,16 +1136,16 @@
         }
     </style>
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231210021"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="firebase-config.js?v=20261231210021"></script>
+    <!-- Firebase SDKs (defer para descarga en paralelo sin bloquear el primer pintado) -->
+    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101002701"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script defer src="firebase-config.js?v=20270101002701"></script>
 
-    <!-- Core App (arranque prioritario sin esperar a librerías pesadas de PDF/Gráficas) -->
-    <script src="analytics.js?v=20261231210021"></script>
-    <script src="ai-predictor.js?v=20261231210021"></script>
-    <script src="stats-integration.js?v=20261231210021"></script>
-    <script src="app.js?v=20261231210021"></script>
+    <!-- Core App (arranque prioritario en orden garantizado) -->
+    <script defer src="analytics.js?v=20270101002701"></script>
+    <script defer src="ai-predictor.js?v=20270101002701"></script>
+    <script defer src="stats-integration.js?v=20270101002701"></script>
+    <script defer src="app.js?v=20270101002701"></script>
 
     <!-- Librerías secundarias en diferido (PDF, QR, Chart.js, Mascota, Pro) -->
     <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1150,6 +1155,7 @@
     <script defer src="pdf-logo-data.js?v=20261227211500"></script>
     <script defer src="pdf-export.js?v=20261227211500"></script>
     <script defer src="pro-features.js?v=20261227211500"></script>
+    <script defer src="dormilona-shop.js?v=20270101001800"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

@@ -1,0 +1,647 @@
+/* ============================================================
+   LA DORMILONA BRAND — POP-UP STORE / OUTLET CARPA CENTRAL
+   ============================================================ */
+
+.dormilona-promo-card {
+    margin: 0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #fff5f7 0%, #fdf2f8 48%, #ffffff 100%);
+    border: 1.5px solid #fbcfe8;
+    box-shadow: 0 10px 28px rgba(190, 24, 93, 0.08);
+    padding: 1.05rem 1.15rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hub-col-side .dormilona-promo-body {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+}
+
+.dormilona-promo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(190, 24, 93, 0.14);
+    border-color: #f472b6;
+}
+
+.dormilona-promo-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.16) 0%, rgba(244, 114, 182, 0) 70%);
+    pointer-events: none;
+}
+
+.dormilona-promo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+}
+
+.dormilona-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.dormilona-brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid #fce7f3;
+    padding: 4px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.dormilona-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: linear-gradient(135deg, #be185d, #e11d48);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+}
+
+.dormilona-promo-body {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+.dormilona-promo-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.dormilona-promo-title span {
+    color: #be185d;
+}
+
+.dormilona-promo-desc {
+    margin: 0 0 0.85rem;
+    font-size: 0.86rem;
+    color: #475569;
+    line-height: 1.45;
+}
+
+.dormilona-promo-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.dormilona-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 0.62rem 1rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.dormilona-cta-btn:hover {
+    background: #be185d;
+    transform: translateY(-1px);
+}
+
+.dormilona-price-hint {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #9d174d;
+    background: #fce7f3;
+    padding: 0.35rem 0.65rem;
+    border-radius: 10px;
+}
+
+.dormilona-preview-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+}
+
+.dormilona-preview-thumb {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: #ffffff;
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.dormilona-preview-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dormilona-preview-price {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    right: 5px;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.84);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+}
+
+/* ============================================================
+   MODAL CATÁLOGO LA DORMILONA
+   ============================================================ */
+
+.dormilona-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(6px);
+    z-index: 10050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.dormilona-modal-backdrop.open {
+    display: flex;
+}
+
+.dormilona-modal {
+    width: 100%;
+    max-width: 960px;
+    max-height: 90vh;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    animation: dormilonaSlideUp 0.22s ease;
+}
+
+@keyframes dormilonaSlideUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dormilona-modal-header {
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #fff1f2 0%, #fdf2f8 100%);
+    border-bottom: 1px solid #fbcfe8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.dormilona-modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dormilona-modal-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.dormilona-modal-sub {
+    font-size: 0.78rem;
+    color: #9d174d;
+    font-weight: 700;
+}
+
+.dormilona-modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #fbcfe8;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dormilona-modal-close:hover {
+    background: #be185d;
+    color: #ffffff;
+    border-color: #be185d;
+}
+
+.dormilona-filters-bar {
+    padding: 0.75rem 1.25rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.dormilona-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.dormilona-filter-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-right: 0.25rem;
+}
+
+.dormilona-chip {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.dormilona-chip:hover {
+    border-color: #f472b6;
+    color: #be185d;
+}
+
+.dormilona-chip.active {
+    background: #be185d;
+    border-color: #be185d;
+    color: #ffffff;
+}
+
+.dormilona-modal-body {
+    padding: 1.15rem 1.25rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.dormilona-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+}
+
+.dormilona-item-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dormilona-item-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.dormilona-item-media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: #f8fafc;
+    overflow: hidden;
+}
+
+.dormilona-item-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.dormilona-item-card:hover .dormilona-item-media img {
+    transform: scale(1.04);
+}
+
+.dormilona-discount-pill {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 0.22rem 0.5rem;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(225, 29, 72, 0.3);
+}
+
+.dormilona-stock-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.22rem 0.5rem;
+    border-radius: 8px;
+    backdrop-filter: blur(4px);
+}
+
+.dormilona-item-info {
+    padding: 0.8rem 0.85rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+}
+
+.dormilona-item-name {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.dormilona-item-color {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.dormilona-color-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.2);
+    display: inline-block;
+}
+
+.dormilona-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin-top: 0.1rem;
+}
+
+.dormilona-price-now {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #be185d;
+}
+
+.dormilona-price-old {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-decoration: line-through;
+}
+
+.dormilona-sizes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+}
+
+.dormilona-size-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #1e293b;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 0.22rem 0.5rem;
+    border-radius: 8px;
+}
+
+.dormilona-size-tag.highlight {
+    background: #fce7f3;
+    border-color: #f472b6;
+    color: #9d174d;
+}
+
+.dormilona-modal-footer {
+    padding: 0.85rem 1.25rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.dormilona-footer-note {
+    font-size: 0.8rem;
+    color: #334155;
+    font-weight: 600;
+}
+
+.dormilona-web-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #be185d;
+    text-decoration: none;
+    padding: 0.45rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid #fbcfe8;
+    background: #ffffff;
+}
+
+.dormilona-web-link:hover {
+    background: #fdf2f8;
+}
+
+.dormilona-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+@media (max-width: 720px) {
+    .dormilona-promo-body {
+        grid-template-columns: 1fr;
+    }
+    .dormilona-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.7rem;
+    }
+    .dormilona-modal {
+        max-height: 94vh;
+        border-radius: 18px;
+    }
+}
+
+/* ============================================================
+   POPUP FLOTANTE PERIÓDICO (FEMENINO / MIXTO)
+   ============================================================ */
+
+.dormilona-toast-popup {
+    position: fixed;
+    right: 18px;
+    bottom: 20px;
+    z-index: 9980;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    background: linear-gradient(135deg, #ffffff 0%, #fff5f7 100%);
+    border: 1.5px solid #f472b6;
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+    padding: 0.85rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    transform: translateY(130%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.dormilona-toast-popup.visible {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.dormilona-toast-thumb {
+    width: 68px;
+    height: 86px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid #fbcfe8;
+    background: #ffffff;
+}
+
+.dormilona-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.dormilona-toast-kicker {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+    background: linear-gradient(135deg, #be185d, #e11d48);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 0.3rem;
+}
+
+.dormilona-toast-title {
+    margin: 0 0 0.2rem;
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.dormilona-toast-text {
+    margin: 0 0 0.5rem;
+    font-size: 0.76rem;
+    color: #475569;
+    line-height: 1.35;
+}
+
+.dormilona-toast-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 0.42rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.dormilona-toast-btn:hover {
+    background: #be185d;
+}
+
+.dormilona-toast-close {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, 0.07);
+    color: #475569;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dormilona-toast-close:hover {
+    background: #be185d;
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .dormilona-toast-popup {
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        width: auto;
+    }
+}

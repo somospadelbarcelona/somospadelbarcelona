@@ -4,17 +4,14 @@
  * 2. Compartir Resultado en 1 Toque (Canvas 1080x1920 para Instagram Stories / WhatsApp)
  * 3. Radar "Pistas Ahora" (En Directo + A Continuación)
  * 4. Calculadora "Qué necesito para pasar a Playoffs"
- * 5. Club & Servicios (Maps, Wi-Fi, WhatsApp Organización, Normativa)
+ * 5. Club & Servicios (Maps, Normativa)
  */
 (function () {
     'use strict';
 
     const CLUB_CONFIG = {
         name: 'SomosPádel Barcelona',
-        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=SomosPadel+Barcelona',
-        wifiName: 'SOMOSPADEL_OPEN',
-        wifiPass: 'PADEL2026',
-        whatsappUrl: 'https://wa.me/?text=Hola%20organizaci%C3%B3n%205%C2%BA%20Open%20SomosP%C3%A1del%20BCN'
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=SomosPadel+Barcelona'
     };
 
     let countdownTimer = null;
@@ -541,12 +538,6 @@
                     <a class="sp-club-btn" href="${CLUB_CONFIG.mapsUrl}" target="_blank" rel="noopener">
                         <i class="fas fa-map-marked-alt"></i><span>Cómo llegar</span>
                     </a>
-                    <button type="button" class="sp-club-btn" id="sp-copy-wifi-btn">
-                        <i class="fas fa-wifi"></i><span>Wi-Fi Club</span>
-                    </button>
-                    <a class="sp-club-btn" href="${CLUB_CONFIG.whatsappUrl}" target="_blank" rel="noopener">
-                        <i class="fab fa-whatsapp"></i><span>Organización</span>
-                    </a>
                     <button type="button" class="sp-club-btn" onclick="typeof switchDashboardTab === 'function' && switchDashboardTab('rules')">
                         <i class="fas fa-book-open"></i><span>Normativa</span>
                     </button>
@@ -588,15 +579,6 @@
         const storyBtn = document.getElementById('sp-pro-story-btn');
         if (storyBtn && nextInfo && nextInfo.match) {
             storyBtn.onclick = () => openStoryShareModal(nextInfo.match);
-        }
-        const wifiBtn = document.getElementById('sp-copy-wifi-btn');
-        if (wifiBtn) {
-            wifiBtn.onclick = () => {
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(CLUB_CONFIG.wifiPass).catch(() => {});
-                }
-                showProToast(`📶 Red: ${CLUB_CONFIG.wifiName} · Clave copiada: ${CLUB_CONFIG.wifiPass}`);
-            };
         }
 
         startCountdownTick();

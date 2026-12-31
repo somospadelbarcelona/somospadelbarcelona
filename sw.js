@@ -1,20 +1,7 @@
-const CACHE_NAME = 'somospadel-v20261231210021';
+const CACHE_NAME = 'somospadel-v20270101002701';
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './admin.html',
-    './tv.html',
-    './style.css',
-    './mascot-style.css',
-    './app.js',
-    './pdf-logo-data.js',
-    './pdf-export.js',
-    './firebase-config.js',
-    './security.js',
-    './analytics.js',
-    './ai-predictor.js',
-    './stats-integration.js',
-    './mascot-bot.js',
     './logo-somospadel-bcn.png',
     './manifest.json'
 ];

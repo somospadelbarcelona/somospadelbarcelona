@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.19-NAVIDAD-2026";
+const APP_VERSION = "4.2.20-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -436,35 +436,39 @@ const RAW_TEAMS = {
     "4ª Femenina": {
         "A": [
             "Yolanda Gaset", "Vanessa Saura",
-            "Cristina Lopez", "Dilia Rodriguez",
+            "Cristina López", "Dilia Rodríguez",
             "Sonia Lo.", "Sonja Nijhof",
-            "Clara Bassols", "Reka Sugar",
+            "Clara Bassols", "Reka Súgar",
             "Coral Nova", "Carla Soto",
             "Anna Gaseni", "Anna Polo"
         ]
     },
     "4ª Masculina": {
-        "A": ["Julio Jimenez", "Jose Barral", "Albert Estrella", "Joel Haro", "Diego Valdes", "Diego Perea", "Eloy Arrabal", "Edu Pardo"],
-        "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Oscar Coscolin", "Ness Rodera", "Javier Gonzalez", "Jose Garcia"]
+        "A": ["Julio Jiménez", "Jose Barral", "Albert Estrella", "Joel Haro", "Diego Valdés", "Diego Di Pietro", "Eloy Arrabal", "Edu Pardo"],
+        "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Óscar Coscolín", "Ernesto Rodera", "Javier González", "Jose García"]
     },
     "3ª Masculina": {
-        "A": ["Alex Espinosa", "Pablo Kellerman", "Vlady Starciuc", "Pau Mena", "Octavi Navarro", "Nestor Lopez", "Aitor Davalillo", "Izak Davalillo"],
-        "B": ["Iberio Perez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otin", "Xavi Perea", "Edgar Rodriguez"]
+        "A": ["Álex Espinosa", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Héctor López", "Aitor Davalillo", "Izak Davalillo"],
+        "B": ["Iberio Pérez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otín", "Xavi Perea", "Edgar Rodríguez"]
     },
     "4ª Mixta": {
-        "A": ["Alex Cuadra", "Pili Jorques", "Julio Jimenez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Lucia Leon"],
-        "B": ["Cristina Lopez", "Javi Leon", "Lola Caro", "Ant Navajas", "Angel Naranjo", "Anna Soler", "Teresa Gomez", "Roberto Sanchis"],
-        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Diaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegria"],
-        "D": ["Sonia Lopez", "Toni Millan", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
+        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
+        "B": ["Cristina López", "Javi León", "Lola Caro", "Antonio Navajas", "Ángel Naranjo", "Anna Soler", "Teresa Gómez", "Roberto Sanchís"],
+        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Díaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegría"],
+        "D": ["Sonia López", "Toni Millán", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
         "A": [
-            "Laura Naya", "Xavi Perez",
-            "Silvia Leon", "Eric Galan",
+            "Laura Naya", "Xavi Pérez",
+            "Gemma Morales", "Joaquín Górriz",
+            "Roger Prat", "María Anelo",
+            "Silvia León", "Eric Galán"
+        ],
+        "B": [
+            "Laura Morgado", "Rodrigo Carvallo",
             "Jessica Amores", "Sergio Gautier",
-            "Laia Gomez", "Carlos Lao",
-            "Roger Prat", "Maria Anelo",
-            "Laura Morgado", "Rodrigo Carvallo"
+            "Verónica Silva", "Pedro Roca",
+            "Laia Gómez", "Carlos Lao"
         ]
     }
 };
@@ -482,7 +486,7 @@ const SCHEDULE_CONFIG = {
         { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
         { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
-        { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12", "Pista 13"] }
+        { cat: "3ª Mixta", groups: ["A", "B"], courts: ["Pista 10", "Pista 11", "Pista 12", "Pista 13"] }
     ]
 };
 
@@ -2765,11 +2769,24 @@ function updateUI() {
     });
 
     renderMyTeamBanner();
-    renderPlayerHub();
-    renderStandings();
-    renderMatches();
-    renderSchedule();
-    renderBrackets();
+
+    // Lazy-render por pestaña activa: evita re-pintar las 6 pestañas ocultas en cada punto de Firebase
+    const activeTabEl = document.querySelector('.tab-content.active-tab');
+    const activeTabId = activeTabEl ? activeTabEl.id : 'hub-tab';
+
+    if (activeTabId === 'hub-tab') renderPlayerHub();
+    else if (activeTabId === 'standings-tab') renderStandings();
+    else if (activeTabId === 'matches-tab') renderMatches();
+    else if (activeTabId === 'schedule-tab') renderSchedule();
+    else if (activeTabId === 'playoffs-tab') renderBrackets();
+    else if (activeTabId === 'stats-tab') {
+        try {
+            if (typeof renderStatsCharts === 'function') renderStatsCharts();
+        } catch (e) { console.error("Error rendering stats:", e); }
+    } else {
+        renderPlayerHub();
+    }
+
     // Ocultar banner superior en Inicio para no duplicar la tarjeta de Pareja / Modo Espectador
     const hubTab = document.getElementById('hub-tab');
     const myTeamBanner = document.getElementById('my-team-banner');
@@ -2777,9 +2794,6 @@ function updateUI() {
         const isHubActive = hubTab.classList.contains('active-tab') && hubTab.style.display !== 'none';
         myTeamBanner.style.display = isHubActive ? 'none' : 'block';
     }
-    try {
-        if (typeof renderStatsCharts === 'function') renderStatsCharts();
-    } catch (e) { console.error("Error rendering initial stats:", e); }
     renderTicker(); // Initialize ticker with results
     renderPublicCollaborators(); // Render collaborators showcase
     initCarousel(); // Initialize sponsor carousel
@@ -4333,7 +4347,30 @@ const DEFAULT_TV_RAFFLE_PRIZES = [
     { id: 'pr-jamon-top', name: '🍖 PALETILLA DE JAMÓN · PREMIO TOP FINAL', winner: '', isTop: true }
 ];
 
-function computeSpecialAwardWinner(statType) {
+function getAlreadyAwardedTeams(prizesList, excludePrizeId = null) {
+    const awarded = new Set();
+    (prizesList || []).forEach(p => {
+        if (!p || !p.winner || (excludePrizeId && p.id === excludePrizeId)) return;
+        const rawTeam = String(p.winner).split('(')[0].trim();
+        if (rawTeam) awarded.add(rawTeam.toLowerCase());
+    });
+    return awarded;
+}
+
+function getAlreadyAwardedPlayers(prizesList, excludePrizeId = null) {
+    const awarded = new Set();
+    (prizesList || []).forEach(p => {
+        if (!p || !p.winner || (excludePrizeId && p.id === excludePrizeId)) return;
+        const rawTeam = String(p.winner).split('(')[0].trim();
+        rawTeam.split('/').forEach(name => {
+            const clean = name.trim();
+            if (clean) awarded.add(clean);
+        });
+    });
+    return awarded;
+}
+
+function computeSpecialAwardWinner(statType, excludeTeams = new Set(), excludePlayers = new Set()) {
     const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
     const finished = matches.filter(m => m && m.status === 'finished' && m.teamA && m.teamB && m.scoreA !== '' && m.scoreB !== '' && m.scoreA != null && m.scoreB != null);
     if (!finished.length) return null;
@@ -4375,8 +4412,17 @@ function computeSpecialAwardWinner(statType) {
         }
     });
 
-    const list = Array.from(stats.values()).filter(t => t.played > 0);
-    if (!list.length) return null;
+    const allList = Array.from(stats.values()).filter(t => t.played > 0);
+    if (!allList.length) return null;
+
+    // Excluir parejas que ya han ganado cualquier otro premio (estadístico o de sorteo)
+    const eligible = allList.filter(t => {
+        if (excludeTeams.has(t.name.toLowerCase())) return false;
+        const members = t.name.split('/').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (members.some(m => excludePlayers.has(m))) return false;
+        return true;
+    });
+    const list = eligible.length ? eligible : allList;
 
     const byMvp = [...list].sort((a, b) => (b.wins - a.wins) || (b.diff - a.diff) || (b.gf - a.gf));
     if (statType === 'mvp') {
@@ -4384,8 +4430,8 @@ function computeSpecialAwardWinner(statType) {
         return { winner: top.name, detail: `${top.wins} victorias · ${top.gf} GF · dif. ${top.diff >= 0 ? '+' : ''}${top.diff}` };
     }
     if (statType === 'revelacion') {
-        const mvpName = byMvp[0]?.name;
-        const candidates = list.filter(t => t.name !== mvpName);
+        const topMvpAll = [...allList].sort((a, b) => (b.wins - a.wins) || (b.diff - a.diff) || (b.gf - a.gf))[0]?.name;
+        const candidates = list.filter(t => t.name !== topMvpAll);
         const pool = candidates.length ? candidates : list;
         pool.sort((a, b) => (b.playoffWins - a.playoffWins) || ((b.wins / b.played) - (a.wins / a.played)) || (b.diff - a.diff) || (b.gf - a.gf));
         const top = pool[0];
@@ -4412,7 +4458,9 @@ window.launchStatAwardPrize = function (prizeId) {
     const list = getTvRafflePrizes();
     const item = list.find(x => x.id === prizeId);
     if (!item || !item.statType) return;
-    const calc = computeSpecialAwardWinner(item.statType);
+    const excludeTeams = getAlreadyAwardedTeams(list, prizeId);
+    const excludePlayers = new Set(Array.from(getAlreadyAwardedPlayers(list, prizeId)).map(s => s.toLowerCase()));
+    const calc = computeSpecialAwardWinner(item.statType, excludeTeams, excludePlayers);
     if (!calc) {
         if (typeof showToast === 'function') showToast('Aún no hay partidos finalizados para calcular esta estadística', 'error');
         return;
@@ -4485,20 +4533,42 @@ function saveTvRafflePrizes(list) {
     } catch (_) {}
 }
 
+function normalizeRafflePlayerKey(name) {
+    return String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+}
+
 function getAllTournamentPlayersForRaffle() {
     const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
-    const playerSet = new Set();
+    const playerMap = new Map();
+    const hasAccent = (str) => /[\u00C0-\u024F]/.test(str);
     const addTeamStr = (t) => {
         if (!t) return;
         String(t).split('/').forEach(p => {
-            const name = p.trim();
+            const name = p.replace(/\s+/g, ' ').trim();
             if (name && name.length > 2 && !/^(TBD|Ganador|Perdedor|Falta|1º|2º|3º|4º|BYE)/i.test(name)) {
-                playerSet.add(name);
+                const key = normalizeRafflePlayerKey(name);
+                if (!playerMap.has(key)) {
+                    playerMap.set(key, name);
+                } else if (!hasAccent(playerMap.get(key)) && hasAccent(name)) {
+                    playerMap.set(key, name);
+                }
             }
         });
     };
     matches.forEach(m => { addTeamStr(m.teamA); addTeamStr(m.teamB); });
-    return Array.from(playerSet).sort((a, b) => a.localeCompare(b));
+    if (typeof RAW_TEAMS !== 'undefined' && RAW_TEAMS) {
+        Object.values(RAW_TEAMS).forEach(catGroups => {
+            Object.values(catGroups || {}).forEach(playersArr => {
+                if (Array.isArray(playersArr)) playersArr.forEach(p => addTeamStr(p));
+            });
+        });
+    }
+    return Array.from(playerMap.values()).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 }
 
 function renderTvRafflePrizesList() {
@@ -4506,8 +4576,8 @@ function renderTvRafflePrizesList() {
     const countEl = document.getElementById('tv-raffle-players-count');
     const allPlayers = getAllTournamentPlayersForRaffle();
     const prizes = getTvRafflePrizes();
-    const alreadyWon = new Set(prizes.map(p => p.winner).filter(Boolean));
-    const eligibleCount = allPlayers.filter(p => !alreadyWon.has(p)).length;
+    const alreadyWonLower = new Set(Array.from(getAlreadyAwardedPlayers(prizes)).map(s => normalizeRafflePlayerKey(s)));
+    const eligibleCount = allPlayers.filter(p => !alreadyWonLower.has(normalizeRafflePlayerKey(p))).length;
 
     if (countEl) {
         countEl.textContent = `👥 ${eligibleCount} de ${allPlayers.length} jugadores/as en el bombo`;
@@ -4521,7 +4591,8 @@ function renderTvRafflePrizesList() {
         const safeId = safeHtml(p.id).replace(/'/g, "\\'");
         const isTop = !!(p.isTop || /paletilla|jam[oó]n/i.test(p.name));
         const isStat = !!p.statType;
-        const autoPreview = isStat && !p.winner ? computeSpecialAwardWinner(p.statType) : null;
+        const excludePlayersLower = new Set(Array.from(getAlreadyAwardedPlayers(prizes, p.id)).map(s => s.toLowerCase()));
+        const autoPreview = isStat && !p.winner ? computeSpecialAwardWinner(p.statType, getAlreadyAwardedTeams(prizes, p.id), excludePlayersLower) : null;
         const borderCol = p.winner ? 'rgba(34,197,94,0.45)' : (isTop ? 'rgba(250,204,21,0.75)' : (isStat ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.14)'));
         const bgCol = p.winner ? 'rgba(22,163,74,0.16)' : (isTop ? 'rgba(250,204,21,0.14)' : (isStat ? 'rgba(56,189,248,0.08)' : 'rgba(255,255,255,0.06)'));
         return `
@@ -4580,6 +4651,55 @@ window.deleteTvRafflePrize = function (id) {
     renderTvRafflePrizesList();
 };
 
+window.shareTvRafflePrizesWhatsApp = function () {
+    const prizes = getTvRafflePrizes();
+    if (!prizes.length) {
+        if (typeof showToast === 'function') showToast('No hay premios en la lista para compartir', 'error');
+        return;
+    }
+
+    const isTopPrize = (p) => !!(p.isTop || /paletilla|jam[oó]n/i.test(p.name));
+    const statPrizes = prizes.filter(p => !!p.statType && !isTopPrize(p));
+    const normalPrizes = prizes.filter(p => !p.statType && !isTopPrize(p));
+    const topPrizes = prizes.filter(p => isTopPrize(p));
+
+    const sections = [];
+    sections.push(
+        `🎰 *¡GRAN SORTEO OFICIAL!* 🏆\n` +
+        `🎾 *5º Open SomosPádel BCN*\n` +
+        `━━━━━━━━━━━━━━━━━━\n` +
+        `🎁 *${prizes.length} PREMIOS EN JUEGO*`
+    );
+
+    let counter = 1;
+    if (statPrizes.length) {
+        const lines = statPrizes.map(p => `${counter++}. ${p.name}`);
+        sections.push(`📊 *PREMIOS ESPECIALES*\n` + lines.join('\n'));
+    }
+
+    if (normalPrizes.length) {
+        const lines = normalPrizes.map(p => `${counter++}. ${p.name}`);
+        sections.push(`🎲 *PREMIOS DEL SORTEO*\n` + lines.join('\n'));
+    }
+
+    if (topPrizes.length) {
+        const lines = topPrizes.map(p => `${counter++}. ${p.name} ⭐`);
+        sections.push(`🌟 *GRAN PREMIO FINAL TOP*\n` + lines.join('\n'));
+    }
+
+    sections.push(`━━━━━━━━━━━━━━━━━━\n🍀 *¡Mucha suerte a todos y todas!* 🔥🎾`);
+
+    const msg = sections.join('\n\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+    }
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    if (typeof showToast === 'function') {
+        showToast(`Lista de ${prizes.length} premios lista para WhatsApp (y copiada al portapapeles)`, 'success', 3500);
+    }
+};
+
 window.resetTvRaffleWinners = function () {
     const list = getTvRafflePrizes().map(p => ({ ...p, winner: '' }));
     saveTvRafflePrizes(list);
@@ -4600,8 +4720,8 @@ window.launchTvLiveRaffle = function (prizeId = null) {
         if (typeof showToast === 'function') showToast('No hay jugadores cargados para el sorteo', 'error');
         return;
     }
-    const alreadyWon = new Set(list.filter(p => p.id !== prizeId && p.winner).map(p => p.winner));
-    let pool = allPlayers.filter(p => !alreadyWon.has(p));
+    const alreadyWonLower = new Set(Array.from(getAlreadyAwardedPlayers(list, prizeId)).map(s => normalizeRafflePlayerKey(s)));
+    let pool = allPlayers.filter(p => !alreadyWonLower.has(normalizeRafflePlayerKey(p)));
     if (!pool.length) pool = allPlayers;
 
     const winner = pool[Math.floor(Math.random() * pool.length)];
@@ -4935,10 +5055,14 @@ window.callSpecificCourtToTv = function (courtNum) {
     const n = parseInt(courtNum, 10);
     if (!n) return;
     const matches = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const parseMatchTimeMins = (t) => {
+        const mt = String(t || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+        return mt ? (parseInt(mt[1], 10) * 60 + parseInt(mt[2], 10)) : 999999;
+    };
     const courtMatches = matches.filter(m => {
         const mt = String(m.court || '').match(/\d+/);
         return mt && parseInt(mt[0], 10) === n;
-    });
+    }).sort((a, b) => parseMatchTimeMins(a.time) - parseMatchTimeMins(b.time));
     const target = courtMatches.find(m => m.status === 'live') || courtMatches.find(m => m.status !== 'finished');
     if (target) {
         dispatchTvShowEvent({
@@ -5146,11 +5270,15 @@ function renderAdminTvControlView() {
     }).join('');
 
     const matchesAll = (typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) ? tournamentData.matches : [];
+    const parseMatchTimeMins = (t) => {
+        const mt = String(t || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+        return mt ? (parseInt(mt[1], 10) * 60 + parseInt(mt[2], 10)) : 999999;
+    };
     const courtButtonsHtml = Array.from({ length: 14 }, (_, i) => i + 1).map(n => {
         const cm = matchesAll.filter(m => {
             const mt = String(m.court || '').match(/\d+/);
             return mt && parseInt(mt[0], 10) === n;
-        });
+        }).sort((a, b) => parseMatchTimeMins(a.time) - parseMatchTimeMins(b.time));
         const nextM = cm.find(m => m.status === 'live') || cm.find(m => m.status !== 'finished');
         const subTag = nextM ? (nextM.time || 'Activo') : 'Fin';
         const isDone = !nextM;
@@ -5283,6 +5411,7 @@ function renderAdminTvControlView() {
                                 <div id="tv-raffle-players-count" style="font-size:0.7rem;color:#94a3b8;font-weight:700;margin-top:2px;">Cargando bombo de jugadores...</div>
                             </div>
                             <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                                <button type="button" onclick="shareTvRafflePrizesWhatsApp()" title="Compartir la lista completa de premios por WhatsApp" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(37,211,102,0.6);background:rgba(37,211,102,0.18);color:#4ade80;font-weight:900;font-size:0.7rem;cursor:pointer;">📲 Compartir por WhatsApp</button>
                                 <button type="button" onclick="loadOfficialTvRafflePrizes()" title="Cargar la lista oficial real de 33 premios" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);color:#fde047;font-weight:900;font-size:0.7rem;cursor:pointer;">📋 Cargar Sorteo Real (33)</button>
                                 <button type="button" onclick="replayLastTvRaffle(false)" title="Volver a lanzar la animación del último sorteo" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;font-weight:800;font-size:0.7rem;cursor:pointer;">🔁 Repetir Animación</button>
                                 <button type="button" onclick="replayLastTvRaffle(true)" title="Grabar y descargar vídeo de la ruleta en la TV" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:800;font-size:0.7rem;cursor:pointer;">📥 Descargar Vídeo</button>
@@ -6682,7 +6811,22 @@ function getFavoriteTeamMeta() {
     const fav = localStorage.getItem('somospadel_my_team');
     if (!fav) return null;
     const allTeams = getAllUniqueTeams();
-    return allTeams.find(t => t.name === fav) || null;
+    const exact = allTeams.find(t => t.name === fav);
+    if (exact) return exact;
+    const normFav = typeof normalizeText === 'function'
+        ? normalizeText(fav)
+        : String(fav).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const fuzzy = allTeams.find(t => {
+        const normT = typeof normalizeText === 'function'
+            ? normalizeText(t.name)
+            : String(t.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+        return normT === normFav;
+    });
+    if (fuzzy) {
+        try { localStorage.setItem('somospadel_my_team', fuzzy.name); } catch (_) {}
+        return fuzzy;
+    }
+    return null;
 }
 window.getFavoriteTeamMeta = getFavoriteTeamMeta;
 
@@ -7079,16 +7223,15 @@ function renderPlayerHub() {
 
             heroMatchHtml = `
                 <div class="hub-matchday-box ${isNowLive ? 'is-live' : ''} ${isUrgentCountdown ? 'is-urgent' : ''}">
-                    <div class="hub-next-top">
-                        <span class="hub-next-tag">${isNowLive ? '🔴 EN JUEGO AHORA' : '⚡ PRÓXIMO DUELO'} · ${safeHtml(stageLabel)}</span>
-                        ${countdown ? `<span class="hub-countdown-pill ${isUrgentCountdown ? 'is-urgent' : ''}">${countdown}</span>` : ''}
+                    <div class="hub-next-top hub-next-top-compact">
+                        <span class="hub-next-tag">${isNowLive ? '🔴 EN JUEGO' : '⚡ PRÓXIMO'} · ${safeHtml(stageLabel)}</span>
+                        <div class="hub-court-strip-inline">
+                            <span class="hcs-pill hcs-court-xl"><i class="fas fa-map-marker-alt"></i> ${safeHtml(nextMatch.court || 'Pista ?')}</span>
+                            <span class="hcs-pill hcs-time-xl"><i class="fas fa-clock"></i> ${safeHtml(nextMatch.time || 'TBD')}</span>
+                            ${isNowLive ? `<span class="hcs-pill hcs-live">${nextMatch.scoreA ?? 0}-${nextMatch.scoreB ?? 0}</span>` : ''}
+                        </div>
                     </div>
-
-                    <div class="hub-court-strip hub-court-strip-xl">
-                        <div class="hcs-pill hcs-court-xl"><i class="fas fa-map-marker-alt"></i> ${safeHtml(nextMatch.court || 'Pista ?')}</div>
-                        <div class="hcs-pill hcs-time-xl"><i class="fas fa-clock"></i> ${safeHtml(nextMatch.time || 'TBD')}</div>
-                        ${isNowLive ? `<div class="hcs-pill hcs-live">MARCADOR ${nextMatch.scoreA ?? 0} - ${nextMatch.scoreB ?? 0}</div>` : ''}
-                    </div>
+                    ${countdown ? `<div class="hub-countdown-row"><span class="hub-countdown-pill ${isUrgentCountdown ? 'is-urgent' : ''}">${countdown}</span></div>` : ''}
 
                     <div class="hub-vs-stage">
                         <div class="hvs-team hvs-mine">
@@ -7097,7 +7240,7 @@ function renderPlayerHub() {
                         </div>
                         <div class="hvs-badge">VS</div>
                         <div class="hvs-team hvs-rival">
-                            <span class="hvs-tag">JUEGAS CONTRA</span>
+                            <span class="hvs-tag">RIVAL</span>
                             <strong>${safeHtml(rival)}</strong>
                         </div>
                     </div>
@@ -7107,10 +7250,10 @@ function renderPlayerHub() {
 
                     <div class="hub-matchday-actions">
                         <button type="button" class="hma-btn hma-wa" onclick="notifyMyPartnerWhatsApp(${nextMatch.id})">
-                            <i class="fab fa-whatsapp"></i> Avisar a mi pareja
+                            <i class="fab fa-whatsapp"></i> Avisar pareja
                         </button>
                         <button type="button" class="hma-btn" onclick="openMatchDetailSheet(${nextMatch.id})">
-                            <i class="fas fa-bolt"></i> Siguiente partido
+                            <i class="fas fa-bolt"></i> Detalle
                         </button>
                         ${!isNowLive && nextMatch.time && nextMatch.time !== 'TBD' ? `
                         <button type="button" class="hma-btn hma-cal" onclick="downloadMatchCalendarReminder(${nextMatch.id})">
@@ -7193,34 +7336,20 @@ function renderPlayerHub() {
                         <div class="hms-item-d"><strong>${myStats.won}/${myStats.played}</strong><span>PG</span></div>
                         <div class="hms-item-d"><strong style="color:${myStats.diff >= 0 ? '#16a34a' : '#dc2626'}">${myStats.diff > 0 ? '+' + myStats.diff : myStats.diff}</strong><span>DIF</span></div>
                     </div>
-                    <div class="hub-status-actions">
-                        ${qualBadge}
-                    </div>
+                    ${qualCalcText ? `<div class="hub-qual-calc">${qualCalcText}</div>` : (qualBadge ? `<div class="hub-status-actions">${qualBadge}</div>` : '')}
                 </div>
-                ${qualCalcText ? `<div class="hub-qual-calc">${qualCalcText}</div>` : ''}
                 ` : ''}
 
-                <div class="hub-guide-box">
-                    <div class="hub-guide-head">
-                        <i class="fas fa-compass"></i>
-                        <span>Guía rápida: tu fase de grupos, clasificación y pistas</span>
-                    </div>
-                    <p class="hub-guide-text">
-                        Juegas en <strong>${safeHtml(teamMeta.category)} · Grupo ${safeHtml(teamMeta.group)}</strong>${hubMyCourts.length ? ` (${hubMyCourts.map(c => safeHtml(c)).join(', ')})` : ''}.
-                        Abajo tienes <strong>Tu Agenda</strong> con todos tus partidos, horarios y pistas, y aquí puedes saltar directo a cada sección:
-                    </p>
+                <div class="hub-guide-box hub-guide-compact">
                     <div class="hub-guide-grid">
                         <button type="button" class="hub-guide-btn is-primary" onclick="goToMyGroup('${safeHtml(teamMeta.category)}')">
-                            <span class="hub-guide-btn-title"><i class="fas fa-list-ol"></i> Fase de Grupos y Clasificación</span>
-                            <span class="hub-guide-btn-sub">Tabla del Grupo ${safeHtml(teamMeta.group)}, puntos y resultados</span>
+                            <span class="hub-guide-btn-title"><i class="fas fa-list-ol"></i> Grupo ${safeHtml(teamMeta.group)}</span>
                         </button>
                         <button type="button" class="hub-guide-btn" onclick="switchDashboardTab('schedule')">
-                            <span class="hub-guide-btn-title"><i class="fas fa-clock"></i> Horarios y Pistas</span>
-                            <span class="hub-guide-btn-sub">Consulta a qué hora y en qué pista juega cada partido</span>
+                            <span class="hub-guide-btn-title"><i class="fas fa-clock"></i> Horarios</span>
                         </button>
                         <button type="button" class="hub-guide-btn" onclick="goToMyPlayoffs('${safeHtml(teamMeta.category)}')">
-                            <span class="hub-guide-btn-title"><i class="fas fa-trophy"></i> Cuadro Final</span>
-                            <span class="hub-guide-btn-sub">Cruces y eliminatorias de tu categoría</span>
+                            <span class="hub-guide-btn-title"><i class="fas fa-trophy"></i> Cuadro</span>
                         </button>
                     </div>
                 </div>
@@ -7268,6 +7397,7 @@ function renderPlayerHub() {
                     </div>
                     <div class="hpc-bar"><div class="hpc-fill" style="width:${progressPct}%"></div></div>
                 </div>
+                <div id="dormilona-promo-slot"></div>
                 <div class="hub-card">
                     <div class="hub-section-title"><span class="live-dot-inline"></span> EN PISTAS AHORA (${liveMatches.length})</div>
                     <div class="hub-live-grid">${liveHtml}</div>

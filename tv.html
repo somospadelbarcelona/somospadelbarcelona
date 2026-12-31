@@ -2711,14 +2711,73 @@
         .tv-raffle-wheel-wrap {
             display: none;
             position: relative;
-            width: min(460px, 54vh);
-            height: min(460px, 54vh);
+            width: auto;
+            max-width: 92vw;
             margin: 0.6rem auto 0.2rem;
             align-items: center;
             justify-content: center;
+            gap: 1.8rem;
+            flex-wrap: nowrap;
         }
         .tv-raffle-wheel-wrap.is-visible {
             display: flex;
+        }
+        .tv-raffle-main-stage {
+            position: relative;
+            width: min(440px, 50vh);
+            height: min(440px, 50vh);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tv-raffle-cam-box {
+            position: relative;
+            width: min(420px, 38vw);
+            height: min(420px, 48vh);
+            flex-shrink: 0;
+            background: radial-gradient(circle at 50% 50%, #162033 0%, #070b14 100%);
+            border: 3px solid #334155;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.7);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .tv-raffle-cam-box.is-winner {
+            border-color: #ccff00;
+            box-shadow: 0 0 45px rgba(204, 255, 0, 0.65), 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        .tv-raffle-cam-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 6;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(7, 11, 20, 0.86);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            backdrop-filter: blur(4px);
+        }
+        .tv-raffle-cam-badge .cam-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: tvPulse 1s infinite;
+        }
+        #tv-raffle-zoom-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
         .tv-show-card.is-raffle {
             background: #ffffff !important;
@@ -2826,6 +2885,607 @@
             background: rgba(239, 68, 68, 0.85);
             color: #ffffff;
         }
+
+        /* =========================================================
+           BROADCAST WOW EDITION — NUEVAS SLIDES & HEADER COMPACTO
+           ========================================================= */
+        .tv-header {
+            gap: 0.9rem;
+        }
+        .tv-brand {
+            min-width: 0;
+        }
+        .tv-subtitle {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 34vw;
+        }
+        .tv-center {
+            overflow: hidden;
+        }
+        .tv-dots {
+            max-width: 100%;
+            overflow: hidden;
+            flex-wrap: nowrap;
+            justify-content: center;
+        }
+        .tv-dots-counter {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .tv-dots-bar {
+            width: 140px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .tv-dots-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a3e635, #ccff00);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        /* Badges nuevos */
+        .tv-slide-badge.badge-duel {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #9f1239 100%);
+            color: #ffffff;
+            border-color: #fda4af;
+            box-shadow: 0 4px 18px rgba(244, 63, 94, 0.4);
+        }
+        .tv-slide-badge.badge-streaks {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #dc2626 100%);
+            color: #ffffff;
+            border-color: #fdba74;
+            box-shadow: 0 4px 18px rgba(249, 115, 22, 0.4);
+        }
+        .tv-slide-badge.badge-spotlight {
+            background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+            color: #ffffff;
+            border-color: #67e8f9;
+            box-shadow: 0 4px 18px rgba(6, 182, 212, 0.38);
+        }
+        .tv-slide-badge.badge-pulse {
+            background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            color: #ffffff;
+            border-color: #d8b4fe;
+            box-shadow: 0 4px 18px rgba(168, 85, 247, 0.38);
+        }
+        .tv-slide-badge.badge-podium {
+            background: linear-gradient(135deg, #facc15 0%, #eab308 60%, #ca8a04 100%);
+            color: #0f172a;
+            border-color: #fef08a;
+            box-shadow: 0 4px 18px rgba(250, 204, 21, 0.4);
+        }
+
+        /* Escenario oscuro cinemático reutilizable */
+        .tv-wow-stage {
+            flex: 1;
+            min-height: 0;
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(204, 255, 0, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+                linear-gradient(135deg, #070b14 0%, #0f172a 55%, #111827 100%);
+            color: #f8fafc;
+            padding: clamp(1.1rem, 2vw, 2rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.1rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px rgba(2, 6, 23, 0.32);
+        }
+        .tv-wow-stage::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+        }
+        .tv-wow-stage > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 1. QR GUIDE WOW */
+        .tv-qr-wow {
+            display: grid;
+            grid-template-columns: minmax(260px, 360px) 1fr;
+            gap: clamp(1.5rem, 3vw, 3rem);
+            align-items: center;
+            height: 100%;
+        }
+        .tv-qr-wow-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 26px;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 0 0 3px #ccff00, 0 20px 50px rgba(204, 255, 0, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+        .tv-qr-scan-frame {
+            position: relative;
+            padding: 10px;
+            border-radius: 18px;
+            background: #ffffff;
+        }
+        .tv-qr-scan-frame img {
+            width: clamp(190px, 22vh, 260px);
+            height: clamp(190px, 22vh, 260px);
+            display: block;
+            border-radius: 10px;
+        }
+        @keyframes tvLaserScan {
+            0%, 100% { top: 8%; opacity: 0.95; }
+            50% { top: 88%; opacity: 0.7; }
+        }
+        .tv-qr-laser {
+            position: absolute;
+            left: 6px;
+            right: 6px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #84cc16, #ccff00, #84cc16, transparent);
+            box-shadow: 0 0 12px #ccff00, 0 0 20px #84cc16;
+            border-radius: 999px;
+            animation: tvLaserScan 2.6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .tv-qr-wow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .tv-qr-wow-steps h2 {
+            font-size: clamp(1.6rem, 2.7vw, 2.5rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+        .tv-qr-wow-steps h2 span {
+            color: #ccff00;
+        }
+        .tv-qr-wow-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 5px solid #ccff00;
+            border-radius: 16px;
+            padding: 0.95rem 1.2rem;
+            backdrop-filter: blur(8px);
+        }
+        .tv-qr-wow-num {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #ccff00;
+            color: #0b111d;
+            font-size: 1.35rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .tv-qr-wow-text strong {
+            display: block;
+            font-size: clamp(1rem, 1.3vw, 1.25rem);
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+        .tv-qr-wow-text span {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+        }
+
+        /* 2. DUELO ESTELAR (MATCH OF THE DAY) */
+        .tv-duel-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .tv-duel-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: rgba(204, 255, 0, 0.15);
+            color: #ccff00;
+            border: 1px solid rgba(204, 255, 0, 0.45);
+            padding: 0.42rem 1rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .tv-duel-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+        .tv-duel-meta-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 0.35rem 0.85rem;
+            border-radius: 10px;
+        }
+        .tv-duel-arena {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: clamp(1rem, 2.2vw, 2.2rem);
+            align-items: center;
+            flex: 1;
+        }
+        .tv-duel-card {
+            background: linear-gradient(155deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.92));
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            border-radius: 22px;
+            padding: clamp(1.2rem, 2vw, 1.8rem);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        }
+        .tv-duel-card.side-a { border-top: 5px solid #ccff00; }
+        .tv-duel-card.side-b { border-top: 5px solid #38bdf8; }
+        .tv-duel-team {
+            font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+            font-weight: 900;
+            line-height: 1.12;
+            color: #ffffff;
+        }
+        .tv-duel-score-big {
+            font-size: clamp(2.2rem, 3.8vw, 3.5rem);
+            font-weight: 900;
+            color: #ccff00;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .tv-duel-card.side-b .tv-duel-score-big { color: #38bdf8; }
+        .tv-duel-stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+        }
+        .tv-duel-stat {
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 0.6rem 0.5rem;
+            text-align: center;
+        }
+        .tv-duel-stat strong {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .tv-duel-stat span {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+        @keyframes tvVsPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(204, 255, 0, 0.5); }
+            50% { transform: scale(1.08); box-shadow: 0 0 42px rgba(204, 255, 0, 0.9); }
+        }
+        .tv-duel-vs {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ccff00 0%, #84cc16 100%);
+            color: #0b111d;
+            font-size: 2rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: -0.04em;
+            animation: tvVsPulse 2.2s ease-in-out infinite;
+        }
+        .tv-duel-prob {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 0.85rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        .tv-duel-prob-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #e2e8f0;
+        }
+        .tv-duel-prob-bar {
+            height: 12px;
+            border-radius: 999px;
+            background: #38bdf8;
+            overflow: hidden;
+            display: flex;
+        }
+        .tv-duel-prob-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a3e635, #ccff00);
+        }
+
+        /* 3. HOT STREAKS (ON FIRE / MURO / APISONADORA) */
+        .tv-streaks-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            flex: 1;
+            min-height: 0;
+        }
+        .tv-streak-col {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 1.15rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .tv-streak-col.col-fire { border-top: 5px solid #f97316; }
+        .tv-streak-col.col-wall { border-top: 5px solid #38bdf8; }
+        .tv-streak-col.col-power { border-top: 5px solid #ccff00; }
+        .tv-streak-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .tv-streak-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 0.75rem 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .tv-streak-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .tv-streak-name {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tv-streak-val {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: #ccff00;
+            flex-shrink: 0;
+        }
+        .tv-streak-sub {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+        .tv-streak-bar {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        .tv-streak-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f97316, #facc15);
+        }
+
+        /* 4. CATEGORY SPOTLIGHT (ROTA CADA CICLO) */
+        .tv-spot-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1.25fr;
+            gap: 1.5rem;
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+        .tv-spot-hero {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            border-radius: 22px;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .tv-spot-cat-name {
+            font-size: clamp(1.9rem, 3vw, 2.8rem);
+            font-weight: 900;
+            line-height: 1.05;
+            color: #ffffff;
+        }
+        .tv-spot-ring-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        .tv-spot-kpis {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.7rem;
+            flex: 1;
+        }
+        .tv-spot-kpi {
+            background: rgba(15, 23, 42, 0.75);
+            border-radius: 14px;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tv-spot-kpi strong {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #ccff00;
+        }
+        .tv-spot-kpi span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .tv-spot-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .tv-spot-box {
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 1.15rem 1.35rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.65rem;
+        }
+        .tv-spot-box-title {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: #ccff00;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .tv-spot-podium-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.6rem 0.9rem;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1.02rem;
+        }
+
+        /* 5. TOURNAMENT PULSE & RÉCORDS */
+        .tv-pulse-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        .tv-pulse-kpi {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 1rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .tv-pulse-kpi strong {
+            font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+            font-weight: 900;
+            color: #ccff00;
+            line-height: 1.05;
+        }
+        .tv-pulse-kpi span {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .tv-pulse-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.15fr;
+            gap: 1.1rem;
+            flex: 1;
+            min-height: 0;
+        }
+        .tv-pulse-card {
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 1.15rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .tv-pulse-fact {
+            background: linear-gradient(145deg, rgba(204, 255, 0, 0.14), rgba(56, 189, 248, 0.12));
+            border: 1.5px solid rgba(204, 255, 0, 0.45);
+        }
+
+        /* 6. PODIUM ROAD / CAMINO AL TÍTULO */
+        .tv-podium-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            flex: 1;
+            min-height: 0;
+        }
+        .tv-podium-card {
+            background: rgba(15, 23, 42, 0.84);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 1rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.55rem;
+        }
+        .tv-podium-cat {
+            font-size: 0.82rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #ccff00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tv-podium-champ {
+            font-size: 1.18rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+        .tv-podium-sub {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
     </style>
 </head>
 
@@ -2928,11 +3588,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231210021"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101002701"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261231210021"></script>
-    <script src="firebase-config.js?v=20261231210021"></script>
-    <script src="app.js?v=20261231210021"></script>
+    <script src="security.js?v=20270101002701"></script>
+    <script src="firebase-config.js?v=20270101002701"></script>
+    <script src="app.js?v=20270101002701"></script>
 
     <script>
         /* =========================================================
@@ -2941,6 +3601,7 @@
         const CARDS_PER_PAGE = 6;
         let tvSlides = [];
         let tvSlideIdx = 0;
+        let tvCycleCount = 0;
         let tvPaused = false;
         let tvElapsed = 0;
         let tvCurrentDuration = 12000;
@@ -3070,13 +3731,13 @@
                 });
             }
 
-            // Helper para insertar QR frecuente (30s mínimo) y Programación (40s)
+            // Helper para QR (1 vez por ciclo, diseño WOW) y Programación (1 vez por ciclo)
             const makeQrSlide = () => ({
                 type: 'qr_guide',
                 title: 'LLEVA EL TORNEO EN TU MÓVIL',
                 icon: 'fa-qrcode',
                 badgeClass: 'badge-qr',
-                duration: 30000
+                duration: 18000
             });
 
             const makeScheduleSlide = () => ({
@@ -3084,17 +3745,37 @@
                 title: 'PROGRAMACIÓN DEL TORNEO · HORARIOS Y PISTAS',
                 icon: 'fa-calendar-alt',
                 badgeClass: 'badge-schedule',
-                duration: 40000,
+                duration: 18000,
                 nowMin
             });
 
-            // 3. PROGRAMACIÓN COMPLETA (40s — siempre muy visible al principio del ciclo)
-            slides.push(makeScheduleSlide());
+            // 2B. DUELO ESTELAR (Partido destacado que rota en cada ciclo)
+            if (matches.length > 0) {
+                slides.push({
+                    type: 'match_of_the_day',
+                    title: 'DUELO ESTELAR · CARA A CARA',
+                    icon: 'fa-bolt',
+                    badgeClass: 'badge-duel',
+                    duration: 15000
+                });
+            }
 
-            // 4. GUÍA APP + QR (30s — primera aparición habitual)
-            slides.push(makeQrSlide());
+            // 3. FOCO EN CATEGORÍA (Rota una categoría distinta en cada vuelta del carrusel)
+            const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
+            if (categories.length > 0) {
+                const spotCat = categories[tvCycleCount % categories.length];
+                slides.push({
+                    type: 'category_spotlight',
+                    title: `FOCO EN CATEGORÍA · ${spotCat}`,
+                    icon: 'fa-crosshairs',
+                    badgeClass: 'badge-spotlight',
+                    category: spotCat,
+                    catKey: getCatKey(spotCat),
+                    duration: 15000
+                });
+            }
 
-            // 5. ÚLTIMOS RESULTADOS FINALIZADOS (si hay finalizados)
+            // 4. ÚLTIMOS RESULTADOS FINALIZADOS (si hay finalizados)
             const finished = matches
                 .filter(m => m.status === 'finished')
                 .sort((a, b) => parseTimeToMin(b.time) - parseTimeToMin(a.time))
@@ -3111,16 +3792,25 @@
                 });
             }
 
+            // 4B. EN RACHA · ON FIRE, MURO DEFENSIVO & APISONADORA
+            if (finished.length >= 2) {
+                slides.push({
+                    type: 'hot_streaks',
+                    title: 'ON FIRE · RACHAS Y LÍDERES DE RENDIMIENTO',
+                    icon: 'fa-fire-alt',
+                    badgeClass: 'badge-streaks',
+                    duration: 15000
+                });
+            }
+
             // 5B. BIG DATA BROADCAST · RADAR DE RENDIMIENTO Y RÉCORDS
             slides.push({
                 type: 'bigdata_power',
                 title: 'BIG DATA · RADAR DE RENDIMIENTO',
                 icon: 'fa-microchip',
                 badgeClass: 'badge-bigdata',
-                duration: 16000
+                duration: 15000
             });
-
-            const categories = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
 
             // 6. CUADROS DE ELIMINATORIAS
             const buildPlayoffSlides = () => {
@@ -3134,7 +3824,7 @@
                             badgeClass: 'badge-playoff',
                             category: cat,
                             catKey: getCatKey(cat),
-                            duration: 15000,
+                            duration: 14000,
                             data: catPlayoffs
                         });
                     }
@@ -3154,7 +3844,7 @@
                             badgeClass: catKey !== 'all' ? `badge-cat-${catKey}` : '',
                             category: cat,
                             catKey,
-                            duration: 13000
+                            duration: 12000
                         });
                     }
                 });
@@ -3162,16 +3852,37 @@
 
             if (phase.prioritizePlayoffs) {
                 buildPlayoffSlides();
-                slides.push(makeQrSlide()); // QR frecuente (30s)
+                slides.push({
+                    type: 'podium_road',
+                    title: 'CAMINO AL TÍTULO · CUADRO DE HONOR',
+                    icon: 'fa-crown',
+                    badgeClass: 'badge-podium',
+                    duration: 15000
+                });
                 buildStandingsSlides();
             } else {
                 buildStandingsSlides();
-                slides.push(makeQrSlide()); // QR frecuente (30s)
+                slides.push({
+                    type: 'podium_road',
+                    title: 'CARRERA POR LOS PLAYOFFS · LÍDERES',
+                    icon: 'fa-crown',
+                    badgeClass: 'badge-podium',
+                    duration: 15000
+                });
                 buildPlayoffSlides();
             }
 
-            // 8. PROGRAMACIÓN (segunda aparición habitual en ciclos largos, 40s)
+            // 8. PROGRAMACIÓN (1 vez por ciclo, 18s)
             slides.push(makeScheduleSlide());
+
+            // 8A. PULSO DEL TORNEO & RÉCORDS EN VIVO
+            slides.push({
+                type: 'tournament_pulse',
+                title: 'PULSO DEL TORNEO · RÉCORDS Y CURIOSIDADES',
+                icon: 'fa-heartbeat',
+                badgeClass: 'badge-pulse',
+                duration: 15000
+            });
 
             // 8B. BIG DATA BROADCAST · PRONÓSTICOS IA Y DUELOS CLAVE
             if (pending.length > 0 || live.length > 0) {
@@ -3180,7 +3891,7 @@
                     title: 'BIG DATA · PRONÓSTICOS IA Y DUELOS CLAVE',
                     icon: 'fa-brain',
                     badgeClass: 'badge-bigdata',
-                    duration: 16000
+                    duration: 15000
                 });
             }
 
@@ -3193,7 +3904,7 @@
                     title: 'ESTADO DE PISTAS EN VIVO',
                     icon: 'fa-th-large',
                     badgeClass: 'badge-courts',
-                    duration: 14000,
+                    duration: 13000,
                     courts
                 });
             }
@@ -3204,7 +3915,7 @@
                 title: 'ESTADÍSTICAS Y LÍDERES DEL TORNEO',
                 icon: 'fa-chart-bar',
                 badgeClass: 'badge-stats',
-                duration: 22000
+                duration: 16000
             });
 
             // 10.5. PREMIOS EN VIVO: PAREJA MVP Y PAREJA REVELACIÓN
@@ -3213,8 +3924,11 @@
                 title: 'EN VIVO · PAREJA MVP Y REVELACIÓN',
                 icon: 'fa-trophy',
                 badgeClass: 'badge-awards',
-                duration: 16000
+                duration: 15000
             });
+
+            // 10.8. GUÍA APP + QR (1 vez por ciclo, diseño Broadcast WOW)
+            slides.push(makeQrSlide());
 
             // 11. PATROCINADORES Y COLABORADORES OFICIALES (repartidos en 2 pantallas para que salgan TODOS)
             const activeColabsForSlides = (typeof getCollaboratorsList === 'function')
@@ -3366,7 +4080,18 @@
             }
 
             if (dotsEl) {
-                dotsEl.innerHTML = tvSlides.map((_, idx) => `<span class="tv-dot ${idx === tvSlideIdx ? 'active' : ''}"></span>`).join('');
+                if (tvSlides.length > 10) {
+                    const pct = Math.round(((tvSlideIdx + 1) / tvSlides.length) * 100);
+                    dotsEl.innerHTML = `
+                        <div class="tv-dots-counter">
+                            <span>${tvSlideIdx + 1} / ${tvSlides.length}</span>
+                            <div class="tv-dots-bar"><div class="tv-dots-bar-fill" style="width:${pct}%"></div></div>
+                            <span>CICLO #${tvCycleCount + 1}</span>
+                        </div>
+                    `;
+                } else {
+                    dotsEl.innerHTML = tvSlides.map((_, idx) => `<span class="tv-dot ${idx === tvSlideIdx ? 'active' : ''}"></span>`).join('');
+                }
             }
 
             container.setAttribute('data-active-cat', slide.catKey || 'all');
@@ -3871,35 +4596,349 @@
             } else if (slide.type === 'qr_guide') {
                 container.innerHTML = `
                     <div class="tv-slide-anim">
-                        <div class="tv-qr-slide">
-                            <div class="tv-qr-giant-card">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App 5º OPEN SOMOSPÁDEL BCN">
-                                <div class="tv-qr-scan-pill"><i class="fas fa-camera"></i> ESCANEA CON TU CÁMARA</div>
-                                <div class="tv-qr-url">somospadelbarcelona.github.io/somospadelbarcelona</div>
+                        <div class="tv-wow-stage">
+                            <div class="tv-qr-wow">
+                                <div class="tv-qr-wow-card">
+                                    <div class="tv-qr-scan-frame">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App 5º OPEN SOMOSPÁDEL BCN">
+                                        <div class="tv-qr-laser"></div>
+                                    </div>
+                                    <div class="tv-qr-scan-pill"><i class="fas fa-camera"></i> ESCANEA CON TU CÁMARA</div>
+                                    <div class="tv-qr-url">somospadelbarcelona.github.io/somospadelbarcelona</div>
+                                </div>
+                                <div class="tv-qr-wow-steps">
+                                    <h2>SIGUE TUS PARTIDOS EN <span>TIEMPO REAL</span> DESDE TU MÓVIL</h2>
+                                    <div class="tv-qr-wow-step">
+                                        <div class="tv-qr-wow-num">1</div>
+                                        <div class="tv-qr-wow-text">
+                                            <strong>Abre la cámara de tu móvil y apunta al QR</strong>
+                                            <span>Sin descargas ni registros. Acceso directo en 1 segundo.</span>
+                                        </div>
+                                    </div>
+                                    <div class="tv-qr-wow-step">
+                                        <div class="tv-qr-wow-num">2</div>
+                                        <div class="tv-qr-wow-text">
+                                            <strong>Busca tu nombre o selecciona tu categoría</strong>
+                                            <span>Horarios, pistas asignadas, rivales y cuadros actualizados al instante.</span>
+                                        </div>
+                                    </div>
+                                    <div class="tv-qr-wow-step">
+                                        <div class="tv-qr-wow-num">3</div>
+                                        <div class="tv-qr-wow-text">
+                                            <strong>Añádela a tu pantalla de inicio como App</strong>
+                                            <span>Recibe resultados en vivo y sigue la clasificación desde la pista.</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="tv-qr-steps-wrap">
-                                <h2>SIGUE TUS PARTIDOS EN <span>TIEMPO REAL</span> DESDE TU MÓVIL</h2>
-                                <div class="tv-qr-step">
-                                    <div class="tv-qr-step-num">1</div>
-                                    <div class="tv-qr-step-text">
-                                        <strong>Abre la cámara de tu móvil y apunta al QR</strong>
-                                        <span>No necesitas descargar nada de la App Store ni Google Play.</span>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'match_of_the_day') {
+                const matches = window.tournamentData.matches || [];
+                const liveM = matches.filter(m => m.status === 'live');
+                const playoffPend = matches.filter(m => m.status === 'pending' && m.stage && m.stage !== 'group');
+                const pendM = matches.filter(m => m.status === 'pending');
+                const closeFin = matches
+                    .filter(m => m.status === 'finished')
+                    .sort((a, b) => Math.abs((Number(a.scoreA) || 0) - (Number(a.scoreB) || 0)) - Math.abs((Number(b.scoreA) || 0) - (Number(b.scoreB) || 0)));
+                const pool = liveM.length ? liveM : (playoffPend.length ? playoffPend : (pendM.length ? pendM.slice(0, 6) : closeFin.slice(0, 6)));
+                const featured = pool[tvCycleCount % Math.max(1, pool.length)] || matches[0];
+
+                const getTeamQuickStats = (name) => {
+                    let pj = 0, pg = 0, gf = 0, gc = 0;
+                    matches.forEach(m => {
+                        if (m.status !== 'finished') return;
+                        const sa = Number(m.scoreA) || 0, sb = Number(m.scoreB) || 0;
+                        if (m.teamA === name) { pj++; gf += sa; gc += sb; if (sa > sb) pg++; }
+                        else if (m.teamB === name) { pj++; gf += sb; gc += sa; if (sb > sa) pg++; }
+                    });
+                    return { pj, pg, gf, dif: gf - gc };
+                };
+                const stA = featured ? getTeamQuickStats(featured.teamA) : { pj: 0, pg: 0, gf: 0, dif: 0 };
+                const stB = featured ? getTeamQuickStats(featured.teamB) : { pj: 0, pg: 0, gf: 0, dif: 0 };
+                const scoreAStrength = 50 + (stA.pg - stB.pg) * 10 + (stA.dif - stB.dif) * 1.5;
+                const probA = Math.max(18, Math.min(82, Math.round(scoreAStrength)));
+                const probB = 100 - probA;
+                const statusLabel = featured?.status === 'live' ? 'EN JUEGO AHORA' : (featured?.status === 'finished' ? 'PARTIDAZO FINALIZADO' : 'PRÓXIMO DUELO ESTELAR');
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-wow-stage">
+                            <div class="tv-duel-top">
+                                <span class="tv-duel-kicker"><i class="fas fa-bolt"></i> ${statusLabel}</span>
+                                <div class="tv-duel-meta">
+                                    <span class="tv-duel-meta-pill"><i class="fas fa-tag"></i> ${window.escapeHtml(featured?.category || '')}</span>
+                                    ${featured?.court ? `<span class="tv-duel-meta-pill"><i class="fas fa-map-marker-alt"></i> ${window.escapeHtml(featured.court)}</span>` : ''}
+                                    ${featured?.time ? `<span class="tv-duel-meta-pill"><i class="fas fa-clock"></i> ${window.escapeHtml(featured.time)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="tv-duel-arena">
+                                <div class="tv-duel-card side-a">
+                                    <div class="tv-duel-team">${window.escapeHtml(featured?.teamA || 'Pareja A')}</div>
+                                    ${featured?.status !== 'pending' ? `<div class="tv-duel-score-big">${featured?.scoreA ?? 0}</div>` : ''}
+                                    <div class="tv-duel-stats-row">
+                                        <div class="tv-duel-stat"><strong>${stA.pg}/${stA.pj}</strong><span>Victorias</span></div>
+                                        <div class="tv-duel-stat"><strong>${stA.gf}</strong><span>Juegos F.</span></div>
+                                        <div class="tv-duel-stat"><strong>${stA.dif >= 0 ? '+' : ''}${stA.dif}</strong><span>Dif.</span></div>
                                     </div>
                                 </div>
-                                <div class="tv-qr-step">
-                                    <div class="tv-qr-step-num">2</div>
-                                    <div class="tv-qr-step-text">
-                                        <strong>Busca tu nombre o selecciona tu categoría</strong>
-                                        <span>Consulta al instante tus horarios, pistas asignadas y rivales.</span>
+                                <div class="tv-duel-vs">VS</div>
+                                <div class="tv-duel-card side-b">
+                                    <div class="tv-duel-team">${window.escapeHtml(featured?.teamB || 'Pareja B')}</div>
+                                    ${featured?.status !== 'pending' ? `<div class="tv-duel-score-big">${featured?.scoreB ?? 0}</div>` : ''}
+                                    <div class="tv-duel-stats-row">
+                                        <div class="tv-duel-stat"><strong>${stB.pg}/${stB.pj}</strong><span>Victorias</span></div>
+                                        <div class="tv-duel-stat"><strong>${stB.gf}</strong><span>Juegos F.</span></div>
+                                        <div class="tv-duel-stat"><strong>${stB.dif >= 0 ? '+' : ''}${stB.dif}</strong><span>Dif.</span></div>
                                     </div>
                                 </div>
-                                <div class="tv-qr-step">
-                                    <div class="tv-qr-step-num">3</div>
-                                    <div class="tv-qr-step-text">
-                                        <strong>Mira clasificaciones, cruces y resultados en vivo</strong>
-                                        <span>Consejo: pulsa "Añadir a pantalla de inicio" para tenerla como App.</span>
+                            </div>
+                            <div class="tv-duel-prob">
+                                <div class="tv-duel-prob-labels">
+                                    <span>${window.escapeHtml(featured?.teamA || '')} · ${probA}%</span>
+                                    <span>ÍNDICE DE FAVORITISMO EN VIVO</span>
+                                    <span>${probB}% · ${window.escapeHtml(featured?.teamB || '')}</span>
+                                </div>
+                                <div class="tv-duel-prob-bar">
+                                    <div class="tv-duel-prob-fill" style="width:${probA}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'hot_streaks') {
+                const matches = (window.tournamentData.matches || []).filter(m => m.status === 'finished');
+                const tMap = {};
+                matches.forEach(m => {
+                    const sa = Number(m.scoreA) || 0, sb = Number(m.scoreB) || 0;
+                    [[m.teamA, sa, sb], [m.teamB, sb, sa]].forEach(([name, gf, gc]) => {
+                        if (!name || /ganador|perdedor|por definir|tbd/i.test(name)) return;
+                        if (!tMap[name]) tMap[name] = { name, cat: m.category, pj: 0, pg: 0, gf: 0, gc: 0 };
+                        tMap[name].pj++;
+                        tMap[name].gf += gf;
+                        tMap[name].gc += gc;
+                        if (gf > gc) tMap[name].pg++;
+                    });
+                });
+                const list = Object.values(tMap).filter(t => t.pj >= 1);
+                const onFire = [...list].sort((a, b) => (b.pg - a.pg) || ((b.gf - b.gc) - (a.gf - a.gc))).slice(0, 4);
+                const wall = [...list].filter(t => t.pj >= 2).sort((a, b) => (a.gc / a.pj) - (b.gc / b.pj)).slice(0, 4);
+                const power = [...list].sort((a, b) => (b.gf - b.gc) - (a.gf - a.gc)).slice(0, 4);
+                const maxPg = Math.max(1, onFire[0]?.pg || 1);
+                const maxDif = Math.max(1, (power[0] ? power[0].gf - power[0].gc : 1));
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-wow-stage">
+                            <div class="tv-streaks-grid">
+                                <div class="tv-streak-col col-fire">
+                                    <div class="tv-streak-head" style="color:#fb923c;"><span><i class="fas fa-fire"></i> ON FIRE · MÁS VICTORIAS</span><span>PG</span></div>
+                                    ${onFire.map(t => `
+                                        <div class="tv-streak-item">
+                                            <div class="tv-streak-row"><span class="tv-streak-name">${window.escapeHtml(t.name)}</span><span class="tv-streak-val">${t.pg}/${t.pj}</span></div>
+                                            <div class="tv-streak-sub">${window.escapeHtml(t.cat)} · ${t.pg === t.pj ? 'INVICTOS' : Math.round((t.pg / t.pj) * 100) + '% victorias'}</div>
+                                            <div class="tv-streak-bar"><div class="tv-streak-bar-fill" style="width:${Math.round((t.pg / maxPg) * 100)}%"></div></div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="tv-streak-col col-wall">
+                                    <div class="tv-streak-head" style="color:#38bdf8;"><span><i class="fas fa-shield-alt"></i> MURO DEFENSIVO</span><span>JC/P</span></div>
+                                    ${(wall.length ? wall : onFire).map(t => `
+                                        <div class="tv-streak-item">
+                                            <div class="tv-streak-row"><span class="tv-streak-name">${window.escapeHtml(t.name)}</span><span class="tv-streak-val" style="color:#38bdf8;">${(t.gc / t.pj).toFixed(1)}</span></div>
+                                            <div class="tv-streak-sub">${window.escapeHtml(t.cat)} · Solo ${t.gc} juegos encajados en ${t.pj} PJ</div>
+                                            <div class="tv-streak-bar"><div class="tv-streak-bar-fill" style="width:${Math.max(18, Math.round(100 - (t.gc / t.pj) * 12))}%; background:linear-gradient(90deg,#0ea5e9,#38bdf8);"></div></div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="tv-streak-col col-power">
+                                    <div class="tv-streak-head" style="color:#ccff00;"><span><i class="fas fa-bolt"></i> APISONADORA</span><span>DIF</span></div>
+                                    ${power.map(t => {
+                                        const d = t.gf - t.gc;
+                                        return `
+                                            <div class="tv-streak-item">
+                                                <div class="tv-streak-row"><span class="tv-streak-name">${window.escapeHtml(t.name)}</span><span class="tv-streak-val">${d >= 0 ? '+' : ''}${d}</span></div>
+                                                <div class="tv-streak-sub">${window.escapeHtml(t.cat)} · ${t.gf} a favor / ${t.gc} en contra</div>
+                                                <div class="tv-streak-bar"><div class="tv-streak-bar-fill" style="width:${Math.max(15, Math.round((Math.max(0, d) / maxDif) * 100))}%; background:linear-gradient(90deg,#84cc16,#ccff00);"></div></div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'category_spotlight') {
+                const cat = slide.category;
+                const catMatches = (window.tournamentData.matches || []).filter(m => m.category === cat);
+                const fin = catMatches.filter(m => m.status === 'finished');
+                const live = catMatches.filter(m => m.status === 'live');
+                const pend = catMatches.filter(m => m.status === 'pending');
+                const pct = catMatches.length ? Math.round((fin.length / catMatches.length) * 100) : 0;
+                const totalG = fin.reduce((acc, m) => acc + (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0), 0);
+
+                const tMap = {};
+                fin.forEach(m => {
+                    const sa = Number(m.scoreA) || 0, sb = Number(m.scoreB) || 0;
+                    [[m.teamA, sa, sb], [m.teamB, sb, sa]].forEach(([n, gf, gc]) => {
+                        if (!n) return;
+                        if (!tMap[n]) tMap[n] = { name: n, pg: 0, pj: 0, dif: 0 };
+                        tMap[n].pj++; tMap[n].dif += (gf - gc); if (gf > gc) tMap[n].pg++;
+                    });
+                });
+                const top3 = Object.values(tMap).sort((a, b) => (b.pg - a.pg) || (b.dif - a.dif)).slice(0, 3);
+                const nextOrLive = live[0] || pend[0] || fin[fin.length - 1];
+                const dashOffset = Math.round(283 - (283 * pct) / 100);
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-wow-stage">
+                            <div class="tv-spot-grid">
+                                <div class="tv-spot-hero">
+                                    <div>
+                                        <span class="tv-duel-kicker"><i class="fas fa-crosshairs"></i> FOCO DE CATEGORÍA · CICLO #${tvCycleCount + 1}</span>
+                                        <div class="tv-spot-cat-name" style="margin-top:0.8rem;">${window.escapeHtml(cat)}</div>
+                                    </div>
+                                    <div class="tv-spot-ring-wrap">
+                                        <svg width="110" height="110" viewBox="0 0 110 110">
+                                            <circle cx="55" cy="55" r="45" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
+                                            <circle cx="55" cy="55" r="45" fill="none" stroke="#ccff00" stroke-width="10" stroke-dasharray="283" stroke-dashoffset="${dashOffset}" stroke-linecap="round" transform="rotate(-90 55 55)"/>
+                                            <text x="55" y="61" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900">${pct}%</text>
+                                        </svg>
+                                        <div class="tv-spot-kpis">
+                                            <div class="tv-spot-kpi"><strong>${fin.length}/${catMatches.length}</strong><span>Jugados</span></div>
+                                            <div class="tv-spot-kpi"><strong>${totalG}</strong><span>Juegos</span></div>
+                                            <div class="tv-spot-kpi"><strong>${live.length}</strong><span>En Pista</span></div>
+                                            <div class="tv-spot-kpi"><strong>${pend.length}</strong><span>Pendientes</span></div>
+                                        </div>
                                     </div>
                                 </div>
+                                <div class="tv-spot-right">
+                                    <div class="tv-spot-box">
+                                        <div class="tv-spot-box-title"><i class="fas fa-medal"></i> TOP 3 RENDIMIENTO EN ${window.escapeHtml(cat)}</div>
+                                        ${top3.length ? top3.map((t, i) => `
+                                            <div class="tv-spot-podium-row">
+                                                <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} ${window.escapeHtml(t.name)}</span>
+                                                <span style="color:#ccff00;">${t.pg} PG · ${t.dif >= 0 ? '+' : ''}${t.dif} DIF</span>
+                                            </div>
+                                        `).join('') : '<div class="tv-streak-sub">Aún sin partidos finalizados en esta categoría.</div>'}
+                                    </div>
+                                    <div class="tv-spot-box">
+                                        <div class="tv-spot-box-title"><i class="fas fa-star"></i> ${live[0] ? 'AHORA EN PISTA' : (pend[0] ? 'PRÓXIMO PARTIDO CLAVE' : 'ÚLTIMO RESULTADO')}</div>
+                                        ${nextOrLive ? `
+                                            <div style="font-size:1.25rem;font-weight:900;color:#ffffff;">${window.escapeHtml(nextOrLive.teamA)} <span style="color:#ccff00;">vs</span> ${window.escapeHtml(nextOrLive.teamB)}</div>
+                                            <div class="tv-streak-sub">${nextOrLive.court ? window.escapeHtml(nextOrLive.court) + ' · ' : ''}${nextOrLive.time ? window.escapeHtml(nextOrLive.time) : ''}${nextOrLive.status === 'finished' ? ' · Resultado: ' + nextOrLive.scoreA + ' - ' + nextOrLive.scoreB : ''}</div>
+                                        ` : '<div class="tv-streak-sub">Sin partidos programados.</div>'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'tournament_pulse') {
+                const matches = window.tournamentData.matches || [];
+                const fin = matches.filter(m => m.status === 'finished');
+                const totalGames = fin.reduce((acc, m) => acc + (Number(m.scoreA) || 0) + (Number(m.scoreB) || 0), 0);
+                const avgGames = fin.length ? (totalGames / fin.length).toFixed(1) : '0.0';
+                const pct = matches.length ? Math.round((fin.length / matches.length) * 100) : 0;
+                const uniqueTeams = new Set();
+                matches.forEach(m => { if (m.teamA) uniqueTeams.add(m.teamA); if (m.teamB) uniqueTeams.add(m.teamB); });
+
+                const closest = [...fin].sort((a, b) => Math.abs((Number(a.scoreA) || 0) - (Number(a.scoreB) || 0)) - Math.abs((Number(b.scoreA) || 0) - (Number(b.scoreB) || 0)))[0];
+                const biggest = [...fin].sort((a, b) => Math.abs((Number(b.scoreA) || 0) - (Number(b.scoreB) || 0)) - Math.abs((Number(a.scoreA) || 0) - (Number(a.scoreB) || 0)))[0];
+
+                const facts = [
+                    `Se han disputado ya ${totalGames} juegos en el 5º Open SomosPádel BCN, con una media de ${avgGames} juegos por partido.`,
+                    `El torneo avanza al ${pct}% de su calendario total con ${uniqueTeams.size} parejas compitiendo en pista.`,
+                    `Recuerda escanear el QR inferior para seguir tus pistas y resultados en tiempo real desde tu móvil.`,
+                    `En los partidos finalizados hasta ahora se han decidido ${fin.filter(m => Math.abs((Number(m.scoreA)||0) - (Number(m.scoreB)||0)) <= 2).length} duelos por 2 juegos o menos.`
+                ];
+                const activeFact = facts[tvCycleCount % facts.length];
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-wow-stage">
+                            <div class="tv-pulse-grid">
+                                <div class="tv-pulse-kpi"><strong>${pct}%</strong><span>Progreso del Torneo</span></div>
+                                <div class="tv-pulse-kpi"><strong>${totalGames}</strong><span>Juegos Disputados</span></div>
+                                <div class="tv-pulse-kpi"><strong>${avgGames}</strong><span>Media Juegos / Partido</span></div>
+                                <div class="tv-pulse-kpi"><strong>${fin.length}/${matches.length}</strong><span>Partidos Completados</span></div>
+                            </div>
+                            <div class="tv-pulse-bottom">
+                                <div class="tv-pulse-card">
+                                    <div class="tv-spot-box-title"><i class="fas fa-balance-scale"></i> DUELO MÁS REÑIDO</div>
+                                    ${closest ? `
+                                        <div style="font-size:1.15rem;font-weight:900;color:#fff;">${window.escapeHtml(closest.teamA)} vs ${window.escapeHtml(closest.teamB)}</div>
+                                        <div style="font-size:1.8rem;font-weight:900;color:#ccff00;">${closest.scoreA} - ${closest.scoreB}</div>
+                                        <div class="tv-streak-sub">${window.escapeHtml(closest.category)}</div>
+                                    ` : '<div class="tv-streak-sub">Pendiente de resultados.</div>'}
+                                </div>
+                                <div class="tv-pulse-card">
+                                    <div class="tv-spot-box-title"><i class="fas fa-rocket"></i> VICTORIA MÁS CONTUNDENTE</div>
+                                    ${biggest ? `
+                                        <div style="font-size:1.15rem;font-weight:900;color:#fff;">${window.escapeHtml(biggest.teamA)} vs ${window.escapeHtml(biggest.teamB)}</div>
+                                        <div style="font-size:1.8rem;font-weight:900;color:#38bdf8;">${biggest.scoreA} - ${biggest.scoreB}</div>
+                                        <div class="tv-streak-sub">${window.escapeHtml(biggest.category)}</div>
+                                    ` : '<div class="tv-streak-sub">Pendiente de resultados.</div>'}
+                                </div>
+                                <div class="tv-pulse-card tv-pulse-fact">
+                                    <div class="tv-spot-box-title"><i class="fas fa-lightbulb"></i> ¿SABÍAS QUE...?</div>
+                                    <div style="font-size:1.25rem;font-weight:800;color:#ffffff;line-height:1.35;">${window.escapeHtml(activeFact)}</div>
+                                    <div class="tv-streak-sub" style="color:#ccff00;">DATO EN VIVO · 5º OPEN SOMOSPÁDEL BCN</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'podium_road') {
+                const matches = window.tournamentData.matches || [];
+                const cats = window.tournamentData.categories || [...new Set(matches.map(m => m.category))];
+                const cards = cats.slice(0, 6).map(cat => {
+                    const catM = matches.filter(m => m.category === cat);
+                    const finalM = catM.find(m => m.stage && /final/i.test(m.stage) && !/semi|cuarto/i.test(m.stage));
+                    if (finalM && finalM.status === 'finished') {
+                        const sa = Number(finalM.scoreA) || 0, sb = Number(finalM.scoreB) || 0;
+                        const champ = sa >= sb ? finalM.teamA : finalM.teamB;
+                        const runner = sa >= sb ? finalM.teamB : finalM.teamA;
+                        return { cat, badge: '🏆 CAMPEONES', main: champ, sub: `Subcampeones: ${runner} (${finalM.scoreA}-${finalM.scoreB})` };
+                    }
+                    if (finalM) {
+                        return { cat, badge: '⚡ FINAL DEFINIDA', main: `${finalM.teamA} vs ${finalM.teamB}`, sub: `${finalM.court || 'Pista por confirmar'} · ${finalM.time || ''}` };
+                    }
+                    const fin = catM.filter(m => m.status === 'finished');
+                    const tMap = {};
+                    fin.forEach(m => {
+                        const sa = Number(m.scoreA) || 0, sb = Number(m.scoreB) || 0;
+                        [[m.teamA, sa, sb], [m.teamB, sb, sa]].forEach(([n, gf, gc]) => {
+                            if (!n) return;
+                            if (!tMap[n]) tMap[n] = { name: n, pg: 0, dif: 0 };
+                            tMap[n].dif += (gf - gc); if (gf > gc) tMap[n].pg++;
+                        });
+                    });
+                    const sorted = Object.values(tMap).sort((a, b) => (b.pg - a.pg) || (b.dif - a.dif));
+                    return {
+                        cat,
+                        badge: '🔥 LÍDER ACTUAL',
+                        main: sorted[0] ? sorted[0].name : 'Fase en curso',
+                        sub: sorted[1] ? `2º ${sorted[1].name} · ${sorted[0].pg} victorias` : `${fin.length}/${catM.length} partidos jugados`
+                    };
+                });
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim">
+                        <div class="tv-wow-stage">
+                            <div class="tv-podium-grid">
+                                ${cards.map(c => `
+                                    <div class="tv-podium-card">
+                                        <div class="tv-podium-cat">
+                                            <span>${window.escapeHtml(c.cat)}</span>
+                                            <span>${c.badge}</span>
+                                        </div>
+                                        <div class="tv-podium-champ">${window.escapeHtml(c.main)}</div>
+                                        <div class="tv-podium-sub">${window.escapeHtml(c.sub)}</div>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                     </div>
@@ -4218,7 +5257,10 @@
         }
 
         function nextTvSlide() {
-            tvSlideIdx = (tvSlideIdx + 1) % Math.max(1, tvSlides.length);
+            const total = Math.max(1, tvSlides.length);
+            const nextIdx = (tvSlideIdx + 1) % total;
+            if (nextIdx === 0) tvCycleCount++;
+            tvSlideIdx = nextIdx;
             tvElapsed = 0;
             renderTvSlide();
         }
@@ -4347,14 +5389,9 @@
         }
         window.toggleTvSound = toggleTvSound;
 
-        // Comprobar si el navegador bloquea el autoplay al cargar y mostrar aviso discreto
+        // Intentar desbloquear audio automáticamente al cargar y en el primer gesto
         window.addEventListener('load', () => {
-            if (window.tvSoundEnabled === false) return;
-            const ctx = getSharedTvAudioCtx();
-            if (ctx && ctx.state === 'suspended') {
-                const toast = document.getElementById('tv-audio-unlock-toast');
-                if (toast) toast.classList.add('is-visible');
-            }
+            if (window.tvSoundEnabled !== false) unlockTvAudio(false);
         });
         document.addEventListener('pointerdown', () => unlockTvAudio(false), { once: true });
         document.addEventListener('keydown', () => unlockTvAudio(false), { once: true });
@@ -4470,55 +5507,67 @@
                 if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                 const now = ctx.currentTime;
 
-                // Filtro de trompeta de aire comprimido (airhorn típico de torneos de pádel)
-                const filter = ctx.createBiquadFilter();
-                filter.type = 'bandpass';
-                filter.frequency.value = 1150;
-                filter.Q.value = 0.85;
+                // Bocina grave de estadio de fútbol americano (NFL / NCAA game clock horn)
+                const lowpass = ctx.createBiquadFilter();
+                lowpass.type = 'lowpass';
+                lowpass.frequency.value = 1450;
+                lowpass.Q.value = 1.4;
+
+                const bodyBoost = ctx.createBiquadFilter();
+                bodyBoost.type = 'peaking';
+                bodyBoost.frequency.value = 240;
+                bodyBoost.Q.value = 1.1;
+                bodyBoost.gain.value = 6.5;
 
                 const shaper = ctx.createWaveShaper();
                 const curve = new Float32Array(256);
                 for (let i = 0; i < 256; i++) {
                     const x = (i * 2) / 256 - 1;
-                    curve[i] = Math.tanh(x * 2.4);
+                    curve[i] = Math.tanh(x * 3.1);
                 }
                 shaper.curve = curve;
 
-                filter.connect(shaper);
-                shaper.connect(ctx.destination);
+                const master = ctx.createGain();
+                master.gain.value = 0.72;
 
-                // Patrón clásico de torneo de pádel: ¡PIII! ¡PIII! ¡PIIIIIIIII! (2 cortos + 1 largo)
-                const blasts = [
-                    { start: 0.00, dur: 0.22 },
-                    { start: 0.30, dur: 0.22 },
-                    { start: 0.62, dur: 0.95 }
+                bodyBoost.connect(lowpass);
+                lowpass.connect(shaper);
+                shaper.connect(master);
+                master.connect(ctx.destination);
+
+                // Un único bocinazo grave, potente y sostenido estilo estadio americano (~1.55s)
+                const dur = 1.55;
+                const env = ctx.createGain();
+                env.gain.setValueAtTime(0.001, now);
+                env.gain.linearRampToValueAtTime(0.65, now + 0.045);
+                env.gain.setValueAtTime(0.60, now + dur - 0.18);
+                env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                env.connect(bodyBoost);
+
+                // Acorde grave metálico clásico de bocina de estadio NFL (fundamental ~146Hz + armónicos disonantes)
+                const hornFreqs = [
+                    { f: 146.8, g: 0.34, type: 'sawtooth' },
+                    { f: 148.2, g: 0.28, type: 'sawtooth' },
+                    { f: 185.0, g: 0.24, type: 'sawtooth' },
+                    { f: 220.0, g: 0.22, type: 'sawtooth' },
+                    { f: 293.7, g: 0.16, type: 'square'   },
+                    { f: 370.0, g: 0.10, type: 'sawtooth' }
                 ];
-                const hornFreqs = [415, 418, 523, 622, 830];
 
-                blasts.forEach(({ start, dur }) => {
-                    const t0 = now + start;
-                    const env = ctx.createGain();
-                    env.gain.setValueAtTime(0.001, t0);
-                    env.gain.linearRampToValueAtTime(0.42, t0 + 0.025);
-                    env.gain.setValueAtTime(0.38, t0 + dur - 0.04);
-                    env.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-                    env.connect(filter);
-
-                    hornFreqs.forEach((f, idx) => {
-                        const osc = ctx.createOscillator();
-                        const g = ctx.createGain();
-                        osc.type = 'sawtooth';
-                        osc.frequency.setValueAtTime(f * 0.96, t0);
-                        osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.03);
-                        g.gain.value = idx < 2 ? 0.28 : (idx < 4 ? 0.18 : 0.10);
-                        osc.connect(g);
-                        g.connect(env);
-                        osc.start(t0);
-                        osc.stop(t0 + dur + 0.02);
-                    });
+                hornFreqs.forEach(({ f, g, type }) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(f * 0.97, now);
+                    osc.frequency.exponentialRampToValueAtTime(f, now + 0.05);
+                    gain.gain.value = g;
+                    osc.connect(gain);
+                    gain.connect(env);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.04);
                 });
 
-                setTimeout(() => { try { ctx.close(); } catch (_) {} }, 2100);
+                setTimeout(() => { try { ctx.close(); } catch (_) {} }, 2000);
             } catch (_) {
                 playTvBeep();
             }
@@ -4734,12 +5783,6 @@
             setInterval(applyNextPhrase, 38000);
         })();
     </script>
-    <!-- Aviso discreto si el navegador bloquea el sonido automático al cargar -->
-    <button type="button" id="tv-audio-unlock-toast" class="tv-audio-unlock-toast" onclick="unlockTvAudio(true)">
-        <i class="fas fa-volume-up"></i>
-        <span>Haz clic para activar el sonido</span>
-    </button>
-
     <!-- Control mínimo discreto: solo parar locución si hace falta -->
     <div class="tv-audio-dock" id="tv-audio-dock">
         <button type="button" id="tv-stop-speech-btn" class="tv-audio-btn is-stop-quiet" title="Parar locución actual" aria-label="Parar locución actual">
@@ -4759,8 +5802,14 @@
             <div id="tv-show-kicker" class="tv-show-kicker">🔥 SHOW EN DIRECTO</div>
             <div id="tv-show-title" class="tv-show-title">¡SOMOSPÁDEL BCN!</div>
             <div id="tv-raffle-wheel-wrap" class="tv-raffle-wheel-wrap">
-                <div class="tv-raffle-pointer"></div>
-                <canvas id="tv-raffle-canvas" width="600" height="600"></canvas>
+                <div class="tv-raffle-main-stage">
+                    <div class="tv-raffle-pointer"></div>
+                    <canvas id="tv-raffle-canvas" width="600" height="600"></canvas>
+                </div>
+                <div id="tv-raffle-cam-box" class="tv-raffle-cam-box">
+                    <div class="tv-raffle-cam-badge"><span class="cam-dot"></span> LIVE CAM 2 · PLANO DETALLE</div>
+                    <canvas id="tv-raffle-zoom-canvas" width="440" height="440"></canvas>
+                </div>
             </div>
             <div id="tv-show-sub" class="tv-show-sub">5º Open · Especial Reyes</div>
         </div>
@@ -5221,27 +6270,33 @@
                 const rate = Number(cfg.voiceRate) || 0.96;
                 const vLabel = 'Locutor ES HD';
                 const cacheKey = `${voiceKey}|${rate}|${cleanText}`;
-                let blob = freeNeuralCache.get(cacheKey);
-                if (!blob) {
-                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Voz ${vLabel}...`;
-                    const ttsBase = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'http://127.0.0.1:8080';
-                    const res = await fetch(`${ttsBase}/api/tts-free`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text: cleanText, voice: voiceKey, rate })
-                    });
-                    if (!res.ok) throw new Error('Edge-TTS HTTP ' + res.status);
-                    blob = await res.blob();
-                    if (freeNeuralCache.size > 60) {
-                        freeNeuralCache.delete(freeNeuralCache.keys().next().value);
-                    }
-                    freeNeuralCache.set(cacheKey, blob);
-                }
+                if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Voz ${vLabel}...`;
+                const ttsBase = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'http://127.0.0.1:8080';
+                const res = await fetch(`${ttsBase}/api/tts-free`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: cleanText, voice: voiceKey, rate })
+                });
+                if (!res.ok) throw new Error('Piper-TTS HTTP ' + res.status);
+                const playedNative = res.headers.get('X-Played-Native') === '1';
+                const nativeDurMs = parseInt(res.headers.get('X-Audio-Duration-Ms') || '4500', 10) || 4500;
+                const blob = await res.blob();
                 if (isCancelled && isCancelled()) return false;
+                if (playedNative) {
+                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-broadcast-tower"></i> Hablando ${vLabel}`;
+                    return new Promise((resolve) => {
+                        setTimeout(() => {
+                            if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-microphone-alt"></i> Voz ${vLabel} ON`;
+                            resolve(true);
+                        }, nativeDurMs);
+                    });
+                }
                 const url = URL.createObjectURL(blob);
                 return new Promise((resolve, reject) => {
                     if (isCancelled && isCancelled()) { URL.revokeObjectURL(url); resolve(false); return; }
-                    const player = new Audio(url);
+                    const player = ttsAudio || new Audio();
+                    player.pause();
+                    player.src = url;
                     player.volume = 1.0;
                     player.muted = (window.tvSoundEnabled === false);
                     window._activeTtsPlayer = player;
@@ -5353,6 +6408,11 @@
                 } catch (_) {}
                 try {
                     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                } catch (_) {}
+                try {
+                    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                        fetch('/api/tts-stop', { method: 'POST' }).catch(() => {});
+                    }
                 } catch (_) {}
                 fadeMusic(1.0, 400);
                 renderVoiceBtnState();
@@ -5882,6 +6942,137 @@
                 ctx.restore();
             }
 
+            function drawRaffleZoomCam(canvas, pool, angleRad, progressT, isFinished) {
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const n = pool.length;
+                if (!n) return;
+                const slice = (Math.PI * 2) / n;
+                const norm = (((-Math.PI / 2 - angleRad) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                const exactPos = norm / slice;
+                const baseIdx = Math.floor(exactPos);
+                const frac = exactPos - baseIdx;
+
+                const palette = [
+                    { bg: '#ccff00', fg: '#0b111d' },
+                    { bg: '#0ea5e9', fg: '#ffffff' },
+                    { bg: '#f97316', fg: '#ffffff' },
+                    { bg: '#ec4899', fg: '#ffffff' },
+                    { bg: '#10b981', fg: '#ffffff' },
+                    { bg: '#8b5cf6', fg: '#ffffff' },
+                    { bg: '#facc15', fg: '#0b111d' }
+                ];
+
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = '#070b14';
+                ctx.fillRect(0, 0, w, h);
+
+                // Casillas deslizándose en plano detalle tipo tambor de casino 3D
+                const slotH = 74;
+                const centerY = h / 2 + 12;
+                for (let offset = -4; offset <= 4; offset++) {
+                    const idx = ((baseIdx + offset) % n + n) % n;
+                    const dy = (offset - (frac - 0.5)) * slotH;
+                    const y = centerY + dy;
+                    if (y < -slotH || y > h + slotH) continue;
+
+                    const distNorm = Math.min(1, Math.abs(dy) / (h * 0.55));
+                    const scale = 1 - distNorm * 0.14;
+                    const alpha = Math.max(0.22, 1 - distNorm * 0.72);
+                    const boxW = (w - 44) * scale;
+                    const boxH = (slotH - 8) * scale;
+                    const x = (w - boxW) / 2;
+                    const topY = y - boxH / 2;
+                    const col = palette[idx % palette.length];
+                    const isCenter = Math.abs(dy) < slotH * 0.45;
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+
+                    // Fondo de casilla con borde metálico
+                    ctx.fillStyle = (isFinished && isCenter) ? '#ccff00' : col.bg;
+                    ctx.beginPath();
+                    ctx.roundRect(x, topY, boxW, boxH, 12);
+                    ctx.fill();
+
+                    // Brillo metálico superior
+                    const grad = ctx.createLinearGradient(0, topY, 0, topY + boxH);
+                    grad.addColorStop(0, 'rgba(255,255,255,0.28)');
+                    grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+                    grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    ctx.lineWidth = (isCenter ? 3.5 : 1.5);
+                    ctx.strokeStyle = (isFinished && isCenter) ? '#ffffff' : (isCenter ? '#ffffff' : 'rgba(255,255,255,0.35)');
+                    ctx.stroke();
+
+                    // Nombre del jugador en grande
+                    ctx.fillStyle = (isFinished && isCenter) ? '#0b111d' : col.fg;
+                    ctx.font = `900 ${Math.round(23 * scale)}px system-ui, -apple-system, sans-serif`;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    const label = String(pool[idx] || '');
+                    const shortName = label.length > 21 ? label.slice(0, 20) + '…' : label;
+                    ctx.fillText(shortName, x + 18, y);
+
+                    ctx.restore();
+                }
+
+                // Viñeta oscura arriba y abajo (profundidad de lente de cámara)
+                const vig = ctx.createLinearGradient(0, 0, 0, h);
+                vig.addColorStop(0, 'rgba(7, 11, 20, 0.92)');
+                vig.addColorStop(0.22, 'rgba(7, 11, 20, 0)');
+                vig.addColorStop(0.78, 'rgba(7, 11, 20, 0)');
+                vig.addColorStop(1, 'rgba(7, 11, 20, 0.92)');
+                ctx.fillStyle = vig;
+                ctx.fillRect(0, 0, w, h);
+
+                // Línea de mira central y bola 3D estilo ruleta de casino
+                ctx.save();
+                const speed = Math.max(0, 1 - progressT);
+                const bounceY = isFinished ? 0 : Math.sin(progressT * 95) * (6 * speed);
+                const ballX = w - 48;
+                const ballY = centerY + bounceY;
+                const ballR = isFinished ? 19 : 16;
+
+                // Sombra de la bola
+                ctx.beginPath();
+                ctx.arc(ballX + 3, ballY + 5, ballR, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0,0,0,0.45)';
+                ctx.fill();
+
+                // Bola 3D nacarada / brillo volt al ganar
+                const ballGrad = ctx.createRadialGradient(ballX - 5, ballY - 5, 2, ballX, ballY, ballR);
+                if (isFinished) {
+                    ballGrad.addColorStop(0, '#ffffff');
+                    ballGrad.addColorStop(0.45, '#eaff7b');
+                    ballGrad.addColorStop(1, '#a3e635');
+                } else {
+                    ballGrad.addColorStop(0, '#ffffff');
+                    ballGrad.addColorStop(0.6, '#f1f5f9');
+                    ballGrad.addColorStop(1, '#94a3b8');
+                }
+                ctx.beginPath();
+                ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+                ctx.fillStyle = ballGrad;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = isFinished ? '#0b111d' : '#ffffff';
+                ctx.stroke();
+
+                // Triángulo indicador izquierdo en la zona central
+                ctx.fillStyle = '#ccff00';
+                ctx.beginPath();
+                ctx.moveTo(6, centerY - 12);
+                ctx.lineTo(24, centerY);
+                ctx.lineTo(6, centerY + 12);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
             function runTvLiveRaffle(evt) {
                 const overlay = document.getElementById('tv-show-overlay');
                 const card = document.getElementById('tv-show-card');
@@ -5890,7 +7081,10 @@
                 const subEl = document.getElementById('tv-show-sub');
                 const wheelWrap = document.getElementById('tv-raffle-wheel-wrap');
                 const canvas = document.getElementById('tv-raffle-canvas');
+                const zoomCanvas = document.getElementById('tv-raffle-zoom-canvas');
+                const camBox = document.getElementById('tv-raffle-cam-box');
                 if (!overlay || !card || !titleEl || !canvas) return;
+                if (camBox) camBox.classList.remove('is-winner');
 
                 if (raffleRafId) cancelAnimationFrame(raffleRafId);
                 clearTimeout(showTimer);
@@ -5914,7 +7108,7 @@
                 // El puntero está arriba (-Math.PI / 2). Calculamos el ángulo exacto para caer en el centro del gajo ganador
                 const fullSpins = 7 * Math.PI * 2;
                 const targetAngle = fullSpins + (-Math.PI / 2) - (winnerIdx * slice + slice / 2);
-                const durationMs = 6400;
+                const durationMs = 7800;
                 const startTime = performance.now();
                 let lastSliceIdx = -1;
 
@@ -6031,6 +7225,8 @@
                     const currentAngle = targetAngle * eased;
                     const winHighlight = t >= 1 ? winnerIdx : -1;
                     drawRaffleWheel(canvas, pool, currentAngle, ledPhase, winHighlight);
+                    drawRaffleZoomCam(zoomCanvas, pool, currentAngle, t, t >= 1);
+                    if (t >= 1 && camBox) camBox.classList.add('is-winner');
 
                     // Calcular qué gajo está pasando bajo el puntero superior (-PI/2)
                     const norm = (((-Math.PI / 2 - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);

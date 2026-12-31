@@ -20934,3 +20934,806 @@ body:not(.admin-page) .sub-nav .sub-nav-btn:active,
         backdrop-filter: none !important;
     }
 }
+
+/* ==========================================================================
+   FIX CONTRASTE TARJETA HERO OSCURA + ESCALA COMPACTA Y PRÁCTICA
+   ========================================================================== */
+
+/* 1. Contraste garantizado y jerarquía visual clara */
+body:not(.admin-page) .hub-hero-active {
+    padding: 0.75rem 0.8rem !important;
+    border-radius: 16px !important;
+    gap: 0.5rem !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-personal-header {
+    gap: 0.4rem !important;
+    margin-bottom: 0.45rem !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-my-name-dark {
+    color: #ffffff !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    font-size: 1.15rem !important;
+    line-height: 1.18 !important;
+    margin: 0.15rem 0 0 !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-my-name-dark span {
+    color: #ccff00 !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-ghost-btn {
+    font-size: 0.72rem !important;
+    padding: 0.28rem 0.55rem !important;
+    min-height: 30px !important;
+    border-radius: 8px !important;
+}
+
+/* Bloque Próximo Duelo compacto y legible */
+body:not(.admin-page) .hub-matchday-box {
+    padding: 0.58rem 0.68rem !important;
+    margin-bottom: 0.48rem !important;
+    border-radius: 13px !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-next-top-compact {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 0.35rem !important;
+    margin-bottom: 0.42rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-court-strip-inline {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.3rem !important;
+    flex-wrap: nowrap !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-court-strip-inline .hcs-court-xl,
+body:not(.admin-page) .hub-matchday-box .hub-court-strip-inline .hcs-time-xl {
+    font-size: 0.72rem !important;
+    padding: 0.18rem 0.52rem !important;
+    line-height: 1.2 !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-countdown-row {
+    margin-bottom: 0.35rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-vs-stage {
+    gap: 0.32rem !important;
+    margin-bottom: 0.38rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hvs-team {
+    padding: 0.34rem 0.5rem !important;
+    border-radius: 10px !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hvs-team strong {
+    color: #0f172a !important;
+    font-size: 0.8rem !important;
+    line-height: 1.15 !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hvs-tag {
+    color: #1d4ed8 !important;
+    font-size: 0.56rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hvs-team.hvs-rival .hvs-tag {
+    color: #c2410c !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-rival-scout {
+    color: #0f172a !important;
+    background: #e0f2fe !important;
+    border: 1px solid #7dd3fc !important;
+    padding: 0.26rem 0.52rem !important;
+    margin-bottom: 0.32rem !important;
+    font-size: 0.7rem !important;
+    line-height: 1.25 !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-prob-wrap {
+    margin-top: 0.1rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-prob-labels {
+    color: #e2e8f0 !important;
+    font-size: 0.68rem !important;
+    margin-bottom: 0.18rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-prob-labels strong {
+    color: #4ade80 !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hub-matchday-actions {
+    gap: 0.32rem !important;
+    margin-top: 0.42rem !important;
+    padding-top: 0.38rem !important;
+}
+
+body:not(.admin-page) .hub-matchday-box .hma-btn {
+    min-height: 32px !important;
+    padding: 0.28rem 0.45rem !important;
+    font-size: 0.72rem !important;
+    border-radius: 8px !important;
+}
+
+/* Bloque de estadísticas + clasificación compacto */
+body:not(.admin-page) .hub-hero-active .hub-status-row-dark {
+    padding: 0.45rem 0.55rem !important;
+    gap: 0.4rem !important;
+    border-radius: 12px !important;
+    margin-bottom: 0.45rem !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-mini-stats-dark {
+    gap: 0.3rem !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hms-item-d {
+    padding: 0.3rem 0.2rem !important;
+    border-radius: 8px !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hms-item-d strong {
+    font-size: 0.96rem !important;
+    line-height: 1.1 !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hms-item-d span {
+    font-size: 0.58rem !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-qual-calc {
+    padding: 0.34rem 0.55rem !important;
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    border-radius: 8px !important;
+    margin: 0 !important;
+}
+
+/* Accesos rápidos compactos en 1 fila */
+body:not(.admin-page) .hub-hero-active .hub-guide-box.hub-guide-compact {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    padding: 0.35rem !important;
+    border-radius: 11px !important;
+    margin-top: 0 !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-guide-box.hub-guide-compact .hub-guide-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.32rem !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-guide-box.hub-guide-compact .hub-guide-btn {
+    padding: 0.42rem 0.3rem !important;
+    min-height: 34px !important;
+    border-radius: 8px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+body:not(.admin-page) .hub-hero-active .hub-guide-box.hub-guide-compact .hub-guide-btn-title {
+    font-size: 0.72rem !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+}
+
+/* 2. Escala y proporciones más compactas y cómodas en móvil */
+@media (max-width: 768px) {
+    /* Cabecera superior más compacta */
+    body:not(.admin-page) .header-top-row {
+        padding: 0.4rem 0.6rem !important;
+        gap: 0.35rem !important;
+    }
+
+    body:not(.admin-page) .live-stats-bar,
+    body:not(.admin-page) .header-stats-strip {
+        padding: 0.35rem 0.5rem !important;
+        gap: 0.35rem !important;
+    }
+
+    body:not(.admin-page) .stat-pill,
+    body:not(.admin-page) .kpi-pill {
+        padding: 0.35rem 0.4rem !important;
+        border-radius: 10px !important;
+    }
+
+    /* Tarjeta principal de pareja (.hub-hero-active) más compacta */
+    body:not(.admin-page) .hub-hero-active .hub-personal-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.38rem !important;
+    }
+
+    body:not(.admin-page) .hub-hero-active .hub-cat-pill-dark {
+        font-size: 0.68rem !important;
+        padding: 0.18rem 0.5rem !important;
+        border-radius: 999px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+    }
+
+    /* Banner de partidos completados más compacto */
+    body:not(.admin-page) .hub-hero-active .hub-next-done-dark {
+        padding: 0.55rem 0.65rem !important;
+        gap: 0.55rem !important;
+        border-radius: 11px !important;
+        margin-bottom: 0.45rem !important;
+    }
+
+    body:not(.admin-page) .hub-hero-active .hub-next-done-dark i {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 0.9rem !important;
+        border-radius: 8px !important;
+    }
+
+    body:not(.admin-page) .hub-hero-active .hub-next-done-dark strong {
+        font-size: 0.84rem !important;
+        line-height: 1.2 !important;
+    }
+
+    body:not(.admin-page) .hub-hero-active .hub-next-done-dark span {
+        font-size: 0.72rem !important;
+        line-height: 1.25 !important;
+    }
+
+    body:not(.admin-page) .hub-hero-active .hub-qual-pill {
+        font-size: 0.7rem !important;
+        padding: 0.2rem 0.55rem !important;
+    }
+
+    /* Barra de navegación inferior más compacta y sin cortar tanto las etiquetas */
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item {
+        min-height: 44px !important;
+        padding: 3px 1px !important;
+        font-size: 0.58rem !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    body:not(.admin-page) .mobile-bottom-nav .mbn-item i {
+        font-size: 0.96rem !important;
+    }
+}
+
+/* ==========================================================================
+   MARCADOR EN VIVO: AJUSTE LIMPIO + MÁS COLOR + DIFERENCIACIÓN POR CATEGORÍA
+   ========================================================================== */
+body:not(.admin-page) .results-ticker.master-finals-ticker {
+    min-height: 70px !important;
+    border-top: 2px solid #ccff00 !important;
+    background: linear-gradient(90deg, #06112a 0%, #0f172a 100%) !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header {
+    background: linear-gradient(135deg, #06112a 0%, #1e293b 100%) !important;
+    border-right: 2px solid #ccff00 !important;
+    padding: 0 14px 0 12px !important;
+    flex-shrink: 0 !important;
+    z-index: 4 !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-content-wrapper {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 5px 0 !important;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10px, #000 calc(100% - 10px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 10px, #000 calc(100% - 10px), transparent 100%) !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-results {
+    gap: 10px !important;
+    padding: 0 14px !important;
+    align-items: stretch !important;
+}
+
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card {
+    min-width: 245px !important;
+    height: auto !important;
+    min-height: 58px !important;
+    padding: 6px 10px !important;
+    border-radius: 11px !important;
+    border-width: 1.5px !important;
+    border-left-width: 5px !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18) !important;
+    justify-content: space-between !important;
+}
+
+/* Tarjeta de Partner Oficial con mejor encaje y color */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-sponsor-card {
+    height: auto !important;
+    min-height: 58px !important;
+    padding: 5px 12px !important;
+    border-radius: 11px !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-left: 5px solid #ccff00 !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* --- COLORES DIFERENCIADOS POR CATEGORÍA --- */
+
+/* 4ª Femenina: Rosa / Magenta */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-femenina {
+    background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%) !important;
+    border-color: #f9a8d4 !important;
+    border-left-color: #db2777 !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-femenina .ticker-cat-label {
+    background: #db2777 !important;
+    color: #ffffff !important;
+    border-color: #be185d !important;
+}
+
+/* 4ª Masculina: Azul eléctrico */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-masculina {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+    border-color: #7dd3fc !important;
+    border-left-color: #0284c7 !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-masculina .ticker-cat-label {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0369a1 !important;
+}
+
+/* 3ª Masculina: Verde esmeralda */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-3a-masculina {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%) !important;
+    border-color: #86efac !important;
+    border-left-color: #16a34a !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-3a-masculina .ticker-cat-label {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border-color: #166534 !important;
+}
+
+/* 4ª Mixta: Morado / Violeta */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-mixta {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%) !important;
+    border-color: #c4b5fd !important;
+    border-left-color: #7c3aed !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-4a-mixta .ticker-cat-label {
+    background: #7c3aed !important;
+    color: #ffffff !important;
+    border-color: #6d28d9 !important;
+}
+
+/* 3ª Mixta: Naranja / Ámbar */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-3a-mixta {
+    background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%) !important;
+    border-color: #fdba74 !important;
+    border-left-color: #ea580c !important;
+}
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card.ticker-cat-3a-mixta .ticker-cat-label {
+    background: #ea580c !important;
+    color: #ffffff !important;
+    border-color: #c2410c !important;
+}
+
+/* Etiqueta de categoría más nítida */
+body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-cat-label {
+    font-size: 0.62rem !important;
+    font-weight: 900 !important;
+    padding: 2px 7px !important;
+    border-radius: 5px !important;
+    letter-spacing: 0.3px !important;
+}
+
+/* Ajuste responsive en móvil para que no se corte ni se solape */
+@media (max-width: 768px) {
+    body:not(.admin-page) .results-ticker.master-finals-ticker {
+        min-height: 64px !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header {
+        padding: 0 10px 0 8px !important;
+        max-width: 112px !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-header .ticker-title {
+        font-size: 0.62rem !important;
+        line-height: 1.15 !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-card {
+        min-width: 222px !important;
+        min-height: 54px !important;
+        padding: 5px 8px !important;
+    }
+
+    body:not(.admin-page) .results-ticker.master-finals-ticker .ticker-sponsor-card {
+        min-height: 54px !important;
+        padding: 4px 10px !important;
+    }
+}
+
+/* ==========================================================================
+   RENDIMIENTO MÓVIL (CONTENT-VISIBILITY), ACCESIBILIDAD Y TÁCTIL PRO
+   ========================================================================== */
+
+/* Aislamiento de renderizado para listas largas: acelera scroll y paint en móvil */
+body:not(.admin-page) .match-card,
+body:not(.admin-page) .sched-card,
+body:not(.admin-page) .hub-tl-item,
+body:not(.admin-page) .group-standings-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 110px;
+}
+
+/* Anillo de foco accesible consistente para teclado */
+body:not(.admin-page) :is(button, a, [role="button"], [tabindex="0"]):focus-visible {
+    outline: 2px solid #0284c7 !important;
+    outline-offset: 2px !important;
+}
+
+/* Objetivos táctiles cómodos en móvil */
+@media (max-width: 768px) {
+    body:not(.admin-page) .hub-hero-active .hub-ghost-btn {
+        min-height: 36px !important;
+        padding: 0.36rem 0.65rem !important;
+    }
+}
+
+/* Respetar preferencia del sistema de movimiento reducido (ahorra batería y mejora accesibilidad) */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .xmas-snow-layer,
+    .xmas-lightrope {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   BARRA DE SECCIÓN + BUSCADOR + FILTROS DE CATEGORÍA COMPACTOS
+   ========================================================================== */
+body:not(.admin-page) .section-pdf-bar {
+    padding: 0.42rem 0.7rem !important;
+    margin-bottom: 0.45rem !important;
+    min-height: 0 !important;
+    border-radius: 12px !important;
+    gap: 0.5rem !important;
+}
+
+body:not(.admin-page) .section-pdf-bar .category-header {
+    font-size: 0.92rem !important;
+    line-height: 1.2 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0.45rem !important;
+}
+
+body:not(.admin-page) .section-pdf-bar .category-header i {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.82rem !important;
+    border-radius: 8px !important;
+}
+
+body:not(.admin-page) .section-pdf-bar .section-pdf-btn {
+    padding: 0.3rem 0.65rem !important;
+    min-height: 30px !important;
+    font-size: 0.72rem !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+}
+
+/* Buscador compacto sin doble marco excesivo */
+body:not(.admin-page) .search-filter-controls {
+    padding: 0.25rem 0.35rem !important;
+    margin-bottom: 0.45rem !important;
+    border-radius: 11px !important;
+}
+
+body:not(.admin-page) .search-filter-controls .search-input-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
+}
+
+body:not(.admin-page) .search-filter-controls .search-icon {
+    font-size: 0.82rem !important;
+    left: 0.75rem !important;
+}
+
+body:not(.admin-page) .search-filter-controls input[type="text"] {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0.25rem 0.7rem 0.25rem 2.15rem !important;
+    font-size: 0.82rem !important;
+    border-radius: 9px !important;
+}
+
+/* Filtros de categoría (.sub-nav) compactos y bien organizados */
+body:not(.admin-page) .sub-nav {
+    padding: 0.38rem 0.45rem !important;
+    margin-bottom: 0.55rem !important;
+    gap: 0.35rem !important;
+    border-radius: 12px !important;
+    justify-content: center !important;
+}
+
+body:not(.admin-page) .sub-nav button,
+body:not(.admin-page) .sub-nav .sub-nav-btn,
+body:not(.admin-page) .sub-nav .filter-btn {
+    padding: 0.32rem 0.65rem !important;
+    min-height: 30px !important;
+    font-size: 0.7rem !important;
+    line-height: 1.15 !important;
+    border-radius: 9px !important;
+    border-width: 1.5px !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06) !important;
+}
+
+@media (max-width: 768px) {
+    body:not(.admin-page) .section-pdf-bar {
+        padding: 0.38rem 0.6rem !important;
+        margin-bottom: 0.38rem !important;
+    }
+
+    body:not(.admin-page) .section-pdf-bar .category-header {
+        font-size: 0.86rem !important;
+    }
+
+    body:not(.admin-page) .search-filter-controls {
+        padding: 0.2rem 0.3rem !important;
+        margin-bottom: 0.38rem !important;
+    }
+
+    body:not(.admin-page) .sub-nav {
+        padding: 0.32rem 0.35rem !important;
+        margin-bottom: 0.48rem !important;
+        gap: 0.28rem !important;
+    }
+
+    body:not(.admin-page) .sub-nav button,
+    body:not(.admin-page) .sub-nav .sub-nav-btn,
+    body:not(.admin-page) .sub-nav .filter-btn {
+        padding: 0.28rem 0.52rem !important;
+        min-height: 28px !important;
+        font-size: 0.67rem !important;
+    }
+}
+
+/* ==========================================================================
+   PROGRAMACIÓN COMPLETA / HORARIOS: CONTROLES COMPACTOS SIN DOBLE CAJA
+   ========================================================================== */
+body:not(.admin-page) .schedule-header-premium {
+    padding: 0 !important;
+    margin-bottom: 0.45rem !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    gap: 0.35rem !important;
+}
+
+body:not(.admin-page) .schedule-header-premium .section-pdf-bar {
+    margin-bottom: 0 !important;
+}
+
+body:not(.admin-page) .schedule-header-premium .schedule-legend {
+    display: none !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar {
+    padding: 0.45rem 0.5rem !important;
+    margin-bottom: 0.45rem !important;
+    gap: 0.38rem !important;
+    border-radius: 12px !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .schedule-controls-top {
+    gap: 0.38rem !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .schedule-view-switcher {
+    padding: 3px !important;
+    border-radius: 10px !important;
+    gap: 3px !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .sched-view-btn {
+    min-height: 30px !important;
+    padding: 0.26rem 0.45rem !important;
+    font-size: 0.72rem !important;
+    border-radius: 8px !important;
+    gap: 0.3rem !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .schedule-search-box {
+    min-height: 32px !important;
+    height: 32px !important;
+    border-radius: 9px !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .schedule-search-box input {
+    height: 32px !important;
+    min-height: 32px !important;
+    font-size: 0.8rem !important;
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .schedule-cat-filters {
+    gap: 0.28rem !important;
+    padding: 0 !important;
+}
+
+body:not(.admin-page) #schedule-filter-bar .sched-filter-btn {
+    padding: 0.24rem 0.55rem !important;
+    min-height: 27px !important;
+    font-size: 0.7rem !important;
+    line-height: 1.15 !important;
+    border-radius: 999px !important;
+    gap: 0.3rem !important;
+}
+
+body:not(.admin-page) .sched-status-bar {
+    gap: 0.3rem !important;
+    margin-bottom: 0.45rem !important;
+    padding: 0 !important;
+}
+
+body:not(.admin-page) .sched-status-bar .sched-st-pill {
+    padding: 0.24rem 0.58rem !important;
+    min-height: 27px !important;
+    font-size: 0.7rem !important;
+    gap: 0.3rem !important;
+}
+
+body:not(.admin-page) .sched-status-bar .sched-st-pill span {
+    font-size: 0.66rem !important;
+    padding: 1px 5px !important;
+}
+
+/* ==========================================================================
+   SISTEMA COMPACTO GLOBAL: BARRA STICKY + TU AGENDA + RESULTADOS + CONTRASTE
+   ========================================================================== */
+:root {
+    --ui-compact-radius: 11px;
+    --ui-compact-pad-y: 0.42rem;
+    --ui-compact-pad-x: 0.62rem;
+    --ui-text-dark: #0f172a;
+    --ui-text-muted: #475569;
+}
+
+/* 1. Barra sticky superior de pareja seleccionada más fina */
+body:not(.admin-page) .mta-sticky-host {
+    margin-bottom: 0.45rem !important;
+}
+
+body:not(.admin-page) .my-team-active-card {
+    border-radius: var(--ui-compact-radius) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-compact-bar {
+    padding: 0.28rem 0.55rem !important;
+    min-height: 36px !important;
+    gap: 0.4rem !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-compact-name {
+    font-size: 0.78rem !important;
+    color: var(--ui-text-dark) !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-mini-pill {
+    font-size: 0.66rem !important;
+    padding: 0.14rem 0.45rem !important;
+}
+
+body:not(.admin-page) .my-team-active-card .mta-toggle-btn {
+    padding: 0.18rem 0.48rem !important;
+    min-height: 26px !important;
+    font-size: 0.68rem !important;
+    border-radius: 999px !important;
+}
+
+/* 2. Tarjetas de Tu Agenda (.hub-card y .hub-tl-item) compactas y legibles */
+body:not(.admin-page) .hub-card {
+    padding: 0.65rem 0.7rem !important;
+    border-radius: 14px !important;
+    margin-bottom: 0.6rem !important;
+}
+
+body:not(.admin-page) .hub-tl-item {
+    padding: 0.45rem 0.6rem !important;
+    gap: 0.55rem !important;
+    border-radius: 10px !important;
+    margin-bottom: 0.35rem !important;
+}
+
+body:not(.admin-page) .hub-tl-item .htl-time strong {
+    font-size: 0.82rem !important;
+    color: var(--ui-text-dark) !important;
+}
+
+body:not(.admin-page) .hub-tl-item .htl-rival {
+    font-size: 0.8rem !important;
+    color: var(--ui-text-dark) !important;
+    font-weight: 800 !important;
+}
+
+body:not(.admin-page) .hub-tl-item .htl-stage {
+    font-size: 0.68rem !important;
+    color: var(--ui-text-muted) !important;
+}
+
+body:not(.admin-page) .hub-tl-item .htl-score {
+    font-size: 0.84rem !important;
+    padding: 0.16rem 0.48rem !important;
+    border-radius: 7px !important;
+}
+
+/* 3. Tarjetas de Partidos / Resultados (.match-card) más escaneables */
+body:not(.admin-page) .matches-grid {
+    gap: 0.55rem !important;
+}
+
+body:not(.admin-page) .match-card {
+    padding: 0.55rem 0.65rem !important;
+    border-radius: 12px !important;
+}
+
+body:not(.admin-page) .match-card .card-header {
+    padding-bottom: 0.32rem !important;
+    margin-bottom: 0.32rem !important;
+    font-size: 0.7rem !important;
+}
+
+body:not(.admin-page) .match-card .card-body {
+    padding: 0.2rem 0 !important;
+    gap: 0.25rem !important;
+}
+
+body:not(.admin-page) .match-card .team-name {
+    font-size: 0.82rem !important;
+    line-height: 1.2 !important;
+    color: var(--ui-text-dark) !important;
+}
+
+body:not(.admin-page) .match-card .team-score {
+    font-size: 0.96rem !important;
+    min-width: 28px !important;
+    padding: 0.14rem 0.42rem !important;
+    border-radius: 7px !important;
+}
+
+body:not(.admin-page) .match-card .card-footer {
+    padding-top: 0.32rem !important;
+    margin-top: 0.32rem !important;
+    font-size: 0.7rem !important;
+}
+
+/* 4. Banner destacado "TU GRUPO EN 1ª PLANA" compacto */
+body:not(.admin-page) .my-group-spotlight-banner,
+body:not(.admin-page) .group-spotlight-header {
+    padding: 0.36rem 0.65rem !important;
+    font-size: 0.74rem !important;
+    border-radius: 10px !important;
+}

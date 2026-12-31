@@ -9,6 +9,7 @@ import urllib.parse
 import urllib.request
 import wave
 import webbrowser
+import winsound
 from piper.voice import PiperVoice, SynthesisConfig
 
 PORT = 8080
@@ -58,6 +59,7 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Expose-Headers", "X-Played-Native, X-Audio-Duration-Ms")
         super().end_headers()
 
     def do_OPTIONS(self):
@@ -72,6 +74,15 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8"))
         except Exception:
             payload = {}
+
+        if parsed.path == "/api/tts-stop":
+            try:
+                winsound.PlaySound(None, winsound.SND_PURGE)
+            except Exception:
+                pass
+            self.send_response(200)
+            self.end_headers()
+            return
 
         if parsed.path == "/api/tts-free":
             text = str(payload.get("text") or "").strip()
@@ -98,9 +109,28 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
                     self.wfile.write(str(e).encode("utf-8"))
                     return
 
+            duration_ms = 4000
+            try:
+                with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
+                    frames = wf.getnframes()
+                    fr = wf.getframerate() or 22050
+                    duration_ms = max(1500, int((frames / float(fr)) * 1000))
+            except Exception:
+                pass
+
+            played_native = False
+            try:
+                winsound.PlaySound(None, winsound.SND_PURGE)
+                winsound.PlaySound(audio_bytes, winsound.SND_MEMORY | winsound.SND_ASYNC)
+                played_native = True
+            except Exception as e:
+                print(f"[WinSound ERR] {e}", flush=True)
+
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
             self.send_header("Content-Length", str(len(audio_bytes)))
+            self.send_header("X-Played-Native", "1" if played_native else "0")
+            self.send_header("X-Audio-Duration-Ms", str(duration_ms))
             self.end_headers()
             self.wfile.write(audio_bytes)
             return
@@ -152,7 +182,7 @@ if __name__ == "__main__":
         print("100% offline, gratis y sin bloqueos. No cierres esta ventana mientras uses la TV.", flush=True)
         threading.Thread(target=lambda: get_piper_voice("alvaro"), daemon=True).start()
         try:
-            subprocess.Popen(["cmd", "/c", "start", "", "msedge", f"http://localhost:{PORT}/tv.html"])
+            subprocess.Popen(["cmd", "/c", "start", "", "msedge", "--autoplay-policy=no-user-gesture-required", f"http://localhost:{PORT}/tv.html"])
         except Exception:
             webbrowser.open(f"http://localhost:{PORT}/tv.html")
         httpd.serve_forever()
