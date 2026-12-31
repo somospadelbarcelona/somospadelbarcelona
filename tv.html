@@ -2928,11 +2928,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231202904"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231210021"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261231202904"></script>
-    <script src="firebase-config.js?v=20261231202904"></script>
-    <script src="app.js?v=20261231202904"></script>
+    <script src="security.js?v=20261231210021"></script>
+    <script src="firebase-config.js?v=20261231210021"></script>
+    <script src="app.js?v=20261231210021"></script>
 
     <script>
         /* =========================================================
@@ -4299,7 +4299,13 @@
                 }
             } catch (_) {}
             try {
-                if ('speechSynthesis' in window) window.speechSynthesis.resume();
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.resume();
+                    const silentUtter = new SpeechSynthesisUtterance(' ');
+                    silentUtter.volume = 0;
+                    silentUtter.rate = 10;
+                    window.speechSynthesis.speak(silentUtter);
+                }
             } catch (_) {}
             hideTvAudioUnlockToast();
             if (playConfirmBeep && window.tvSoundEnabled !== false) {
@@ -5310,16 +5316,19 @@
                             console.warn('ElevenLabs fallback a voz gratuita:', err);
                         }
                     }
-                    // Intentar siempre Piper IA local (localhost:8080) si está activo; si no responde, cae a la voz del navegador
-                    try {
-                        await speakWithLocalNeuralFree(text, cfg, () => mySeq !== speakSeq);
-                        if (mySeq !== speakSeq) return;
-                        fadeMusic(1.0, 600);
-                        if (onDone) onDone();
-                        return;
-                    } catch (err) {
-                        if (mySeq !== speakSeq) return;
-                        console.warn('Piper IA local no disponible, usando voz del navegador:', err);
+                    // Usar Piper IA local solo si estamos en localhost/127.0.0.1/file (evita bloqueos PNA/timeout en HTTPS)
+                    const isLocalOrigin = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:');
+                    if (isLocalOrigin) {
+                        try {
+                            await speakWithLocalNeuralFree(text, cfg, () => mySeq !== speakSeq);
+                            if (mySeq !== speakSeq) return;
+                            fadeMusic(1.0, 600);
+                            if (onDone) onDone();
+                            return;
+                        } catch (err) {
+                            if (mySeq !== speakSeq) return;
+                            console.warn('Piper IA local no disponible, usando voz del navegador:', err);
+                        }
                     }
                     if (mySeq !== speakSeq) return;
                     try { speakFallbackBrowser(text, overrides, onDone); }
@@ -5559,11 +5568,16 @@
                     ? speakText
                     : formatBannerTextForSpeech(kicker, title, sub);
                 clearTimeout(showTimer);
+                const shownAt = Date.now();
+                const minVisibleMs = Math.max(Number(duration) || 10000, 10000);
                 const effCfg = { ...getTvConfig(), ...(voiceCfg || {}) };
                 const willSpeak = !!(finalSpeakText && window.tvSoundEnabled !== false);
                 const closeAfterSpeech = () => {
                     clearTimeout(showTimer);
-                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), 1800);
+                    const elapsed = Date.now() - shownAt;
+                    const remainingMin = Math.max(0, minVisibleMs - elapsed);
+                    const holdAfterVoice = Math.max(4500, remainingMin);
+                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), holdAfterVoice);
                 };
 
                 if (sticky) {
@@ -5572,7 +5586,7 @@
                         speakTvAnnouncement(finalSpeakText, voiceCfg, null);
                     }
                 } else if (willSpeak) {
-                    // No cerrar el pop-up hasta que acabe de hablar (tope de seguridad 90s)
+                    // No cerrar el pop-up hasta que acabe de hablar + tiempo de lectura (tope 90s)
                     showTimer = setTimeout(() => overlay.classList.remove('is-active'), 90000);
                     clearTimeout(hornSpeakTimer);
                     if (horn) {
@@ -5581,7 +5595,7 @@
                         speakTvAnnouncement(finalSpeakText, voiceCfg, closeAfterSpeech);
                     }
                 } else {
-                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), duration);
+                    showTimer = setTimeout(() => overlay.classList.remove('is-active'), minVisibleMs);
                 }
             }
             window.triggerTvShowBanner = triggerTvShowBanner;
@@ -6051,13 +6065,14 @@
                                 try { recorder.stop(); } catch (_) {}
                             }, 2500);
                         }
-                        const speech = `Tenemos ganador del sorteo de ${prize}. Enhorabuena a ${winner}. Por favor, acércate a la carpa central a recoger tu premio.`;
+                        const cleanPrizeForSpeech = String(prize || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\(\d+\/\d+\)/g, '').trim();
+                        const speech = `Tenemos ganador del sorteo de ${cleanPrizeForSpeech}. Enhorabuena a ${winner}. Por favor, acércate a la carpa central a recoger tu premio.`;
                         setTimeout(() => {
                             speakTvAnnouncement(speech, evt.voiceCfg || null, () => {
                                 showTimer = setTimeout(() => {
                                     overlay.classList.remove('is-active');
                                     if (wheelWrap) wheelWrap.classList.remove('is-visible');
-                                }, 5000);
+                                }, 8000);
                             });
                         }, 1500);
                     }
