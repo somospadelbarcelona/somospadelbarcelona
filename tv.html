@@ -487,6 +487,52 @@
             border-color: #b91c1c;
         }
 
+        .tv-controls button.tv-sound-btn.is-muted {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fca5a5;
+        }
+
+        .tv-controls button.tv-sound-btn.is-muted:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #b91c1c;
+        }
+
+        .tv-audio-unlock-toast {
+            position: fixed;
+            bottom: 84px;
+            right: 24px;
+            z-index: 9500;
+            display: none;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(15, 23, 42, 0.94);
+            color: #f8fafc;
+            border: 1.5px solid #ccff00;
+            border-radius: 999px;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.25s ease;
+        }
+
+        .tv-audio-unlock-toast.is-visible {
+            display: inline-flex;
+        }
+
+        .tv-audio-unlock-toast:hover {
+            transform: translateY(-2px);
+            background: #1e293b;
+        }
+
+        .tv-audio-unlock-toast i {
+            color: #ccff00;
+            font-size: 1rem;
+        }
+
         /* Banner de Llamada a Pista */
         .tv-announcement-banner {
             display: none;
@@ -2598,6 +2644,21 @@
             border-color: #f43f5e;
             box-shadow: 0 0 60px rgba(244, 63, 94, 0.55), 0 30px 80px rgba(0, 0, 0, 0.65);
         }
+        .tv-show-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+        .tv-show-brand img {
+            height: clamp(50px, 6.8vh, 76px);
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 14px rgba(204, 255, 0, 0.3));
+        }
+        .tv-show-card.is-hot .tv-show-brand img {
+            filter: drop-shadow(0 4px 14px rgba(244, 63, 94, 0.4));
+        }
         .tv-show-kicker {
             display: inline-block;
             background: #ccff00;
@@ -2830,6 +2891,7 @@
                 <button onclick="prevTvSlide()" title="Anterior (←)"><i class="fas fa-backward"></i></button>
                 <button onclick="toggleTvPause()" id="tv-pause-btn" title="Pausar/Reanudar (Espacio)"><i class="fas fa-pause"></i></button>
                 <button onclick="nextTvSlide()" title="Siguiente (→)"><i class="fas fa-forward"></i></button>
+                <button onclick="toggleTvSound()" id="tv-sound-btn" class="tv-sound-btn" title="Silenciar sonido (M)" aria-label="Sonido activado" aria-pressed="true"><i class="fas fa-volume-up"></i></button>
                 <button onclick="toggleTvFullscreen()" id="tv-fs-btn" title="Pantalla Completa (F)"><i class="fas fa-expand"></i></button>
                 <button onclick="exitTvMode()" id="tv-exit-btn" class="tv-exit-btn" title="Salir del Modo TV"><i class="fas fa-sign-out-alt"></i></button>
             </div>
@@ -2866,11 +2928,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231135826"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231191638"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261231135826"></script>
-    <script src="firebase-config.js?v=20261231135826"></script>
-    <script src="app.js?v=20261231135826"></script>
+    <script src="security.js?v=20261231191638"></script>
+    <script src="firebase-config.js?v=20261231191638"></script>
+    <script src="app.js?v=20261231191638"></script>
 
     <script>
         /* =========================================================
@@ -4174,6 +4236,123 @@
                 : '<i class="fas fa-pause"></i>';
         }
 
+        window.tvSoundEnabled = true;
+
+        function getSharedTvAudioCtx() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!window._tvAudioCtx || window._tvAudioCtx.state === 'closed') {
+                    window._tvAudioCtx = new AudioCtx();
+                }
+                return window._tvAudioCtx;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function playTvConfirmChime() {
+            if (window.tvSoundEnabled === false) return;
+            try {
+                const ctx = getSharedTvAudioCtx();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                const now = ctx.currentTime;
+                [587.33, 880].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.001, now + i * 0.09);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.09);
+                    osc.stop(now + i * 0.09 + 0.24);
+                });
+            } catch (_) {}
+        }
+
+        function hideTvAudioUnlockToast() {
+            const toast = document.getElementById('tv-audio-unlock-toast');
+            if (toast) toast.classList.remove('is-visible');
+        }
+
+        function unlockTvAudio(playConfirmBeep = false) {
+            try {
+                const ctx = getSharedTvAudioCtx();
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+            } catch (_) {}
+            try {
+                if (window._tvBroadcastAudioCtx && window._tvBroadcastAudioCtx.state === 'suspended') {
+                    window._tvBroadcastAudioCtx.resume().catch(() => {});
+                }
+            } catch (_) {}
+            try {
+                const ttsAudioEl = document.getElementById('tv-tts-audio');
+                if (ttsAudioEl && ttsAudioEl.paused) {
+                    ttsAudioEl.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                    ttsAudioEl.play().catch(() => {});
+                }
+            } catch (_) {}
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.resume();
+            } catch (_) {}
+            hideTvAudioUnlockToast();
+            if (playConfirmBeep && window.tvSoundEnabled !== false) {
+                playTvConfirmChime();
+            }
+        }
+        window.unlockTvAudio = unlockTvAudio;
+
+        function updateTvSoundButton() {
+            const btn = document.getElementById('tv-sound-btn');
+            if (!btn) return;
+            const on = window.tvSoundEnabled !== false;
+            btn.classList.toggle('is-muted', !on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', on ? 'Sonido activado' : 'Sonido silenciado');
+            btn.title = on ? 'Silenciar sonido (M)' : 'Activar sonido (M)';
+            btn.innerHTML = on
+                ? '<i class="fas fa-volume-up"></i>'
+                : '<i class="fas fa-volume-mute"></i>';
+        }
+
+        function toggleTvSound() {
+            window.tvSoundEnabled = !window.tvSoundEnabled;
+            updateTvSoundButton();
+            const bgAudioEl = document.getElementById('tv-bg-audio');
+            const ttsAudioEl = document.getElementById('tv-tts-audio');
+            if (bgAudioEl) bgAudioEl.muted = !window.tvSoundEnabled;
+            if (ttsAudioEl) ttsAudioEl.muted = !window.tvSoundEnabled;
+            if (!window.tvSoundEnabled) {
+                hideTvAudioUnlockToast();
+                if (typeof window.stopTvSpeech === 'function') {
+                    window.stopTvSpeech();
+                } else {
+                    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+                }
+            } else {
+                unlockTvAudio(true);
+            }
+        }
+        window.toggleTvSound = toggleTvSound;
+
+        // Comprobar si el navegador bloquea el autoplay al cargar y mostrar aviso discreto
+        window.addEventListener('load', () => {
+            if (window.tvSoundEnabled === false) return;
+            const ctx = getSharedTvAudioCtx();
+            if (ctx && ctx.state === 'suspended') {
+                const toast = document.getElementById('tv-audio-unlock-toast');
+                if (toast) toast.classList.add('is-visible');
+            }
+        });
+        document.addEventListener('pointerdown', () => unlockTvAudio(false), { once: true });
+        document.addEventListener('keydown', () => unlockTvAudio(false), { once: true });
+
         function toggleTvFullscreen() {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen?.().catch(() => {});
@@ -4209,6 +4388,7 @@
             if (e.code === 'ArrowRight') nextTvSlide();
             if (e.code === 'ArrowLeft') prevTvSlide();
             if (e.key === 'f' || e.key === 'F') toggleTvFullscreen();
+            if (e.key === 'm' || e.key === 'M') toggleTvSound();
         });
 
         // Atenuar controles tras 5s sin mover el ratón (estética TV limpia)
@@ -4258,10 +4438,11 @@
         let tvHornPlayedForEnd = 0;
 
         function playTvBeep() {
+            if (window.tvSoundEnabled === false) return;
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
+                const ctx = getSharedTvAudioCtx();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sawtooth';
@@ -4270,15 +4451,17 @@
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start();
-                setTimeout(() => { osc.stop(); ctx.close(); }, 900);
+                setTimeout(() => { try { osc.stop(); } catch (_) {} }, 900);
             } catch (_) {}
         }
 
         function playTvStadiumHorn() {
+            if (window.tvSoundEnabled === false) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                 const now = ctx.currentTime;
 
                 // Filtro de trompeta de aire comprimido (airhorn típico de torneos de pádel)
@@ -4337,10 +4520,12 @@
         window.playTvStadiumHorn = playTvStadiumHorn;
 
         function playRaffleWinnerFanfare() {
+            if (window.tvSoundEnabled === false) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                 const now = ctx.currentTime;
 
                 const master = ctx.createGain();
@@ -4436,7 +4621,7 @@
                 lastSpokenTvAnnouncement = '';
                 return;
             }
-            banner.innerHTML = `<i class="fas fa-bullhorn"></i> ${window.escapeHtml(ann.text)}`;
+            banner.innerHTML = `<img src="logo-somospadel-bcn.png" alt="SomosPádel Barcelona" style="height:1.6em;width:auto;vertical-align:middle;margin-right:0.6rem;object-fit:contain;"><i class="fas fa-bullhorn"></i> ${window.escapeHtml(ann.text)}`;
             banner.style.display = 'block';
             const cleanAnn = String(ann.text).trim();
             if (cleanAnn && cleanAnn !== lastSpokenTvAnnouncement) {
@@ -4543,6 +4728,12 @@
             setInterval(applyNextPhrase, 38000);
         })();
     </script>
+    <!-- Aviso discreto si el navegador bloquea el sonido automático al cargar -->
+    <button type="button" id="tv-audio-unlock-toast" class="tv-audio-unlock-toast" onclick="unlockTvAudio(true)">
+        <i class="fas fa-volume-up"></i>
+        <span>Haz clic para activar el sonido</span>
+    </button>
+
     <!-- Control mínimo discreto: solo parar locución si hace falta -->
     <div class="tv-audio-dock" id="tv-audio-dock">
         <button type="button" id="tv-stop-speech-btn" class="tv-audio-btn is-stop-quiet" title="Parar locución actual" aria-label="Parar locución actual">
@@ -4556,6 +4747,9 @@
     <!-- Show Overlay estilo Premier Padel / NBA (Alertas, Confeti, Hype) -->
     <div id="tv-show-overlay" class="tv-show-overlay" aria-live="assertive">
         <div id="tv-show-card" class="tv-show-card">
+            <div class="tv-show-brand">
+                <img src="logo-somospadel-bcn.png" alt="SomosPádel Barcelona">
+            </div>
             <div id="tv-show-kicker" class="tv-show-kicker">🔥 SHOW EN DIRECTO</div>
             <div id="tv-show-title" class="tv-show-title">¡SOMOSPÁDEL BCN!</div>
             <div id="tv-raffle-wheel-wrap" class="tv-raffle-wheel-wrap">
@@ -4646,7 +4840,15 @@
             let knownFinishedIds = loadSetFromStorage(FINISHED_IDS_KEY);
             let initializedFinished = knownFinishedIds.size > 0;
             let lastHotAlertAt = 0;
-            let lastHandledEventTs = Date.now() - 2000;
+            let lastHandledEventTs = 0;
+            let firebaseEventInitialized = false;
+            try {
+                const initialLocalRaw = localStorage.getItem(EVT_KEY);
+                if (initialLocalRaw) {
+                    const initialLocal = JSON.parse(initialLocalRaw);
+                    if (initialLocal && initialLocal.ts) lastHandledEventTs = initialLocal.ts;
+                }
+            } catch (_) {}
             let voiceUnlocked = true;
             let musicPlaylist = [];
             let musicIdx = 0;
@@ -4659,10 +4861,12 @@
             const musicInput = document.getElementById('tv-music-input');
 
             function playChime() {
+                if (window.tvSoundEnabled === false) return;
                 try {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (!AudioCtx) return;
                     const ctx = new AudioCtx();
+                    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
                     const notes = [659.25, 523.25]; // E5 -> C5 timbre elegante
                     notes.forEach((freq, i) => {
                         const osc = ctx.createOscillator();
@@ -4898,22 +5102,62 @@
                 });
                 if (!chunks.length) { fadeMusic(1.0, 400); if (onDone) onDone(); return; }
                 const userRate = Number(cfg.voiceRate) || (isNeural ? 0.98 : 1.0);
-                chunks.forEach((chunk, idx) => {
-                    const utter = new SpeechSynthesisUtterance(chunk);
-                    utter.lang = 'es-ES';
-                    utter.rate = userRate;
-                    utter.pitch = isNeural ? 1.0 : 0.98;
-                    if (bestVoice) utter.voice = bestVoice;
-                    if (idx === chunks.length - 1) {
-                        utter.onend = () => {
-                            fadeMusic(1.0, 600);
-                            if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-microphone-alt"></i> Voz ${shortLabel} ON`;
-                            if (onDone) onDone();
+                window._tvActiveUtterances = [];
+                setTimeout(() => {
+                    try { window.speechSynthesis.resume(); } catch (_) {}
+                    const speakChunks = (useCustomVoice) => {
+                        let startedAny = false;
+                        let fallbackTriggered = false;
+                        const triggerDefaultFallback = () => {
+                            if (fallbackTriggered || !useCustomVoice) return;
+                            fallbackTriggered = true;
+                            try { window.speechSynthesis.cancel(); } catch (_) {}
+                            setTimeout(() => speakChunks(false), 80);
                         };
-                        utter.onerror = () => { fadeMusic(1.0, 600); if (onDone) onDone(); };
-                    }
-                    window.speechSynthesis.speak(utter);
-                });
+                        let startWatchdog = null;
+                        if (useCustomVoice && bestVoice) {
+                            startWatchdog = setTimeout(() => {
+                                if (!startedAny && !window.speechSynthesis.speaking) {
+                                    triggerDefaultFallback();
+                                }
+                            }, 1800);
+                        }
+                        chunks.forEach((chunk, idx) => {
+                            const utter = new SpeechSynthesisUtterance(chunk);
+                            utter.lang = 'es-ES';
+                            utter.volume = 1.0;
+                            utter.rate = userRate;
+                            utter.pitch = isNeural ? 1.0 : 0.98;
+                            if (useCustomVoice && bestVoice) utter.voice = bestVoice;
+                            utter.onstart = () => {
+                                startedAny = true;
+                                if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+                            };
+                            utter.onerror = () => {
+                                if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+                                if (useCustomVoice && bestVoice && !startedAny) {
+                                    triggerDefaultFallback();
+                                    return;
+                                }
+                                if (idx === chunks.length - 1) {
+                                    fadeMusic(1.0, 600);
+                                    if (onDone) onDone();
+                                }
+                            };
+                            if (idx === chunks.length - 1) {
+                                utter.onend = () => {
+                                    if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+                                    fadeMusic(1.0, 600);
+                                    if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-microphone-alt"></i> Voz ${shortLabel} ON`;
+                                    if (onDone) onDone();
+                                };
+                            }
+                            window._tvActiveUtterances.push(utter);
+                            window.speechSynthesis.speak(utter);
+                        });
+                    };
+                    speakChunks(true);
+                }, 60);
             }
 
             const freeNeuralCache = new Map();
@@ -4924,10 +5168,17 @@
 
             function ensureBroadcastVoiceChain(player) {
                 try {
-                    if (!player || broadcastSourceBound) return;
+                    if (!player) return;
+                    if (broadcastSourceBound) {
+                        if (broadcastAudioCtx && broadcastAudioCtx.state === 'suspended') {
+                            broadcastAudioCtx.resume().catch(() => {});
+                        }
+                        return;
+                    }
                     const Ctx = window.AudioContext || window.webkitAudioContext;
                     if (!Ctx) return;
                     broadcastAudioCtx = broadcastAudioCtx || new Ctx();
+                    window._tvBroadcastAudioCtx = broadcastAudioCtx;
                     if (broadcastAudioCtx.state === 'suspended') broadcastAudioCtx.resume().catch(() => {});
                     const src = broadcastAudioCtx.createMediaElementSource(player);
                     // EQ cálida y equilibrada de cabina: cuerpo suave y recorte de agudos estridentes
@@ -4984,11 +5235,10 @@
                 const url = URL.createObjectURL(blob);
                 return new Promise((resolve, reject) => {
                     if (isCancelled && isCancelled()) { URL.revokeObjectURL(url); resolve(false); return; }
-                    const player = ttsAudio || new Audio();
-                    ensureBroadcastVoiceChain(player);
-                    player.pause();
-                    player.src = url;
+                    const player = new Audio(url);
                     player.volume = 1.0;
+                    player.muted = (window.tvSoundEnabled === false);
+                    window._activeTtsPlayer = player;
                     player.onended = () => {
                         URL.revokeObjectURL(url);
                         if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-microphone-alt"></i> Voz ${vLabel} ON`;
@@ -5010,7 +5260,7 @@
 
             function speakTvAnnouncement(text, overrides = null, onDone = null) {
                 const cfg = { ...getTvConfig(), ...(overrides || {}) };
-                if (!voiceUnlocked || cfg.voiceEnabled === false || !text) {
+                if (window.tvSoundEnabled === false || !text) {
                     if (onDone) onDone();
                     return;
                 }
@@ -5041,6 +5291,7 @@
                 clearTimeout(speakDelayTimer);
                 clearTimeout(hornSpeakTimer);
                 try { if (ttsAudio) { ttsAudio.pause(); ttsAudio.currentTime = 0; } } catch (_) {}
+                try { if (window._activeTtsPlayer) { window._activeTtsPlayer.pause(); window._activeTtsPlayer.currentTime = 0; } } catch (_) {}
                 try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
 
                 fadeMusic(0.12, 350);
@@ -5059,18 +5310,16 @@
                             console.warn('ElevenLabs fallback a voz gratuita:', err);
                         }
                     }
-                    // Solo usar Piper local si se selecciona explícitamente 'piper'
-                    if (cfg.voiceEngine === 'piper' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:')) {
-                        try {
-                            await speakWithLocalNeuralFree(text, cfg, () => mySeq !== speakSeq);
-                            if (mySeq !== speakSeq) return;
-                            fadeMusic(1.0, 600);
-                            if (onDone) onDone();
-                            return;
-                        } catch (err) {
-                            if (mySeq !== speakSeq) return;
-                            console.warn('Piper IA local no disponible, usando voz del navegador:', err);
-                        }
+                    // Intentar siempre Piper IA local (localhost:8080) si está activo; si no responde, cae a la voz del navegador
+                    try {
+                        await speakWithLocalNeuralFree(text, cfg, () => mySeq !== speakSeq);
+                        if (mySeq !== speakSeq) return;
+                        fadeMusic(1.0, 600);
+                        if (onDone) onDone();
+                        return;
+                    } catch (err) {
+                        if (mySeq !== speakSeq) return;
+                        console.warn('Piper IA local no disponible, usando voz del navegador:', err);
                     }
                     if (mySeq !== speakSeq) return;
                     try { speakFallbackBrowser(text, overrides, onDone); }
@@ -5087,6 +5336,10 @@
                     if (ttsAudio) {
                         ttsAudio.pause();
                         ttsAudio.currentTime = 0;
+                    }
+                    if (window._activeTtsPlayer) {
+                        window._activeTtsPlayer.pause();
+                        window._activeTtsPlayer.currentTime = 0;
                     }
                 } catch (_) {}
                 try {
@@ -5307,7 +5560,7 @@
                     : formatBannerTextForSpeech(kicker, title, sub);
                 clearTimeout(showTimer);
                 const effCfg = { ...getTvConfig(), ...(voiceCfg || {}) };
-                const willSpeak = !!(finalSpeakText && voiceUnlocked && effCfg.voiceEnabled !== false);
+                const willSpeak = !!(finalSpeakText && window.tvSoundEnabled !== false);
                 const closeAfterSpeech = () => {
                     clearTimeout(showTimer);
                     showTimer = setTimeout(() => overlay.classList.remove('is-active'), 1800);
@@ -5476,6 +5729,7 @@
             raffleLogoImg.src = 'logo-somospadel-bcn.png';
 
             function playRaffleTickSound() {
+                if (window.tvSoundEnabled === false) return;
                 try {
                     const Ctx = window.AudioContext || window.webkitAudioContext;
                     if (!Ctx) return;
@@ -5741,7 +5995,7 @@
                             dlBtn.href = url;
                             dlBtn.download = fileName;
                             dlBtn.textContent = '📥 Guardar Vídeo del Sorteo (.webm)';
-                            dlBtn.style.css?v=20261231135826 = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b111d;color:#ccff00;border:2px solid #ccff00;padding:0.75rem 1.3rem;border-radius:999px;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
+                            dlBtn.style['cssText'] = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b111d;color:#ccff00;border:2px solid #ccff00;padding:0.75rem 1.3rem;border-radius:999px;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
                             dlBtn.onclick = () => setTimeout(() => dlBtn.remove(), 1200);
                             document.body.appendChild(dlBtn);
                             setTimeout(() => { if (dlBtn.parentNode) dlBtn.remove(); }, 25000);
@@ -5814,7 +6068,7 @@
             let lastHandledSig = '';
             let lastHandledSigAt = 0;
             function handleIncomingEvent(evt) {
-                if (!evt || !evt.ts || evt.ts <= lastHandledEventTs) return;
+                if (!evt || !evt.ts || evt.ts === lastHandledEventTs) return;
                 lastHandledEventTs = evt.ts;
                 if (evt.stopVoice) {
                     speakSeq++;
@@ -5882,6 +6136,11 @@
                         });
                         db.ref(`${root}/tvShowEvent`).on('value', snap => {
                             const v = snap.val();
+                            if (!firebaseEventInitialized) {
+                                firebaseEventInitialized = true;
+                                if (v && v.ts) lastHandledEventTs = v.ts;
+                                return;
+                            }
                             if (v) handleIncomingEvent(v);
                         });
                     }
