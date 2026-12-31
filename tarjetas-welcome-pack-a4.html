@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarjetas Welcome Pack (8 por A4) - 5º Open SomosPádel BCN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Barra superior solo visible en pantalla */
+    .toolbar {
+      width: 297mm;
+      max-width: 100%;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    }
+
+    .toolbar-info h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar-info p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .btn-print {
+      background: #a3e635;
+      color: #0f172a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-print:hover {
+      background: #bef264;
+      transform: translateY(-1px);
+    }
+
+    /* Hoja A4 Horizontal: 297mm x 210mm -> 4 columnas x 2 filas = 8 tarjetas A7 (74.25mm x 105mm) */
+    .a4-sheet {
+      width: 297mm;
+      height: 210mm;
+      background: #ffffff;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.15);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Cada tarjeta (74.25mm x 105mm) con guías de corte sutiles */
+    .card {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-right: 0.5pt dashed #cbd5e1;
+      border-bottom: 0.5pt dashed #cbd5e1;
+      padding: 4.5mm 4mm 4mm 4mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Quitar borde derecho en columna 4 y borde inferior en fila 2 */
+    .card:nth-child(4n) {
+      border-right: none;
+    }
+    .card:nth-child(n+5) {
+      border-bottom: none;
+    }
+
+    /* Barra de acento superior */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.2mm;
+      background: linear-gradient(90deg, #0f172a 0%, #84cc16 100%);
+    }
+
+    /* Cabecera */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin-top: 1mm;
+    }
+
+    .logo {
+      width: 10.5mm;
+      height: 10.5mm;
+      object-fit: contain;
+      margin-bottom: 1.5mm;
+    }
+
+    .badge {
+      background: #bef264;
+      color: #0f172a;
+      font-size: 5.8pt;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.8mm 2.8mm;
+      border-radius: 99px;
+      margin-bottom: 1.5mm;
+      border: 0.4pt solid #84cc16;
+    }
+
+    .title {
+      font-size: 9.5pt;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 6pt;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 0.8mm;
+    }
+
+    /* Bloque QR */
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin: 1.2mm 0;
+    }
+
+    .qr-frame {
+      width: 36mm;
+      height: 36mm;
+      padding: 2mm;
+      border: 1.2pt solid #84cc16;
+      border-radius: 3.5mm;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .scan-cta {
+      font-size: 6.5pt;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 1.8mm;
+    }
+
+    /* Mini grid de 4 funciones */
+    .features {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5mm;
+      margin-top: 0.8mm;
+    }
+
+    .feat {
+      background: #f8fafc;
+      border: 0.4pt solid #e2e8f0;
+      border-radius: 2mm;
+      padding: 1.3mm 1.5mm;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2mm;
+    }
+
+    .feat-dot {
+      width: 2.2mm;
+      height: 2.2mm;
+      border-radius: 50%;
+      background: #84cc16;
+      flex-shrink: 0;
+      margin-top: 0.6mm;
+    }
+
+    .feat-title {
+      font-size: 5.6pt;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .feat-desc {
+      font-size: 4.6pt;
+      color: #64748b;
+      line-height: 1.15;
+      margin-top: 0.3mm;
+    }
+
+    /* Pie */
+    .footer {
+      width: 100%;
+      border-top: 0.4pt solid #e2e8f0;
+      padding-top: 1.3mm;
+      margin-top: 1mm;
+    }
+
+    .install-tip {
+      font-size: 4.8pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .install-sub {
+      font-size: 4.5pt;
+      color: #64748b;
+      margin-top: 0.4mm;
+    }
+
+    /* Configuración exacta de impresión A4 Horizontal */
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .a4-sheet {
+        box-shadow: none;
+        width: 297mm;
+        height: 210mm;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-info">
+      <h1>Welcome Pack · 8 Tarjetas por Hoja A4 (Horizontal)</h1>
+      <p>Tamaño de cada tarjeta: 7,4 × 10,5 cm (A7). Para 90 personas imprime <strong>12 copias</strong> (96 tarjetas). Activa "Gráficos de fondo" y márgenes "Ninguno".</p>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+  </div>
+
+  <div class="a4-sheet" id="sheet"></div>
+
+  <template id="card-template">
+    <article class="card">
+      <div class="header">
+        <img class="logo" src="logo-somospadel-bcn.png" alt="Somos Pádel BCN">
+        <div class="badge">App Oficial en Directo</div>
+        <div class="title">5º OPEN SOMOSPÁDEL BCN</div>
+        <div class="subtitle">Horarios, pistas, grupos y resultados</div>
+      </div>
+
+      <div class="qr-section">
+        <div class="qr-frame">
+          <img src="qr-app-oficial.svg" alt="QR App Oficial">
+        </div>
+        <div class="scan-cta">Escanea con tu cámara</div>
+      </div>
+
+      <div class="features">
+        <div class="feat">
+          <div class="feat-dot"></div>
+          <div>
+            <div class="feat-title">Mi Torneo</div>
+            <div class="feat-desc">Tu pista y rival al instante</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-dot"></div>
+          <div>
+            <div class="feat-title">Horarios en Vivo</div>
+            <div class="feat-desc">Por hora y pista</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-dot"></div>
+          <div>
+            <div class="feat-title">Grupos y Puntos</div>
+            <div class="feat-desc">Clasificación al minuto</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-dot"></div>
+          <div>
+            <div class="feat-title">Cuadros Playoff</div>
+            <div class="feat-desc">Cuartos, semis y finales</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="install-tip">iPhone: Compartir → Añadir a inicio · Android: Menú ⋮ → Instalar</div>
+        <div class="install-sub">Sin descargas ni registros · Funciona en iPhone y Android</div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const sheet = document.getElementById('sheet');
+    const tpl = document.getElementById('card-template');
+    for (let i = 0; i < 8; i++) {
+      sheet.appendChild(tpl.content.cloneNode(true));
+    }
+  </script>
+</body>
+</html>

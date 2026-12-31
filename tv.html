@@ -251,6 +251,101 @@
             box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
         }
 
+        .tv-slide-badge.badge-awards {
+            background: linear-gradient(135deg, #a3e635 0%, #65a30d 100%);
+            color: #0f172a;
+            border-color: #4d7c0f;
+            box-shadow: 0 4px 14px rgba(163, 230, 53, 0.35);
+        }
+
+        /* ================= SLIDE PREMIOS EN VIVO: MVP Y REVELACIÓN ================= */
+        .tv-awards-slide {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            height: 100%;
+            align-items: stretch;
+            padding: 8px 6px;
+        }
+        .tv-award-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
+            border-radius: 26px;
+            padding: 34px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 3px solid rgba(163, 230, 53, 0.65);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .tv-award-card.is-rev {
+            border-color: rgba(56, 189, 248, 0.7);
+        }
+        .tv-award-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            align-self: flex-start;
+            background: rgba(163, 230, 53, 0.18);
+            color: #bef264;
+            border: 1.5px solid rgba(163, 230, 53, 0.5);
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .tv-award-card.is-rev .tv-award-pill {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+        .tv-award-team {
+            font-size: clamp(2.1rem, 3.4vw, 3.2rem);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin: 18px 0 8px;
+        }
+        .tv-award-cat {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .tv-award-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+        .tv-award-stat {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+        .tv-award-stat strong {
+            display: block;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #bef264;
+            line-height: 1.1;
+        }
+        .tv-award-card.is-rev .tv-award-stat strong {
+            color: #7dd3fc;
+        }
+        .tv-award-stat span {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
         .tv-slide-badge.badge-schedule {
             background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             color: #ffffff;
@@ -2771,11 +2866,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261230222421"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20261231135826"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20261230222421"></script>
-    <script src="firebase-config.js?v=20261230222421"></script>
-    <script src="app.js?v=20261230222421"></script>
+    <script src="security.js?v=20261231135826"></script>
+    <script src="firebase-config.js?v=20261231135826"></script>
+    <script src="app.js?v=20261231135826"></script>
 
     <script>
         /* =========================================================
@@ -3048,6 +3143,15 @@
                 icon: 'fa-chart-bar',
                 badgeClass: 'badge-stats',
                 duration: 22000
+            });
+
+            // 10.5. PREMIOS EN VIVO: PAREJA MVP Y PAREJA REVELACIÓN
+            slides.push({
+                type: 'awards',
+                title: 'EN VIVO · PAREJA MVP Y REVELACIÓN',
+                icon: 'fa-trophy',
+                badgeClass: 'badge-awards',
+                duration: 16000
             });
 
             // 11. PATROCINADORES Y COLABORADORES OFICIALES (repartidos en 2 pantallas para que salgan TODOS)
@@ -3512,6 +3616,77 @@
                                 `;
                             }).join('')}
                         </div>
+                    </div>
+                `;
+            } else if (slide.type === 'awards') {
+                const matches = window.tournamentData.matches || [];
+                const finished = matches.filter(m => m.status === 'finished');
+                const teamMap = {};
+                finished.forEach(m => {
+                    const sA = Number(m.scoreA || 0);
+                    const sB = Number(m.scoreB || 0);
+                    const ensure = (name, cat, grp) => {
+                        if (!name) return null;
+                        if (!teamMap[name]) teamMap[name] = { team: name, category: cat || '', group: grp || '', played: 0, won: 0, gamesFor: 0, gamesAgainst: 0 };
+                        return teamMap[name];
+                    };
+                    const tA = ensure(m.teamA, m.category, m.group);
+                    const tB = ensure(m.teamB, m.category, m.group);
+                    if (tA) { tA.played++; tA.gamesFor += sA; tA.gamesAgainst += sB; if (sA > sB) tA.won++; }
+                    if (tB) { tB.played++; tB.gamesFor += sB; tB.gamesAgainst += sA; if (sB > sA) tB.won++; }
+                });
+                const list = Object.values(teamMap).map(t => ({
+                    ...t,
+                    gameDiff: t.gamesFor - t.gamesAgainst,
+                    winRate: t.played ? Math.round((t.won / t.played) * 100) : 0
+                }));
+                const sortedMvp = [...list].sort((a, b) => (b.won - a.won) || (b.winRate - a.winRate) || (b.gameDiff - a.gameDiff) || (b.gamesFor - a.gamesFor));
+                const mvp = sortedMvp[0] || null;
+                const sortedRev = list.filter(t => !mvp || t.team !== mvp.team).sort((a, b) => {
+                    const scA = (a.won * 25) + (a.gameDiff * 4) + (a.gamesFor * 0.8);
+                    const scB = (b.won * 25) + (b.gameDiff * 4) + (b.gamesFor * 0.8);
+                    return (scB - scA) || (b.gameDiff - a.gameDiff);
+                });
+                const rev = sortedRev[0] || null;
+
+                const renderAwardCard = (data, isRev) => {
+                    const pill = isRev ? '⚡ PAREJA REVELACIÓN · EN VIVO' : '🔥 PAREJA MVP DEL TORNEO · EN VIVO';
+                    if (!data) {
+                        return `
+                            <div class="tv-award-card ${isRev ? 'is-rev' : ''}">
+                                <div class="tv-award-pill">${pill}</div>
+                                <div>
+                                    <div class="tv-award-team">Por decidir...</div>
+                                    <div class="tv-award-cat">Se actualizará automáticamente con los primeros resultados del torneo</div>
+                                </div>
+                                <div class="tv-award-stats">
+                                    <div class="tv-award-stat"><strong>–</strong><span>Victorias</span></div>
+                                    <div class="tv-award-stat"><strong>–</strong><span>Dif. Juegos</span></div>
+                                    <div class="tv-award-stat"><strong>–</strong><span>Juegos</span></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="tv-award-card ${isRev ? 'is-rev' : ''}">
+                            <div class="tv-award-pill">${pill}</div>
+                            <div>
+                                <div class="tv-award-team">${escapeHtml(data.team)}</div>
+                                <div class="tv-award-cat">${escapeHtml(data.category)}${data.group ? ' · Grupo ' + escapeHtml(data.group) : ''}</div>
+                            </div>
+                            <div class="tv-award-stats">
+                                <div class="tv-award-stat"><strong>${data.won}/${data.played}</strong><span>Victorias</span></div>
+                                <div class="tv-award-stat"><strong>${data.gameDiff >= 0 ? '+' : ''}${data.gameDiff}</strong><span>Dif. Juegos</span></div>
+                                <div class="tv-award-stat"><strong>${data.gamesFor}</strong><span>Juegos a favor</span></div>
+                            </div>
+                        </div>
+                    `;
+                };
+
+                stage.innerHTML = `
+                    <div class="tv-awards-slide tv-slide-anim">
+                        ${renderAwardCard(mvp, false)}
+                        ${renderAwardCard(rev, true)}
                     </div>
                 `;
             } else if (slide.type === 'stats') {
@@ -5054,7 +5229,7 @@
                     voiceEngine: 'edge',
                     freeVoicePref: 'alvaro',
                     voiceRate: 0.96,
-                    elevenApiKey: 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50',
+                    elevenApiKey: '',
                     elevenVoiceId: 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew'
                 };
                 try {
@@ -5566,7 +5741,7 @@
                             dlBtn.href = url;
                             dlBtn.download = fileName;
                             dlBtn.textContent = '📥 Guardar Vídeo del Sorteo (.webm)';
-                            dlBtn.style.css?v=20261230222421 = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b111d;color:#ccff00;border:2px solid #ccff00;padding:0.75rem 1.3rem;border-radius:999px;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
+                            dlBtn.style.css?v=20261231135826 = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b111d;color:#ccff00;border:2px solid #ccff00;padding:0.75rem 1.3rem;border-radius:999px;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
                             dlBtn.onclick = () => setTimeout(() => dlBtn.remove(), 1200);
                             document.body.appendChild(dlBtn);
                             setTimeout(() => { if (dlBtn.parentNode) dlBtn.remove(); }, 25000);

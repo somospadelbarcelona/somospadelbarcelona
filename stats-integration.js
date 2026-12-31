@@ -114,6 +114,9 @@ function renderStatsCharts() {
     // 1. Spotlight de Tu Pareja en 1ª Plana (evolucionado)
     renderMyTeamStatsSpotlight(teamStats, eloMap, mcMap);
 
+    // 1.5. Premios en Vivo: Pareja MVP y Pareja Revelación
+    renderMvpAndRevelationBanner(teamStats);
+
     // 2. KPIs Ejecutivos
     updateKPIs(filteredStats);
 
@@ -137,6 +140,180 @@ function renderStatsCharts() {
     renderTimelineChart();
     renderCourtsChart();
     renderPredictionsPanel(filteredStats);
+}
+
+/**
+ * Calcula en vivo la Pareja MVP y la Pareja Revelación del torneo
+ */
+function computeMvpAndRevelation(allTeamStats) {
+    const active = (allTeamStats || []).filter(t => (t.played || 0) > 0);
+    if (active.length === 0) return { mvp: null, revelation: null };
+
+    // Pareja MVP: mayor Power Index, desempatando por victorias, winRate y diferencia de juegos
+    const sortedMvp = [...active].sort((a, b) =>
+        (b.powerIndex - a.powerIndex) ||
+        (b.won - a.won) ||
+        (b.winRate - a.winRate) ||
+        (b.gameDiff - a.gameDiff) ||
+        (b.gamesFor - a.gamesFor)
+    );
+    const mvp = sortedMvp[0] || null;
+
+    // Pareja Revelación: distinta a la MVP, premiando alto rendimiento frente a rivales duros (SOS),
+    // diferencial de juegos positivo y eficiencia anotadora
+    const candidatesRev = active.filter(t => !mvp || t.team !== mvp.team);
+    const sortedRev = [...candidatesRev].sort((a, b) => {
+        const scoreA = (a.won * 28) + (a.gameDiff * 3.5) + ((a.sos || 50) * 0.6) + (a.winRate * 0.25);
+        const scoreB = (b.won * 28) + (b.gameDiff * 3.5) + ((b.sos || 50) * 0.6) + (b.winRate * 0.25);
+        return (scoreB - scoreA) || (b.gameDiff - a.gameDiff) || (b.gamesFor - a.gamesFor);
+    });
+    const revelation = sortedRev[0] || null;
+
+    return { mvp, revelation };
+}
+window.computeMvpAndRevelation = computeMvpAndRevelation;
+
+/**
+ * Renderiza el banner de Pareja MVP y Pareja Revelación en Estadísticas
+ */
+function renderMvpAndRevelationBanner(allTeamStats) {
+    const statsSection = document.getElementById('stats-tab');
+    if (!statsSection) return;
+
+    if (!document.getElementById('mvp-revelation-styles')) {
+        const st = document.createElement('style');
+        st.id = 'mvp-revelation-styles';
+        st.textContent = `
+            .mvp-rev-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 14px;
+                margin: 0 0 18px 0;
+            }
+            .mvp-rev-card {
+                position: relative;
+                border-radius: 16px;
+                padding: 16px 18px;
+                background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
+                border: 1px solid rgba(163, 230, 53, 0.35);
+                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+                overflow: hidden;
+            }
+            .mvp-rev-card.is-rev {
+                border-color: rgba(56, 189, 248, 0.45);
+            }
+            .mvp-rev-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.72rem;
+                font-weight: 900;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                padding: 4px 10px;
+                border-radius: 99px;
+                background: rgba(163, 230, 53, 0.16);
+                color: #bef264;
+                border: 1px solid rgba(163, 230, 53, 0.4);
+                margin-bottom: 10px;
+            }
+            .mvp-rev-card.is-rev .mvp-rev-pill {
+                background: rgba(56, 189, 248, 0.16);
+                color: #7dd3fc;
+                border-color: rgba(56, 189, 248, 0.4);
+            }
+            .mvp-rev-team {
+                font-size: 1.15rem;
+                font-weight: 900;
+                color: #ffffff;
+                line-height: 1.2;
+                margin-bottom: 4px;
+            }
+            .mvp-rev-meta {
+                font-size: 0.8rem;
+                color: #94a3b8;
+                font-weight: 600;
+                margin-bottom: 12px;
+            }
+            .mvp-rev-metrics {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .mvp-rev-metric {
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 10px;
+                padding: 6px 10px;
+                font-size: 0.78rem;
+                color: #e2e8f0;
+                font-weight: 700;
+            }
+            .mvp-rev-metric strong {
+                color: #bef264;
+                font-weight: 900;
+            }
+            .mvp-rev-card.is-rev .mvp-rev-metric strong {
+                color: #7dd3fc;
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    let box = document.getElementById('mvp-revelation-banner');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'mvp-revelation-banner';
+        box.className = 'mvp-rev-grid';
+        const kpiContainer = statsSection.querySelector('.kpi-cards-container');
+        if (kpiContainer) {
+            statsSection.insertBefore(box, kpiContainer);
+        } else {
+            statsSection.appendChild(box);
+        }
+    }
+
+    const { mvp, revelation } = computeMvpAndRevelation(allTeamStats);
+
+    const mvpHtml = mvp ? `
+        <div class="mvp-rev-card is-mvp">
+            <div class="mvp-rev-pill">🔥 PAREJA MVP DEL TORNEO · EN VIVO</div>
+            <div class="mvp-rev-team">${escStats(mvp.team)}</div>
+            <div class="mvp-rev-meta">${escStats(mvp.category || 'Open')}${mvp.group ? ' · Grupo ' + escStats(mvp.group) : ''}</div>
+            <div class="mvp-rev-metrics">
+                <div class="mvp-rev-metric">Power: <strong>${mvp.powerIndex || 0}</strong></div>
+                <div class="mvp-rev-metric">Victorias: <strong>${mvp.won}/${mvp.played}</strong></div>
+                <div class="mvp-rev-metric">Dif. Juegos: <strong>${mvp.gameDiff >= 0 ? '+' : ''}${mvp.gameDiff}</strong></div>
+            </div>
+        </div>
+    ` : `
+        <div class="mvp-rev-card is-mvp">
+            <div class="mvp-rev-pill">🔥 PAREJA MVP DEL TORNEO</div>
+            <div class="mvp-rev-team">Por decidir...</div>
+            <div class="mvp-rev-meta">Se actualizará automáticamente con los primeros resultados.</div>
+        </div>
+    `;
+
+    const revHtml = revelation ? `
+        <div class="mvp-rev-card is-rev">
+            <div class="mvp-rev-pill">⚡ PAREJA REVELACIÓN · EN VIVO</div>
+            <div class="mvp-rev-team">${escStats(revelation.team)}</div>
+            <div class="mvp-rev-meta">${escStats(revelation.category || 'Open')}${revelation.group ? ' · Grupo ' + escStats(revelation.group) : ''}</div>
+            <div class="mvp-rev-metrics">
+                <div class="mvp-rev-metric">Victorias: <strong>${revelation.won}/${revelation.played}</strong></div>
+                <div class="mvp-rev-metric">Dif. Juegos: <strong>${revelation.gameDiff >= 0 ? '+' : ''}${revelation.gameDiff}</strong></div>
+                <div class="mvp-rev-metric">Juegos a favor: <strong>${revelation.gamesFor || 0}</strong></div>
+            </div>
+        </div>
+    ` : `
+        <div class="mvp-rev-card is-rev">
+            <div class="mvp-rev-pill">⚡ PAREJA REVELACIÓN</div>
+            <div class="mvp-rev-team">Por decidir...</div>
+            <div class="mvp-rev-meta">Se actualizará automáticamente conforme avancen los partidos.</div>
+        </div>
+    `;
+
+    box.innerHTML = mvpHtml + revHtml;
 }
 
 /**

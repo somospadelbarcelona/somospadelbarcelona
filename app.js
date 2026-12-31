@@ -3040,14 +3040,7 @@ const DEFAULT_COLLABORATORS = [
         name: 'Somos Pádel Barcelona',
         logo: 'logos-colaboradores/somos-padel-barcelona.jpg',
         url: '',
-        active: true,
-        fixed: true
-    },
-    {
-        id: 'fixed_lit',
-        name: 'LIT',
-        logo: 'logos-colaboradores/lit.avif',
-        url: 'https://www.litsalt.com',
+        tier: 'oro',
         active: true,
         fixed: true
     },
@@ -3056,30 +3049,25 @@ const DEFAULT_COLLABORATORS = [
         name: 'Padel Barcelona - el Prat',
         logo: 'logos-colaboradores/padel-barcelona-el-prat.png',
         url: '',
+        tier: 'oro',
         active: true,
         fixed: true
     },
     {
-        id: 'fixed_impro_show',
-        name: 'Impro Show!',
-        logo: 'logos-colaboradores/impro-show.jpg',
+        id: 'fixed_electrolit',
+        name: 'Electrolit',
+        logo: 'logos-colaboradores/electrolit.webp',
         url: '',
+        tier: 'plata',
         active: true,
         fixed: true
     },
     {
-        id: 'fixed_dori_dori',
-        name: "Dori Dori l'Obrador",
-        logo: 'logos-colaboradores/dori-dori-lobrador.png',
+        id: 'fixed_sevenkarbon',
+        name: 'SevenKarbon Pádel',
+        logo: 'logos-colaboradores/sevenkarbon-padel.webp',
         url: '',
-        active: true,
-        fixed: true
-    },
-    {
-        id: 'fixed_kiromasalva',
-        name: 'Kiromasalva',
-        logo: 'logos-colaboradores/kiromasalva.webp',
-        url: '',
+        tier: 'plata',
         active: true,
         fixed: true
     },
@@ -3088,14 +3076,70 @@ const DEFAULT_COLLABORATORS = [
         name: 'Sanytol',
         logo: 'logos-colaboradores/sanytol.png',
         url: '',
+        tier: 'plata',
         active: true,
         fixed: true
     },
     {
-        id: 'fixed_lensa',
-        name: 'Lensa',
-        logo: 'logos-colaboradores/lensa.jpg',
+        id: 'fixed_lit',
+        name: 'LIT',
+        logo: 'logos-colaboradores/lit.avif',
+        url: 'https://www.litsalt.com',
+        tier: 'plata',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_impro_show',
+        name: 'Impro Show!',
+        logo: 'logos-colaboradores/impro-show.jpg',
         url: '',
+        tier: 'colaborador',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_dori_dori',
+        name: "Dori Dori l'Obrador",
+        logo: 'logos-colaboradores/dori-dori-lobrador.png',
+        url: '',
+        tier: 'colaborador',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_kiromasalva',
+        name: 'Kiromasalva',
+        logo: 'logos-colaboradores/kiromasalva.webp',
+        url: '',
+        tier: 'colaborador',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_delta_restaurant',
+        name: 'Delta Restaurant',
+        logo: 'logos-colaboradores/delta-restaurant.webp',
+        url: '',
+        tier: 'colaborador',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_babolat',
+        name: 'Babolat',
+        logo: 'logos-colaboradores/babolat.webp',
+        url: '',
+        tier: 'colaborador',
+        active: true,
+        fixed: true
+    },
+    {
+        id: 'fixed_la_dormilona',
+        name: 'La Dormilona Brand',
+        logo: 'logos-colaboradores/la-dormilona-brand.webp',
+        url: '',
+        tier: 'colaborador',
         active: true,
         fixed: true
     }
@@ -3122,34 +3166,64 @@ function getCollaboratorsList(onlyActive = false) {
         ? tournamentData.collaborators.filter(c => c && typeof c === 'object' && c.logo && !isLegacyCollaborator(c))
         : [];
 
+    const deletedIds = new Set(
+        (tournamentData && Array.isArray(tournamentData.deletedCollaboratorIds))
+            ? tournamentData.deletedCollaboratorIds
+            : []
+    );
+
+    const normName = (v) => String(v || '').trim().toLowerCase();
     const fixedIds = new Set(DEFAULT_COLLABORATORS.map(c => c.id));
     const fixedLogos = new Set(DEFAULT_COLLABORATORS.map(c => c.logo));
+    const fixedNames = new Set(DEFAULT_COLLABORATORS.map(c => normName(c.name)));
 
-    // Mantener siempre fijos los colaboradores oficiales (permitiendo editar URL/nombre desde Admin)
-    const fixedMerged = DEFAULT_COLLABORATORS.map(def => {
-        const override = saved.find(s => s.id === def.id || s.logo === def.logo);
-        return {
-            id: def.id,
-            name: (override && override.name) ? override.name : def.name,
-            logo: def.logo,
-            url: (override && typeof override.url === 'string') ? override.url : def.url,
-            active: override ? override.active !== false : true,
-            fixed: true
-        };
-    });
+    // Mantener los colaboradores oficiales no eliminados (permitiendo editar URL/nombre/tier y eliminar desde Admin)
+    const fixedMerged = DEFAULT_COLLABORATORS
+        .filter(def => !deletedIds.has(def.id))
+        .map(def => {
+            const override = saved.find(s => s.id === def.id || s.logo === def.logo || normName(s.name) === normName(def.name));
+            return {
+                id: def.id,
+                name: (override && override.name) ? override.name : def.name,
+                logo: def.logo,
+                url: (override && typeof override.url === 'string') ? override.url : def.url,
+                tier: (override && override.tier) ? override.tier : (def.tier || 'colaborador'),
+                active: override ? override.active !== false : true,
+                fixed: true
+            };
+        });
 
-    // Añadir cualquier colaborador extra guardado en Admin que no duplique a los fijos
+    // Añadir cualquier colaborador extra guardado en Admin que no duplique a los fijos ni haya sido eliminado
     const extras = saved
-        .filter(s => !fixedIds.has(s.id) && !fixedLogos.has(s.logo))
+        .filter(s => !fixedIds.has(s.id) && !fixedLogos.has(s.logo) && !fixedNames.has(normName(s.name)) && !deletedIds.has(s.id))
         .map((c, idx) => ({
             id: c.id || `colab_${idx}`,
             name: c.name || `Colaborador ${idx + 1}`,
             logo: c.logo,
             url: c.url || '',
+            tier: c.tier || 'colaborador',
             active: c.active !== false
         }));
 
-    const normalized = [...fixedMerged, ...extras];
+    // Respetar el orden guardado si existe, añadiendo al final los nuevos que aún no estén en saved
+    const mergedById = new Map([...fixedMerged, ...extras].map(c => [c.id, c]));
+    const normalized = [];
+    const seen = new Set();
+    for (const s of saved) {
+        const match = mergedById.get(s.id)
+            || [...mergedById.values()].find(m => m.logo === s.logo || normName(m.name) === normName(s.name));
+        if (match && !seen.has(match.id)) {
+            normalized.push(match);
+            seen.add(match.id);
+        }
+    }
+    for (const item of mergedById.values()) {
+        if (!seen.has(item.id)) {
+            normalized.push(item);
+            seen.add(item.id);
+        }
+    }
+
     return onlyActive ? normalized.filter(c => c.active) : normalized;
 }
 window.getCollaboratorsList = getCollaboratorsList;
@@ -3360,6 +3434,12 @@ async function deleteCollaborator(id) {
     const item = list.find(c => c.id === id);
     if (!item) return;
     if (!confirm(`¿Eliminar el colaborador "${item.name}"?`)) return;
+    if (!Array.isArray(tournamentData.deletedCollaboratorIds)) {
+        tournamentData.deletedCollaboratorIds = [];
+    }
+    if (!tournamentData.deletedCollaboratorIds.includes(id)) {
+        tournamentData.deletedCollaboratorIds.push(id);
+    }
     tournamentData.collaborators = list.filter(c => c.id !== id);
     await saveState();
     renderAdminCollaboratorsView();
@@ -3369,6 +3449,7 @@ window.deleteCollaborator = deleteCollaborator;
 
 async function resetDefaultCollaborators() {
     if (!confirm('¿Restaurar los colaboradores oficiales fijos?')) return;
+    tournamentData.deletedCollaboratorIds = [];
     tournamentData.collaborators = DEFAULT_COLLABORATORS.map(c => ({ ...c }));
     await saveState();
     renderAdminCollaboratorsView();
@@ -3786,7 +3867,7 @@ function getTvDirectorConfig() {
         voiceEngine: 'edge',
         freeVoicePref: 'alvaro',
         voiceRate: 0.96,
-        elevenApiKey: 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50',
+        elevenApiKey: '',
         elevenVoiceId: 'w2aoLOMSUpDt3YQislu1,pVQ0CfaMVwhUv6LkPMew'
     };
     try {

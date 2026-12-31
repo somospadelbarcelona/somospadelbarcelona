@@ -26,7 +26,7 @@ while ($listener.IsListening) {
             $bodyJson = $reader.ReadToEnd()
             $payload = $bodyJson | ConvertFrom-Json
             $vid = if ($payload.voiceId) { $payload.voiceId } else { 'w2aoLOMSUpDt3YQislu1' }
-            $apiKey = if ($payload.apiKey) { $payload.apiKey } else { 'sk_759dba07c1397f1e268adebedc7524a34374e2091633eb50' }
+            $apiKey = if ($payload.apiKey) { $payload.apiKey } else { $env:ELEVENLABS_API_KEY }
             $elBody = @{
                 text = [string]$payload.text
                 model_id = 'eleven_flash_v2_5'

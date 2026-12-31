@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acreditaciones Staff y Porra del Torneo (A4 Vertical) - 5º Open SomosPádel BCN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    .toolbar {
+      width: 210mm;
+      max-width: 100%;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar h1 { font-size: 15px; font-weight: 800; }
+    .toolbar p { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+
+    .toolbar-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #bef264;
+      color: #0f172a;
+      border-color: #bef264;
+    }
+
+    .btn-print {
+      background: #a3e635;
+      color: #0f172a;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover { background: #bef264; }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .a4-page:last-child { page-break-after: auto; }
+    .a4-page.hidden { display: none !important; }
+
+    [contenteditable="true"]:focus {
+      outline: 2px dashed #84cc16;
+      border-radius: 4px;
+    }
+
+    /* ========== 1. ACREDITACIONES STAFF (4 por A4) ========== */
+    .staff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+
+    .badge-card {
+      width: 100%;
+      height: 100%;
+      border-right: 0.6pt dashed #cbd5e1;
+      border-bottom: 0.6pt dashed #cbd5e1;
+      padding: 8mm 8mm 7mm 8mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge-card:nth-child(2n) { border-right: none; }
+    .badge-card:nth-child(n+3) { border-bottom: none; }
+
+    .badge-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4mm;
+      background: linear-gradient(90deg, #0f172a 0%, #84cc16 100%);
+    }
+
+    .lanyard-slot {
+      width: 16mm;
+      height: 3.5mm;
+      border: 0.8pt dashed #94a3b8;
+      border-radius: 99px;
+      margin-top: 2mm;
+    }
+
+    .badge-logo {
+      width: 22mm;
+      height: 22mm;
+      object-fit: contain;
+    }
+
+    .badge-event {
+      font-size: 11pt;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-role-box {
+      width: 100%;
+      background: #0f172a;
+      color: #bef264;
+      padding: 4.5mm 4mm;
+      border-radius: 4mm;
+      border: 1.5pt solid #84cc16;
+    }
+
+    .badge-role {
+      font-size: 22pt;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .badge-role-sub {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 1.5mm;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-name-box {
+      width: 100%;
+      border-bottom: 1.2pt solid #cbd5e1;
+      padding: 2mm 0;
+    }
+
+    .badge-name-label {
+      font-size: 7pt;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .badge-name {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 1mm;
+      min-height: 7mm;
+    }
+
+    .badge-footer {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    /* ========== 2. PORRA DEL 5º OPEN (1 A4 completo) ========== */
+    .porra-page {
+      padding: 13mm 14mm 11mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .porra-page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5mm;
+      background: linear-gradient(90deg, #0f172a 0%, #84cc16 100%);
+    }
+
+    .porra-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5pt solid #e2e8f0;
+      padding-bottom: 4mm;
+    }
+
+    .porra-brand {
+      display: flex;
+      align-items: center;
+      gap: 3.5mm;
+    }
+
+    .porra-brand img {
+      width: 15mm;
+      height: 15mm;
+      object-fit: contain;
+    }
+
+    .porra-title {
+      font-size: 20pt;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .porra-sub {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .porra-pill {
+      background: #bef264;
+      color: #0f172a;
+      border: 1pt solid #84cc16;
+      font-size: 9pt;
+      font-weight: 900;
+      padding: 2mm 4.5mm;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    .porra-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4mm 0;
+      flex: 1;
+    }
+
+    .porra-table th {
+      background: #0f172a;
+      color: #bef264;
+      font-size: 8.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2.5mm 3mm;
+      text-align: left;
+      border: 0.6pt solid #0f172a;
+    }
+
+    .porra-table td {
+      border: 0.6pt solid #cbd5e1;
+      padding: 0 3mm;
+      height: 10.2mm;
+      font-size: 9pt;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .porra-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .porra-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1pt solid #e2e8f0;
+      padding-top: 3.5mm;
+      font-size: 8.5pt;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; gap: 0; }
+      .toolbar { display: none !important; }
+      .a4-page { box-shadow: none; width: 210mm; height: 297mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-top">
+      <div>
+        <h1>Acreditaciones Staff y Porra del Torneo (A4 Vertical)</h1>
+        <p>Haz clic en los nombres de Staff o en el título de la Porra para editarlos antes de imprimir.</p>
+      </div>
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir visibles / Guardar PDF</button>
+    </div>
+    <div class="toolbar-filters">
+      <button class="filter-btn active" onclick="filterPages('all', this)">Ver todos</button>
+      <button class="filter-btn" onclick="filterPages('staff', this)">🪪 Acreditaciones STAFF (4/A4)</button>
+      <button class="filter-btn" onclick="filterPages('porra', this)">🎯 Porra del 5º Open (1 A4)</button>
+    </div>
+  </div>
+
+  <!-- 1. ACREDITACIONES STAFF (4 por A4) -->
+  <section class="a4-page staff-grid" data-cat="staff" id="staff-sheet"></section>
+
+  <!-- 2. CARTEL PORRA DEL 5º OPEN -->
+  <section class="a4-page porra-page" data-cat="porra">
+    <header class="porra-header">
+      <div class="porra-brand">
+        <img src="logo-somospadel-bcn.png" alt="SomosPádel BCN">
+        <div>
+          <div class="porra-title" contenteditable="true">🎯 PORRA DEL 5º OPEN</div>
+          <div class="porra-sub" contenteditable="true">¿Quién crees que ganará hoy? Apunta tu nombre y tu pareja favorita</div>
+        </div>
+      </div>
+      <div class="porra-pill">Solo por diversión</div>
+    </header>
+
+    <table class="porra-table">
+      <thead>
+        <tr>
+          <th style="width: 10%;">#</th>
+          <th style="width: 35%;">Tu Nombre</th>
+          <th style="width: 35%;">Pareja Ganadora</th>
+          <th style="width: 20%;">Categoría</th>
+        </tr>
+      </thead>
+      <tbody id="porra-rows"></tbody>
+    </table>
+
+    <footer class="porra-footer">
+      <span>5º Open SomosPádel BCN · Zona Bar / Descanso</span>
+      <span contenteditable="true">@somospadelbarcelona_</span>
+    </footer>
+  </section>
+
+  <script>
+    const staffRoles = [
+      { role: 'STAFF', sub: 'Dirección del Torneo', name: 'Alex' },
+      { role: 'STAFF', sub: 'Organización', name: 'Nombre' },
+      { role: 'STAFF', sub: 'Mesa de Control', name: 'Nombre' },
+      { role: 'STAFF', sub: 'Foto & Redes', name: 'Nombre' }
+    ];
+
+    const staffSheet = document.getElementById('staff-sheet');
+    staffRoles.forEach(s => {
+      staffSheet.innerHTML += `
+        <article class="badge-card">
+          <div class="lanyard-slot"></div>
+          <img class="badge-logo" src="logo-somospadel-bcn.png" alt="SomosPádel BCN">
+          <div class="badge-event">5º OPEN SOMOSPÁDEL BCN</div>
+          <div class="badge-role-box">
+            <div class="badge-role" contenteditable="true">${s.role}</div>
+            <div class="badge-role-sub" contenteditable="true">${s.sub}</div>
+          </div>
+          <div class="badge-name-box">
+            <div class="badge-name-label">Nombre</div>
+            <div class="badge-name" contenteditable="true">${s.name}</div>
+          </div>
+          <div class="badge-footer">¿Necesitas ayuda? Pregúntanos</div>
+        </article>
+      `;
+    });
+
+    const porraRows = document.getElementById('porra-rows');
+    for (let i = 1; i <= 20; i++) {
+      porraRows.innerHTML += `
+        <tr>
+          <td>${i}</td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function filterPages(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.a4-page').forEach(page => {
+        if (cat === 'all' || page.dataset.cat === cat) {
+          page.classList.remove('hidden');
+        } else {
+          page.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
