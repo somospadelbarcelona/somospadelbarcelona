@@ -4298,12 +4298,68 @@ window.resetTvRundownDone = function () {
 };
 
 const DEFAULT_TV_RAFFLE_PRIZES = [
-    { id: 'pr-1', name: '🏆 Pala de Pádel Oficial', winner: '' },
-    { id: 'pr-2', name: '🎒 Paletero Pro SomosPádel', winner: '' },
-    { id: 'pr-3', name: '🎾 Pack 3 Botes de Bolas', winner: '' },
-    { id: 'pr-4', name: '👕 Camiseta Técnica Oficial', winner: '' },
-    { id: 'pr-5', name: '🍖 Vale Consumición Carpa Central', winner: '' }
+    { id: 'pr-paletero-1', name: '🎾 Paletero (1/3)', winner: '' },
+    { id: 'pr-paletero-2', name: '🎾 Paletero (2/3)', winner: '' },
+    { id: 'pr-paletero-3', name: '🎾 Paletero (3/3)', winner: '' },
+    { id: 'pr-bravas-1', name: '🍟 Bravas + 2 refrescos (1/2)', winner: '' },
+    { id: 'pr-bravas-2', name: '🍟 Bravas + 2 refrescos (2/2)', winner: '' },
+    { id: 'pr-toalla-1', name: '🎾 Toalla Babolat (1/4)', winner: '' },
+    { id: 'pr-toalla-2', name: '🎾 Toalla Babolat (2/4)', winner: '' },
+    { id: 'pr-toalla-3', name: '🎾 Toalla Babolat (3/4)', winner: '' },
+    { id: 'pr-toalla-4', name: '🎾 Toalla Babolat (4/4)', winner: '' },
+    { id: 'pr-impro-1', name: '🎭 Entradas teatro Impro Show (Entrada doble)', winner: '' },
+    { id: 'pr-americana-1', name: '🏆 Americana Somos Pádel BCN gratis (1/2)', winner: '' },
+    { id: 'pr-americana-2', name: '🏆 Americana Somos Pádel BCN gratis (2/2)', winner: '' },
+    { id: 'pr-adidas-1', name: '🎾 Bote de pelotas Adidas (1/2)', winner: '' },
+    { id: 'pr-adidas-2', name: '🎾 Bote de pelotas Adidas (2/2)', winner: '' },
+    { id: 'pr-almezheir-1', name: '👕 Camiseta Almezheir (1/10)', winner: '' },
+    { id: 'pr-almezheir-2', name: '👕 Camiseta Almezheir (2/10)', winner: '' },
+    { id: 'pr-almezheir-3', name: '👕 Camiseta Almezheir (3/10)', winner: '' },
+    { id: 'pr-almezheir-4', name: '👕 Camiseta Almezheir (4/10)', winner: '' },
+    { id: 'pr-almezheir-5', name: '👕 Camiseta Almezheir (5/10)', winner: '' },
+    { id: 'pr-almezheir-6', name: '👕 Camiseta Almezheir (6/10)', winner: '' },
+    { id: 'pr-almezheir-7', name: '👕 Camiseta Almezheir (7/10)', winner: '' },
+    { id: 'pr-almezheir-8', name: '👕 Camiseta Almezheir (8/10)', winner: '' },
+    { id: 'pr-almezheir-9', name: '👕 Camiseta Almezheir (9/10)', winner: '' },
+    { id: 'pr-almezheir-10', name: '👕 Camiseta Almezheir (10/10)', winner: '' },
+    { id: 'pr-pasta-1', name: '🍝 Caja de pasta Dori Dori', winner: '' },
+    { id: 'pr-masaje-1', name: '💆 Masaje de 30 minutos + sauna (1/2)', winner: '' },
+    { id: 'pr-masaje-2', name: '💆 Masaje de 30 minutos + sauna (2/2)', winner: '' },
+    { id: 'pr-jamon-top', name: '🍖 PALETILLA DE JAMÓN · PREMIO TOP FINAL', winner: '', isTop: true }
 ];
+
+const SPECIAL_TOURNAMENT_AWARDS = [
+    { id: 'mvp', icon: '🥇', label: 'MVP DEL TORNEO', prize: '2 camisetas Almezheir' },
+    { id: 'revelacion', icon: '🌟', label: 'PAREJA REVELACIÓN', prize: '2 camisetas Almezheir' },
+    { id: 'mas-favor', icon: '🔥', label: 'PAREJA CON MÁS JUEGOS A FAVOR', prize: '2 camisetas Almezheir' },
+    { id: 'menos-contra', icon: '💪', label: 'PAREJA CON MENOS JUEGOS EN CONTRA', prize: '2 camisetas Almezheir' },
+    { id: 'mas-partido', icon: '💪', label: 'PAREJA CON MÁS JUEGOS EN UN PARTIDO', prize: '2 camisetas Almezheir' }
+];
+
+window.launchSpecialAwardToTv = function (awardId) {
+    const aw = SPECIAL_TOURNAMENT_AWARDS.find(a => a.id === awardId);
+    if (!aw) return;
+    const winner = prompt(`${aw.icon} ${aw.label}\nPremio: ${aw.prize}\n\nEscribe el nombre del ganador/a o pareja:`, '');
+    if (!winner || !winner.trim()) return;
+    const cleanWinner = winner.trim();
+    dispatchTvShowEvent({
+        kicker: `${aw.icon} PREMIO ESPECIAL · ${aw.label}`,
+        title: cleanWinner.toUpperCase(),
+        sub: `Premio: ${aw.prize} · ¡Enhorabuena! Acercaos a la carpa central 🏆`,
+        speakText: `Premio especial. ${aw.label}. Enhorabuena a ${cleanWinner}. Ganáis ${aw.prize}. Por favor, acercaos a la carpa central a recoger vuestro premio.`,
+        confetti: true,
+        hot: true,
+        duration: 12000
+    });
+};
+
+window.loadOfficialTvRafflePrizes = function () {
+    if (!confirm('¿Cargar la lista oficial real de los 28 premios del sorteo (con la Paletilla de Jamón al final)? Esto sustituirá la lista actual.')) return;
+    const list = DEFAULT_TV_RAFFLE_PRIZES.map(p => ({ ...p }));
+    saveTvRafflePrizes(list);
+    renderTvRafflePrizesList();
+    if (typeof showToast === 'function') showToast('🎰 Lista oficial de 28 premios cargada', 'success');
+};
 
 function getTvRafflePrizes() {
     try {
@@ -4358,13 +4414,16 @@ function renderTvRafflePrizesList() {
         container.innerHTML = `<div style="text-align:center;padding:0.9rem;color:#94a3b8;font-size:0.76rem;border:1px dashed #334155;border-radius:10px;">No hay premios en la lista. Añade el primero arriba.</div>`;
         return;
     }
-    container.innerHTML = prizes.map(p => {
+    container.innerHTML = prizes.map((p, idx) => {
         const safeId = safeHtml(p.id).replace(/'/g, "\\'");
+        const isTop = !!(p.isTop || /paletilla|jam[oó]n/i.test(p.name));
+        const borderCol = p.winner ? 'rgba(34,197,94,0.45)' : (isTop ? 'rgba(250,204,21,0.75)' : 'rgba(255,255,255,0.14)');
+        const bgCol = p.winner ? 'rgba(22,163,74,0.16)' : (isTop ? 'rgba(250,204,21,0.14)' : 'rgba(255,255,255,0.06)');
         return `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.52rem 0.7rem;border-radius:10px;border:1px solid ${p.winner ? 'rgba(34,197,94,0.45)' : 'rgba(255,255,255,0.14)'};background:${p.winner ? 'rgba(22,163,74,0.16)' : 'rgba(255,255,255,0.06)'};">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.52rem 0.7rem;border-radius:10px;border:1px solid ${borderCol};background:${bgCol};">
                 <div style="min-width:0;flex:1;">
-                    <div style="font-size:0.82rem;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${safeHtml(p.name)}</div>
-                    ${p.winner ? `<div style="font-size:0.72rem;font-weight:800;color:#86efac;margin-top:2px;">🎉 Ganador/a: ${safeHtml(p.winner)}</div>` : `<div style="font-size:0.69rem;color:#94a3b8;margin-top:1px;">Pendiente de sortear</div>`}
+                    <div style="font-size:0.82rem;font-weight:900;color:${isTop ? '#fde047' : '#fff'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${idx + 1}. ${safeHtml(p.name)}</div>
+                    ${p.winner ? `<div style="font-size:0.72rem;font-weight:800;color:#86efac;margin-top:2px;">🎉 Ganador/a: ${safeHtml(p.winner)}</div>` : `<div style="font-size:0.69rem;color:${isTop ? '#fef08a' : '#94a3b8'};margin-top:1px;">${isTop ? '⭐ Último en sortear · Premio más TOP' : 'Pendiente de sortear'}</div>`}
                 </div>
                 <div style="display:flex;align-items:center;gap:0.3rem;flex-shrink:0;">
                     <button type="button" onclick="launchTvLiveRaffle('${safeId}')" style="padding:0.4rem 0.72rem;border-radius:8px;border:none;background:${p.winner ? '#334155' : '#ccff00'};color:${p.winner ? '#e2e8f0' : '#0b111d'};font-weight:900;font-size:0.74rem;cursor:pointer;white-space:nowrap;">${p.winner ? '🎲 Re-sortear' : '🎰 Sortear'}</button>
@@ -5113,9 +5172,20 @@ function renderAdminTvControlView() {
                                 <div id="tv-raffle-players-count" style="font-size:0.7rem;color:#94a3b8;font-weight:700;margin-top:2px;">Cargando bombo de jugadores...</div>
                             </div>
                             <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                                <button type="button" onclick="loadOfficialTvRafflePrizes()" title="Cargar la lista oficial real de 28 premios" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);color:#fde047;font-weight:900;font-size:0.7rem;cursor:pointer;">📋 Cargar Sorteo Real (28)</button>
                                 <button type="button" onclick="replayLastTvRaffle(false)" title="Volver a lanzar la animación del último sorteo" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;font-weight:800;font-size:0.7rem;cursor:pointer;">🔁 Repetir Animación</button>
                                 <button type="button" onclick="replayLastTvRaffle(true)" title="Grabar y descargar vídeo de la ruleta en la TV" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:800;font-size:0.7rem;cursor:pointer;">📥 Descargar Vídeo</button>
                                 <button type="button" onclick="resetTvRaffleWinners()" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:800;font-size:0.7rem;cursor:pointer;">↺ Reiniciar Bombo</button>
+                            </div>
+                        </div>
+                        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(204,255,0,0.25);border-radius:12px;padding:0.65rem;display:flex;flex-direction:column;gap:0.45rem;">
+                            <div style="font-size:0.7rem;font-weight:900;letter-spacing:0.05em;color:#fde047;">🏆 PREMIOS ESPECIALES DEL TORNEO (10 Camisetas Almezheir · 2 por categoría)</div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:0.35rem;">
+                                <button type="button" onclick="launchSpecialAwardToTv('mvp')" style="padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.4);background:rgba(250,204,21,0.12);color:#fff;font-weight:800;font-size:0.72rem;cursor:pointer;text-align:left;">🥇 MVP del Torneo</button>
+                                <button type="button" onclick="launchSpecialAwardToTv('revelacion')" style="padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.4);background:rgba(250,204,21,0.12);color:#fff;font-weight:800;font-size:0.72rem;cursor:pointer;text-align:left;">🌟 Pareja Revelación</button>
+                                <button type="button" onclick="launchSpecialAwardToTv('mas-favor')" style="padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.4);background:rgba(250,204,21,0.12);color:#fff;font-weight:800;font-size:0.72rem;cursor:pointer;text-align:left;">🔥 Más Juegos a Favor</button>
+                                <button type="button" onclick="launchSpecialAwardToTv('menos-contra')" style="padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.4);background:rgba(250,204,21,0.12);color:#fff;font-weight:800;font-size:0.72rem;cursor:pointer;text-align:left;">💪 Menos Juegos en Contra</button>
+                                <button type="button" onclick="launchSpecialAwardToTv('mas-partido')" style="padding:0.45rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.4);background:rgba(250,204,21,0.12);color:#fff;font-weight:800;font-size:0.72rem;cursor:pointer;text-align:left;">💪 Más Juegos en un Partido</button>
                             </div>
                         </div>
                         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
