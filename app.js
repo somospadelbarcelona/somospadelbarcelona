@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.20-NAVIDAD-2026";
+const APP_VERSION = "4.2.21-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -486,7 +486,8 @@ const SCHEDULE_CONFIG = {
         { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
         { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
         { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
-        { cat: "3ª Mixta", groups: ["A", "B"], courts: ["Pista 10", "Pista 11", "Pista 12", "Pista 13"] }
+        { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12"] },
+        { cat: "3ª Mixta", groups: ["B"], courts: ["Pista 13", "Pista 14"] }
     ]
 };
 
@@ -4217,10 +4218,30 @@ function getTvDirectorConfig() {
 
 const tvShowChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('somospadel_tv_show') : null;
 
+function pushLocalTvSync(payload) {
+    try {
+        const isLocalHttp = (location.protocol === 'http:' && (
+            location.hostname === 'localhost' ||
+            location.hostname === '127.0.0.1' ||
+            /^192\.168\./.test(location.hostname) ||
+            /^10\./.test(location.hostname) ||
+            /^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname) ||
+            location.hostname.endsWith('.local')
+        ));
+        if (!isLocalHttp) return;
+        fetch('/api/tv-sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).catch(() => {});
+    } catch (_) {}
+}
+
 function saveTvDirectorConfig(partial) {
     const next = { ...getTvDirectorConfig(), ...partial, ts: Date.now() };
     localStorage.setItem('somospadel_tv_director_cfg', JSON.stringify(next));
     if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'cfg', data: next }); } catch (_) {} }
+    pushLocalTvSync({ tvShowConfig: next });
     try {
         const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
         if (db) {
@@ -4252,6 +4273,7 @@ function dispatchTvShowEvent(payload) {
     const evt = { ...payload, voiceCfg, ts: now };
     localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
     if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
+    pushLocalTvSync({ tvShowEvent: evt });
     try {
         const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
         if (db) {
@@ -4267,6 +4289,7 @@ function clearTvShowBanner() {
     const evt = { clear: true, ts: Date.now() };
     localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
     if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
+    pushLocalTvSync({ tvShowEvent: evt, announcement: null });
     try {
         const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
         if (db) {
@@ -4282,6 +4305,7 @@ function stopTvVoiceNow() {
     const evt = { stopVoice: true, ts: Date.now() };
     localStorage.setItem('somospadel_tv_live_event', JSON.stringify(evt));
     if (tvShowChannel) { try { tvShowChannel.postMessage({ type: 'event', data: evt }); } catch (_) {} }
+    pushLocalTvSync({ tvShowEvent: evt });
     try {
         const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);
         if (db) {
@@ -11091,14 +11115,16 @@ setInterval(renderAdminTimerDisplay, 500);
 function sendTvAnnouncement() {
     const text = prompt('Escribe el aviso para mostrar en grande en la TV de la Carpa Central:\nEj: ATENCIÓN PISTA 5 — Sonia/Cristina vs Marta/Carla');
     if (!text || !text.trim()) return;
+    const ann = { text: text.trim(), ts: Date.now() };
+    pushLocalTvSync({ announcement: ann });
     if (window.isFirebaseActive && window.db) {
         window.db.ref(FIREBASE_EVENT_ROOT).update({
-            ts: Date.now(),
-            announcement: { text: text.trim(), ts: Date.now() }
+            ts: ann.ts,
+            announcement: ann
         }).then(() => showToast('Aviso publicado en la TV', 'success', 2500))
-          .catch(() => showToast('Error publicando aviso en TV', 'error'));
+          .catch(() => showToast('Aviso enviado en local (sin conexión a Firebase)', 'warning', 2500));
     } else {
-        showToast('Firebase no conectado para enviar aviso TV', 'warning');
+        showToast('Aviso enviado a la TV en modo local', 'success', 2500);
     }
 }
 
@@ -12190,7 +12216,7 @@ function openMatchDetailSheet(matchId) {
     const canPickB = match.teamB && !match.teamB.includes('TBD') && !match.teamB.startsWith('Ganador ') && !/^\dº/.test(match.teamB);
 
     body.innerHTML = `
-        <div class="mds-hero-banner mds-cat-${catSlug} ${isLive ? 'is-live' : ''}">
+        <div class="mds-hero-banner mds-hero-compact mds-cat-${catSlug} ${isLive ? 'is-live' : ''}">
             <div class="mds-top">
                 <div class="mds-badges">
                     <span class="mds-cat-pill">${safeHtml(match.category)} · ${safeHtml(stageTxt)}</span>
@@ -12202,45 +12228,60 @@ function openMatchDetailSheet(matchId) {
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-
-            <div class="mds-meta-strip">
-                <span class="mds-meta-pill mds-meta-court"><i class="fas fa-map-marker-alt"></i> <strong>${safeHtml(match.court || 'Pista por definir')}</strong></span>
-                <span class="mds-meta-pill mds-meta-time"><i class="far fa-clock"></i> <strong>${safeHtml(match.time || 'Hora por definir')}</strong></span>
-            </div>
         </div>
 
-        <div class="mds-scoreboard mds-padel-court ${isLive ? 'is-live-court' : ''}" id="mds-title">
-            <div class="padel-court-lines" aria-hidden="true">
-                <span class="pcl-service-top"></span>
-                <span class="pcl-center-top"></span>
-                <span class="pcl-service-bottom"></span>
-                <span class="pcl-center-bottom"></span>
-                <span class="pcl-glass-glare"></span>
-            </div>
-
-            <div class="mds-team-row mds-team-a mds-court-half ${winA ? 'is-winner' : ''}">
-                <div class="mds-team-info">
-                    <span class="mds-team-side-tag"><i class="fas fa-circle-dot"></i> PAREJA 1 · CAMPO A</span>
-                    <strong>${winA ? '🏆 ' : ''}${safeHtml(match.teamA)}</strong>
-                    ${statsA ? `<span class="mds-team-stats">${posA}º grupo · ${statsA.points} pts · ${statsA.won}V-${statsA.lost}D (${statsA.diff >= 0 ? '+' + statsA.diff : statsA.diff} dif)</span>` : ''}
+        <div class="mds-court-stage mds-cat-${catSlug} ${isLive ? 'is-live-court' : ''}">
+            <div class="mds-court-hud" aria-label="Pista y horario del partido">
+                <div class="mds-hud-chip mds-hud-court">
+                    <span class="mds-hud-icon"><i class="fas fa-map-marker-alt"></i></span>
+                    <div class="mds-hud-copy">
+                        <span class="mds-hud-label">PISTA</span>
+                        <strong class="mds-hud-value">${safeHtml(match.court || 'Por definir')}</strong>
+                    </div>
                 </div>
-                <div class="mds-score-box ${winA ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sA : '–'}</div>
-            </div>
-
-            <div class="mds-vs-divider mds-court-net">
-                <span class="net-post net-post-left" aria-hidden="true"></span>
-                <span class="net-mesh" aria-hidden="true"></span>
-                <span class="net-ball-vs">🎾 VS</span>
-                <span class="net-post net-post-right" aria-hidden="true"></span>
-            </div>
-
-            <div class="mds-team-row mds-team-b mds-court-half ${winB ? 'is-winner' : ''}">
-                <div class="mds-team-info">
-                    <span class="mds-team-side-tag"><i class="fas fa-circle-dot"></i> PAREJA 2 · CAMPO B</span>
-                    <strong>${winB ? '🏆 ' : ''}${safeHtml(match.teamB)}</strong>
-                    ${statsB ? `<span class="mds-team-stats">${posB}º grupo · ${statsB.points} pts · ${statsB.won}V-${statsB.lost}D (${statsB.diff >= 0 ? '+' + statsB.diff : statsB.diff} dif)</span>` : ''}
+                <div class="mds-hud-divider" aria-hidden="true"></div>
+                <div class="mds-hud-chip mds-hud-time">
+                    <span class="mds-hud-icon"><i class="far fa-clock"></i></span>
+                    <div class="mds-hud-copy">
+                        <span class="mds-hud-label">${isLive ? 'EN DIRECTO' : 'HORA'}</span>
+                        <strong class="mds-hud-value">${safeHtml(match.time || 'Por definir')}</strong>
+                    </div>
                 </div>
-                <div class="mds-score-box ${winB ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sB : '–'}</div>
+            </div>
+
+            <div class="mds-scoreboard mds-padel-court ${isLive ? 'is-live-court' : ''}" id="mds-title">
+                <div class="padel-court-lines" aria-hidden="true">
+                    <span class="pcl-service-top"></span>
+                    <span class="pcl-center-top"></span>
+                    <span class="pcl-service-bottom"></span>
+                    <span class="pcl-center-bottom"></span>
+                    <span class="pcl-glass-glare"></span>
+                </div>
+
+                <div class="mds-team-row mds-team-a mds-court-half ${winA ? 'is-winner' : ''}">
+                    <div class="mds-team-info">
+                        <span class="mds-team-side-tag"><i class="fas fa-circle-dot"></i> PAREJA 1 · CAMPO A</span>
+                        <strong>${winA ? '🏆 ' : ''}${safeHtml(match.teamA)}</strong>
+                        ${statsA ? `<span class="mds-team-stats">${posA}º grupo · ${statsA.points} pts · ${statsA.won}V-${statsA.lost}D (${statsA.diff >= 0 ? '+' + statsA.diff : statsA.diff} dif)</span>` : ''}
+                    </div>
+                    <div class="mds-score-box ${winA ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sA : '–'}</div>
+                </div>
+
+                <div class="mds-vs-divider mds-court-net">
+                    <span class="net-post net-post-left" aria-hidden="true"></span>
+                    <span class="net-mesh" aria-hidden="true"></span>
+                    <span class="net-ball-vs">🎾 VS</span>
+                    <span class="net-post net-post-right" aria-hidden="true"></span>
+                </div>
+
+                <div class="mds-team-row mds-team-b mds-court-half ${winB ? 'is-winner' : ''}">
+                    <div class="mds-team-info">
+                        <span class="mds-team-side-tag"><i class="fas fa-circle-dot"></i> PAREJA 2 · CAMPO B</span>
+                        <strong>${winB ? '🏆 ' : ''}${safeHtml(match.teamB)}</strong>
+                        ${statsB ? `<span class="mds-team-stats">${posB}º grupo · ${statsB.points} pts · ${statsB.won}V-${statsB.lost}D (${statsB.diff >= 0 ? '+' + statsB.diff : statsB.diff} dif)</span>` : ''}
+                    </div>
+                    <div class="mds-score-box ${winB ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sB : '–'}</div>
+                </div>
             </div>
         </div>
 

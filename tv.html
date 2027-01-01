@@ -3588,11 +3588,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101011111"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101103457"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20270101011111"></script>
-    <script src="firebase-config.js?v=20270101011111"></script>
-    <script src="app.js?v=20270101011111"></script>
+    <script src="security.js?v=20270101103457"></script>
+    <script src="firebase-config.js?v=20270101103457"></script>
+    <script src="app.js?v=20270101103457"></script>
 
     <script>
         /* =========================================================
@@ -6271,7 +6271,15 @@
                 const vLabel = 'Locutor ES HD';
                 const cacheKey = `${voiceKey}|${rate}|${cleanText}`;
                 if (voiceBtn) voiceBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Voz ${vLabel}...`;
-                const ttsBase = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'http://127.0.0.1:8080';
+                const isLocalHttpServer = (location.protocol === 'http:' && (
+                    location.hostname === 'localhost' ||
+                    location.hostname === '127.0.0.1' ||
+                    /^192\.168\./.test(location.hostname) ||
+                    /^10\./.test(location.hostname) ||
+                    /^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname) ||
+                    location.hostname.endsWith('.local')
+                ));
+                const ttsBase = isLocalHttpServer ? '' : 'http://127.0.0.1:8080';
                 const res = await fetch(`${ttsBase}/api/tts-free`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -6371,8 +6379,18 @@
                             console.warn('ElevenLabs fallback a voz gratuita:', err);
                         }
                     }
-                    // Usar Piper IA local solo si estamos en localhost/127.0.0.1/file (evita bloqueos PNA/timeout en HTTPS)
-                    const isLocalOrigin = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:');
+                    // Usar Piper IA local si estamos en localhost, 127.0.0.1, red LAN (http) o file: (evita bloqueos PNA/timeout en HTTPS)
+                    const isLocalOrigin = (
+                        location.protocol === 'file:' ||
+                        (location.protocol === 'http:' && (
+                            location.hostname === 'localhost' ||
+                            location.hostname === '127.0.0.1' ||
+                            /^192\.168\./.test(location.hostname) ||
+                            /^10\./.test(location.hostname) ||
+                            /^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname) ||
+                            location.hostname.endsWith('.local')
+                        ))
+                    );
                     if (isLocalOrigin) {
                         try {
                             await speakWithLocalNeuralFree(text, cfg, () => mySeq !== speakSeq);
@@ -6410,7 +6428,15 @@
                     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 } catch (_) {}
                 try {
-                    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                    const isLocalHttp = (location.protocol === 'http:' && (
+                        location.hostname === 'localhost' ||
+                        location.hostname === '127.0.0.1' ||
+                        /^192\.168\./.test(location.hostname) ||
+                        /^10\./.test(location.hostname) ||
+                        /^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname) ||
+                        location.hostname.endsWith('.local')
+                    ));
+                    if (isLocalHttp) {
                         fetch('/api/tts-stop', { method: 'POST' }).catch(() => {});
                     }
                 } catch (_) {}
@@ -7336,6 +7362,44 @@
                     if (raw) handleIncomingEvent(JSON.parse(raw));
                 } catch (_) {}
             }, 1500);
+
+            // Canal LAN / Local Server (/api/tv-sync): sincroniza entre dispositivos de la Wi-Fi del club incluso sin Internet
+            const isLocalSyncServer = (location.protocol === 'http:' && (
+                location.hostname === 'localhost' ||
+                location.hostname === '127.0.0.1' ||
+                /^192\.168\./.test(location.hostname) ||
+                /^10\./.test(location.hostname) ||
+                /^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname) ||
+                location.hostname.endsWith('.local')
+            ));
+            if (isLocalSyncServer) {
+                let lastLocalSyncTs = 0;
+                let localSyncInit = false;
+                setInterval(async () => {
+                    try {
+                        const res = await fetch('/api/tv-sync', { cache: 'no-store' });
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (!data || !data.ts || data.ts === lastLocalSyncTs) return;
+                        lastLocalSyncTs = data.ts;
+                        if (data.tvShowConfig) {
+                            localStorage.setItem(CFG_KEY, JSON.stringify(data.tvShowConfig));
+                            applyTvConfig();
+                        }
+                        if (typeof renderTvAnnouncement === 'function' && 'announcement' in data) {
+                            renderTvAnnouncement(data.announcement);
+                        }
+                        if (!localSyncInit) {
+                            localSyncInit = true;
+                            if (data.tvShowEvent && data.tvShowEvent.ts) {
+                                lastHandledEventTs = Math.max(lastHandledEventTs || 0, data.tvShowEvent.ts);
+                            }
+                            return;
+                        }
+                        if (data.tvShowEvent) handleIncomingEvent(data.tvShowEvent);
+                    } catch (_) {}
+                }, 1200);
+            }
             setTimeout(() => {
                 try {
                     const db = window.db || (window.firebase && firebase.database ? firebase.database() : null);

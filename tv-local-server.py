@@ -2,9 +2,11 @@ import http.server
 import io
 import json
 import os
+import socket
 import socketserver
 import subprocess
 import threading
+import time
 import urllib.parse
 import urllib.request
 import wave
@@ -17,6 +19,24 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODELS_DIR = os.path.join(ROOT_DIR, "tts-models")
 TTS_CACHE = {}
 LOADED_VOICES = {}
+TV_SYNC_LOCK = threading.Lock()
+TV_SYNC_STATE = {
+    "ts": 0,
+    "tvShowConfig": None,
+    "tvShowEvent": None,
+    "announcement": None,
+}
+
+
+def get_lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
 
 VOICE_FILES = {
     "alvaro": os.path.join(MODELS_DIR, "es_ES-sharvard-medium.onnx"),
@@ -66,6 +86,20 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
 
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/tv-sync":
+            with TV_SYNC_LOCK:
+                body = json.dumps(TV_SYNC_STATE).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         length = int(self.headers.get("Content-Length", "0"))
@@ -74,6 +108,24 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
             payload = json.loads(raw.decode("utf-8"))
         except Exception:
             payload = {}
+
+        if parsed.path == "/api/tv-sync":
+            now_ms = int(time.time() * 1000)
+            with TV_SYNC_LOCK:
+                if "tvShowConfig" in payload:
+                    TV_SYNC_STATE["tvShowConfig"] = payload["tvShowConfig"]
+                if "tvShowEvent" in payload:
+                    TV_SYNC_STATE["tvShowEvent"] = payload["tvShowEvent"]
+                if "announcement" in payload:
+                    TV_SYNC_STATE["announcement"] = payload["announcement"]
+                TV_SYNC_STATE["ts"] = now_ms
+                body = json.dumps({"ok": True, "ts": now_ms}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
 
         if parsed.path == "/api/tts-stop":
             try:
@@ -119,12 +171,15 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
                 pass
 
             played_native = False
-            try:
-                winsound.PlaySound(None, winsound.SND_PURGE)
-                winsound.PlaySound(audio_bytes, winsound.SND_MEMORY | winsound.SND_ASYNC)
-                played_native = True
-            except Exception as e:
-                print(f"[WinSound ERR] {e}", flush=True)
+            client_ip = (self.client_address[0] if self.client_address else "")
+            is_loopback = client_ip in ("127.0.0.1", "::1", "localhost")
+            if is_loopback:
+                try:
+                    winsound.PlaySound(None, winsound.SND_PURGE)
+                    winsound.PlaySound(audio_bytes, winsound.SND_MEMORY | winsound.SND_ASYNC)
+                    played_native = True
+                except Exception as e:
+                    print(f"[WinSound ERR] {e}", flush=True)
 
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
@@ -177,9 +232,13 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     socketserver.ThreadingTCPServer.allow_reuse_address = True
-    with socketserver.ThreadingTCPServer(("127.0.0.1", PORT), TvHandler) as httpd:
-        print(f"Servidor TV + Voz IA Local HD (Piper) activo en http://localhost:{PORT}/tv.html", flush=True)
-        print("100% offline, gratis y sin bloqueos. No cierres esta ventana mientras uses la TV.", flush=True)
+    lan_ip = get_lan_ip()
+    with socketserver.ThreadingTCPServer(("0.0.0.0", PORT), TvHandler) as httpd:
+        print(f"Servidor TV + Voz IA Local HD (Piper) activo:", flush=True)
+        print(f"  - Este PC (HDMI):   http://localhost:{PORT}/tv.html", flush=True)
+        print(f"  - Red Wi-Fi / LAN:  http://{lan_ip}:{PORT}/tv.html", flush=True)
+        print(f"  - Panel Admin LAN:  http://{lan_ip}:{PORT}/admin.html", flush=True)
+        print("100% compatible con modo Local (sin Internet) y modo Internet (Firebase). No cierres esta ventana.", flush=True)
         threading.Thread(target=lambda: get_piper_voice("alvaro"), daemon=True).start()
         try:
             subprocess.Popen(["cmd", "/c", "start", "", "msedge", "--autoplay-policy=no-user-gesture-required", f"http://localhost:{PORT}/tv.html"])

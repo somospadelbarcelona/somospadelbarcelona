@@ -22972,3 +22972,179 @@ body:not(.admin-page) .results-ticker.ticker-smart-v2 .ticker-card.is-novelty {
     letter-spacing: 0.8px !important;
     box-shadow: 0 4px 12px rgba(2, 6, 23, 0.55) !important;
 }
+
+/* ==========================================================================
+   HUD DE PISTA + HORA INTEGRADO EN LA PISTA (ESTILO PREMIER PADEL WOW)
+   ========================================================================== */
+#match-detail-sheet .mds-hero-banner.mds-hero-compact {
+    padding: 0.62rem 0.85rem !important;
+    margin-bottom: 10px !important;
+    border-radius: 14px !important;
+}
+
+#match-detail-sheet .mds-court-stage {
+    position: relative;
+    margin: 0 0 14px 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #06112a;
+    border: 2.5px solid #0f172a;
+    box-shadow:
+        0 16px 34px rgba(11, 77, 184, 0.30),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+#match-detail-sheet .mds-court-stage.is-live-court {
+    border-color: rgba(204, 255, 0, 0.85);
+    box-shadow:
+        0 0 22px rgba(204, 255, 0, 0.28),
+        0 16px 34px rgba(11, 77, 184, 0.38);
+}
+
+#match-detail-sheet .mds-court-hud {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background:
+        radial-gradient(circle at 20% 0%, rgba(204, 255, 0, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 80% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, #06112a 0%, #0a1f4d 100%);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.22);
+    z-index: 4;
+}
+
+#match-detail-sheet .mds-court-hud::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ccff00, #38bdf8, transparent);
+    opacity: 0.85;
+}
+
+#match-detail-sheet .mds-hud-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    min-width: 0;
+}
+
+#match-detail-sheet .mds-hud-chip.mds-hud-court {
+    background: linear-gradient(135deg, rgba(204, 255, 0, 0.16) 0%, rgba(15, 23, 42, 0.55) 100%);
+    border-color: rgba(204, 255, 0, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(2, 6, 23, 0.28);
+}
+
+#match-detail-sheet .mds-hud-chip.mds-hud-time {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(15, 23, 42, 0.55) 100%);
+    border-color: rgba(56, 189, 248, 0.48);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(2, 6, 23, 0.28);
+}
+
+#match-detail-sheet .mds-hud-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+}
+
+#match-detail-sheet .mds-hud-court .mds-hud-icon {
+    background: #ccff00;
+    color: #06112a;
+    box-shadow: 0 0 14px rgba(204, 255, 0, 0.55);
+}
+
+#match-detail-sheet .mds-hud-time .mds-hud-icon {
+    background: #38bdf8;
+    color: #06112a;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+}
+
+#match-detail-sheet .mds-hud-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.1;
+}
+
+#match-detail-sheet .mds-hud-label {
+    font-size: 0.58rem;
+    font-weight: 900;
+    letter-spacing: 0.11em;
+    color: rgba(226, 232, 240, 0.78);
+    text-transform: uppercase;
+}
+
+#match-detail-sheet .mds-hud-court .mds-hud-label {
+    color: #d9f99d;
+}
+
+#match-detail-sheet .mds-hud-time .mds-hud-label {
+    color: #bae6fd;
+}
+
+#match-detail-sheet .mds-hud-value {
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    margin-top: 2px;
+}
+
+#match-detail-sheet .mds-hud-divider {
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+}
+
+/* Pegar la pista directamente al HUD sin margen ni borde duplicado */
+#match-detail-sheet .mds-court-stage .mds-scoreboard.mds-padel-court {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.72),
+        inset 0 0 28px rgba(3, 18, 54, 0.55) !important;
+}
+
+@media (max-width: 480px) {
+    #match-detail-sheet .mds-court-hud {
+        padding: 8px 9px;
+        gap: 6px;
+    }
+    #match-detail-sheet .mds-hud-chip {
+        padding: 6px 8px;
+        gap: 7px;
+    }
+    #match-detail-sheet .mds-hud-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 0.82rem;
+    }
+    #match-detail-sheet .mds-hud-value {
+        font-size: 0.94rem;
+    }
+    #match-detail-sheet .mds-scoreboard.mds-padel-court {
+        padding: 13px 10px !important;
+    }
+}
