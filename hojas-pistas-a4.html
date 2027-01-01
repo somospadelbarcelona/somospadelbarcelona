@@ -661,7 +661,12 @@
                     m.stage === 'final' ? 'FINAL' : m.stage
                 );
             }
-            const cleanTeam = (t) => (!t || String(t).trim().toUpperCase() === 'TBD') ? '' : String(t).trim();
+            const cleanTeam = (t) => {
+                if (!t || String(t).trim().toUpperCase() === 'TBD') return '';
+                return String(t).trim()
+                    .replace(/Natalia\s+Guash\b/gi, 'Natalia Guasch')
+                    .replace(/[ÁA]lex\s+Espinosa\b/gi, 'Eloy Arrabal');
+            };
             return {
                 time: m.time || '00:00',
                 court: normalizeCourt(m.court),
@@ -693,7 +698,17 @@
                         const rawList = Array.isArray(state.matches)
                             ? state.matches
                             : Object.values(state.matches);
-                        const liveMatches = rawList.filter(Boolean).map(mapFirebaseMatch);
+                        let liveMatches = rawList.filter(Boolean).map(mapFirebaseMatch);
+                        // Si Firebase aún tiene los grupos antiguos de 3ª Mixta (Laura Morgado en Grupo A),
+                        // usar los partidos actualizados del Excel oficial para fase de grupos de 3ª Mixta
+                        const hasOld3Mix = liveMatches.some(m =>
+                            m.category === '3ª Mixta' && !m.isPlayoff && m.stageLabel === 'Grupo A' &&
+                            (/Laura\s+Morgado/i.test(m.teamA) || /Laura\s+Morgado/i.test(m.teamB))
+                        );
+                        if (hasOld3Mix) {
+                            const fresh3Mix = buildMatches().filter(m => m.category === '3ª Mixta' && !m.isPlayoff);
+                            liveMatches = liveMatches.filter(m => !(m.category === '3ª Mixta' && !m.isPlayoff)).concat(fresh3Mix);
+                        }
                         if (liveMatches.length > 0) {
                             loadedFromFirebase = true;
                             clearTimeout(fallbackTimer);
