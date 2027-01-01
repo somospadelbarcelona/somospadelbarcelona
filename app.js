@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.24-NAVIDAD-2026";
+const APP_VERSION = "4.2.25-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -459,16 +459,16 @@ const RAW_TEAMS = {
     },
     "3ª Mixta": {
         "A": [
-            "Laura Naya", "Xavi Pérez",
+            "Laura Morgado", "Rodrigo Carvallo",
             "Silvia León", "Eric Galán",
-            "Jessica Amores", "Sergio Gautier",
+            "Gemma Morales", "Joaquín Górriz",
             "Laia Gómez", "Carlos Lao"
         ],
         "B": [
-            "Roger Prat", "María Anelo",
-            "Laura Morgado", "Rodrigo Carvallo",
+            "Laura Naya", "Xavi Pérez",
             "Verónica Silva", "Pedro Roca",
-            "Gemma Morales", "Joaquín Górriz"
+            "Jessica Amores", "Sergio Gautier",
+            "Roger Prat", "María Anelo"
         ]
     }
 };
@@ -3272,6 +3272,7 @@ function setAdminViewMode(mode) {
     const collaboratorsView = document.getElementById('admin-collaborators-view');
     const chronicleView = document.getElementById('admin-chronicle-view');
     const launchKitView = document.getElementById('admin-launchkit-view');
+    const americanaView = document.getElementById('admin-americana-view');
     const rescueView = document.getElementById('admin-rescue-view');
     const tvView = document.getElementById('admin-tv-view');
     const catNav = document.getElementById('admin-categories');
@@ -3285,6 +3286,7 @@ function setAdminViewMode(mode) {
     if (collaboratorsView) collaboratorsView.style.display = mode === 'collaborators' ? 'block' : 'none';
     if (chronicleView) chronicleView.style.display = mode === 'chronicle' ? 'block' : 'none';
     if (launchKitView) launchKitView.style.display = mode === 'launchkit' ? 'block' : 'none';
+    if (americanaView) americanaView.style.display = mode === 'americana' ? 'block' : 'none';
     if (rescueView) rescueView.style.display = mode === 'rescue' ? 'block' : 'none';
     if (tvView) tvView.style.display = mode === 'tv' ? 'block' : 'none';
     if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
@@ -3309,6 +3311,11 @@ function setAdminViewMode(mode) {
 
     if (mode === 'launchkit' && typeof renderAdminLaunchKitSection === 'function') {
         renderAdminLaunchKitSection();
+        return;
+    }
+
+    if (mode === 'americana' && typeof renderAdminAmericanaSection === 'function') {
+        renderAdminAmericanaSection();
         return;
     }
 
@@ -4206,14 +4213,36 @@ async function downloadQrPosterImage() {
 window.downloadQrPosterImage = downloadQrPosterImage;
 
 function getCheckinMap() {
-    try { return JSON.parse(localStorage.getItem('somospadel_checkin_teams') || '{}'); }
-    catch (_) { return {}; }
+    try {
+        const stored = localStorage.getItem('somospadel_checkin_players');
+        if (stored) return JSON.parse(stored) || {};
+        // Migración automática desde el antiguo check-in de parejas si existía
+        const legacy = JSON.parse(localStorage.getItem('somospadel_checkin_teams') || '{}');
+        const migrated = {};
+        Object.entries(legacy).forEach(([teamName, isPresent]) => {
+            if (!isPresent) return;
+            String(teamName).split('/').forEach(p => {
+                const key = typeof normalizeRafflePlayerKey === 'function'
+                    ? normalizeRafflePlayerKey(p)
+                    : String(p || '').trim().toLowerCase();
+                if (key) migrated[key] = true;
+            });
+        });
+        if (Object.keys(migrated).length) {
+            localStorage.setItem('somospadel_checkin_players', JSON.stringify(migrated));
+        }
+        return migrated;
+    } catch (_) { return {}; }
 }
 
-function toggleTeamCheckin(teamName) {
+function toggleTeamCheckin(playerName) {
     const map = getCheckinMap();
-    map[teamName] = !map[teamName];
-    localStorage.setItem('somospadel_checkin_teams', JSON.stringify(map));
+    const key = typeof normalizeRafflePlayerKey === 'function'
+        ? normalizeRafflePlayerKey(playerName)
+        : String(playerName || '').trim().toLowerCase();
+    if (!key) return;
+    map[key] = !map[key];
+    localStorage.setItem('somospadel_checkin_players', JSON.stringify(map));
     renderAdminCheckinList();
 }
 window.toggleTeamCheckin = toggleTeamCheckin;
@@ -4223,42 +4252,44 @@ function renderAdminCheckinList() {
     const counter = document.getElementById('admin-checkin-counter');
     if (!body) return;
 
-    const q = (document.getElementById('admin-checkin-search')?.value || '').trim().toLowerCase();
+    const rawQ = (document.getElementById('admin-checkin-search')?.value || '').trim();
+    const normKey = (s) => typeof normalizeRafflePlayerKey === 'function'
+        ? normalizeRafflePlayerKey(s)
+        : String(s || '').trim().toLowerCase();
+    const q = normKey(rawQ);
     const onlyMissing = !!document.getElementById('admin-checkin-missing')?.checked;
-    const matches = Array.isArray(tournamentData?.matches) ? tournamentData.matches : [];
-    const teamSet = new Set();
-    matches.forEach(m => {
-        if (m.teamA && !/ganador|perdedor|1º|2º|bye/i.test(m.teamA)) teamSet.add(m.teamA);
-        if (m.teamB && !/ganador|perdedor|1º|2º|bye/i.test(m.teamB)) teamSet.add(m.teamB);
-    });
-    const allTeams = [...teamSet].sort((a, b) => a.localeCompare(b, 'es'));
+
+    const allPlayers = typeof getAllTournamentPlayersForRaffle === 'function'
+        ? getAllTournamentPlayersForRaffle()
+        : [];
     const map = getCheckinMap();
-    const presentCount = allTeams.filter(t => map[t]).length;
+    const presentCount = allPlayers.filter(p => map[normKey(p)]).length;
 
-    if (counter) counter.textContent = `${presentCount} / ${allTeams.length} presentes`;
+    if (counter) counter.textContent = `${presentCount} / ${allPlayers.length} presentes`;
 
-    const filtered = allTeams.filter(t => {
-        if (q && !t.toLowerCase().includes(q)) return false;
-        if (onlyMissing && map[t]) return false;
+    const filtered = allPlayers.filter(p => {
+        const key = normKey(p);
+        if (q && !key.includes(q)) return false;
+        if (onlyMissing && map[key]) return false;
         return true;
     });
 
-    body.innerHTML = filtered.length ? filtered.map(t => {
-        const checked = !!map[t];
-        const safeName = safeHtml(t).replace(/'/g, "\\'");
-        const waMsg = encodeURIComponent(`🎾 ¡Hola ${t}! Os esperamos en pista en el 5º Open SomosPádel BCN. Confirmad llegada en mesa de control.`);
+    body.innerHTML = filtered.length ? filtered.map(p => {
+        const checked = !!map[normKey(p)];
+        const safeName = safeHtml(p).replace(/'/g, "\\'");
+        const waMsg = encodeURIComponent(`🎾 ¡Hola ${p}! Te esperamos en pista en el 5º Open SomosPádel BCN. Confirma llegada en mesa de control.`);
         return `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.6rem 0.75rem;border:1px solid ${checked ? '#bbf7d0' : '#e2e8f0'};background:${checked ? '#f0fdf4' : '#ffffff'};border-radius:10px;">
                 <button type="button" onclick="toggleTeamCheckin('${safeName}')" style="display:flex;align-items:center;gap:0.6rem;background:none;border:none;cursor:pointer;text-align:left;flex:1;font-family:inherit;">
                     <span style="width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:${checked ? '#16a34a' : '#f1f5f9'};color:${checked ? '#fff' : '#94a3b8'};font-size:0.8rem;">
                         <i class="fas fa-check"></i>
                     </span>
-                    <strong style="font-size:0.88rem;color:#0f172a;">${safeHtml(t)}</strong>
+                    <strong style="font-size:0.88rem;color:#0f172a;">${safeHtml(p)}</strong>
                 </button>
                 ${!checked ? `<a href="https://wa.me/?text=${waMsg}" target="_blank" rel="noopener" title="Avisar por WhatsApp" style="padding:0.32rem 0.6rem;border-radius:8px;background:#0b111d;color:#ccff00;font-size:0.75rem;font-weight:800;text-decoration:none;"><i class="fab fa-whatsapp"></i> Avisar</a>` : '<span style="font-size:0.74rem;font-weight:800;color:#15803d;">En club</span>'}
             </div>
         `;
-    }).join('') : '<div style="text-align:center;padding:1.5rem;color:#64748b;font-size:0.86rem;">No hay parejas que coincidan con el filtro.</div>';
+    }).join('') : '<div style="text-align:center;padding:1.5rem;color:#64748b;font-size:0.86rem;">No hay jugadores que coincidan con el filtro.</div>';
 }
 window.renderAdminCheckinList = renderAdminCheckinList;
 
@@ -4275,13 +4306,13 @@ function openAdminCheckinModal() {
         <div style="width:100%;max-width:560px;max-height:86vh;background:#ffffff;border-radius:18px;padding:1.1rem;display:flex;flex-direction:column;gap:0.8rem;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
                 <div>
-                    <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#0b111d;"><i class="fas fa-user-check" style="color:#16a34a;"></i> Check-in de Parejas</h3>
+                    <h3 style="margin:0;font-size:1.05rem;font-weight:900;color:#0b111d;"><i class="fas fa-user-check" style="color:#16a34a;"></i> Check-in de Jugadores</h3>
                     <span id="admin-checkin-counter" style="font-size:0.78rem;font-weight:800;color:#64748b;"></span>
                 </div>
                 <button type="button" onclick="document.getElementById('admin-checkin-overlay')?.remove()" style="width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f1f5f9;font-size:1.2rem;cursor:pointer;">&times;</button>
             </div>
             <div style="display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;">
-                <input id="admin-checkin-search" type="text" placeholder="Buscar pareja..." oninput="renderAdminCheckinList()" style="flex:1;min-width:180px;padding:0.55rem 0.75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">
+                <input id="admin-checkin-search" type="text" placeholder="Buscar jugador..." oninput="renderAdminCheckinList()" style="flex:1;min-width:180px;padding:0.55rem 0.75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">
                 <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;font-weight:700;color:#334155;cursor:pointer;">
                     <input id="admin-checkin-missing" type="checkbox" onchange="renderAdminCheckinList()"> Solo faltan por llegar
                 </label>
@@ -7380,6 +7411,13 @@ function renderSchedule(isAdmin = false) {
         scheduleMap[key].push(m);
     });
 
+    const AMERICANA_SLOTS = {
+        '16:10': ['Pista 8', 'Pista 9'],
+        '16:50': ['Pista 7', 'Pista 8', 'Pista 9', 'Pista 10'],
+        '17:20': ['Pista 5', 'Pista 6', 'Pista 7', 'Pista 8', 'Pista 9', 'Pista 10'],
+        '17:50': ['Pista 5', 'Pista 6', 'Pista 7', 'Pista 8', 'Pista 9', 'Pista 10']
+    };
+
     displayTimes.forEach(time => {
         const isNow = time === currentSlot;
         const endTime = (time && time.includes(':')) ? addTime(time, time === '16:10' ? 40 : 30) : '';
@@ -7524,6 +7562,31 @@ function renderSchedule(isAdmin = false) {
                     `;
                     cell.appendChild(pill);
                 });
+            } else if ((AMERICANA_SLOTS[time] || []).includes(court)) {
+                const amCard = document.createElement('div');
+                amCard.className = 'schedule-match-pill americana-slot-pill';
+                amCard.style.cssText = 'background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%); color: #ffffff; border: 1.5px solid #67e8f9; border-radius: 10px; padding: 0.5rem 0.55rem; text-align: center; box-shadow: 0 3px 10px rgba(6,182,212,0.22); display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; min-height: 64px;';
+                amCard.innerHTML = `
+                    <div style="font-weight: 900; font-size: 0.78rem; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
+                        <span>🎾</span><span>AMERICANA</span>
+                    </div>
+                    <div style="font-size: 0.68rem; font-weight: 700; opacity: 0.92; line-height: 1.15;">Consolación · Apúntate en mesa</div>
+                    ${isAdmin ? `<div style="margin-top: 0.15rem; font-size: 0.62rem; opacity: 0.85; font-weight: 800;">${adminSelectedMoveId !== null ? '⬇ Clic para mover aquí' : '+ Clic para añadir partido'}</div>` : ''}
+                `;
+                if (isAdmin) {
+                    amCard.style.cursor = 'pointer';
+                    amCard.onclick = (ev) => {
+                        if (adminSelectedMoveId !== null) {
+                            ev.stopPropagation();
+                            const idToMove = adminSelectedMoveId;
+                            adminSelectedMoveId = null;
+                            adminMoveMatch(idToMove, time, court);
+                            return;
+                        }
+                        adminAddMatch(time, court);
+                    };
+                }
+                cell.appendChild(amCard);
             } else if (isAdmin) {
                 const addBtn = document.createElement('div');
                 addBtn.className = 'admin-add-slot';
