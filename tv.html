@@ -604,6 +604,37 @@
             align-content: start;
         }
 
+        .tv-grid.is-ten {
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.42rem, 0.65vw, 0.65rem);
+        }
+
+        .tv-grid.is-ten .tv-match-card {
+            border-radius: 12px;
+        }
+
+        .tv-grid.is-ten .tv-card-head {
+            padding: 0.28rem 0.65rem;
+        }
+
+        .tv-grid.is-ten .tv-card-body {
+            padding: 0.26rem 0.65rem;
+            gap: 0.16rem;
+        }
+
+        .tv-grid.is-ten .tv-team-row {
+            padding: 0.1rem 0;
+        }
+
+        .tv-grid.is-ten .tv-team-name {
+            font-size: clamp(0.82rem, 0.95vw, 0.98rem);
+        }
+
+        .tv-grid.is-ten .tv-team-score {
+            font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+            min-width: 24px;
+        }
+
         @media (max-width: 1200px) {
             .tv-grid { grid-template-columns: repeat(2, 1fr); }
         }
@@ -2129,11 +2160,12 @@
         }
 
         .tv-qr-box img {
-            width: 64px;
-            height: 64px;
+            width: 76px;
+            height: 76px;
             border-radius: 10px;
             background: #ffffff;
-            padding: 4px;
+            padding: 6px;
+            object-fit: contain;
             border: 2px solid #ccff00;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         }
@@ -3579,7 +3611,7 @@
             </div>
         </div>
         <div class="tv-qr-box">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App SomosPadel">
+            <img src="qr-app-oficial.svg" alt="QR App SomosPadel">
             <div class="tv-qr-text">
                 <span class="tv-qr-badge"><i class="fas fa-mobile-alt"></i> APP EN VIVO</span>
                 <strong>SIGUE TUS PARTIDOS</strong>
@@ -3588,18 +3620,18 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101191600"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101203131"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20270101191600"></script>
-    <script src="firebase-config.js?v=20270101191600"></script>
+    <script src="security.js?v=20270101203131"></script>
+    <script src="firebase-config.js?v=20270101203131"></script>
     <script src="mp4-muxer.min.js"></script>
-    <script src="app.js?v=20270101191600"></script>
+    <script src="app.js?v=20270101203131"></script>
 
     <script>
         /* =========================================================
            MOTOR AUTÓNOMO DE MODO TV — INTELIGENTE POR HORA Y FASE
            ========================================================= */
-        const CARDS_PER_PAGE = 6;
+        const CARDS_PER_PAGE = 14;
         let tvSlides = [];
         let tvSlideIdx = 0;
         let tvCycleCount = 0;
@@ -3715,19 +3747,33 @@
                 });
 
             if (pending.length > 0) {
-                // Priorizar los partidos más cercanos a la hora actual (máximo 12 partidos = 2 páginas)
-                const upcomingWindow = pending.slice(0, CARDS_PER_PAGE * 2);
-                const pages = chunkArray(upcomingWindow, CARDS_PER_PAGE);
-                pages.forEach((page, i) => {
-                    const firstTime = page[0]?.time || '';
-                    slides.push({
-                        type: 'upcoming',
-                        title: `PRÓXIMOS TURNOS${firstTime ? ' · DESDE ' + firstTime : ''}${pages.length > 1 ? ` (${i + 1}/${pages.length})` : ''}`,
-                        icon: 'fa-clock',
-                        badgeClass: 'badge-upcoming',
-                        duration: 12000,
-                        data: page,
-                        nowMin
+                // Agrupar partidos pendientes por bloque horario (cada horario en su propia pantalla con todas sus pistas)
+                const byTime = [];
+                const timeMap = new Map();
+                pending.forEach(m => {
+                    const tKey = (m.time || 'SIN HORA').trim();
+                    if (!timeMap.has(tKey)) {
+                        const bucket = { time: tKey, matches: [] };
+                        timeMap.set(tKey, bucket);
+                        byTime.push(bucket);
+                    }
+                    timeMap.get(tKey).matches.push(m);
+                });
+
+                // Mostrar todas las franjas horarias pendientes completas, bloque a bloque
+                byTime.forEach((bucket, bIdx) => {
+                    const pages = chunkArray(bucket.matches, CARDS_PER_PAGE);
+                    const prefix = bIdx === 0 ? 'PRÓXIMO TURNO' : 'TURNO';
+                    pages.forEach((page, i) => {
+                        slides.push({
+                            type: 'upcoming',
+                            title: `${prefix} · ${bucket.time} (${bucket.matches.length} PISTAS)${pages.length > 1 ? ` · ${i + 1}/${pages.length}` : ''}`,
+                            icon: 'fa-clock',
+                            badgeClass: 'badge-upcoming',
+                            duration: 13000,
+                            data: page,
+                            nowMin
+                        });
                     });
                 });
             }
@@ -3928,6 +3974,96 @@
                 duration: 15000
             });
 
+            // 10.6. RÉCORDS Y PULSO EN VIVO (se activa y enriquece según avanzan los partidos)
+            if (finished.length > 0) {
+                slides.push({
+                    type: 'records',
+                    title: 'PULSO Y RÉCORDS EN DIRECTO',
+                    icon: 'fa-bolt',
+                    badgeClass: 'badge-stats',
+                    duration: 14000
+                });
+                slides.push({
+                    type: 'thrillers',
+                    title: 'ÍNDICE DE TENSIÓN · PARTIDOS DE INFARTO',
+                    icon: 'fa-fire',
+                    badgeClass: 'badge-live',
+                    duration: 14000
+                });
+                slides.push({
+                    type: 'on_fire',
+                    title: 'RACHA IMBATIBLE · PAREJAS ON FIRE',
+                    icon: 'fa-meteor',
+                    badgeClass: 'badge-awards',
+                    duration: 14000
+                });
+                slides.push({
+                    type: 'radar_cats',
+                    title: 'RADAR BIG DATA · CATEGORÍAS Y PISTAS',
+                    icon: 'fa-radar',
+                    badgeClass: 'badge-stats',
+                    duration: 14000
+                });
+            }
+
+            // 10.62. CAMINO AL TÍTULO (Semis y Finales en un solo tablero épico)
+            const semisAndFinals = matches.filter(m => m && (m.stage === 'semi' || m.stage === 'final'));
+            if (semisAndFinals.length > 0) {
+                slides.push({
+                    type: 'road_to_final',
+                    title: 'CAMINO AL TÍTULO · SEMIS Y FINALES',
+                    icon: 'fa-crown',
+                    badgeClass: 'badge-awards',
+                    duration: 15000,
+                    matches: semisAndFinals
+                });
+            }
+
+            // 10.65. NORMATIVA OFICIAL DEL TORNEO
+            slides.push({
+                type: 'rules',
+                title: 'NORMATIVA OFICIAL DEL TORNEO',
+                icon: 'fa-balance-scale',
+                badgeClass: 'badge-courts',
+                duration: 14000
+            });
+
+            // 10.68. MOMENTO STORIES · @somospadelbarcelona_
+            slides.push({
+                type: 'social_wall',
+                title: 'MOMENTO STORIES · @SOMOSPADELBARCELONA_',
+                icon: 'fa-camera-retro',
+                badgeClass: 'badge-awards',
+                duration: 13000
+            });
+
+            // 10.7. PREMIOS DEL TORNEO Y GRAN SORTEO
+            slides.push({
+                type: 'prizes',
+                title: 'PREMIOS DEL TORNEO Y GRAN SORTEO',
+                icon: 'fa-gift',
+                badgeClass: 'badge-awards',
+                duration: 15000
+            });
+
+            // 10.75. GANADORES DEL SORTEO EN DIRECTO (aparece en cuanto se sortean premios)
+            try {
+                const raffleRaw = localStorage.getItem('somospadel_tv_raffle_prizes');
+                const raffleList = raffleRaw ? JSON.parse(raffleRaw) : [];
+                const raffleAwarded = Array.isArray(raffleList) ? raffleList.filter(p => p && p.winner && String(p.winner).trim()) : [];
+                if (raffleAwarded.length > 0) {
+                    slides.push({
+                        type: 'raffle_winners',
+                        title: `GANADORES DEL SORTEO (${raffleAwarded.length}/${raffleList.length})`,
+                        icon: 'fa-award',
+                        badgeClass: 'badge-awards',
+                        duration: 15000,
+                        awarded: raffleAwarded,
+                        totalPrizes: raffleList.length
+                    });
+                }
+            } catch (_) {}
+
             // 10.8. GUÍA APP + QR (1 vez por ciclo, diseño Broadcast WOW)
             slides.push(makeQrSlide());
 
@@ -4099,9 +4235,10 @@
 
             if (slide.type === 'live' || slide.type === 'upcoming' || slide.type === 'finished') {
                 const nowMin = slide.nowMin ?? getNowMin();
+                const isTen = Array.isArray(slide.data) && slide.data.length > 6;
                 container.innerHTML = `
                     <div class="tv-slide-anim">
-                        <div class="tv-grid">
+                        <div class="tv-grid${isTen ? ' is-ten' : ''}">
                             ${slide.data.map(m => renderMatchCard(m, nowMin)).join('')}
                         </div>
                     </div>
@@ -4594,6 +4731,357 @@
                         </div>
                     </div>
                 `;
+            } else if (slide.type === 'records') {
+                const fin = matches.filter(m => m && m.status === 'finished' && m.scoreA != null && m.scoreB != null && m.scoreA !== '' && m.scoreB !== '');
+                const totalGames = fin.reduce((acc, m) => acc + (parseInt(m.scoreA, 10) || 0) + (parseInt(m.scoreB, 10) || 0), 0);
+                const pctDone = matches.length ? Math.round((fin.length / matches.length) * 100) : 0;
+                const tMap = new Map();
+                const isValidT = (t) => t && !/^(TBD|Ganador|Perdedor|Falta|1º|2º|3º|4º|BYE)/i.test(String(t).trim());
+                let topMatch = null;
+                fin.forEach(m => {
+                    const a = parseInt(m.scoreA, 10) || 0;
+                    const b = parseInt(m.scoreB, 10) || 0;
+                    if (!topMatch || (a + b) > (topMatch.total)) {
+                        topMatch = { total: a + b, score: `${a}-${b}`, teamA: m.teamA, teamB: m.teamB, cat: m.category };
+                    }
+                    [[m.teamA, a, b], [m.teamB, b, a]].forEach(([name, gf, gc]) => {
+                        if (!isValidT(name)) return;
+                        if (!tMap.has(name)) tMap.set(name, { name, played: 0, gf: 0, gc: 0, wins: 0 });
+                        const st = tMap.get(name);
+                        st.played++; st.gf += gf; st.gc += gc;
+                        if (gf > gc) st.wins++;
+                    });
+                });
+                const tList = Array.from(tMap.values());
+                const bestAttack = [...tList].sort((a, b) => (b.gf - a.gf) || (b.wins - a.wins))[0];
+                const minPl = tList.some(t => t.played >= 2) ? 2 : 1;
+                const bestDefense = [...tList.filter(t => t.played >= minPl)].sort((a, b) => ((a.gc / a.played) - (b.gc / b.played)) || (a.gc - b.gc))[0];
+                const cats = [...new Set(matches.map(m => m.category).filter(Boolean))];
+                const catBars = cats.map(c => {
+                    const cm = matches.filter(m => m.category === c);
+                    const cf = cm.filter(m => m.status === 'finished').length;
+                    const cp = cm.length ? Math.round((cf / cm.length) * 100) : 0;
+                    return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.65rem 0.85rem;">
+                        <div style="display:flex;justify-content:space-between;font-weight:900;font-size:0.86rem;color:#0f172a;margin-bottom:5px;">
+                            <span>${window.escapeHtml(c)}</span><span style="color:#0284c7;">${cf}/${cm.length} (${cp}%)</span>
+                        </div>
+                        <div style="height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                            <div style="height:100%;width:${cp}%;background:linear-gradient(90deg,#0ea5e9,#84cc16);border-radius:999px;"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:flex;flex-direction:column;gap:1rem;height:100%;">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;">
+                            <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:18px;padding:1.15rem 1.3rem;border:2px solid #38bdf8;">
+                                <div style="font-size:0.82rem;font-weight:800;color:#7dd3fc;letter-spacing:0.06em;">🎾 PROGRESO DEL TORNEO</div>
+                                <div style="font-size:2.3rem;font-weight:900;color:#ccff00;line-height:1.1;margin-top:4px;">${pctDone}%</div>
+                                <div style="font-size:0.92rem;font-weight:700;color:#e2e8f0;margin-top:4px;">${fin.length} de ${matches.length} partidos · ${totalGames} juegos disputados</div>
+                            </div>
+                            <div style="background:#ffffff;border-radius:18px;padding:1.15rem 1.3rem;border:2px solid #f97316;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                                <div style="font-size:0.82rem;font-weight:900;color:#ea580c;letter-spacing:0.05em;">🔥 MEJOR ATAQUE (MÁS JUEGOS)</div>
+                                <div style="font-size:1.35rem;font-weight:900;color:#0f172a;margin-top:6px;line-height:1.2;">${bestAttack ? window.escapeHtml(bestAttack.name) : '—'}</div>
+                                <div style="font-size:0.9rem;font-weight:800;color:#64748b;margin-top:4px;">${bestAttack ? `${bestAttack.gf} juegos a favor en ${bestAttack.played} partidos` : ''}</div>
+                            </div>
+                            <div style="background:#ffffff;border-radius:18px;padding:1.15rem 1.3rem;border:2px solid #16a34a;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                                <div style="font-size:0.82rem;font-weight:900;color:#15803d;letter-spacing:0.05em;">🛡️ MEJOR DEFENSA (MENOS EN CONTRA)</div>
+                                <div style="font-size:1.35rem;font-weight:900;color:#0f172a;margin-top:6px;line-height:1.2;">${bestDefense ? window.escapeHtml(bestDefense.name) : '—'}</div>
+                                <div style="font-size:0.9rem;font-weight:800;color:#64748b;margin-top:4px;">${bestDefense ? `Solo ${bestDefense.gc} juegos en contra en ${bestDefense.played} partidos` : ''}</div>
+                            </div>
+                        </div>
+                        ${topMatch ? `
+                            <div style="background:linear-gradient(90deg,#fef9c3,#fffbeb);border:2px solid #facc15;border-radius:16px;padding:0.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+                                <div>
+                                    <div style="font-size:0.78rem;font-weight:900;color:#a16207;letter-spacing:0.06em;">⚡ PARTIDO CON MÁS JUEGOS HASTA AHORA (${window.escapeHtml(topMatch.cat || '')})</div>
+                                    <div style="font-size:1.22rem;font-weight:900;color:#0f172a;margin-top:2px;">${window.escapeHtml(topMatch.teamA)} vs ${window.escapeHtml(topMatch.teamB)}</div>
+                                </div>
+                                <div style="background:#0f172a;color:#ccff00;font-size:1.6rem;font-weight:900;padding:0.45rem 1.1rem;border-radius:12px;white-space:nowrap;">${topMatch.score}</div>
+                            </div>
+                        ` : ''}
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.7rem;">
+                            ${catBars}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'thrillers') {
+                const fin = matches.filter(m => m && m.status === 'finished' && m.scoreA != null && m.scoreB != null && m.scoreA !== '' && m.scoreB !== '');
+                const scored = fin.map(m => {
+                    const a = parseInt(m.scoreA, 10) || 0;
+                    const b = parseInt(m.scoreB, 10) || 0;
+                    return { m, a, b, diff: Math.abs(a - b), total: a + b };
+                });
+                const oneGameCount = scored.filter(x => x.diff <= 1).length;
+                const oneGamePct = scored.length ? Math.round((oneGameCount / scored.length) * 100) : 0;
+                const avgDiff = scored.length ? (scored.reduce((s, x) => s + x.diff, 0) / scored.length).toFixed(1) : '0.0';
+                const top3 = [...scored].sort((x, y) => (x.diff - y.diff) || (y.total - x.total)).slice(0, 3);
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:flex;flex-direction:column;gap:1rem;height:100%;">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;">
+                            <div style="background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border-radius:18px;padding:1.1rem 1.3rem;border:2px solid #fca5a5;">
+                                <div style="font-size:0.8rem;font-weight:900;color:#fecaca;letter-spacing:0.06em;">🔥 PARTIDOS DE INFARTO (≤ 1 JUEGO)</div>
+                                <div style="font-size:2.3rem;font-weight:900;color:#fde047;line-height:1.1;margin-top:4px;">${oneGamePct}%</div>
+                                <div style="font-size:0.88rem;font-weight:700;color:#fee2e2;margin-top:3px;">${oneGameCount} de ${scored.length} partidos decididos al límite</div>
+                            </div>
+                            <div style="background:#0f172a;color:#fff;border-radius:18px;padding:1.1rem 1.3rem;border:2px solid #38bdf8;">
+                                <div style="font-size:0.8rem;font-weight:900;color:#7dd3fc;letter-spacing:0.06em;">⚖️ DIFERENCIA MEDIA</div>
+                                <div style="font-size:2.3rem;font-weight:900;color:#ccff00;line-height:1.1;margin-top:4px;">±${avgDiff}</div>
+                                <div style="font-size:0.88rem;font-weight:700;color:#cbd5e1;margin-top:3px;">juegos de margen medio por partido</div>
+                            </div>
+                            <div style="background:#ffffff;border-radius:18px;padding:1.1rem 1.3rem;border:2px solid #f59e0b;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                                <div style="font-size:0.8rem;font-weight:900;color:#d97706;letter-spacing:0.06em;">⚡ NIVEL DEL TORNEO</div>
+                                <div style="font-size:1.85rem;font-weight:900;color:#0f172a;line-height:1.15;margin-top:6px;">${oneGamePct >= 30 ? 'MÁXIMA TENSIÓN' : 'ALTA INTENSIDAD'}</div>
+                                <div style="font-size:0.86rem;font-weight:700;color:#64748b;margin-top:3px;">Big Data en tiempo real · 5º Open</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:0.75rem;flex:1;justify-content:center;">
+                            <div style="font-size:0.9rem;font-weight:900;color:#0f172a;letter-spacing:0.05em;">🏆 TOP 3 PARTIDOS MÁS APRETADOS DEL DÍA</div>
+                            ${top3.map((x, idx) => `
+                                <div style="background:#ffffff;border:2px solid ${idx === 0 ? '#ef4444' : '#e2e8f0'};border-radius:16px;padding:0.95rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:0 6px 16px rgba(15,23,42,0.05);">
+                                    <div style="display:flex;align-items:center;gap:0.85rem;min-width:0;">
+                                        <span style="width:36px;height:36px;border-radius:10px;background:${idx === 0 ? '#dc2626' : '#0f172a'};color:#fff;font-weight:900;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">#${idx + 1}</span>
+                                        <div style="min-width:0;">
+                                            <div style="font-size:0.76rem;font-weight:900;color:#64748b;">${window.escapeHtml(x.m.category || '')} · ${window.escapeHtml(x.m.court || '')}</div>
+                                            <div style="font-size:1.15rem;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${window.escapeHtml(x.m.teamA)} <span style="color:#94a3b8;">vs</span> ${window.escapeHtml(x.m.teamB)}</div>
+                                        </div>
+                                    </div>
+                                    <div style="background:#0f172a;color:#ccff00;font-size:1.5rem;font-weight:900;padding:0.4rem 1rem;border-radius:12px;white-space:nowrap;">${x.a} - ${x.b}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'on_fire') {
+                const fin = matches.filter(m => m && m.status === 'finished' && m.scoreA != null && m.scoreB != null && m.scoreA !== '' && m.scoreB !== '');
+                const tMap = new Map();
+                const isValidT = (t) => t && !/^(TBD|Ganador|Perdedor|Falta|1º|2º|3º|4º|BYE)/i.test(String(t).trim());
+                fin.forEach(m => {
+                    const a = parseInt(m.scoreA, 10) || 0;
+                    const b = parseInt(m.scoreB, 10) || 0;
+                    [[m.teamA, a, b], [m.teamB, b, a]].forEach(([name, gf, gc]) => {
+                        if (!isValidT(name)) return;
+                        if (!tMap.has(name)) tMap.set(name, { name, cat: m.category || '', played: 0, wins: 0, gf: 0, gc: 0 });
+                        const st = tMap.get(name);
+                        st.played++; st.gf += gf; st.gc += gc;
+                        if (gf > gc) st.wins++;
+                    });
+                });
+                const allT = Array.from(tMap.values());
+                const unbeaten = allT.filter(t => t.played >= 2 && t.wins === t.played)
+                    .sort((a, b) => (b.wins - a.wins) || ((b.gf - b.gc) - (a.gf - a.gc))).slice(0, 6);
+                const topAvg = [...allT].filter(t => t.played >= 1)
+                    .sort((a, b) => ((b.gf / b.played) - (a.gf / a.played)) || (b.gf - a.gf)).slice(0, 4);
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.1rem;height:100%;align-content:center;">
+                        <div style="background:linear-gradient(145deg,#0f172a,#1e293b);border:2px solid #f97316;border-radius:20px;padding:1.3rem;color:#fff;display:flex;flex-direction:column;gap:0.7rem;">
+                            <div style="font-size:0.9rem;font-weight:900;color:#fb923c;letter-spacing:0.06em;">🔥 PAREJAS INVICTAS (100% VICTORIAS)</div>
+                            ${unbeaten.length ? unbeaten.map(t => `
+                                <div style="background:rgba(249,115,22,0.14);border:1px solid rgba(251,146,60,0.45);border-radius:12px;padding:0.7rem 0.95rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
+                                    <div style="min-width:0;">
+                                        <div style="font-size:1.05rem;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔥 ${window.escapeHtml(t.name)}</div>
+                                        <div style="font-size:0.78rem;font-weight:700;color:#fdba74;">${window.escapeHtml(t.cat)} · Dif. +${t.gf - t.gc}</div>
+                                    </div>
+                                    <span style="background:#ccff00;color:#0f172a;font-size:0.92rem;font-weight:900;padding:0.3rem 0.7rem;border-radius:999px;white-space:nowrap;">${t.wins}/${t.played} V</span>
+                                </div>
+                            `).join('') : `<div style="color:#94a3b8;font-size:0.95rem;font-weight:700;padding:1rem 0;">Esperando rachas de 2+ victorias consecutivas...</div>`}
+                        </div>
+                        <div style="background:#ffffff;border:2px solid #0ea5e9;border-radius:20px;padding:1.3rem;box-shadow:0 10px 24px rgba(15,23,42,0.06);display:flex;flex-direction:column;gap:0.7rem;">
+                            <div style="font-size:0.9rem;font-weight:900;color:#0284c7;letter-spacing:0.06em;">⚡ MAYOR MEDIA DE JUEGOS / PARTIDO</div>
+                            ${topAvg.map((t, i) => `
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:0.75rem 0.95rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
+                                    <div style="min-width:0;">
+                                        <div style="font-size:1rem;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i + 1}. ${window.escapeHtml(t.name)}</div>
+                                        <div style="font-size:0.78rem;font-weight:700;color:#64748b;">${t.gf} GF en ${t.played} partidos</div>
+                                    </div>
+                                    <span style="background:#0f172a;color:#38bdf8;font-size:1rem;font-weight:900;padding:0.32rem 0.75rem;border-radius:10px;white-space:nowrap;">${(t.gf / t.played).toFixed(1)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'radar_cats') {
+                const fin = matches.filter(m => m && m.status === 'finished' && m.scoreA != null && m.scoreB != null && m.scoreA !== '' && m.scoreB !== '');
+                const cats = [...new Set(fin.map(m => m.category).filter(Boolean))];
+                const catStats = cats.map(c => {
+                    const cm = fin.filter(m => m.category === c);
+                    const totalG = cm.reduce((s, m) => s + (parseInt(m.scoreA, 10) || 0) + (parseInt(m.scoreB, 10) || 0), 0);
+                    const avgG = cm.length ? totalG / cm.length : 0;
+                    const avgD = cm.length ? cm.reduce((s, m) => s + Math.abs((parseInt(m.scoreA, 10) || 0) - (parseInt(m.scoreB, 10) || 0)), 0) / cm.length : 0;
+                    return { c, count: cm.length, totalG, avgG, avgD };
+                });
+                const mostOff = [...catStats].sort((a, b) => b.avgG - a.avgG)[0];
+                const mostClose = [...catStats].sort((a, b) => a.avgD - b.avgD)[0];
+                const courtMap = new Map();
+                fin.forEach(m => {
+                    if (!m.court) return;
+                    const g = (parseInt(m.scoreA, 10) || 0) + (parseInt(m.scoreB, 10) || 0);
+                    courtMap.set(m.court, (courtMap.get(m.court) || 0) + g);
+                });
+                const hotCourt = Array.from(courtMap.entries()).sort((a, b) => b[1] - a[1])[0];
+
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:flex;flex-direction:column;gap:1rem;height:100%;">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;">
+                            <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:18px;padding:1.1rem 1.25rem;border:2px solid #ccff00;">
+                                <div style="font-size:0.78rem;font-weight:900;color:#ccff00;letter-spacing:0.06em;">💥 CATEGORÍA MÁS OFENSIVA</div>
+                                <div style="font-size:1.5rem;font-weight:900;margin-top:6px;">${mostOff ? window.escapeHtml(mostOff.c) : '—'}</div>
+                                <div style="font-size:0.88rem;font-weight:700;color:#cbd5e1;margin-top:3px;">${mostOff ? `${mostOff.avgG.toFixed(1)} juegos de media / partido` : ''}</div>
+                            </div>
+                            <div style="background:#ffffff;border-radius:18px;padding:1.1rem 1.25rem;border:2px solid #8b5cf6;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                                <div style="font-size:0.78rem;font-weight:900;color:#7c3aed;letter-spacing:0.06em;">⚖️ CATEGORÍA MÁS IGUALADA</div>
+                                <div style="font-size:1.5rem;font-weight:900;color:#0f172a;margin-top:6px;">${mostClose ? window.escapeHtml(mostClose.c) : '—'}</div>
+                                <div style="font-size:0.88rem;font-weight:700;color:#64748b;margin-top:3px;">${mostClose ? `Solo ±${mostClose.avgD.toFixed(1)} juegos de diferencia media` : ''}</div>
+                            </div>
+                            <div style="background:linear-gradient(135deg,#9a3412,#ea580c);color:#fff;border-radius:18px;padding:1.1rem 1.25rem;border:2px solid #fdba74;">
+                                <div style="font-size:0.78rem;font-weight:900;color:#ffedd5;letter-spacing:0.06em;">🔥 LA PISTA CALIENTE</div>
+                                <div style="font-size:1.5rem;font-weight:900;margin-top:6px;">${hotCourt ? window.escapeHtml(hotCourt[0]) : '—'}</div>
+                                <div style="font-size:0.88rem;font-weight:700;color:#fed7aa;margin-top:3px;">${hotCourt ? `${hotCourt[1]} juegos totales disputados` : ''}</div>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0.75rem;flex:1;align-content:center;">
+                            ${catStats.map(cs => `
+                                <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:0.9rem 1.05rem;box-shadow:0 4px 12px rgba(15,23,42,0.04);">
+                                    <div style="font-size:1rem;font-weight:900;color:#0f172a;">${window.escapeHtml(cs.c)}</div>
+                                    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:0.86rem;font-weight:800;color:#475569;">
+                                        <span>🎾 ${cs.totalG} juegos</span>
+                                        <span>📊 ${cs.avgG.toFixed(1)}/p</span>
+                                        <span>⚖️ ±${cs.avgD.toFixed(1)}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'road_to_final') {
+                const sfMatches = Array.isArray(slide.matches) ? slide.matches : [];
+                const finalsList = sfMatches.filter(m => m.stage === 'final');
+                const semisList = sfMatches.filter(m => m.stage === 'semi');
+                const renderMiniMatch = (m, isFinal) => `
+                    <div style="background:${isFinal ? 'linear-gradient(135deg,#fef9c3,#fffbeb)' : '#ffffff'};border:2px solid ${isFinal ? '#eab308' : '#cbd5e1'};border-radius:14px;padding:0.7rem 0.95rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;">
+                        <div style="min-width:0;">
+                            <div style="font-size:0.74rem;font-weight:900;color:${isFinal ? '#a16207' : '#0284c7'};">${window.escapeHtml(m.category || '')} · ${window.escapeHtml(m.matchName || '')} · ${window.escapeHtml(m.time || '')} (${window.escapeHtml(m.court || '')})</div>
+                            <div style="font-size:0.96rem;font-weight:900;color:#0f172a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${window.escapeHtml(m.teamA)} <span style="color:#94a3b8;">vs</span> ${window.escapeHtml(m.teamB)}</div>
+                        </div>
+                        <span style="background:#0f172a;color:#ccff00;font-size:0.95rem;font-weight:900;padding:0.28rem 0.65rem;border-radius:9px;white-space:nowrap;">${m.status === 'finished' ? `${m.scoreA}-${m.scoreB}` : (m.status === 'live' ? '🔴 VIVO' : 'PRÓX')}</span>
+                    </div>
+                `;
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;height:100%;align-content:start;">
+                        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+                            <div style="font-size:0.92rem;font-weight:900;color:#0284c7;letter-spacing:0.06em;">🔥 SEMIFINALES</div>
+                            ${semisList.slice(0, 6).map(m => renderMiniMatch(m, false)).join('')}
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+                            <div style="font-size:0.92rem;font-weight:900;color:#ca8a04;letter-spacing:0.06em;">👑 GRANDES FINALES</div>
+                            ${finalsList.slice(0, 6).map(m => renderMiniMatch(m, true)).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'social_wall') {
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:1.3rem;height:100%;align-items:center;">
+                        <div style="background:linear-gradient(135deg,#0f172a 0%,#312e81 55%,#be185d 100%);border:2px solid #f472b6;border-radius:24px;padding:1.8rem 2rem;color:#fff;display:flex;flex-direction:column;gap:1rem;box-shadow:0 16px 36px rgba(15,23,42,0.18);">
+                            <span style="align-self:flex-start;background:#ccff00;color:#0f172a;font-size:0.82rem;font-weight:900;padding:0.3rem 0.85rem;border-radius:999px;letter-spacing:0.06em;">📸 MOMENTO INSTAGRAM STORIES</span>
+                            <div style="font-size:2.2rem;font-weight:900;line-height:1.12;">¡SUBE TU FOTO DEL TORNEO Y ETIQUÉTANOS!</div>
+                            <div style="font-size:1.75rem;font-weight:900;color:#ccff00;letter-spacing:0.02em;">@somospadelbarcelona_</div>
+                            <div style="font-size:1.05rem;font-weight:700;color:#f1f5f9;line-height:1.45;">Comparte tu foto con tu pareja, en la pista o en la carpa con <strong>#SomosPadelBCN</strong> y saldrás en el resumen oficial del 5º Open. 🔥🎾</div>
+                        </div>
+                        <div style="background:#ffffff;border:2px solid #84cc16;border-radius:24px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.8rem;text-align:center;box-shadow:0 12px 28px rgba(15,23,42,0.08);">
+                            <img src="qr-app-oficial.svg" alt="QR App Oficial" style="width:210px;height:210px;object-fit:contain;padding:8px;background:#fff;border:2px solid #0f172a;border-radius:16px;">
+                            <div style="font-size:1.15rem;font-weight:900;color:#0f172a;">APP OFICIAL EN DIRECTO</div>
+                            <div style="font-size:0.9rem;font-weight:700;color:#64748b;">Escanea para ver tus resultados, clasificaciones y tu próximo partido</div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'rules') {
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;height:100%;align-content:center;">
+                        <div style="background:#ffffff;border:2px solid #0ea5e9;border-radius:18px;padding:1.25rem 1.4rem;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                            <div style="font-size:0.85rem;font-weight:900;color:#0284c7;letter-spacing:0.06em;">⏱️ TIEMPOS Y CALENTAMIENTO</div>
+                            <div style="font-size:1.35rem;font-weight:900;color:#0f172a;margin-top:6px;">3 minutos máximo de calentamiento</div>
+                            <div style="font-size:0.96rem;font-weight:600;color:#475569;margin-top:6px;line-height:1.45;">Al sonar la bocina de fin de tiempo, el juego inacabado NO puntúa (salvo empate a juegos, que se decide el juego en curso).</div>
+                        </div>
+                        <div style="background:#ffffff;border:2px solid #eab308;border-radius:18px;padding:1.25rem 1.4rem;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                            <div style="font-size:0.85rem;font-weight:900;color:#ca8a04;letter-spacing:0.06em;">⚡ PUNTO DE ORO Y BOLAS DUDOSAS</div>
+                            <div style="font-size:1.35rem;font-weight:900;color:#0f172a;margin-top:6px;">Punto de Oro en todos los 40-40</div>
+                            <div style="font-size:0.96rem;font-weight:600;color:#475569;margin-top:6px;line-height:1.45;">En categoría Mixta, el saque del punto de oro es chico a chico y chica a chica. Ante cualquier duda en una bola, se repite el punto.</div>
+                        </div>
+                        <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border:2px solid #ccff00;border-radius:18px;padding:1.25rem 1.4rem;color:#fff;">
+                            <div style="font-size:0.85rem;font-weight:900;color:#ccff00;letter-spacing:0.06em;">📋 ENTREGA DE RESULTADOS</div>
+                            <div style="font-size:1.35rem;font-weight:900;color:#ffffff;margin-top:6px;">Hoja impresa en la pista o Staff</div>
+                            <div style="font-size:0.96rem;font-weight:600;color:#cbd5e1;margin-top:6px;line-height:1.45;">Al acabar cada partido, apuntad el resultado en la <strong>hoja impresa en la pista</strong> o comunicadlo al staff para actualizar la app en directo.</div>
+                        </div>
+                        <div style="background:#ffffff;border:2px solid #8b5cf6;border-radius:18px;padding:1.25rem 1.4rem;box-shadow:0 8px 20px rgba(15,23,42,0.06);">
+                            <div style="font-size:0.85rem;font-weight:900;color:#7c3aed;letter-spacing:0.06em;">⚖️ CRITERIOS DE DESEMPATE</div>
+                            <div style="font-size:1.15rem;font-weight:900;color:#0f172a;margin-top:6px;line-height:1.5;">1º Puntos totales · 2º Diferencia de juegos (+/-) · 3º Enfrentamiento directo · 4º Juegos a favor · 5º Sorteo técnico</div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'prizes') {
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:grid;grid-template-columns:1fr 1.25fr;gap:1.1rem;height:100%;align-content:center;">
+                        <div style="background:linear-gradient(145deg,#0f172a,#1e3a8a);border:2px solid #facc15;border-radius:20px;padding:1.35rem;color:#fff;display:flex;flex-direction:column;gap:0.85rem;">
+                            <div style="font-size:0.86rem;font-weight:900;color:#fde047;letter-spacing:0.07em;">🏆 PREMIOS OFICIALES DEL TORNEO</div>
+                            <div style="background:rgba(250,204,21,0.14);border:1px solid rgba(250,204,21,0.5);border-radius:14px;padding:0.9rem 1rem;">
+                                <div style="font-size:1.15rem;font-weight:900;color:#fde047;">🥇 CAMPEONES</div>
+                                <div style="font-size:0.98rem;font-weight:700;color:#fff;margin-top:3px;">🍖 Paletilla de Jamón (x2 · una por jugador)</div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:0.9rem 1rem;">
+                                <div style="font-size:1.1rem;font-weight:900;color:#e2e8f0;">🥈 SUBCAMPEONES</div>
+                                <div style="font-size:0.94rem;font-weight:700;color:#cbd5e1;margin-top:3px;">Bolsa cosmética Laboratorios Lensa + protectores SevenKarbon</div>
+                            </div>
+                            <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:0.9rem 1rem;">
+                                <div style="font-size:1.1rem;font-weight:900;color:#7dd3fc;">🎾 AMERICANA DE CONSOLACIÓN</div>
+                                <div style="font-size:0.94rem;font-weight:700;color:#e0f2fe;margin-top:3px;">Bolsa cosmética Laboratorios Lensa + camiseta Almezheir</div>
+                            </div>
+                        </div>
+                        <div style="background:#ffffff;border:2px solid #84cc16;border-radius:20px;padding:1.35rem;box-shadow:0 10px 24px rgba(15,23,42,0.07);display:flex;flex-direction:column;gap:0.75rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                                <div style="font-size:0.88rem;font-weight:900;color:#15803d;letter-spacing:0.06em;">🎰 GRAN SORTEO FINAL · 33 PREMIOS EN JUEGO</div>
+                                <span style="background:#0f172a;color:#ccff00;font-size:0.76rem;font-weight:900;padding:0.25rem 0.65rem;border-radius:999px;">5 Estadísticos + 28 Sorteo</span>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem;font-size:0.9rem;font-weight:800;color:#0f172a;">
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">📊 5x Premios Estadísticos (2 camisetas c/u)</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">🎾 2x Paleteros oficiales</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">🍟 3x Bravas + 2 refrescos</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">🎾 4x Toallas Babolat</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">🎭 Entradas Impro Show (doble)</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">🏆 2x Americana SomosPádel gratis</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">🎾 2x Botes pelotas Adidas · 🍝 Pasta Dori Dori</div>
+                                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.55rem 0.75rem;">👕 10x Camisetas Almezheir · 💆 2x Masajes 30'</div>
+                            </div>
+                            <div style="background:linear-gradient(90deg,#fef08a,#fde047);border:2px solid #eab308;border-radius:12px;padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-top:auto;">
+                                <span style="font-size:1.05rem;font-weight:900;color:#0f172a;">🍖 GRAN PREMIO TOP FINAL: PALETILLA DE JAMÓN</span>
+                                <span style="font-size:0.82rem;font-weight:900;color:#854d0e;">¡Para todos los asistentes!</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (slide.type === 'raffle_winners') {
+                const awarded = Array.isArray(slide.awarded) ? slide.awarded : [];
+                const totalPrizes = slide.totalPrizes || awarded.length;
+                const visible = awarded.slice(-12).reverse();
+                container.innerHTML = `
+                    <div class="tv-slide-anim" style="display:flex;flex-direction:column;gap:0.85rem;height:100%;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f172a,#1e3a8a);color:#fff;padding:0.8rem 1.2rem;border-radius:14px;border:2px solid #ccff00;">
+                            <div style="font-size:1.1rem;font-weight:900;color:#ccff00;">🎉 GANADORES DEL SORTEO EN DIRECTO</div>
+                            <div style="font-size:0.95rem;font-weight:900;background:rgba(204,255,0,0.18);color:#fff;padding:0.3rem 0.85rem;border-radius:999px;border:1px solid rgba(204,255,0,0.5);">${awarded.length} / ${totalPrizes} premios entregados</div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0.65rem;align-content:start;">
+                            ${visible.map(p => {
+                                const isTop = !!(p.isTop || /paletilla|jam[oó]n/i.test(p.name));
+                                return `
+                                    <div style="background:${isTop ? 'linear-gradient(135deg,#fef9c3,#fde047)' : '#ffffff'};border:2px solid ${isTop ? '#eab308' : '#22c55e'};border-radius:14px;padding:0.75rem 0.95rem;box-shadow:0 6px 16px rgba(15,23,42,0.06);">
+                                        <div style="font-size:0.82rem;font-weight:900;color:${isTop ? '#854d0e' : '#15803d'};line-height:1.25;">${window.escapeHtml(p.name)}</div>
+                                        <div style="font-size:1.15rem;font-weight:900;color:#0f172a;margin-top:4px;">🏆 ${window.escapeHtml(p.winner)}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
             } else if (slide.type === 'qr_guide') {
                 container.innerHTML = `
                     <div class="tv-slide-anim">
@@ -4601,7 +5089,7 @@
                             <div class="tv-qr-wow">
                                 <div class="tv-qr-wow-card">
                                     <div class="tv-qr-scan-frame">
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://somospadelbarcelona.github.io/somospadelbarcelona/" alt="QR App 5º OPEN SOMOSPÁDEL BCN">
+                                        <img src="qr-app-oficial.svg" alt="QR App 5º OPEN SOMOSPÁDEL BCN">
                                         <div class="tv-qr-laser"></div>
                                     </div>
                                     <div class="tv-qr-scan-pill"><i class="fas fa-camera"></i> ESCANEA CON TU CÁMARA</div>
@@ -6546,7 +7034,7 @@
                 if (phase === 'PREVIA') {
                     return [
                         { kicker: '👑 PREVIA · ESPECIAL REYES 2 ENERO', title: '¡CALENTANDO MOTORES!', sub: 'Escanea el QR de abajo para ver tu pista y horario en directo 🎾' },
-                        { kicker: '📸 MOMENTAZO SOMOSPÁDEL BCN', title: '¡ETIQUETA TUS STORIES!', sub: '@somospadelbarcelona · #SomosPadelBCN · ¡A disfrutar!' }
+                        { kicker: '📸 MOMENTAZO SOMOSPÁDEL BCN', title: '¡ETIQUETA TUS STORIES!', sub: '@somospadelbarcelona_ · #SomosPadelBCN · ¡A disfrutar!' }
                     ];
                 }
                 if (phase === 'PLAYOFFS') {
@@ -6563,7 +7051,7 @@
                 }
                 return [
                     { kicker: '🔥 FASE DE GRUPOS EN DIRECTO', title: '¡LUCHA POR LOS PLAYOFFS!', sub: 'Cada juego cuenta para la clasificación · ¡A darlo todo! 🎾' },
-                    { kicker: '📸 MOMENTAZO DEL TORNEO', title: '¡SUBE TU STORY!', sub: 'Etiqueta a @somospadelbarcelona · #SomosPadelBCN' },
+                    { kicker: '📸 MOMENTAZO DEL TORNEO', title: '¡SUBE TU STORY!', sub: 'Etiqueta a @somospadelbarcelona_ · #SomosPadelBCN' },
                     { kicker: '👑 ESPECIAL REYES · 2 DE ENERO', title: '¡MENOS ROSCÓN Y MÁS PÁDEL!', sub: 'Consulta tu próxima pista escaneando el QR abajo' }
                 ];
             }
@@ -7192,7 +7680,7 @@
                     if (isFinished) {
                         recCtx.fillStyle = '#0ea5e9';
                         recCtx.font = '800 20px system-ui, sans-serif';
-                        recCtx.fillText('¡ENHORABUENA! · @SOMOSPADELBARCELONA 🏆', rw / 2, 862);
+                        recCtx.fillText('¡ENHORABUENA! · @SOMOSPADELBARCELONA_ 🏆', rw / 2, 862);
                     }
                 };
 
@@ -7423,6 +7911,12 @@
                         db.ref(`${root}/tvShowConfig`).on('value', snap => {
                             const v = snap.val();
                             if (v) { localStorage.setItem(CFG_KEY, JSON.stringify(v)); applyTvConfig(); }
+                        });
+                        db.ref(`${root}/tvRafflePrizes`).on('value', snap => {
+                            const v = snap.val();
+                            if (Array.isArray(v)) {
+                                localStorage.setItem('somospadel_tv_raffle_prizes', JSON.stringify(v));
+                            }
                         });
                         db.ref(`${root}/tvShowEvent`).on('value', snap => {
                             const v = snap.val();

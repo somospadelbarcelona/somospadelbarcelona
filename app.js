@@ -452,7 +452,7 @@ const RAW_TEAMS = {
         "B": ["Aitor Davalillo", "Izak Davalillo", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otín", "Xavi Perea", "Edgar Rodríguez"]
     },
     "4ª Mixta": {
-        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Suzanne Jansen", "Miguel Alegría"],
+        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guasch", "Javier Frauca", "Suzanne Jansen", "Miguel Alegría"],
         "B": ["Cristina López", "Javi León", "Lola Caro", "Antonio Navajas", "Ángel Naranjo", "Anna Soler", "Teresa Gómez", "Roberto Sanchís"],
         "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Díaz", "Mari Carmen", "Mario Sanz", "Lucía León"],
         "D": ["Sonia López", "Toni Millán", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
@@ -4620,8 +4620,8 @@ const DEFAULT_TV_SHOW_MOMENTS = [
         cat: 'partido',
         kicker: '🚨 FIN DE TIEMPO',
         title: 'FIN DEL PARTIDO',
-        sub: 'Terminad el punto en juego y comunicad el resultado al staff',
-        speakText: 'Fin del partido. Por favor, terminad el punto en juego y comunicad el resultado al staff de la organización.',
+        sub: 'Terminad el punto en juego y apuntad el resultado en la hoja de la pista o comunicadlo al staff',
+        speakText: 'Fin del partido. Por favor, terminad el punto en juego y apuntad el resultado en la hoja impresa de la pista o comunicadlo al staff de la organización.',
         horn: true,
         hot: true,
         confetti: false,
@@ -4658,9 +4658,9 @@ const DEFAULT_TV_SHOW_MOMENTS = [
         id: 'moment-resultados-staff',
         cat: 'org',
         kicker: '📋 ORGANIZACIÓN',
-        title: 'COMUNICAD EL RESULTADO AL STAFF O EN LA CARPA',
-        sub: 'Acércate a la mesa de organización al terminar tu partido para actualizar la clasificación',
-        speakText: 'Recordatorio de la organización. Al finalizar cada partido, por favor comunicad el resultado al staff o acercaos a la carpa central.',
+        title: 'APUNTAD EL RESULTADO EN LA HOJA DE PISTA O AL STAFF',
+        sub: 'Apuntad el resultado en la hoja impresa en la pista o comunicadlo al staff para actualizar la clasificación',
+        speakText: 'Recordatorio de la organización. Al finalizar cada partido, por favor apuntad el resultado en la hoja impresa en la pista o comunicadlo al staff.',
         horn: false,
         hot: false,
         confetti: false,
@@ -4723,7 +4723,7 @@ const DEFAULT_TV_SHOW_MOMENTS = [
         id: 'moment-redes-ig',
         cat: 'club',
         kicker: '📸 REDES SOCIALES',
-        title: '¡SUBE TU STORY Y ETIQUETA A @SOMOSPADELBARCELONA!',
+        title: '¡SUBE TU STORY Y ETIQUETA A @SOMOSPADELBARCELONA_!',
         sub: 'Comparte los mejores momentos del 5º Open SomosPádel BCN',
         speakText: 'Comparte tus mejores fotos y vídeos del torneo etiquetando a Somos Pádel Barcelona en Instagram.',
         horn: false,
@@ -4775,10 +4775,10 @@ const DEFAULT_TV_SHOW_MOMENTS = [
 
 const TV_DIRECTOR_RUNDOWN = [
     { id: 'rd-welcome', time: '12:45', title: 'Bienvenida y Check-in', action: 'event', payload: { kicker: '🎾 BIENVENIDOS AL TORNEO', title: '¡BIENVENIDOS AL 5º OPEN SOMOSPÁDEL BCN!', sub: 'Pasad por la carpa de check-in y consultad vuestras pistas en el QR', speakText: 'Bienvenidos al Quinto Open Somos Pádel Barcelona. Por favor, pasad por la carpa de check in para confirmar vuestra llegada y consultar vuestra primera pista.', confetti: true, duration: 9000 } },
-    { id: 'rd-rules', time: '12:55', title: 'Normativa Express', action: 'event', payload: { kicker: '⚖️ NORMATIVA OFICIAL', title: 'CALENTAMIENTO 3 MIN · PUNTO DE ORO', sub: 'Al acabar cada partido comunicad el resultado al staff', speakText: 'Antes de empezar, recordatorio rápido de normativa. Tres minutos de calentamiento, punto de oro en cuarenta iguales, y al terminar cada partido comunicad el resultado al staff.', duration: 9000 } },
+    { id: 'rd-rules', time: '12:55', title: 'Normativa Express', action: 'event', payload: { kicker: '⚖️ NORMATIVA OFICIAL', title: 'CALENTAMIENTO 3 MIN · PUNTO DE ORO', sub: 'Al acabar cada partido apuntad el resultado en la hoja impresa en la pista o comunicadlo al staff', speakText: 'Antes de empezar, recordatorio rápido de normativa. Tres minutos de calentamiento, punto de oro en cuarenta iguales, y al terminar cada partido apuntad el resultado en la hoja impresa en la pista o comunicadlo al staff.', duration: 9000 } },
     { id: 'rd-g1', time: '13:00', title: 'Llamada 1ª Fase Grupos', action: 'phase', phaseId: 'GRUPOS_1' },
     { id: 'rd-g2', time: '14:30', title: 'Llamada 2ª Fase Grupos', action: 'phase', phaseId: 'GRUPOS_2' },
-    { id: 'rd-carpa', time: '15:15', title: 'Jamón, Carpa y Redes', action: 'event', payload: { kicker: '🍖 AMBIENTE EN EL CLUB', title: '¡PÁSATE POR LA CARPA Y SUBE TU STORY!', sub: 'Jamón recién cortado · Etiqueta a @somospadelbarcelona', speakText: 'Gran ambiente en el club. Recordad que tenéis jamón en la carpa central y podéis compartir vuestros mejores momentos etiquetando a Somos Pádel Barcelona.', confetti: true, duration: 8500 } },
+    { id: 'rd-carpa', time: '15:15', title: 'Jamón, Carpa y Redes', action: 'event', payload: { kicker: '🍖 AMBIENTE EN EL CLUB', title: '¡PÁSATE POR LA CARPA Y SUBE TU STORY!', sub: 'Jamón recién cortado · Etiqueta a @somospadelbarcelona_', speakText: 'Gran ambiente en el club. Recordad que tenéis jamón en la carpa central y podéis compartir vuestros mejores momentos etiquetando a Somos Pádel Barcelona.', confetti: true, duration: 8500 } },
     { id: 'rd-e1', time: '16:00', title: 'Eliminatorias (Ronda 1)', action: 'phase', phaseId: 'ELIM_1' },
     { id: 'rd-e2', time: '16:30', title: 'Eliminatorias (Ronda 2)', action: 'phase', phaseId: 'ELIM_2' },
     { id: 'rd-final', time: '17:00', title: '🏆 Gran Final', action: 'phase', phaseId: 'FINALES' },
@@ -4818,8 +4818,9 @@ const DEFAULT_TV_RAFFLE_PRIZES = [
     { id: 'pr-stat-partido', name: '💪 PAREJA CON MÁS JUEGOS EN UN PARTIDO · 2 camisetas Almezheir', winner: '', statType: 'mas-partido' },
     { id: 'pr-paletero-1', name: '🎾 Paletero (1/2)', winner: '' },
     { id: 'pr-paletero-2', name: '🎾 Paletero (2/2)', winner: '' },
-    { id: 'pr-bravas-1', name: '🍟 Bravas + 2 refrescos (1/2)', winner: '' },
-    { id: 'pr-bravas-2', name: '🍟 Bravas + 2 refrescos (2/2)', winner: '' },
+    { id: 'pr-bravas-1', name: '🍟 Bravas + 2 refrescos (1/3)', winner: '' },
+    { id: 'pr-bravas-2', name: '🍟 Bravas + 2 refrescos (2/3)', winner: '' },
+    { id: 'pr-bravas-3', name: '🍟 Bravas + 2 refrescos (3/3)', winner: '' },
     { id: 'pr-toalla-1', name: '🎾 Toalla Babolat (1/4)', winner: '' },
     { id: 'pr-toalla-2', name: '🎾 Toalla Babolat (2/4)', winner: '' },
     { id: 'pr-toalla-3', name: '🎾 Toalla Babolat (3/4)', winner: '' },
@@ -5100,23 +5101,23 @@ function renderTvRafflePrizesList() {
         const borderCol = p.winner ? 'rgba(34,197,94,0.45)' : (isTop ? 'rgba(250,204,21,0.75)' : (isStat ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.14)'));
         const bgCol = p.winner ? 'rgba(22,163,74,0.16)' : (isTop ? 'rgba(250,204,21,0.14)' : (isStat ? 'rgba(56,189,248,0.08)' : 'rgba(255,255,255,0.06)'));
         return `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.52rem 0.7rem;border-radius:10px;border:1px solid ${borderCol};background:${bgCol};">
-                <div style="min-width:0;flex:1;">
-                    <div style="font-size:0.82rem;font-weight:900;color:${isTop ? '#fde047' : '#fff'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${idx + 1}. ${safeHtml(p.name)}</div>
+            <div class="raffle-prize-card" style="border:1px solid ${borderCol};background:${bgCol};">
+                <div style="min-width:0;">
+                    <div class="raffle-prize-name" style="color:${isTop ? '#fde047' : '#fff'};">${idx + 1}. ${safeHtml(p.name)}</div>
                     ${p.winner
-                        ? `<div style="font-size:0.72rem;font-weight:800;color:#86efac;margin-top:2px;">🎉 Ganador/a: ${safeHtml(p.winner)}</div>`
+                        ? `<div class="raffle-prize-sub" style="font-weight:800;color:#86efac;">🎉 Ganador/a: ${safeHtml(p.winner)}</div>`
                         : (isStat
-                            ? `<div style="font-size:0.69rem;color:#7dd3fc;margin-top:1px;">${autoPreview ? `📊 Líder actual: ${safeHtml(autoPreview.winner)} (${safeHtml(autoPreview.detail)})` : '📊 Se calcula automáticamente con los resultados del torneo'}</div>`
-                            : `<div style="font-size:0.69rem;color:${isTop ? '#fef08a' : '#94a3b8'};margin-top:1px;">${isTop ? '⭐ Último en sortear · Premio más TOP' : 'Pendiente de sortear'}</div>`)}
+                            ? `<div class="raffle-prize-sub" style="color:#7dd3fc;">${autoPreview ? `📊 Líder actual: ${safeHtml(autoPreview.winner)} (${safeHtml(autoPreview.detail)})` : '📊 Se calcula automáticamente con los resultados del torneo'}</div>`
+                            : `<div class="raffle-prize-sub" style="color:${isTop ? '#fef08a' : '#94a3b8'};">${isTop ? '⭐ Último en sortear · Premio más TOP' : 'Pendiente de sortear'}</div>`)}
                 </div>
-                <div style="display:flex;align-items:center;gap:0.3rem;flex-shrink:0;">
+                <div class="raffle-prize-actions">
                     ${isStat
-                        ? `<button type="button" onclick="launchStatAwardPrize('${safeId}')" style="padding:0.4rem 0.72rem;border-radius:8px;border:none;background:${p.winner ? '#334155' : '#38bdf8'};color:${p.winner ? '#e2e8f0' : '#0b111d'};font-weight:900;font-size:0.74rem;cursor:pointer;white-space:nowrap;">${p.winner ? '🏆 Re-lanzar' : '📊 Lanzar a TV'}</button>`
-                        : `<button type="button" onclick="launchTvLiveRaffle('${safeId}')" style="padding:0.4rem 0.72rem;border-radius:8px;border:none;background:${p.winner ? '#334155' : '#ccff00'};color:${p.winner ? '#e2e8f0' : '#0b111d'};font-weight:900;font-size:0.74rem;cursor:pointer;white-space:nowrap;">${p.winner ? '🎲 Re-sortear' : '🎰 Sortear'}</button>`}
-                    ${!isStat && p.winner ? `<button type="button" onclick="replayPrizeTvRaffle('${safeId}', false)" title="Repetir animación con este ganador" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;cursor:pointer;">🔁</button>
-                    <button type="button" onclick="replayPrizeTvRaffle('${safeId}', true)" title="Descargar vídeo de este sorteo" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#7dd3fc;cursor:pointer;">📥</button>` : ''}
-                    <button type="button" onclick="editTvRafflePrize('${safeId}')" title="Editar premio" style="width:30px;height:30px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;">✏️</button>
-                    <button type="button" onclick="deleteTvRafflePrize('${safeId}')" title="Borrar premio" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(248,113,113,0.45);background:rgba(239,68,68,0.16);color:#fecaca;cursor:pointer;">🗑️</button>
+                        ? `<button type="button" class="raffle-main-btn" onclick="launchStatAwardPrize('${safeId}')" style="background:${p.winner ? '#334155' : '#38bdf8'};color:${p.winner ? '#e2e8f0' : '#0b111d'};">${p.winner ? '🏆 Re-lanzar' : '📊 Lanzar a TV'}</button>`
+                        : `<button type="button" class="raffle-main-btn" onclick="launchTvLiveRaffle('${safeId}')" style="background:${p.winner ? '#334155' : '#ccff00'};color:${p.winner ? '#e2e8f0' : '#0b111d'};">${p.winner ? '🎲 Re-sortear' : '🎰 Sortear'}</button>`}
+                    ${!isStat && p.winner ? `<button type="button" class="raffle-icon-btn" onclick="replayPrizeTvRaffle('${safeId}', false)" title="Repetir animación con este ganador" style="border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;">🔁</button>
+                    <button type="button" class="raffle-icon-btn" onclick="replayPrizeTvRaffle('${safeId}', true)" title="Descargar vídeo de este sorteo" style="border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#7dd3fc;">📥</button>` : ''}
+                    <button type="button" class="raffle-icon-btn" onclick="editTvRafflePrize('${safeId}')" title="Editar premio" style="border:1px solid #475569;background:#1e293b;color:#fff;">✏️</button>
+                    <button type="button" class="raffle-icon-btn" onclick="deleteTvRafflePrize('${safeId}')" title="Borrar premio" style="border:1px solid rgba(248,113,113,0.45);background:rgba(239,68,68,0.16);color:#fecaca;">🗑️</button>
                 </div>
             </div>
         `;
@@ -5201,6 +5202,57 @@ window.shareTvRafflePrizesWhatsApp = function () {
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     if (typeof showToast === 'function') {
         showToast(`Lista de ${prizes.length} premios lista para WhatsApp (y copiada al portapapeles)`, 'success', 3500);
+    }
+};
+
+window.shareTvRaffleWinnersWhatsApp = function () {
+    const prizes = getTvRafflePrizes();
+    const awarded = prizes.filter(p => p && p.winner && String(p.winner).trim());
+    if (!awarded.length) {
+        if (typeof showToast === 'function') showToast('Aún no hay ganadores sorteados para compartir', 'error');
+        return;
+    }
+
+    const isTopPrize = (p) => !!(p.isTop || /paletilla|jam[oó]n/i.test(p.name));
+    const statWinners = awarded.filter(p => !!p.statType && !isTopPrize(p));
+    const normalWinners = awarded.filter(p => !p.statType && !isTopPrize(p));
+    const topWinners = awarded.filter(p => isTopPrize(p));
+    const pendingCount = prizes.length - awarded.length;
+
+    const sections = [];
+    sections.push(
+        `🏆 *¡GANADORES DEL GRAN SORTEO!* 🎉\n` +
+        `🎾 *5º Open SomosPádel BCN*\n` +
+        `━━━━━━━━━━━━━━━━━━\n` +
+        `🎁 *${awarded.length} de ${prizes.length} premios entregados*`
+    );
+
+    if (statWinners.length) {
+        const lines = statWinners.map((p, i) => `${i + 1}. ${p.name}\n   🏅 *${p.winner}*`);
+        sections.push(`📊 *PREMIOS ESPECIALES*\n` + lines.join('\n'));
+    }
+
+    if (normalWinners.length) {
+        const lines = normalWinners.map((p, i) => `${i + 1}. ${p.name}\n   🎉 *${p.winner}*`);
+        sections.push(`🎲 *PREMIOS DEL SORTEO*\n` + lines.join('\n'));
+    }
+
+    if (topWinners.length) {
+        const lines = topWinners.map(p => `${p.name} ⭐\n   👑 *${p.winner}*`);
+        sections.push(`🌟 *GRAN PREMIO FINAL TOP*\n` + lines.join('\n'));
+    }
+
+    sections.push(`━━━━━━━━━━━━━━━━━━\n👏 *¡Enhorabuena a todos los ganadores y gracias por venir!* 🔥🎾`);
+
+    const msg = sections.join('\n\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+    }
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    if (typeof showToast === 'function') {
+        const extra = pendingCount > 0 ? ` (quedan ${pendingCount} pendientes)` : ' (¡todos completos!)';
+        showToast(`🏆 ${awarded.length} ganadores listos para WhatsApp${extra}`, 'success', 4000);
     }
 };
 
@@ -6317,7 +6369,7 @@ function renderAdminTvControlView() {
                     <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.25rem;">Escaleta oficial, llamadas por pista (1–14), bocina, megafonía IA HD y botonera de momentos.</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🚨 FIN DE TIEMPO',title:'¡FIN DEL PARTIDO!',sub:'Terminad el punto en juego y comunicad el resultado al staff',speakText:'Fin del partido. Por favor, terminad el punto en juego y comunicad el resultado al staff.',horn:true,hot:true,duration:9000})" style="padding:0.55rem 0.9rem;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:900;font-size:0.78rem;cursor:pointer;">
+                    <button type="button" onclick="dispatchTvShowEvent({kicker:'🚨 FIN DE TIEMPO',title:'¡FIN DEL PARTIDO!',sub:'Terminad el punto en juego y apuntad el resultado en la hoja de la pista o comunicadlo al staff',speakText:'Fin del partido. Por favor, terminad el punto en juego y apuntad el resultado en la hoja impresa de la pista o comunicadlo al staff.',horn:true,hot:true,duration:9000})" style="padding:0.55rem 0.9rem;border-radius:10px;border:none;background:#dc2626;color:#fff;font-weight:900;font-size:0.78rem;cursor:pointer;">
                         🎺 Bocina Fin Partido
                     </button>
                     <button type="button" onclick="stopTvVoiceNow()" style="padding:0.55rem 0.9rem;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(245,158,11,0.2);color:#fde68a;font-weight:900;font-size:0.78rem;cursor:pointer;">
@@ -6388,29 +6440,30 @@ function renderAdminTvControlView() {
                     </div>
 
                     <!-- 4. Show Especial: Gestor de Premios + Ruleta en Vivo + Foto Campeones -->
-                    <div style="background:#0b111d;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:0.7rem;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                    <div class="raffle-panel">
+                        <div class="raffle-header-top">
                             <div>
-                                <div style="font-size:0.76rem;font-weight:900;letter-spacing:0.06em;color:#ccff00;">🎰 RULETA Y GESTOR DE PREMIOS DEL SORTEO</div>
-                                <div id="tv-raffle-players-count" style="font-size:0.7rem;color:#94a3b8;font-weight:700;margin-top:2px;">Cargando bombo de jugadores...</div>
-                            </div>
-                            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-                                <button type="button" onclick="shareTvRafflePrizesWhatsApp()" title="Compartir la lista completa de premios por WhatsApp" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(37,211,102,0.6);background:rgba(37,211,102,0.18);color:#4ade80;font-weight:900;font-size:0.7rem;cursor:pointer;">📲 Compartir por WhatsApp</button>
-                                <button type="button" onclick="loadOfficialTvRafflePrizes()" title="Cargar la lista oficial real de ${DEFAULT_TV_RAFFLE_PRIZES.length} premios" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);color:#fde047;font-weight:900;font-size:0.7rem;cursor:pointer;">📋 Cargar Sorteo Real (${DEFAULT_TV_RAFFLE_PRIZES.length})</button>
-                                <button type="button" onclick="replayLastTvRaffle(false)" title="Volver a lanzar la animación del último sorteo" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;font-weight:800;font-size:0.7rem;cursor:pointer;">🔁 Repetir Animación</button>
-                                <button type="button" onclick="replayLastTvRaffle(true)" title="Grabar y descargar vídeo de la ruleta en la TV" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:800;font-size:0.7rem;cursor:pointer;">📥 Descargar Vídeo</button>
-                                <button type="button" onclick="resetTvRaffleWinners()" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:800;font-size:0.7rem;cursor:pointer;">↺ Reiniciar Bombo</button>
+                                <div class="raffle-title">🎰 RULETA Y GESTOR DE PREMIOS DEL SORTEO</div>
+                                <div id="tv-raffle-players-count" class="raffle-stats-bar">Cargando bombo de jugadores...</div>
                             </div>
                         </div>
-                        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                            <input id="tv-raffle-prize" type="text" placeholder="Nuevo premio (Ej: Pala Oficial / Paletero / Cena)" onkeydown="if(event.key==='Enter') addTvRafflePrize()" style="flex:1;min-width:170px;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;font-family:inherit;font-size:0.8rem;font-weight:700;">
-                            <button type="button" onclick="addTvRafflePrize()" style="padding:0.55rem 0.9rem;border-radius:10px;border:none;background:#ccff00;color:#0b111d;font-weight:900;font-size:0.8rem;cursor:pointer;white-space:nowrap;">+ Añadir Premio</button>
+                        <div class="raffle-actions-grid">
+                            <button type="button" class="raffle-action-btn" onclick="shareTvRafflePrizesWhatsApp()" title="Compartir la lista completa de premios por WhatsApp" style="border:1px solid rgba(37,211,102,0.6);background:rgba(37,211,102,0.18);color:#4ade80;">📲 Lista Premios WA</button>
+                            <button type="button" class="raffle-action-btn" onclick="shareTvRaffleWinnersWhatsApp()" title="Enviar por WhatsApp al grupo todos los ganadores del sorteo" style="border:1px solid rgba(34,197,94,0.85);background:rgba(22,163,74,0.32);color:#bbf7d0;">🏆 Enviar Ganadores WA</button>
+                            <button type="button" class="raffle-action-btn" onclick="loadOfficialTvRafflePrizes()" title="Cargar la lista oficial real de ${DEFAULT_TV_RAFFLE_PRIZES.length} premios" style="border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);color:#fde047;">📋 Cargar Sorteo (${DEFAULT_TV_RAFFLE_PRIZES.length})</button>
+                            <button type="button" class="raffle-action-btn" onclick="replayLastTvRaffle(false)" title="Volver a lanzar la animación del último sorteo" style="border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;">🔁 Repetir Animación</button>
+                            <button type="button" class="raffle-action-btn" onclick="replayLastTvRaffle(true)" title="Grabar y descargar vídeo de la ruleta en la TV" style="border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;">📥 Descargar Vídeo</button>
+                            <button type="button" class="raffle-action-btn" onclick="resetTvRaffleWinners()" style="border:1px solid #475569;background:#1e293b;color:#cbd5e1;">↺ Reiniciar Bombo</button>
                         </div>
-                        <div id="tv-raffle-prizes-list" style="display:flex;flex-direction:column;gap:0.45rem;max-height:260px;overflow-y:auto;padding-right:0.15rem;"></div>
-                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.45rem;padding-top:0.35rem;border-top:1px solid rgba(255,255,255,0.1);">
-                            <button type="button" onclick="launchTvChampionsPhotoBoard()" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.16);color:#fde68a;font-weight:900;font-size:0.78rem;cursor:pointer;">🏆 Foto Campeones</button>
-                            <button type="button" onclick="triggerRealTvHighlight('mvp')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.78rem;cursor:pointer;">🔥 MVP / On Fire</button>
-                            <button type="button" onclick="triggerRealTvHighlight('match')" style="padding:0.6rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.78rem;cursor:pointer;">⚡ Partidazo</button>
+                        <div class="raffle-add-row">
+                            <input id="tv-raffle-prize" type="text" placeholder="Nuevo premio (Ej: Pala Oficial / Paletero / Cena)" onkeydown="if(event.key==='Enter') addTvRafflePrize()">
+                            <button type="button" onclick="addTvRafflePrize()">+ Añadir Premio</button>
+                        </div>
+                        <div id="tv-raffle-prizes-list" class="raffle-prizes-list"></div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.5rem;padding-top:0.5rem;border-top:1px solid rgba(255,255,255,0.1);">
+                            <button type="button" onclick="launchTvChampionsPhotoBoard()" style="padding:0.68rem;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(251,191,36,0.16);color:#fde68a;font-weight:900;font-size:0.82rem;cursor:pointer;">🏆 Foto Campeones</button>
+                            <button type="button" onclick="triggerRealTvHighlight('mvp')" style="padding:0.68rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.82rem;cursor:pointer;">🔥 MVP / On Fire</button>
+                            <button type="button" onclick="triggerRealTvHighlight('match')" style="padding:0.68rem;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-weight:800;font-size:0.82rem;cursor:pointer;">⚡ Partidazo</button>
                         </div>
                     </div>
                 </div>
