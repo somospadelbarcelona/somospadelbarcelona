@@ -613,39 +613,39 @@ function generateInitialData() {
             "4ª Femenina": {
                 hasQuarters: false,
                 s_courts: ["Pista 5", "Pista 6"],
-                s_time: "16:40",
+                s_time: "16:50",
                 f_court: "Pista 3",
-                f_time: "17:40"
+                f_time: "17:50"
             },
             "3ª Masculina": {
                 hasQuarters: false,
                 s_courts: ["Pista 5", "Pista 6"],
                 s_time: "16:10",
                 f_court: "Pista 2",
-                f_time: "16:40"
+                f_time: "16:50"
             },
             "4ª Masculina": {
                 hasQuarters: false,
                 s_courts: ["Pista 3", "Pista 4"],
-                s_time: "16:40",
+                s_time: "16:50",
                 f_court: "Pista 2",
-                f_time: "17:10"
+                f_time: "17:20"
             },
             "4ª Mixta": {
                 hasQuarters: true,
                 q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
                 q_time: "16:10",
                 s_courts: ["Pista 3", "Pista 4"],
-                s_time: "17:10",
+                s_time: "17:20",
                 f_court: "Pista 2",
-                f_time: "17:40"
+                f_time: "17:50"
             },
             "3ª Mixta": {
                 hasQuarters: false,
                 s_courts: ["Pista 2", "Pista 3"],
                 s_time: "16:10",
                 f_court: "Pista 1",
-                f_time: "16:40"
+                f_time: "16:50"
             }
         };
 
@@ -6985,7 +6985,7 @@ function renderSchedule(isAdmin = false) {
         return true;
     });
 
-    const rawTimes = [...new Set([...allMatches.map(m => m.time || 'TBD'), "17:40", "18:20", "18:50"])];
+    const rawTimes = [...new Set([...allMatches.map(m => m.time || 'TBD'), "17:50", "18:20", "18:50"])];
     const uniqueTimes = rawTimes.sort((a, b) => {
         if (a === 'TBD') return 1;
         if (b === 'TBD') return -1;
@@ -7382,7 +7382,7 @@ function renderSchedule(isAdmin = false) {
 
     displayTimes.forEach(time => {
         const isNow = time === currentSlot;
-        const endTime = (time && time.includes(':')) ? addTime(time, time === '17:40' ? 40 : 30) : '';
+        const endTime = (time && time.includes(':')) ? addTime(time, time === '16:10' ? 40 : 30) : '';
         const timeRangeHtml = endTime
             ? `<div style="line-height:1.15;"><strong>${safeHtml(time)}</strong><div style="font-size:0.72em;opacity:0.72;font-weight:700;">a ${safeHtml(endTime)}</div></div>`
             : safeHtml(time);
@@ -7627,24 +7627,24 @@ window.syncOfficialPlayoffSchedule = function () {
     const OFFICIAL_PLAYOFFS = {
         "3ª Mixta": {
             s_time: "16:10", s_courts: ["Pista 2", "Pista 3"],
-            f_time: "16:40", f_court: "Pista 1"
+            f_time: "16:50", f_court: "Pista 1"
         },
         "3ª Masculina": {
             s_time: "16:10", s_courts: ["Pista 5", "Pista 6"],
-            f_time: "16:40", f_court: "Pista 2"
+            f_time: "16:50", f_court: "Pista 2"
         },
         "4ª Masculina": {
-            s_time: "16:40", s_courts: ["Pista 3", "Pista 4"],
-            f_time: "17:10", f_court: "Pista 2"
+            s_time: "16:50", s_courts: ["Pista 3", "Pista 4"],
+            f_time: "17:20", f_court: "Pista 2"
         },
         "4ª Femenina": {
-            s_time: "16:40", s_courts: ["Pista 5", "Pista 6"],
-            f_time: "17:40", f_court: "Pista 3"
+            s_time: "16:50", s_courts: ["Pista 5", "Pista 6"],
+            f_time: "17:50", f_court: "Pista 3"
         },
         "4ª Mixta": {
             q_time: "16:10", q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
-            s_time: "17:10", s_courts: ["Pista 3", "Pista 4"],
-            f_time: "17:40", f_court: "Pista 2"
+            s_time: "17:20", s_courts: ["Pista 3", "Pista 4"],
+            f_time: "17:50", f_court: "Pista 2"
         }
     };
 

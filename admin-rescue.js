@@ -122,11 +122,11 @@
         const stats = getTournamentLiveStats();
 
         const playoffReference = [
-            { cat: '3ª Masculina', q: '—', s: '16:10 · Pista 5 y 6 (1ºA vs 2ºB / 1ºB vs 2ºA)', f: '16:40 · Pista 2' },
-            { cat: '3ª Mixta', q: '—', s: '16:10 · Pista 2 y 3 (1ºA vs 2ºB / 1ºB vs 2ºA)', f: '16:40 · Pista 1' },
-            { cat: '4ª Masculina', q: '—', s: '16:40 · Pista 3 y 4 (1ºA vs 2ºB / 1ºB vs 2ºA)', f: '17:10 · Pista 2' },
-            { cat: '4ª Femenina', q: '—', s: '16:40 · Pista 5 y 6 (1ºA vs 4ºA / 2ºA vs 3ºA)', f: '17:40 · Pista 3' },
-            { cat: '4ª Mixta', q: '16:10 · Pista 1, 4, 7 y 10 (1ºA-2ºD, 1ºB-2ºC, 1ºC-2ºB, 1ºD-2ºA)', s: '17:10 · Pista 3 y 4', f: '17:40 · Pista 2' }
+            { cat: '3ª Masculina', q: '—', s: '16:10 · Pista 5 y 6 (1ºA vs 2ºB / 1ºB vs 2ºA)', f: '16:50 · Pista 2' },
+            { cat: '3ª Mixta', q: '—', s: '16:10 · Pista 2 y 3 (1ºA vs 2ºB / 1ºB vs 2ºA)', f: '16:50 · Pista 1' },
+            { cat: '4ª Masculina', q: '—', s: '16:50 · Pista 3 y 4 (1ºA vs 2ºB / 1ºB vs 2ºA)', f: '17:20 · Pista 2' },
+            { cat: '4ª Femenina', q: '—', s: '16:50 · Pista 5 y 6 (1ºA vs 4ºA / 2ºA vs 3ºA)', f: '17:50 · Pista 3' },
+            { cat: '4ª Mixta', q: '16:10 · Pista 1, 4, 7 y 10 (1ºA-2ºD, 1ºB-2ºC, 1ºC-2ºB, 1ºD-2ºA)', s: '17:20 · Pista 3 y 4', f: '17:50 · Pista 2' }
         ];
 
         container.innerHTML = `
