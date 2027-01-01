@@ -15,6 +15,42 @@
           ".write": "newData.val() === null || (newData.hasChildren(['ts']) && newData.child('ts').isNumber())"
         }
       }
+    },
+    "pending_scores": {
+      ".read": true,
+      "$reportId": {
+        ".write": "auth != null || (newData.exists() && newData.hasChildren(['matchId', 'score', 'ts']) && newData.child('ts').isNumber())"
+      }
+    },
+    "court_calls": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "predictions": {
+      ".read": true,
+      "$predId": {
+        ".write": "auth != null || (newData.exists() && newData.hasChildren(['name', 'picks', 'ts']) && newData.child('ts').isNumber())"
+      }
+    },
+    "vip_leads": {
+      ".read": "auth != null",
+      "$leadId": {
+        ".write": "auth != null || (newData.exists() && newData.hasChildren(['name', 'contact', 'ts']) && newData.child('ts').isNumber())"
+      }
+    },
+    "sponsor_metrics": {
+      ".read": true,
+      "$sponsorId": {
+        "impressions": {
+          ".write": "newData.isNumber()"
+        },
+        "clicks": {
+          ".write": "newData.isNumber()"
+        },
+        "name": {
+          ".write": "newData.isString()"
+        }
+      }
     }
   }
 }

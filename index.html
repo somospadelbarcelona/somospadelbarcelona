@@ -41,7 +41,7 @@
     <meta name="twitter:image" content="https://somospadelbarcelona.github.io/somospadelbarcelona/logo-somospadel-bcn.png">
 
     <!-- Security Layer -->
-    <script src="security.js?v=20270101002701"></script>
+    <script src="security.js?v=20270101011111"></script>
 
     <!-- Preconnect para acelerar fuentes, iconos y Firebase en móvil -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,8 +49,9 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-    <link rel="stylesheet" href="style.css?v=20270101002701">
+    <link rel="stylesheet" href="style.css?v=20270101011111">
     <link rel="stylesheet" href="dormilona-shop.css?v=20270101001800">
+    <link rel="stylesheet" href="experience-pack.css?v=20270101005500">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
@@ -413,6 +414,34 @@
                             <i class="fas fa-download"></i> Centro de Descargas PDF
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Quick Visual Summary Strip -->
+            <div class="rules-quick-highlights" aria-label="Resumen rápido de la normativa">
+                <div class="rqh-pill rqh-blue">
+                    <span class="rqh-emoji"><i class="fas fa-stopwatch"></i></span>
+                    <div class="rqh-text"><strong>30 min</strong><span>Fase de grupos</span></div>
+                </div>
+                <div class="rqh-pill rqh-amber">
+                    <span class="rqh-emoji"><i class="fas fa-bolt"></i></span>
+                    <div class="rqh-text"><strong>Punto de Oro</strong><span>En todos los 40-40</span></div>
+                </div>
+                <div class="rqh-pill rqh-rose">
+                    <span class="rqh-emoji"><i class="fas fa-fire"></i></span>
+                    <div class="rqh-text"><strong>3 min</strong><span>Calentamiento máx.</span></div>
+                </div>
+                <div class="rqh-pill rqh-purple">
+                    <span class="rqh-emoji"><i class="fas fa-star"></i></span>
+                    <div class="rqh-text"><strong>3 pts</strong><span>Por victoria</span></div>
+                </div>
+                <div class="rqh-pill rqh-emerald">
+                    <span class="rqh-emoji"><i class="fas fa-user-clock"></i></span>
+                    <div class="rqh-text"><strong>5 min W.O.</strong><span>Cortesía en pista</span></div>
+                </div>
+                <div class="rqh-pill rqh-pink">
+                    <span class="rqh-emoji"><i class="fas fa-trophy"></i></span>
+                    <div class="rqh-text"><strong>Paletilla</strong><span>Premio campeones</span></div>
                 </div>
             </div>
 
@@ -906,19 +935,47 @@
         </div>
     </footer>
 
-    <!-- Marcador Profesional Broadcast Estilo Master Finals (Footer Colapsable) -->
-    <div id="results-ticker" class="results-ticker master-finals-ticker">
+    <!-- Marcador Profesional Broadcast Estilo Master Finals (Footer Colapsable + Control Inteligente) -->
+    <div id="results-ticker" class="results-ticker master-finals-ticker ticker-smart-v2">
+        <!-- Banner flotante de Novedades en Tiempo Real (Breaking News) -->
+        <div id="ticker-breaking-bar" class="ticker-breaking-bar" aria-live="polite" hidden>
+            <div class="tbb-badge">
+                <span class="tbb-dot"></span>
+                <span id="tbb-label">NOVEDAD</span>
+            </div>
+            <div id="tbb-text" class="tbb-text"></div>
+            <button id="tbb-action" type="button" class="tbb-action-btn" title="Ver partido">VER <i class="fas fa-arrow-right"></i></button>
+            <button type="button" class="tbb-close-btn" onclick="dismissTickerBreaking()" aria-label="Cerrar aviso"><i class="fas fa-times"></i></button>
+        </div>
+
         <div class="ticker-header">
             <div class="ticker-brand-top">
                 <span class="ticker-live-beacon" aria-hidden="true"></span>
-                <span class="ticker-brand-kicker">MASTER FINALS · BCN</span>
+                <span class="ticker-brand-kicker">SOMOSPADEL BCN · LIVE</span>
             </div>
             <div class="ticker-title">
-                <span>MARCADOR EN VIVO</span>
+                <span>PISTAS EN JUEGO</span>
             </div>
-            <div class="ticker-subtitle" id="ticker-live-count">PISTA CENTRAL · LIVE</div>
+            <div class="ticker-subtitle" id="ticker-live-count">SINCRONIZANDO PISTAS...</div>
         </div>
-        <div class="ticker-content-wrapper">
+
+        <!-- Controles Broadcast Inteligentes (Retroceder, Pausar/Continuar, Avanzar, Filtro) -->
+        <div class="ticker-controls" role="toolbar" aria-label="Controles del marcador en vivo">
+            <button id="ticker-prev-btn" type="button" class="ticker-ctrl-btn" onclick="tickerStep(-1)" title="Retroceder marcador" aria-label="Retroceder">
+                <i class="fas fa-backward-step"></i>
+            </button>
+            <button id="ticker-play-btn" type="button" class="ticker-ctrl-btn is-primary" onclick="tickerTogglePause()" title="Pausar o continuar marcador" aria-label="Pausar o continuar" aria-pressed="false">
+                <i class="fas fa-pause"></i>
+            </button>
+            <button id="ticker-next-btn" type="button" class="ticker-ctrl-btn" onclick="tickerStep(1)" title="Avanzar marcador" aria-label="Avanzar">
+                <i class="fas fa-forward-step"></i>
+            </button>
+            <button id="ticker-filter-btn" type="button" class="ticker-ctrl-chip" onclick="tickerCycleFilter()" title="Cambiar filtro inteligente (Todos / En Juego / Mi Equipo)">
+                <i class="fas fa-bolt"></i> <span id="ticker-filter-label">AUTO</span>
+            </button>
+        </div>
+
+        <div class="ticker-content-wrapper" id="ticker-viewport">
             <div class="ticker-results" id="ticker-results">
                 <!-- Populated by JS -->
             </div>
@@ -1137,15 +1194,15 @@
     </style>
 
     <!-- Firebase SDKs (defer para descarga en paralelo sin bloquear el primer pintado) -->
-    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101002701"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101011111"></script>
     <script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script defer src="firebase-config.js?v=20270101002701"></script>
+    <script defer src="firebase-config.js?v=20270101011111"></script>
 
     <!-- Core App (arranque prioritario en orden garantizado) -->
-    <script defer src="analytics.js?v=20270101002701"></script>
-    <script defer src="ai-predictor.js?v=20270101002701"></script>
-    <script defer src="stats-integration.js?v=20270101002701"></script>
-    <script defer src="app.js?v=20270101002701"></script>
+    <script defer src="analytics.js?v=20270101011111"></script>
+    <script defer src="ai-predictor.js?v=20270101011111"></script>
+    <script defer src="stats-integration.js?v=20270101011111"></script>
+    <script defer src="app.js?v=20270101011111"></script>
 
     <!-- Librerías secundarias en diferido (PDF, QR, Chart.js, Mascota, Pro) -->
     <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -1156,6 +1213,7 @@
     <script defer src="pdf-export.js?v=20261227211500"></script>
     <script defer src="pro-features.js?v=20261227211500"></script>
     <script defer src="dormilona-shop.js?v=20270101001800"></script>
+    <script defer src="experience-pack.js?v=20270101004900"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

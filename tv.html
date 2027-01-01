@@ -3588,11 +3588,11 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101002701"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101011111"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20270101002701"></script>
-    <script src="firebase-config.js?v=20270101002701"></script>
-    <script src="app.js?v=20270101002701"></script>
+    <script src="security.js?v=20270101011111"></script>
+    <script src="firebase-config.js?v=20270101011111"></script>
+    <script src="app.js?v=20270101011111"></script>
 
     <script>
         /* =========================================================
@@ -7396,6 +7396,29 @@
                     });
                 }
             }, 15000);
+
+            // Escucha en tiempo real de llamadas a pista manuales desde Admin
+            try {
+                const tvDb = window.db || (window.firebase && firebase.database ? firebase.database() : null);
+                if (tvDb) {
+                    let lastManualCallTs = 0;
+                    tvDb.ref('court_calls/current').on('value', snap => {
+                        const data = snap.val();
+                        if (!data || !data.active || !data.ts || data.ts === lastManualCallTs) return;
+                        if ((Date.now() - data.ts) > 15 * 60 * 1000) return;
+                        lastManualCallTs = data.ts;
+                        if (typeof triggerTvShowBanner === 'function') {
+                            triggerTvShowBanner({
+                                kicker: `📢 LLAMADA A PISTA ${data.court || ''} · MESA DE CONTROL`,
+                                title: data.players || `¡JUGADORES DE PISTA ${data.court || ''} A PISTA!`,
+                                subHtml: `<span class="tv-show-chip">${data.message || 'Acudid a pista para iniciar el partido.'}</span>`,
+                                speakText: `Atención. Llamada a pista ${data.court || ''}. ${data.players || ''}. ${data.message || ''}`,
+                                duration: 14000
+                            });
+                        }
+                    });
+                }
+            } catch (_) {}
 
             applyTvConfig();
         })();

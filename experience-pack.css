@@ -1,0 +1,477 @@
+/* ==========================================================================
+   SOMOSPADEL BCN — EXPERIENCE PACK (Offline, Next Match, Court Calls, Stories,
+   Porra, Badges, Gallery & VIP List)
+   ========================================================================== */
+
+:root {
+  --exp-bg: rgba(15, 23, 42, 0.94);
+  --exp-surface: rgba(30, 41, 59, 0.92);
+  --exp-border: rgba(255, 255, 255, 0.12);
+  --exp-gold: #f59e0b;
+  --exp-lime: #84cc16;
+  --exp-cyan: #06b6d4;
+  --exp-danger: #ef4444;
+  --exp-text: #f8fafc;
+  --exp-muted: #94a3b8;
+}
+
+/* 1. Offline Status Pill */
+#exp-offline-pill {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120%);
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(127, 29, 29, 0.95);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fef2f2;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+#exp-offline-pill.visible {
+  transform: translateX(-50%) translateY(0);
+}
+#exp-offline-pill .exp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f87171;
+  animation: expPulse 1.4s infinite;
+}
+
+/* 2. Live Court Call Banner */
+#exp-court-call-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-150%);
+  z-index: 10040;
+  width: min(94vw, 560px);
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f172a 100%);
+  border: 1.5px solid var(--exp-gold);
+  border-radius: 16px;
+  padding: 12px 16px;
+  color: #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(245, 158, 11, 0.25);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#exp-court-call-banner.visible {
+  transform: translateX(-50%) translateY(0);
+}
+.exp-call-badge {
+  background: var(--exp-gold);
+  color: #111827;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.exp-call-body {
+  flex: 1;
+  min-width: 0;
+}
+.exp-call-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #fde68a;
+}
+.exp-call-sub {
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  margin-top: 2px;
+}
+.exp-call-close {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 3. Sticky "Mi Próximo Partido" Card */
+#exp-next-match-dock {
+  margin: 10px auto 14px;
+  max-width: 1100px;
+  padding: 0 12px;
+}
+.exp-nm-card {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.94) 100%);
+  border: 1px solid rgba(132, 204, 22, 0.35);
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: var(--exp-text);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+.exp-nm-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--exp-lime), var(--exp-cyan), var(--exp-gold));
+}
+.exp-nm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exp-nm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--exp-lime);
+}
+.exp-nm-countdown {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(132, 204, 22, 0.16);
+  color: #bef264;
+  border: 1px solid rgba(132, 204, 22, 0.35);
+}
+.exp-nm-main {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.exp-nm-teams {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+}
+.exp-nm-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--exp-muted);
+}
+.exp-nm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 3px 9px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.exp-nm-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.exp-badge-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+}
+.exp-nm-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.exp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--exp-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.exp-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+.exp-btn-primary {
+  background: linear-gradient(135deg, #84cc16, #22c55e);
+  color: #052e16;
+  border-color: transparent;
+}
+.exp-btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #1c1917;
+  border-color: transparent;
+}
+.exp-btn-cyan {
+  background: linear-gradient(135deg, #06b6d4, #3b82f6);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* 4. Quick Community Strip (Porra, Logros, Galería, Lista VIP) */
+#exp-community-strip {
+  margin: 12px auto 20px;
+  max-width: 1100px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+.exp-comm-card {
+  background: var(--exp-surface);
+  border: 1px solid var(--exp-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--exp-text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  text-align: left;
+}
+.exp-comm-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(132, 204, 22, 0.5);
+}
+.exp-comm-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  background: rgba(132, 204, 22, 0.16);
+  color: var(--exp-lime);
+}
+.exp-comm-title {
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+.exp-comm-sub {
+  font-size: 0.74rem;
+  color: var(--exp-muted);
+  margin-top: 2px;
+}
+
+/* 5. Experience Modals */
+.exp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.exp-modal {
+  width: min(95vw, 520px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  padding: 18px;
+  color: #f8fafc;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.exp-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.exp-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.exp-field {
+  margin-bottom: 12px;
+}
+.exp-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+.exp-input, .exp-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.9);
+  color: #fff;
+  font-size: 0.9rem;
+}
+.exp-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 7px;
+  font-size: 0.84rem;
+}
+
+@keyframes expPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+@media (max-width: 600px) {
+  .exp-nm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ==========================================================================
+   LED WOW BUTTONS: Grupo / Horarios / Cuadro (.hub-guide-compact)
+   ========================================================================== */
+.hub-guide-box.hub-guide-compact {
+  background: linear-gradient(135deg, rgba(9, 14, 28, 0.94), rgba(15, 23, 42, 0.96)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  border-radius: 18px !important;
+  padding: 10px !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-grid {
+  gap: 10px !important;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  padding: 13px 10px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-22deg);
+  animation: expLedSweep 3.8s infinite ease-in-out;
+  pointer-events: none;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn:nth-child(2)::after {
+  animation-delay: 1.2s;
+}
+.hub-guide-box.hub-guide-compact .hub-guide-btn:nth-child(3)::after {
+  animation-delay: 2.4s;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn .hub-guide-btn-title {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  font-size: 0.92rem !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn i {
+  color: #ffffff !important;
+  font-size: 1rem !important;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75)) !important;
+}
+
+/* 1. Grupo — LED Cyan / Electric Blue */
+.hub-guide-box.hub-guide-compact .hub-guide-btn:nth-child(1) {
+  background: linear-gradient(135deg, #00d2ff 0%, #0284c7 55%, #1d4ed8 100%) !important;
+  border-color: #67e8f9 !important;
+  box-shadow:
+    0 0 18px rgba(6, 182, 212, 0.55),
+    0 6px 18px rgba(29, 78, 216, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+}
+
+/* 2. Horarios — LED Neon Lime / Emerald */
+.hub-guide-box.hub-guide-compact .hub-guide-btn:nth-child(2) {
+  background: linear-gradient(135deg, #a3e635 0%, #22c55e 55%, #059669 100%) !important;
+  border-color: #bef264 !important;
+  box-shadow:
+    0 0 18px rgba(132, 204, 22, 0.55),
+    0 6px 18px rgba(5, 150, 105, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+}
+
+/* 3. Cuadro — LED Gold / Neon Orange */
+.hub-guide-box.hub-guide-compact .hub-guide-btn:nth-child(3) {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #ea580c 100%) !important;
+  border-color: #fef08a !important;
+  box-shadow:
+    0 0 18px rgba(245, 158, 11, 0.6),
+    0 6px 18px rgba(234, 88, 12, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  filter: brightness(1.1) !important;
+}
+
+.hub-guide-box.hub-guide-compact .hub-guide-btn:active {
+  transform: scale(0.97) !important;
+}
+
+@keyframes expLedSweep {
+  0%, 65% { left: -120%; }
+  100% { left: 160%; }
+}
+

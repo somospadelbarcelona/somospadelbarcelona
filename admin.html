@@ -7,9 +7,9 @@
     <title>Admin - 5º OPEN SOMOSPÁDEL BCN</title>
 
     <link rel="icon" type="image/png" href="logo-somospadel-bcn.png">
-    <script src="security.js?v=20270101002701"></script>
+    <script src="security.js?v=20270101011111"></script>
 
-    <link rel="stylesheet" href="style.css?v=20270101002701">
+    <link rel="stylesheet" href="style.css?v=20270101011111">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -757,24 +757,57 @@
         body.admin-page .cat-card-3fem .acc-header { background: linear-gradient(90deg, #ede9fe 0%, #f5f3ff 70%, #ffffff 100%) !important; }
         body.admin-page .cat-card-3fem .amc-cat { background: #8b5cf6; color: #ffffff; border-color: #7c3aed; }
 
-        /* Diferenciación visual por HORARIO en Fase de Grupos (suave -> más intenso/distinto por turno) */
-        body.admin-page .admin-match-card.time-slot-1 { border-left: 6px solid #0284c7 !important; }
-        body.admin-page .admin-match-card.time-slot-1 .amc-header { background: linear-gradient(90deg, #bae6fd 0%, #e0f2fe 65%, #f0f9ff 100%) !important; border-bottom-color: #bae6fd !important; }
+        /* Diferenciación visual por HORARIO en Fase de Grupos (colores muy contrastados por turno) */
+        body.admin-page .admin-match-card.time-slot-1 { border: 1.5px solid #7dd3fc !important; border-left: 6px solid #0284c7 !important; }
+        body.admin-page .admin-match-card.time-slot-1 .amc-header { background: linear-gradient(90deg, #bae6fd 0%, #e0f2fe 65%, #f0f9ff 100%) !important; border-bottom-color: #7dd3fc !important; }
 
-        body.admin-page .admin-match-card.time-slot-2 { border-left: 6px solid #0d9488 !important; }
-        body.admin-page .admin-match-card.time-slot-2 .amc-header { background: linear-gradient(90deg, #99f6e4 0%, #ccfbf1 65%, #f0fdfa 100%) !important; border-bottom-color: #99f6e4 !important; }
+        body.admin-page .admin-match-card.time-slot-2 { border: 1.5px solid #fcd34d !important; border-left: 6px solid #d97706 !important; }
+        body.admin-page .admin-match-card.time-slot-2 .amc-header { background: linear-gradient(90deg, #fde68a 0%, #fef3c7 65%, #fffbeb 100%) !important; border-bottom-color: #fcd34d !important; }
 
-        body.admin-page .admin-match-card.time-slot-3 { border-left: 6px solid #16a34a !important; }
-        body.admin-page .admin-match-card.time-slot-3 .amc-header { background: linear-gradient(90deg, #bbf7d0 0%, #dcfce7 65%, #f0fdf4 100%) !important; border-bottom-color: #bbf7d0 !important; }
+        body.admin-page .admin-match-card.time-slot-3 { border: 1.5px solid #86efac !important; border-left: 6px solid #16a34a !important; }
+        body.admin-page .admin-match-card.time-slot-3 .amc-header { background: linear-gradient(90deg, #bbf7d0 0%, #dcfce7 65%, #f0fdf4 100%) !important; border-bottom-color: #86efac !important; }
 
-        body.admin-page .admin-match-card.time-slot-4 { border-left: 6px solid #d97706 !important; }
-        body.admin-page .admin-match-card.time-slot-4 .amc-header { background: linear-gradient(90deg, #fde68a 0%, #fef3c7 65%, #fffbeb 100%) !important; border-bottom-color: #fde68a !important; }
+        body.admin-page .admin-match-card.time-slot-4 { border: 1.5px solid #c4b5fd !important; border-left: 6px solid #7c3aed !important; }
+        body.admin-page .admin-match-card.time-slot-4 .amc-header { background: linear-gradient(90deg, #ddd6fe 0%, #ede9fe 65%, #f5f3ff 100%) !important; border-bottom-color: #c4b5fd !important; }
 
-        body.admin-page .admin-match-card.time-slot-5 { border-left: 6px solid #ea580c !important; }
-        body.admin-page .admin-match-card.time-slot-5 .amc-header { background: linear-gradient(90deg, #fed7aa 0%, #ffedd5 65%, #fff7ed 100%) !important; border-bottom-color: #fed7aa !important; }
+        body.admin-page .admin-match-card.time-slot-5 { border: 1.5px solid #fdba74 !important; border-left: 6px solid #ea580c !important; }
+        body.admin-page .admin-match-card.time-slot-5 .amc-header { background: linear-gradient(90deg, #fed7aa 0%, #ffedd5 65%, #fff7ed 100%) !important; border-bottom-color: #fdba74 !important; }
 
-        body.admin-page .admin-match-card.time-slot-6 { border-left: 6px solid #4f46e5 !important; }
-        body.admin-page .admin-match-card.time-slot-6 .amc-header { background: linear-gradient(90deg, #c7d2fe 0%, #e0e7ff 65%, #eef2ff 100%) !important; border-bottom-color: #c7d2fe !important; }
+        body.admin-page .admin-match-card.time-slot-6 { border: 1.5px solid #5eead4 !important; border-left: 6px solid #0d9488 !important; }
+        body.admin-page .admin-match-card.time-slot-6 .amc-header { background: linear-gradient(90deg, #99f6e4 0%, #ccfbf1 65%, #f0fdfa 100%) !important; border-bottom-color: #5eead4 !important; }
+
+        body.admin-page .admin-match-card.time-slot-7 { border: 1.5px solid #f9a8d4 !important; border-left: 6px solid #db2777 !important; }
+        body.admin-page .admin-match-card.time-slot-7 .amc-header { background: linear-gradient(90deg, #fbcfe8 0%, #fce7f3 65%, #fdf2f8 100%) !important; border-bottom-color: #f9a8d4 !important; }
+
+        body.admin-page .admin-match-card.time-slot-8 { border: 1.5px solid #a5b4fc !important; border-left: 6px solid #4f46e5 !important; }
+        body.admin-page .admin-match-card.time-slot-8 .amc-header { background: linear-gradient(90deg, #c7d2fe 0%, #e0e7ff 65%, #eef2ff 100%) !important; border-bottom-color: #a5b4fc !important; }
+
+        /* Leyenda de color en los chips de filtro de HORA */
+        body.admin-page .asf-time-chip .asf-time-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            margin-right: 5px;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        body.admin-page .asf-time-chip.time-slot-1:not(.is-active) { border-color: #7dd3fc; background: #f0f9ff; }
+        body.admin-page .asf-time-chip.time-slot-1 .asf-time-dot { background: #0284c7; }
+        body.admin-page .asf-time-chip.time-slot-2:not(.is-active) { border-color: #fcd34d; background: #fffbeb; }
+        body.admin-page .asf-time-chip.time-slot-2 .asf-time-dot { background: #d97706; }
+        body.admin-page .asf-time-chip.time-slot-3:not(.is-active) { border-color: #86efac; background: #f0fdf4; }
+        body.admin-page .asf-time-chip.time-slot-3 .asf-time-dot { background: #16a34a; }
+        body.admin-page .asf-time-chip.time-slot-4:not(.is-active) { border-color: #c4b5fd; background: #f5f3ff; }
+        body.admin-page .asf-time-chip.time-slot-4 .asf-time-dot { background: #7c3aed; }
+        body.admin-page .asf-time-chip.time-slot-5:not(.is-active) { border-color: #fdba74; background: #fff7ed; }
+        body.admin-page .asf-time-chip.time-slot-5 .asf-time-dot { background: #ea580c; }
+        body.admin-page .asf-time-chip.time-slot-6:not(.is-active) { border-color: #5eead4; background: #f0fdfa; }
+        body.admin-page .asf-time-chip.time-slot-6 .asf-time-dot { background: #0d9488; }
+        body.admin-page .asf-time-chip.time-slot-7:not(.is-active) { border-color: #f9a8d4; background: #fdf2f8; }
+        body.admin-page .asf-time-chip.time-slot-7 .asf-time-dot { background: #db2777; }
+        body.admin-page .asf-time-chip.time-slot-8:not(.is-active) { border-color: #a5b4fc; background: #eef2ff; }
+        body.admin-page .asf-time-chip.time-slot-8 .asf-time-dot { background: #4f46e5; }
 
         /* Diferenciación visual por RONDA en Eliminatorias (Cuartos = Azul, Semis = Morado, Final = Dorado) */
         body.admin-page .admin-match-card.stage-quarter {
@@ -1118,11 +1151,77 @@
             background: #fef3c7;
         }
 
-        /* Editor de Programación en Tema Claro */
+        /* Editor de Programación en Tema Claro (14 pistas visibles a pantalla completa) */
         body.admin-page #admin-schedule-editor {
-            padding: 0.5rem 1.5rem 3rem;
-            max-width: 1800px;
+            padding: 0.5rem 0.5rem 3rem;
+            max-width: 100%;
+            width: 100%;
+            box-sizing: border-box;
             margin: 0 auto;
+        }
+        body.admin-page #admin-schedule-editor .schedule-grid-container {
+            width: 100%;
+            overflow-x: hidden;
+        }
+        body.admin-page #admin-schedule-editor .schedule-grid {
+            width: 100%;
+            min-width: 0 !important;
+        }
+        body.admin-page #admin-schedule-editor .grid-header-cell {
+            padding: 8px 2px !important;
+            font-size: 0.72rem !important;
+            min-width: 0;
+        }
+        body.admin-page #admin-schedule-editor .time-cell {
+            padding: 6px 2px !important;
+            font-size: 0.76rem !important;
+            min-width: 0;
+        }
+        body.admin-page #admin-schedule-editor .grid-match-cell {
+            padding: 3px !important;
+            min-width: 0;
+            overflow: hidden;
+        }
+        body.admin-page #admin-schedule-editor .schedule-match-pill {
+            padding: 6px 5px !important;
+            min-width: 0;
+            width: 100%;
+        }
+        body.admin-page #admin-schedule-editor .sm-pill-header {
+            font-size: 0.62rem !important;
+            gap: 2px;
+        }
+        body.admin-page #admin-schedule-editor .sm-pill-team {
+            font-size: 0.66rem !important;
+            line-height: 1.15;
+            word-break: break-word;
+        }
+        body.admin-page #admin-schedule-editor .sic-scoreboard {
+            padding: 3px 4px;
+            gap: 3px;
+        }
+        body.admin-page #admin-schedule-editor .sic-row {
+            padding: 2px 3px;
+            gap: 3px;
+        }
+        body.admin-page #admin-schedule-editor .sic-btn {
+            width: 20px !important;
+            height: 20px !important;
+            font-size: 0.75rem !important;
+        }
+        body.admin-page #admin-schedule-editor .sic-score-val {
+            font-size: 0.78rem !important;
+            min-width: 14px !important;
+        }
+        body.admin-page #admin-schedule-editor .sic-status-btn {
+            font-size: 0.62rem !important;
+            padding: 4px 4px !important;
+        }
+        body.admin-page #admin-schedule-editor .sic-move-btn {
+            width: 24px !important;
+            min-width: 24px !important;
+            height: 24px !important;
+            font-size: 0.72rem !important;
         }
 
         body.admin-page #admin-schedule-editor .category-header {
@@ -1829,7 +1928,7 @@
         }
         .btn-wo-quick:hover { background: #fef3c7; border-color: #f59e0b; }
 
-        /* Protección contra reglas agresivas con !important de style.css?v=20270101002701 */
+        /* Protección contra reglas agresivas con !important de style.css?v=20270101011111 */
         body.admin-page #cloud-status-indicator.sync-online {
             background: #f0fdf4 !important;
             border-color: #bbf7d0 !important;
@@ -3463,6 +3562,9 @@
                     <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); openAdminMatchModal(null)">
                         <i class="fas fa-plus-circle"></i> Añadir Partido
                     </button>
+                    <button type="button" class="tools-menu-item" onclick="closeToolsMenu(); syncOfficialPlayoffSchedule()">
+                        <i class="fas fa-calendar-check" style="color:#16a34a;"></i> Aplicar Horario Oficial Playoffs
+                    </button>
                     <a href="tv.html" target="_blank" class="tools-menu-item" onclick="closeToolsMenu()">
                         <i class="fas fa-tv"></i> Abrir Modo TV
                     </a>
@@ -3539,6 +3641,9 @@
         <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="launchkit" onclick="setAdminViewMode('launchkit')">
             <i class="fas fa-bullhorn"></i> Kit Jugadores
         </button>
+        <button type="button" role="tab" aria-selected="false" class="admin-mode-btn" data-mode="rescue" onclick="setAdminViewMode('rescue')">
+            <i class="fas fa-life-ring"></i> Rescate
+        </button>
     </nav>
 
     <!-- Aviso si la nube requiere inicio de sesión Firebase Auth -->
@@ -3597,6 +3702,9 @@
 
     <!-- Vista 2.9: Kit de Difusión y Presentación para Jugadores -->
     <div id="admin-launchkit-view" style="display: none;"></div>
+
+    <!-- Vista 2.92: Plan de Rescate Offline y Excel con Fórmulas -->
+    <div id="admin-rescue-view" style="display: none;"></div>
 
     <!-- Vista 2.95: Control TV y Megafonía en Directo -->
     <div id="admin-tv-view" style="display: none; max-width: 1180px; margin: 1.1rem auto; padding: 0 1rem;"></div>
@@ -3724,14 +3832,14 @@
     </div>
 
     <!-- Firebase SDKs (App, Database, Auth para escritura en tiempo real) -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101002701"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101011111"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
     <!-- SheetJS for Excel Import & Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
-    <script src="firebase-config.js?v=20270101002701"></script>
+    <script src="firebase-config.js?v=20270101011111"></script>
     <!-- Modal Centro de Seguridad y Etapas (Vault) -->
     <div id="admin-vault-modal" class="vault-modal-overlay" onclick="if(event.target === this) closeAdminVaultModal()">
         <div class="vault-modal-box" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
@@ -3754,8 +3862,9 @@
         </div>
     </div>
 
-    <script src="app.js?v=20270101002701"></script>
+    <script src="app.js?v=20270101011111"></script>
     <script src="admin-launch-kit.js"></script>
+    <script src="admin-rescue.js"></script>
     <script src="admin-vault.js?v=20261227223733"></script>
 
     <script>

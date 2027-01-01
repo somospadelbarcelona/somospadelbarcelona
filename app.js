@@ -1573,27 +1573,319 @@ function syncWithFirebase() {
     });
 }
 
-// Render results ticker V3 - Elite Edition
+// ============================================================================
+// MOTOR INTELIGENTE BROADCAST DEL MARCADOR EN VIVO (TICKER V4 - WOW EDITION)
+// ============================================================================
+const tickerEngine = {
+    paused: false,
+    hoverPaused: false,
+    touchPaused: false,
+    filterMode: 'auto', // 'auto' | 'live' | 'finished' | 'mine'
+    speedPxPerSec: 52,
+    scrollPos: 0,
+    rafId: null,
+    lastFrameTs: 0,
+    initialized: false,
+    snapshot: new Map(), // matchId -> { status, scoreA, scoreB, court }
+    recentUpdates: new Map(), // matchId -> { ts, type, label }
+    breakingTimer: null,
+    breakingQueue: [],
+    activeBreakingMatchId: null,
+    touchResumeTimer: null
+};
+
+function tickerInitInteractions() {
+    if (tickerEngine.initialized) return;
+    const viewport = document.getElementById('ticker-viewport');
+    if (!viewport) return;
+    tickerEngine.initialized = true;
+
+    // Pausa inteligente al pasar el ratón por encima
+    viewport.addEventListener('mouseenter', () => {
+        tickerEngine.hoverPaused = true;
+    });
+    viewport.addEventListener('mouseleave', () => {
+        tickerEngine.hoverPaused = false;
+    });
+
+    // Soporte táctil fluido (pausa al arrastrar y retoma suavemente tras 2.2s)
+    viewport.addEventListener('touchstart', () => {
+        tickerEngine.touchPaused = true;
+        if (tickerEngine.touchResumeTimer) clearTimeout(tickerEngine.touchResumeTimer);
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', () => {
+        if (tickerEngine.touchResumeTimer) clearTimeout(tickerEngine.touchResumeTimer);
+        tickerEngine.touchResumeTimer = setTimeout(() => {
+            tickerEngine.touchPaused = false;
+        }, 2200);
+    }, { passive: true });
+
+    // Rueda del ratón horizontal sobre el ticker
+    viewport.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            viewport.scrollLeft += e.deltaY * 1.1;
+            tickerEngine.scrollPos = viewport.scrollLeft;
+        }
+    }, { passive: false });
+
+    // Arrancar bucle de animación suave
+    tickerStartLoop();
+}
+
+function tickerStartLoop() {
+    if (tickerEngine.rafId) return;
+    tickerEngine.lastFrameTs = performance.now();
+
+    const step = (now) => {
+        const dt = Math.min((now - tickerEngine.lastFrameTs) / 1000, 0.1);
+        tickerEngine.lastFrameTs = now;
+
+        const tickerRoot = document.getElementById('results-ticker');
+        const viewport = document.getElementById('ticker-viewport');
+        const track = document.getElementById('ticker-results');
+
+        if (
+            viewport &&
+            track &&
+            tickerRoot &&
+            !tickerRoot.classList.contains('ticker-collapsed') &&
+            !tickerEngine.paused &&
+            !tickerEngine.hoverPaused &&
+            !tickerEngine.touchPaused
+        ) {
+            const halfWidth = track.scrollWidth / 2;
+            if (halfWidth > 0 && track.scrollWidth > viewport.clientWidth) {
+                // Sincronizar si hubo scroll manual externo
+                if (Math.abs(viewport.scrollLeft - tickerEngine.scrollPos) > 4) {
+                    tickerEngine.scrollPos = viewport.scrollLeft;
+                }
+                tickerEngine.scrollPos += tickerEngine.speedPxPerSec * dt;
+                if (tickerEngine.scrollPos >= halfWidth) {
+                    tickerEngine.scrollPos -= halfWidth;
+                }
+                viewport.scrollLeft = tickerEngine.scrollPos;
+            }
+        }
+        tickerEngine.rafId = requestAnimationFrame(step);
+    };
+
+    tickerEngine.rafId = requestAnimationFrame(step);
+}
+
+function tickerTogglePause(forceState) {
+    tickerEngine.paused = typeof forceState === 'boolean' ? forceState : !tickerEngine.paused;
+    const btn = document.getElementById('ticker-play-btn');
+    const tickerRoot = document.getElementById('results-ticker');
+    if (btn) {
+        btn.setAttribute('aria-pressed', String(tickerEngine.paused));
+        btn.innerHTML = tickerEngine.paused
+            ? '<i class="fas fa-play"></i>'
+            : '<i class="fas fa-pause"></i>';
+        btn.title = tickerEngine.paused ? 'Continuar marcador en vivo' : 'Pausar marcador en vivo';
+    }
+    if (tickerRoot) {
+        tickerRoot.classList.toggle('is-paused', tickerEngine.paused);
+    }
+}
+
+function tickerStep(direction) {
+    const viewport = document.getElementById('ticker-viewport');
+    const track = document.getElementById('ticker-results');
+    if (!viewport || !track) return;
+
+    const delta = direction * 270;
+    const halfWidth = track.scrollWidth / 2;
+
+    if (direction < 0 && viewport.scrollLeft + delta < 0 && halfWidth > viewport.clientWidth) {
+        viewport.scrollLeft = Math.max(0, halfWidth + viewport.scrollLeft + delta);
+    } else {
+        viewport.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    // Pequeña pausa de cortesía al navegar manualmente para poder leer
+    tickerEngine.touchPaused = true;
+    if (tickerEngine.touchResumeTimer) clearTimeout(tickerEngine.touchResumeTimer);
+    tickerEngine.touchResumeTimer = setTimeout(() => {
+        tickerEngine.touchPaused = false;
+    }, 2800);
+}
+
+function tickerCycleFilter() {
+    const favTeam = localStorage.getItem('somospadel_my_team') || '';
+    const modes = favTeam ? ['auto', 'live', 'finished', 'mine'] : ['auto', 'live', 'finished'];
+    const idx = modes.indexOf(tickerEngine.filterMode);
+    tickerEngine.filterMode = modes[(idx + 1) % modes.length];
+
+    const labelMap = {
+        auto: 'AUTO',
+        live: 'LIVE',
+        finished: 'FINAL',
+        mine: 'MI EQ.'
+    };
+    const labelEl = document.getElementById('ticker-filter-label');
+    const btnEl = document.getElementById('ticker-filter-btn');
+    if (labelEl) labelEl.textContent = labelMap[tickerEngine.filterMode] || 'AUTO';
+    if (btnEl) btnEl.classList.toggle('is-filtered', tickerEngine.filterMode !== 'auto');
+
+    const viewport = document.getElementById('ticker-viewport');
+    if (viewport) viewport.scrollLeft = 0;
+    renderTicker();
+}
+
+function detectTickerNovelties(matches) {
+    if (!Array.isArray(matches)) return;
+    const now = Date.now();
+    const isFirstSnapshot = tickerEngine.snapshot.size === 0;
+    const novelties = [];
+
+    matches.forEach(m => {
+        const status = m.status || 'pending';
+        const scoreA = m.scoreA ?? 0;
+        const scoreB = m.scoreB ?? 0;
+        const court = m.court || '';
+        const prev = tickerEngine.snapshot.get(m.id);
+
+        if (!isFirstSnapshot && prev) {
+            const wasLive = prev.status === 'live' || prev.status === 'playing' || prev.status === 'in-play';
+            const isLive = status === 'live' || status === 'playing' || status === 'in-play';
+            const scoreChanged = prev.scoreA !== scoreA || prev.scoreB !== scoreB;
+
+            if (!wasLive && isLive) {
+                const msg = {
+                    matchId: m.id,
+                    type: 'live',
+                    badge: 'EN DIRECTO',
+                    text: `${m.court ? m.court.toUpperCase() + ' · ' : ''}${m.teamA} vs ${m.teamB} ¡En juego!`
+                };
+                novelties.push(msg);
+                tickerEngine.recentUpdates.set(m.id, { ts: now, type: 'live', label: 'ARRANCA' });
+            } else if (prev.status !== 'finished' && status === 'finished') {
+                const msg = {
+                    matchId: m.id,
+                    type: 'finished',
+                    badge: 'FINALIZADO',
+                    text: `${m.teamA} ${scoreA} - ${scoreB} ${m.teamB} (${m.category})`
+                };
+                novelties.push(msg);
+                tickerEngine.recentUpdates.set(m.id, { ts: now, type: 'finished', label: 'FINAL' });
+            } else if (scoreChanged) {
+                const msg = {
+                    matchId: m.id,
+                    type: 'score',
+                    badge: 'NUEVO PUNTO',
+                    text: `${m.teamA} ${scoreA} - ${scoreB} ${m.teamB}${m.court ? ' · ' + m.court : ''}`
+                };
+                novelties.push(msg);
+                tickerEngine.recentUpdates.set(m.id, { ts: now, type: 'score', label: 'NUEVO' });
+            }
+        }
+
+        tickerEngine.snapshot.set(m.id, { status, scoreA, scoreB, court });
+    });
+
+    // Limpiar novedades con más de 90 segundos
+    for (const [id, info] of tickerEngine.recentUpdates.entries()) {
+        if (now - info.ts > 90000) tickerEngine.recentUpdates.delete(id);
+    }
+
+    if (novelties.length > 0) {
+        tickerEngine.breakingQueue.push(...novelties);
+        showNextTickerBreaking();
+    }
+}
+
+function showNextTickerBreaking() {
+    const bar = document.getElementById('ticker-breaking-bar');
+    if (!bar) return;
+    if (tickerEngine.breakingTimer) return; // Ya hay uno mostrándose
+
+    const next = tickerEngine.breakingQueue.shift();
+    if (!next) return;
+
+    const labelEl = document.getElementById('tbb-label');
+    const textEl = document.getElementById('tbb-text');
+    const actionBtn = document.getElementById('tbb-action');
+
+    bar.classList.remove('type-live', 'type-score', 'type-finished');
+    bar.classList.add(`type-${next.type}`);
+    if (labelEl) labelEl.textContent = next.badge;
+    if (textEl) textEl.textContent = next.text;
+    tickerEngine.activeBreakingMatchId = next.matchId;
+
+    if (actionBtn) {
+        actionBtn.onclick = () => {
+            dismissTickerBreaking();
+            if (next.matchId) navigateToMatch(next.matchId);
+        };
+    }
+
+    bar.hidden = false;
+    requestAnimationFrame(() => bar.classList.add('is-visible'));
+
+    tickerEngine.breakingTimer = setTimeout(() => {
+        dismissTickerBreaking();
+    }, 8500);
+}
+
+function dismissTickerBreaking() {
+    const bar = document.getElementById('ticker-breaking-bar');
+    if (tickerEngine.breakingTimer) {
+        clearTimeout(tickerEngine.breakingTimer);
+        tickerEngine.breakingTimer = null;
+    }
+    if (bar) {
+        bar.classList.remove('is-visible');
+        setTimeout(() => {
+            if (!bar.classList.contains('is-visible')) bar.hidden = true;
+            if (tickerEngine.breakingQueue.length > 0) showNextTickerBreaking();
+        }, 280);
+    }
+}
+
+window.tickerTogglePause = tickerTogglePause;
+window.tickerStep = tickerStep;
+window.tickerCycleFilter = tickerCycleFilter;
+window.dismissTickerBreaking = dismissTickerBreaking;
+
+// Render results ticker V4 - Smart Broadcast Edition
 function renderTicker() {
     const tickerContainer = document.getElementById('ticker-results');
+    const viewport = document.getElementById('ticker-viewport');
     if (!tickerContainer) return;
 
+    tickerInitInteractions();
+    detectTickerNovelties(tournamentData.matches || []);
+
+    const prevScrollLeft = viewport ? viewport.scrollLeft : 0;
     const favTeam = localStorage.getItem('somospadel_my_team') || '';
     const myTickerMatches = favTeam
         ? tournamentData.matches.filter(m => m.teamA === favTeam || m.teamB === favTeam)
         : [];
 
-    // 1. Collect priority matches (pareja seleccionada primero en el ticker)
+    // 1. Collect priority matches
     const live = tournamentData.matches.filter(m => m.status === 'live' || m.status === 'playing' || m.status === 'in-play');
 
-    // Actualizar contador de partidos en directo en la cabecera Master Finals
+    // Actualizar estado real en tiempo real en la cabecera del ticker
     const liveCountEl = document.getElementById('ticker-live-count');
     if (liveCountEl) {
-        if (live.length > 0) {
-            liveCountEl.textContent = `${live.length} ${live.length === 1 ? 'PARTIDO' : 'PARTIDOS'} EN JUEGO`;
+        const totalMatches = tournamentData.matches.length;
+        const doneMatches = tournamentData.matches.filter(m => m.status === 'finished').length;
+        const recentCount = tickerEngine.recentUpdates.size;
+        if (recentCount > 0) {
+            liveCountEl.textContent = `🔥 ${recentCount} NOVEDAD${recentCount > 1 ? 'ES' : ''} · ${live.length} EN JUEGO`;
+            liveCountEl.classList.add('has-live');
+        } else if (live.length > 0) {
+            liveCountEl.textContent = `⚡ ${live.length} EN JUEGO · ${doneMatches}/${totalMatches} FIN`;
             liveCountEl.classList.add('has-live');
         } else {
-            liveCountEl.textContent = 'MARCADOR OFICIAL';
+            const nextPending = tournamentData.matches
+                .filter(m => m.status === 'pending' && m.time)
+                .sort((a, b) => String(a.time).localeCompare(String(b.time)))[0];
+            liveCountEl.textContent = nextPending
+                ? `${doneMatches}/${totalMatches} FIN · PRÓX ${nextPending.time}`
+                : `${doneMatches}/${totalMatches} PARTIDOS COMPLETADOS`;
             liveCountEl.classList.remove('has-live');
         }
     }
@@ -1608,8 +1900,22 @@ function renderTicker() {
         .sort((a, b) => a.id - b.id)
         .slice(0, 10);
 
+    // Partidos con novedades recientes primero
+    const noveltyMatches = tournamentData.matches.filter(m => tickerEngine.recentUpdates.has(m.id));
+
+    let rawPool = [];
+    if (tickerEngine.filterMode === 'live') {
+        rawPool = live.length > 0 ? live : upcoming.slice(0, 6);
+    } else if (tickerEngine.filterMode === 'finished') {
+        rawPool = finished.length > 0 ? finished : [...live, ...upcoming.slice(0, 6)];
+    } else if (tickerEngine.filterMode === 'mine' && myTickerMatches.length > 0) {
+        rawPool = myTickerMatches;
+    } else {
+        rawPool = [...noveltyMatches, ...myTickerMatches, ...live, ...finished, ...upcoming];
+    }
+
     const seenTickerIds = new Set();
-    let allTickerMatches = [...myTickerMatches, ...live, ...finished, ...upcoming].filter(m => {
+    let allTickerMatches = rawPool.filter(m => {
         if (seenTickerIds.has(m.id)) return false;
         seenTickerIds.add(m.id);
         return true;
@@ -1620,99 +1926,105 @@ function renderTicker() {
         return;
     }
 
-    // Multiply for infinite loop
-    let itemsToDisplay = [...allTickerMatches];
-    const targetCount = 28;
-    while (itemsToDisplay.length < targetCount && allTickerMatches.length > 0) {
-        itemsToDisplay = [...itemsToDisplay, ...allTickerMatches];
-    }
-
-    // Intercalar colaboradores oficiales cada 3 partidos en el ticker de última hora
+    // Construir 1 bloque base y duplicarlo exactamente x2 para bucle infinito sin saltos
     const activeCollaborators = typeof getCollaboratorsList === 'function'
         ? getCollaboratorsList(true)
         : [];
     let sponsorIdx = 0;
-    const htmlChunks = [];
 
-    itemsToDisplay.forEach((match, idx) => {
-        const isLive = match.status === 'live' || match.status === 'playing' || match.status === 'in-play';
-        const isFinished = match.status === 'finished';
-        const isMyMatch = favTeam && (match.teamA === favTeam || match.teamB === favTeam);
-        const catSlug = (match.category || "").toLowerCase().replace(/ª/g, 'a').replace(/\s+/g, '-');
-        const scoreA = match.scoreA ?? 0;
-        const scoreB = match.scoreB ?? 0;
-        const winA = isFinished && scoreA > scoreB;
-        const winB = isFinished && scoreB > scoreA;
-        const leadA = isLive && scoreA > scoreB;
-        const leadB = isLive && scoreB > scoreA;
-        const courtRaw = match.court ? String(match.court).trim() : '';
-        const courtLabel = courtRaw ? (/^pista/i.test(courtRaw) ? courtRaw.toUpperCase() : `PISTA ${courtRaw.toUpperCase()}`) : '';
+    const buildBlock = () => {
+        const chunks = [];
+        allTickerMatches.forEach((match, idx) => {
+            const isLive = match.status === 'live' || match.status === 'playing' || match.status === 'in-play';
+            const isFinished = match.status === 'finished';
+            const isMyMatch = favTeam && (match.teamA === favTeam || match.teamB === favTeam);
+            const novelty = tickerEngine.recentUpdates.get(match.id);
+            const catSlug = (match.category || "").toLowerCase().replace(/ª/g, 'a').replace(/\s+/g, '-');
+            const scoreA = match.scoreA ?? 0;
+            const scoreB = match.scoreB ?? 0;
+            const winA = isFinished && scoreA > scoreB;
+            const winB = isFinished && scoreB > scoreA;
+            const leadA = isLive && scoreA > scoreB;
+            const leadB = isLive && scoreB > scoreA;
+            const courtRaw = match.court ? String(match.court).trim() : '';
+            const courtLabel = courtRaw ? (/^pista/i.test(courtRaw) ? courtRaw.toUpperCase() : `PISTA ${courtRaw.toUpperCase()}`) : '';
 
-        let statusHtml = "";
-        if (isLive) {
-            statusHtml = `<div class="ticker-status-live"><span class="dot"></span>LIVE</div>`;
-        } else if (isFinished) {
-            statusHtml = `<div class="ticker-status-finished">FINAL</div>`;
-        } else {
-            statusHtml = `<div class="ticker-status-upcoming">${safeHtml(match.time || 'PRÓX.')}</div>`;
-        }
-
-        htmlChunks.push(`
-            <div class="ticker-card ticker-cat-${catSlug} ${isLive ? 'is-live' : ''} ${isFinished ? 'is-finished' : ''} ${isMyMatch ? 'is-my-match' : ''}" onclick="navigateToMatch(${match.id})">
-                <div class="ticker-info">
-                    <div class="ticker-meta-left">
-                        <span class="ticker-cat-label tag-${catSlug}">${safeHtml(match.category)}</span>
-                        ${courtLabel ? `<span class="ticker-court-chip">${safeHtml(courtLabel)}</span>` : ''}
-                    </div>
-                    ${statusHtml}
-                </div>
-                <div class="ticker-teams">
-                    <div class="ticker-team-row ${winA ? 'winner' : ''} ${leadA ? 'leading' : ''}">
-                        <span class="name">${safeHtml(match.teamA)}</span>
-                        <span class="score">${scoreA}</span>
-                    </div>
-                    <div class="ticker-team-row ${winB ? 'winner' : ''} ${leadB ? 'leading' : ''}">
-                        <span class="name">${safeHtml(match.teamB)}</span>
-                        <span class="score">${scoreB}</span>
-                    </div>
-                </div>
-            </div>
-        `);
-
-        // Insertar un colaborador cada 3 resultados (estilo valla LED de pista central)
-        if ((idx + 1) % 3 === 0 && activeCollaborators.length > 0) {
-            const colab = activeCollaborators[sponsorIdx % activeCollaborators.length];
-            sponsorIdx++;
-            const colabName = safeHtml(colab.name || 'Partner Oficial');
-            const colabLogo = colab.logo || '';
-            const colabLink = typeof formatCollaboratorLink === 'function' ? formatCollaboratorLink(colab.url) : null;
-            const innerHtml = `
-                <span class="tsc-label">PARTNER OFICIAL</span>
-                <div class="tsc-logo-wrap">
-                    <img src="${colabLogo}" alt="${colabName}" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
-                </div>
-                <div class="tsc-info">
-                    <span class="tsc-name">${colabName}</span>
-                    ${colabLink ? `<span class="tsc-url ${colabLink.isInstagram ? 'is-ig' : ''}"><i class="${colabLink.icon}"></i> ${safeHtml(colabLink.label)}</span>` : ''}
-                </div>
-            `;
-            if (colabLink) {
-                htmlChunks.push(`
-                    <a class="ticker-sponsor-card is-clickable" href="${safeHtml(colabLink.href)}" target="_blank" rel="noopener noreferrer" aria-label="${colabName}" title="Visitar ${colabName}">
-                        ${innerHtml}
-                    </a>
-                `);
+            let statusHtml = "";
+            if (novelty) {
+                statusHtml = `<div class="ticker-status-novelty"><span class="dot"></span>${safeHtml(novelty.label)}</div>`;
+            } else if (isLive) {
+                statusHtml = `<div class="ticker-status-live"><span class="dot"></span>LIVE</div>`;
+            } else if (isFinished) {
+                statusHtml = `<div class="ticker-status-finished">FINAL</div>`;
             } else {
-                htmlChunks.push(`
-                    <div class="ticker-sponsor-card" aria-label="${colabName}" title="${colabName}">
-                        ${innerHtml}
-                    </div>
-                `);
+                statusHtml = `<div class="ticker-status-upcoming">${safeHtml(match.time || 'PRÓX.')}</div>`;
             }
-        }
-    });
 
-    tickerContainer.innerHTML = htmlChunks.join('');
+            chunks.push(`
+                <div class="ticker-card ticker-cat-${catSlug} ${isLive ? 'is-live' : ''} ${isFinished ? 'is-finished' : ''} ${isMyMatch ? 'is-my-match' : ''} ${novelty ? 'is-novelty' : ''}" data-ticker-match="${match.id}" onclick="navigateToMatch(${match.id})">
+                    <div class="ticker-info">
+                        <div class="ticker-meta-left">
+                            <span class="ticker-cat-label tag-${catSlug}">${safeHtml(match.category)}</span>
+                            ${courtLabel ? `<span class="ticker-court-chip">${safeHtml(courtLabel)}</span>` : ''}
+                        </div>
+                        ${statusHtml}
+                    </div>
+                    <div class="ticker-teams">
+                        <div class="ticker-team-row ${winA ? 'winner' : ''} ${leadA ? 'leading' : ''}">
+                            <span class="name">${safeHtml(match.teamA)}</span>
+                            <span class="score">${scoreA}</span>
+                        </div>
+                        <div class="ticker-team-row ${winB ? 'winner' : ''} ${leadB ? 'leading' : ''}">
+                            <span class="name">${safeHtml(match.teamB)}</span>
+                            <span class="score">${scoreB}</span>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            // Insertar un colaborador cada 3 resultados (estilo valla LED de pista central)
+            if ((idx + 1) % 3 === 0 && activeCollaborators.length > 0) {
+                const colab = activeCollaborators[sponsorIdx % activeCollaborators.length];
+                sponsorIdx++;
+                const colabName = safeHtml(colab.name || 'Partner Oficial');
+                const colabLogo = colab.logo || '';
+                const colabLink = typeof formatCollaboratorLink === 'function' ? formatCollaboratorLink(colab.url) : null;
+                const innerHtml = `
+                    <span class="tsc-label">PARTNER OFICIAL</span>
+                    <div class="tsc-logo-wrap">
+                        <img src="${colabLogo}" alt="${colabName}" onerror="this.closest('.ticker-sponsor-card').style.display='none'">
+                    </div>
+                    <div class="tsc-info">
+                        <span class="tsc-name">${colabName}</span>
+                        ${colabLink ? `<span class="tsc-url ${colabLink.isInstagram ? 'is-ig' : ''}"><i class="${colabLink.icon}"></i> ${safeHtml(colabLink.label)}</span>` : ''}
+                    </div>
+                `;
+                if (colabLink) {
+                    chunks.push(`
+                        <a class="ticker-sponsor-card is-clickable" href="${safeHtml(colabLink.href)}" target="_blank" rel="noopener noreferrer" aria-label="${colabName}" title="Visitar ${colabName}">
+                            ${innerHtml}
+                        </a>
+                    `);
+                } else {
+                    chunks.push(`
+                        <div class="ticker-sponsor-card" aria-label="${colabName}" title="${colabName}">
+                            ${innerHtml}
+                        </div>
+                    `);
+                }
+            }
+        });
+        return chunks.join('');
+    };
+
+    const singleBlock = buildBlock();
+    tickerContainer.innerHTML = singleBlock + singleBlock;
+
+    // Preservar posición de scroll para que no pegue saltos al actualizar Firebase
+    if (viewport && prevScrollLeft > 0) {
+        const half = tickerContainer.scrollWidth / 2;
+        viewport.scrollLeft = half > 0 ? (prevScrollLeft % half) : 0;
+    }
 }
 
 // Navigate to match or open interactive Match Detail Sheet when clicked
@@ -2843,6 +3155,8 @@ let activeScheduleCourt = 'ALL';
 let activeScheduleStatus = 'ALL'; // 'ALL' | 'live' | 'pending' | 'finished'
 let scheduleOnlyMyTeam = false;
 let scheduleViewMode = (typeof window !== 'undefined' && window.innerWidth <= 900) ? 'time' : 'grid'; // 'time' | 'court' | 'grid'
+let scheduleGridPage = 0;
+let scheduleGridShowAll = false;
 let isAdminScheduleMode = false;
 let adminViewMode = 'list'; // 'list' | 'courts' | 'standings' | 'schedule' | 'collaborators'
 
@@ -2856,6 +3170,7 @@ function setAdminViewMode(mode) {
     const collaboratorsView = document.getElementById('admin-collaborators-view');
     const chronicleView = document.getElementById('admin-chronicle-view');
     const launchKitView = document.getElementById('admin-launchkit-view');
+    const rescueView = document.getElementById('admin-rescue-view');
     const tvView = document.getElementById('admin-tv-view');
     const catNav = document.getElementById('admin-categories');
     const phaseNav = document.getElementById('admin-phase-nav');
@@ -2868,6 +3183,7 @@ function setAdminViewMode(mode) {
     if (collaboratorsView) collaboratorsView.style.display = mode === 'collaborators' ? 'block' : 'none';
     if (chronicleView) chronicleView.style.display = mode === 'chronicle' ? 'block' : 'none';
     if (launchKitView) launchKitView.style.display = mode === 'launchkit' ? 'block' : 'none';
+    if (rescueView) rescueView.style.display = mode === 'rescue' ? 'block' : 'none';
     if (tvView) tvView.style.display = mode === 'tv' ? 'block' : 'none';
     if (catNav) catNav.style.display = (mode === 'list' || mode === 'standings') ? 'flex' : 'none';
     if (phaseNav) phaseNav.style.display = mode === 'list' ? 'flex' : 'none';
@@ -2891,6 +3207,11 @@ function setAdminViewMode(mode) {
 
     if (mode === 'launchkit' && typeof renderAdminLaunchKitSection === 'function') {
         renderAdminLaunchKitSection();
+        return;
+    }
+
+    if (mode === 'rescue' && typeof renderAdminRescueSection === 'function') {
+        renderAdminRescueSection();
         return;
     }
 
@@ -6063,17 +6384,14 @@ function renderSchedule(isAdmin = false) {
         return true;
     });
 
-    const defaultAdminSlots = ["13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00"];
-    const rawTimes = isAdmin
-        ? [...new Set([...defaultAdminSlots, ...allMatches.map(m => m.time || 'TBD')])]
-        : [...new Set(allMatches.map(m => m.time || 'TBD'))];
+    const rawTimes = [...new Set([...allMatches.map(m => m.time || 'TBD'), "17:40", "18:20", "18:50"])];
     const uniqueTimes = rawTimes.sort((a, b) => {
         if (a === 'TBD') return 1;
         if (b === 'TBD') return -1;
         return a.localeCompare(b);
     });
 
-    const timeSlots = uniqueTimes.length > 0 ? uniqueTimes : ["13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30"];
+    const timeSlots = uniqueTimes.length > 0 ? uniqueTimes : ["13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:30", "18:00", "18:30"];
 
     const uniqueCourts = sortCourtsList([...new Set(allMatches.map(m => m.court || 'Pista ?'))]);
 
@@ -6342,9 +6660,7 @@ function renderSchedule(isAdmin = false) {
     // --- VISTA CUADRANTE CLÁSICA (ADMIN O MODO GRID) ---
     container.classList.remove('is-agenda-mode');
 
-    let courts = isAdmin
-        ? Array.from({ length: 14 }, (_, i) => `Pista ${i + 1}`)
-        : [...uniqueCourts];
+    let courts = Array.from({ length: 14 }, (_, i) => `Pista ${i + 1}`);
     uniqueCourts.forEach(c => { if (!courts.includes(c)) courts.push(c); });
 
     const hasPublicFilter = !isAdmin && (activeScheduleCat !== 'ALL' || activeScheduleGroup !== 'ALL' || Boolean(normQuery) || scheduleOnlyMyTeam);
@@ -6355,7 +6671,93 @@ function renderSchedule(isAdmin = false) {
         displayCourts = courts.filter(c => visibleMatches.some(m => (m.court || 'Pista ?') === c));
     }
 
-    container.innerHTML = `<div class="schedule-grid" id="${isAdmin ? 'admin-' : ''}main-schedule-grid" style="grid-template-columns: 100px repeat(${displayCourts.length}, minmax(180px, 1fr));"></div>`;
+    const viewportW = (typeof window !== 'undefined') ? window.innerWidth : 1200;
+    const isMobileGrid = !isAdmin && viewportW <= 640;
+    const pageSize = isMobileGrid ? 2 : (viewportW <= 1024 ? 4 : 6);
+    const canPaginate = !isAdmin && displayCourts.length > pageSize;
+    const usePagedView = canPaginate && !scheduleGridShowAll;
+
+    let visibleCourts = displayCourts;
+    let pagerHtml = '';
+
+    if (canPaginate) {
+        const totalPages = Math.ceil(displayCourts.length / pageSize);
+        if (scheduleGridPage >= totalPages) scheduleGridPage = totalPages - 1;
+        if (scheduleGridPage < 0) scheduleGridPage = 0;
+
+        if (usePagedView) {
+            const startIdx = scheduleGridPage * pageSize;
+            visibleCourts = displayCourts.slice(startIdx, startIdx + pageSize);
+        }
+
+        const shortCourtLabel = (name) => {
+            const m = String(name || '').match(/(\d+)/);
+            return m ? `P${m[1]}` : String(name || '').slice(0, 6);
+        };
+
+        const pageButtons = Array.from({ length: totalPages }, (_, idx) => {
+            const slice = displayCourts.slice(idx * pageSize, idx * pageSize + pageSize);
+            const firstL = shortCourtLabel(slice[0]);
+            const lastL = shortCourtLabel(slice[slice.length - 1]);
+            const label = slice.length > 1 ? `${firstL}–${lastL}` : firstL;
+            const isAct = usePagedView && idx === scheduleGridPage;
+            return `<button type="button" class="sgp-page-btn ${isAct ? 'active' : ''}" data-grid-page="${idx}">${safeHtml(label)}</button>`;
+        }).join('');
+
+        pagerHtml = `
+            <div class="schedule-grid-pager">
+                <div class="sgp-nav-row">
+                    <button type="button" class="sgp-arrow-btn" data-grid-dir="-1" ${(!usePagedView || scheduleGridPage === 0) ? 'disabled' : ''} aria-label="Pistas anteriores">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="sgp-pages-scroll">${pageButtons}</div>
+                    <button type="button" class="sgp-arrow-btn" data-grid-dir="1" ${(!usePagedView || scheduleGridPage >= totalPages - 1) ? 'disabled' : ''} aria-label="Siguientes pistas">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="sgp-mode-btn ${scheduleGridShowAll ? 'active' : ''}" data-grid-toggle-all="1" title="${scheduleGridShowAll ? 'Volver a vista por bloques sin recorte' : 'Ver todas las pistas con scroll horizontal'}">
+                        <i class="fas ${scheduleGridShowAll ? 'fa-compress-alt' : 'fa-expand-alt'}"></i>
+                        <span>${scheduleGridShowAll ? 'Compacto' : 'Todas'}</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    container.classList.toggle('is-paged-grid', !isAdmin && (!canPaginate || usePagedView));
+
+    const gridCols = isAdmin
+        ? `62px repeat(${visibleCourts.length}, minmax(0, 1fr))`
+        : (usePagedView || !canPaginate)
+            ? `${isMobileGrid ? '62px' : '82px'} repeat(${visibleCourts.length}, minmax(0, 1fr))`
+            : `86px repeat(${visibleCourts.length}, minmax(175px, 1fr))`;
+
+    container.innerHTML = `${pagerHtml}<div class="schedule-grid-scroll"><div class="schedule-grid" id="${isAdmin ? 'admin-' : ''}main-schedule-grid" style="grid-template-columns: ${gridCols};"></div></div>`;
+
+    if (canPaginate) {
+        container.querySelectorAll('.sgp-page-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                scheduleGridShowAll = false;
+                scheduleGridPage = Number(btn.dataset.gridPage) || 0;
+                renderSchedule(false);
+            });
+        });
+        container.querySelectorAll('.sgp-arrow-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const dir = Number(btn.dataset.gridDir) || 0;
+                scheduleGridShowAll = false;
+                scheduleGridPage += dir;
+                renderSchedule(false);
+            });
+        });
+        const toggleAllBtn = container.querySelector('[data-grid-toggle-all]');
+        if (toggleAllBtn) {
+            toggleAllBtn.addEventListener('click', () => {
+                scheduleGridShowAll = !scheduleGridShowAll;
+                renderSchedule(false);
+            });
+        }
+    }
+
     const grid = document.getElementById(`${isAdmin ? 'admin-' : ''}main-schedule-grid`);
 
     const timeHeader = document.createElement('div');
@@ -6363,7 +6765,7 @@ function renderSchedule(isAdmin = false) {
     timeHeader.textContent = 'HORA';
     grid.appendChild(timeHeader);
 
-    displayCourts.forEach(court => {
+    visibleCourts.forEach(court => {
         const courtHeader = document.createElement('div');
         courtHeader.className = 'grid-header-cell';
         courtHeader.textContent = court;
@@ -6379,7 +6781,7 @@ function renderSchedule(isAdmin = false) {
 
     displayTimes.forEach(time => {
         const isNow = time === currentSlot;
-        const endTime = (time && time.includes(':')) ? addTime(time, 30) : '';
+        const endTime = (time && time.includes(':')) ? addTime(time, time === '17:40' ? 40 : 30) : '';
         const timeRangeHtml = endTime
             ? `<div style="line-height:1.15;"><strong>${safeHtml(time)}</strong><div style="font-size:0.72em;opacity:0.72;font-weight:700;">a ${safeHtml(endTime)}</div></div>`
             : safeHtml(time);
@@ -6388,7 +6790,7 @@ function renderSchedule(isAdmin = false) {
         timeCell.innerHTML = isNow ? `${timeRangeHtml}<span class="now-badge">AHORA</span>` : timeRangeHtml;
         grid.appendChild(timeCell);
 
-        displayCourts.forEach(court => {
+        visibleCourts.forEach(court => {
             const matches = scheduleMap[`${time}-${court}`] || [];
             const cell = document.createElement('div');
             cell.className = `grid-match-cell ${isNow ? 'grid-cell-now' : ''}`;
@@ -6524,8 +6926,19 @@ function renderSchedule(isAdmin = false) {
             } else if (isAdmin) {
                 const addBtn = document.createElement('div');
                 addBtn.className = 'admin-add-slot';
-                addBtn.onclick = () => adminAddMatch(time, court);
-                addBtn.innerHTML = `<i class="fas fa-plus-circle"></i> ADD`;
+                addBtn.onclick = (ev) => {
+                    if (adminSelectedMoveId !== null) {
+                        ev.stopPropagation();
+                        const idToMove = adminSelectedMoveId;
+                        adminSelectedMoveId = null;
+                        adminMoveMatch(idToMove, time, court);
+                        return;
+                    }
+                    adminAddMatch(time, court);
+                };
+                addBtn.innerHTML = adminSelectedMoveId !== null
+                    ? `<i class="fas fa-arrow-down"></i> MOVER AQUÍ`
+                    : `<i class="fas fa-plus-circle"></i> ADD`;
                 cell.appendChild(addBtn);
             }
             grid.appendChild(cell);
@@ -6606,6 +7019,113 @@ function adminMoveMatch(matchId, newTime, newCourt) {
         else renderSchedule(true);
     });
 }
+
+window.syncOfficialPlayoffSchedule = function () {
+    if (!tournamentData || !Array.isArray(tournamentData.matches)) return;
+
+    const OFFICIAL_PLAYOFFS = {
+        "3ª Mixta": {
+            s_time: "16:10", s_courts: ["Pista 2", "Pista 3"],
+            f_time: "16:40", f_court: "Pista 1"
+        },
+        "3ª Masculina": {
+            s_time: "16:10", s_courts: ["Pista 5", "Pista 6"],
+            f_time: "16:40", f_court: "Pista 2"
+        },
+        "4ª Masculina": {
+            s_time: "16:40", s_courts: ["Pista 3", "Pista 4"],
+            f_time: "17:10", f_court: "Pista 2"
+        },
+        "4ª Femenina": {
+            s_time: "16:40", s_courts: ["Pista 5", "Pista 6"],
+            f_time: "17:40", f_court: "Pista 3"
+        },
+        "4ª Mixta": {
+            q_time: "16:10", q_courts: ["Pista 1", "Pista 4", "Pista 7", "Pista 10"],
+            s_time: "17:10", s_courts: ["Pista 3", "Pista 4"],
+            f_time: "17:40", f_court: "Pista 2"
+        }
+    };
+
+    // 1. Eliminar partidos fantasma TBD vs TBD en fase de grupos creados por error
+    const beforeCount = tournamentData.matches.length;
+    tournamentData.matches = tournamentData.matches.filter(m =>
+        !(m.stage === 'group' && String(m.teamA || '').trim().toUpperCase() === 'TBD' && String(m.teamB || '').trim().toUpperCase() === 'TBD')
+    );
+    const removedCount = beforeCount - tournamentData.matches.length;
+
+    const normStr = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+    // 2. Corregir solapamientos de 3ª Mixta en Fase de Grupos (1 partido por pista: G.A en P11-P12, G.B en P13-P14)
+    const mix3ByTime = {};
+    tournamentData.matches.forEach(m => {
+        const nc = normStr(m.category);
+        if (nc.includes('3') && nc.includes('mix') && (!m.stage || m.stage === 'group')) {
+            const t = m.time || 'TBD';
+            if (!mix3ByTime[t]) mix3ByTime[t] = [];
+            mix3ByTime[t].push(m);
+        }
+    });
+    let fixedGroupCourts = 0;
+    Object.values(mix3ByTime).forEach(list => {
+        const getGrp = (m) => {
+            const g = normStr(m.group).replace(/^grupo\s*/i, '').replace(/^g\.?\s*/i, '').toUpperCase();
+            return g;
+        };
+        const gA = list.filter(m => getGrp(m) === 'A');
+        const gB = list.filter(m => getGrp(m) === 'B');
+        const others = list.filter(m => !['A', 'B'].includes(getGrp(m)));
+        const courtsA = ['Pista 11', 'Pista 12'];
+        const courtsB = ['Pista 13', 'Pista 14'];
+        gA.forEach((m, idx) => {
+            const target = courtsA[idx] || `Pista ${11 + idx}`;
+            if (m.court !== target) { m.court = target; fixedGroupCourts++; }
+        });
+        gB.forEach((m, idx) => {
+            const target = courtsB[idx] || `Pista ${13 + idx}`;
+            if (m.court !== target) { m.court = target; fixedGroupCourts++; }
+        });
+        others.forEach((m, idx) => {
+            const target = `Pista ${11 + gA.length + gB.length + idx}`;
+            if (m.court !== target) { m.court = target; fixedGroupCourts++; }
+        });
+    });
+
+    // 3. Reasignar pistas y horarios oficiales a cada eliminatoria
+    let updatedCount = 0;
+    tournamentData.matches.forEach(m => {
+        const nc = normStr(m.category);
+        const cfgKey = Object.keys(OFFICIAL_PLAYOFFS).find(k => normStr(k) === nc);
+        const cfg = cfgKey ? OFFICIAL_PLAYOFFS[cfgKey] : null;
+        if (!cfg || !m.stage || m.stage === 'group') return;
+
+        const name = String(m.matchName || '').toLowerCase();
+        if (m.stage === 'quarters' || name.includes('cuarto')) {
+            const idx = (parseInt(name.replace(/\D+/g, ''), 10) || 1) - 1;
+            if (cfg.q_time) m.time = cfg.q_time;
+            if (cfg.q_courts && cfg.q_courts[idx]) m.court = cfg.q_courts[idx];
+            updatedCount++;
+        } else if (m.stage === 'semis' || name.includes('semi')) {
+            const idx = (parseInt(name.replace(/\D+/g, ''), 10) || 1) - 1;
+            if (cfg.s_time) m.time = cfg.s_time;
+            if (cfg.s_courts && cfg.s_courts[idx]) m.court = cfg.s_courts[idx];
+            updatedCount++;
+        } else if (m.stage === 'final' || name.includes('final')) {
+            if (cfg.f_time) m.time = cfg.f_time;
+            if (cfg.f_court) m.court = cfg.f_court;
+            updatedCount++;
+        }
+    });
+
+    saveState().then(() => {
+        const parts = [`${updatedCount} eliminatorias`];
+        if (fixedGroupCourts > 0) parts.push(`${fixedGroupCourts} pistas de 3ª Mixta separadas`);
+        if (removedCount > 0) parts.push(`${removedCount} TBD eliminado(s)`);
+        showToast(`✅ Horario oficial aplicado: ${parts.join(', ')}.`, 'success', 4500);
+        if (typeof refreshAdminView === 'function') refreshAdminView();
+        else renderSchedule(true);
+    });
+};
 
 // Vista rápida "Ahora en Pistas" (Pista 1 a 14) para móvil/tablet en pista
 function renderAdminCourtsView() {
@@ -8488,7 +9008,9 @@ function initAdmin() {
         subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === 'ALL' ? 'is-active' : ''}" data-asf-time="ALL" data-asf-count="${listAfterGroup.length}">Todas <span>(${listAfterGroup.length})</span></button>`;
         availableTimes.forEach(t => {
             const cnt = listAfterGroup.filter(m => (m.time || 'TBD') === t).length;
-            subHtml += `<button type="button" class="asf-chip asf-time-chip ${activeAdminTime === t ? 'is-active' : ''} ${cnt === 0 ? 'is-zero' : ''}" data-asf-time="${safeHtml(t)}" data-asf-count="${cnt}">${safeHtml(formatMatchTimeRange(t))} <span>(${cnt})</span></button>`;
+            const slotCls = activeAdminPhase === 'group' ? getTimeClass(t, availableTimes) : '';
+            const dotHtml = slotCls ? `<span class="asf-time-dot"></span>` : '';
+            subHtml += `<button type="button" class="asf-chip asf-time-chip ${slotCls} ${activeAdminTime === t ? 'is-active' : ''} ${cnt === 0 ? 'is-zero' : ''}" data-asf-time="${safeHtml(t)}" data-asf-count="${cnt}">${dotHtml}${safeHtml(formatMatchTimeRange(t))} <span>(${cnt})</span></button>`;
         });
         subHtml += `</div>`;
     }
@@ -8568,7 +9090,7 @@ function initAdmin() {
         if (activeAdminPhase === 'playoff' && match.stage) {
             specialClass = `stage-${match.stage}`;
         } else if (activeAdminPhase === 'group') {
-            specialClass = getTimeClass(match.time);
+            specialClass = getTimeClass(match.time, availableTimes);
         }
         const statusCardClass = isLive ? 'card-live' : (isFin ? 'card-finished' : 'card-pending');
         const catCardClass = `cat-card-${getCategoryClass(match.category)}`;
@@ -8810,16 +9332,33 @@ function editMatchDetail(matchId, field) {
     }
 }
 
-function getTimeClass(time) {
+function getTimeClass(time, orderedTimes) {
     if (!time) return '';
-    const t = time.trim();
-    if (t === '13:30') return 'time-slot-1'; // Pink
-    if (t === '14:00') return 'time-slot-2'; // Cyan
-    if (t === '14:30') return 'time-slot-3'; // Volt
-    if (t === '15:00') return 'time-slot-4'; // Violet
-    if (t === '15:30') return 'time-slot-5'; // Orange
-    if (t >= '16:00') return 'time-slot-6';  // Red
-    return '';
+    const t = String(time).trim();
+    if (!t || t.toUpperCase() === 'TBD') return '';
+
+    let slots = Array.isArray(orderedTimes)
+        ? orderedTimes.map(x => String(x || '').trim()).filter(x => x && x.toUpperCase() !== 'TBD')
+        : [];
+
+    if (slots.length === 0 && typeof tournamentData !== 'undefined' && Array.isArray(tournamentData.matches)) {
+        slots = [...new Set(
+            tournamentData.matches
+                .filter(m => !m.stage || m.stage === 'group')
+                .map(m => String(m.time || '').trim())
+                .filter(x => x && x.toUpperCase() !== 'TBD')
+        )].sort((a, b) => a.localeCompare(b));
+    }
+
+    const idx = slots.indexOf(t);
+    if (idx !== -1) {
+        return `time-slot-${(idx % 8) + 1}`;
+    }
+
+    // Fallback determinista si la hora no estaba en la lista
+    let hash = 0;
+    for (let i = 0; i < t.length; i++) hash = (hash * 31 + t.charCodeAt(i)) >>> 0;
+    return `time-slot-${(hash % 8) + 1}`;
 }
 
 function setAdminPhase(phase) {
@@ -11670,21 +12209,34 @@ function openMatchDetailSheet(matchId) {
             </div>
         </div>
 
-        <div class="mds-scoreboard" id="mds-title">
-            <div class="mds-team-row mds-team-a ${winA ? 'is-winner' : ''}">
+        <div class="mds-scoreboard mds-padel-court ${isLive ? 'is-live-court' : ''}" id="mds-title">
+            <div class="padel-court-lines" aria-hidden="true">
+                <span class="pcl-service-top"></span>
+                <span class="pcl-center-top"></span>
+                <span class="pcl-service-bottom"></span>
+                <span class="pcl-center-bottom"></span>
+                <span class="pcl-glass-glare"></span>
+            </div>
+
+            <div class="mds-team-row mds-team-a mds-court-half ${winA ? 'is-winner' : ''}">
                 <div class="mds-team-info">
-                    <span class="mds-team-side-tag">PAREJA 1</span>
+                    <span class="mds-team-side-tag"><i class="fas fa-circle-dot"></i> PAREJA 1 · CAMPO A</span>
                     <strong>${winA ? '🏆 ' : ''}${safeHtml(match.teamA)}</strong>
                     ${statsA ? `<span class="mds-team-stats">${posA}º grupo · ${statsA.points} pts · ${statsA.won}V-${statsA.lost}D (${statsA.diff >= 0 ? '+' + statsA.diff : statsA.diff} dif)</span>` : ''}
                 </div>
                 <div class="mds-score-box ${winA ? 'is-win' : (isLive ? 'is-live' : '')}">${isFin || isLive ? sA : '–'}</div>
             </div>
 
-            <div class="mds-vs-divider"><span>VS</span></div>
+            <div class="mds-vs-divider mds-court-net">
+                <span class="net-post net-post-left" aria-hidden="true"></span>
+                <span class="net-mesh" aria-hidden="true"></span>
+                <span class="net-ball-vs">🎾 VS</span>
+                <span class="net-post net-post-right" aria-hidden="true"></span>
+            </div>
 
-            <div class="mds-team-row mds-team-b ${winB ? 'is-winner' : ''}">
+            <div class="mds-team-row mds-team-b mds-court-half ${winB ? 'is-winner' : ''}">
                 <div class="mds-team-info">
-                    <span class="mds-team-side-tag">PAREJA 2</span>
+                    <span class="mds-team-side-tag"><i class="fas fa-circle-dot"></i> PAREJA 2 · CAMPO B</span>
                     <strong>${winB ? '🏆 ' : ''}${safeHtml(match.teamB)}</strong>
                     ${statsB ? `<span class="mds-team-stats">${posB}º grupo · ${statsB.points} pts · ${statsB.won}V-${statsB.lost}D (${statsB.diff >= 0 ? '+' + statsB.diff : statsB.diff} dif)</span>` : ''}
                 </div>
