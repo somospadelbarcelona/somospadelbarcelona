@@ -22976,15 +22976,29 @@ body:not(.admin-page) .results-ticker.ticker-smart-v2 .ticker-card.is-novelty {
 /* ==========================================================================
    HUD DE PISTA + HORA INTEGRADO EN LA PISTA (ESTILO PREMIER PADEL WOW)
    ========================================================================== */
+#match-detail-sheet .pro-sheet-panel {
+    max-height: 92dvh !important;
+}
+
+#match-detail-sheet .mds-body {
+    gap: 0.65rem !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+#match-detail-sheet .mds-body > * {
+    flex-shrink: 0 !important;
+}
+
 #match-detail-sheet .mds-hero-banner.mds-hero-compact {
-    padding: 0.62rem 0.85rem !important;
-    margin-bottom: 10px !important;
+    padding: 0.58rem 0.8rem !important;
+    margin: 0 !important;
     border-radius: 14px !important;
 }
 
 #match-detail-sheet .mds-court-stage {
     position: relative;
-    margin: 0 0 14px 0;
+    margin: 0;
     border-radius: 20px;
     overflow: hidden;
     background: #06112a;
