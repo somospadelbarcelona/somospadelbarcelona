@@ -173,7 +173,7 @@ class TvHandler(http.server.SimpleHTTPRequestHandler):
             played_native = False
             client_ip = (self.client_address[0] if self.client_address else "")
             is_loopback = client_ip in ("127.0.0.1", "::1", "localhost")
-            if is_loopback:
+            if is_loopback and not payload.get("silent"):
                 try:
                     winsound.PlaySound(None, winsound.SND_PURGE)
                     winsound.PlaySound(audio_bytes, winsound.SND_MEMORY | winsound.SND_ASYNC)

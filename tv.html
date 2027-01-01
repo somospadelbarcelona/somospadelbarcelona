@@ -3588,11 +3588,12 @@
         </div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101112958"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=20270101145924"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <script src="security.js?v=20270101112958"></script>
-    <script src="firebase-config.js?v=20270101112958"></script>
-    <script src="app.js?v=20270101112958"></script>
+    <script src="security.js?v=20270101145924"></script>
+    <script src="firebase-config.js?v=20270101145924"></script>
+    <script src="mp4-muxer.min.js"></script>
+    <script src="app.js?v=20270101145924"></script>
 
     <script>
         /* =========================================================
@@ -7148,7 +7149,8 @@
 
                 const drawRecordFrame = (currentName, isFinished) => {
                     if (!recCtx || !recCanvas) return;
-                    const rw = recCanvas.width, rh = recCanvas.height;
+                    recCtx.setTransform(1.5, 0, 0, 1.5, 0, 0);
+                    const rw = 720, rh = 900;
                     recCtx.fillStyle = '#ffffff';
                     recCtx.fillRect(0, 0, rw, rh);
 
@@ -7197,23 +7199,36 @@
                 if (evt.record && typeof MediaRecorder !== 'undefined') {
                     try {
                         recCanvas = document.createElement('canvas');
-                        recCanvas.width = 720;
-                        recCanvas.height = 900;
+                        recCanvas.width = 1080;
+                        recCanvas.height = 1350;
                         recCtx = recCanvas.getContext('2d');
                         drawRaffleWheel(canvas, pool, 0, 0, -1);
                         drawRecordFrame('GIRANDO RULETA...', false);
-                        const stream = recCanvas.captureStream(30);
-                        const options = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
-                            ? { mimeType: 'video/webm;codecs=vp8' }
-                            : (MediaRecorder.isTypeSupported('video/webm') ? { mimeType: 'video/webm' } : {});
-                        recorder = new MediaRecorder(stream, options);
+                        const stream = recCanvas.captureStream(60);
+                        const mp4Mimes = [
+                            'video/mp4;codecs=avc1.4d002a',
+                            'video/mp4;codecs=avc1.640028',
+                            'video/mp4;codecs=avc1.42E01E',
+                            'video/mp4;codecs=avc1',
+                            'video/mp4'
+                        ];
+                        for (const m of mp4Mimes) {
+                            if (!MediaRecorder.isTypeSupported(m)) continue;
+                            try {
+                                recorder = new MediaRecorder(stream, { mimeType: m, videoBitsPerSecond: 12000000 });
+                                break;
+                            } catch (_) { /* probar siguiente perfil H.264 */ }
+                        }
+                        if (!recorder) {
+                            throw new Error('Navegador sin soporte de grabación MP4 (usa Chrome o Edge actualizado)');
+                        }
                         recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
                         recorder.onstop = () => {
                             if (!recChunks.length) return;
-                            const blob = new Blob(recChunks, { type: 'video/webm' });
+                            const blob = new Blob(recChunks, { type: 'video/mp4' });
                             const url = URL.createObjectURL(blob);
-                            const safeName = String(prize || 'sorteo').toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 32);
-                            const fileName = `sorteo-somospadel-${safeName}.webm`;
+                            const safeName = String(prize || 'sorteo').toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'premio';
+                            const fileName = `sorteo-somospadel-${safeName}.mp4`;
 
                             // 1) Intento de descarga automática
                             const a = document.createElement('a');
@@ -7228,7 +7243,7 @@
                             dlBtn.id = 'tv-raffle-dl-btn';
                             dlBtn.href = url;
                             dlBtn.download = fileName;
-                            dlBtn.textContent = '📥 Guardar Vídeo del Sorteo (.webm)';
+                            dlBtn.textContent = '📥 Guardar Vídeo del Sorteo (.mp4)';
                             dlBtn.style['cssText'] = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0b111d;color:#ccff00;border:2px solid #ccff00;padding:0.75rem 1.3rem;border-radius:999px;font-weight:900;font-size:0.95rem;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
                             dlBtn.onclick = () => setTimeout(() => dlBtn.remove(), 1200);
                             document.body.appendChild(dlBtn);
@@ -7236,7 +7251,7 @@
                         };
                         recorder.start(100);
                     } catch (recErr) {
-                        console.warn('Error iniciando grabación:', recErr);
+                        console.warn('Error iniciando grabación MP4:', recErr);
                         recorder = null; recCanvas = null; recCtx = null;
                     }
                 }

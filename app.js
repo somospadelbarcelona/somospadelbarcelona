@@ -448,27 +448,27 @@ const RAW_TEAMS = {
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Óscar Coscolín", "Ernesto Rodera", "Javier González", "Jose García"]
     },
     "3ª Masculina": {
-        "A": ["Álex Espinosa", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Néstor López", "Aitor Davalillo", "Izak Davalillo"],
-        "B": ["Iberio Pérez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otín", "Xavi Perea", "Edgar Rodríguez"]
+        "A": ["Álex Espinosa", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Néstor López", "Iberio Pérez", "Pablo Brun"],
+        "B": ["Aitor Davalillo", "Izak Davalillo", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otín", "Xavi Perea", "Edgar Rodríguez"]
     },
     "4ª Mixta": {
-        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Lucía León"],
+        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Suzanne Jansen", "Miguel Alegría"],
         "B": ["Cristina López", "Javi León", "Lola Caro", "Antonio Navajas", "Ángel Naranjo", "Anna Soler", "Teresa Gómez", "Roberto Sanchís"],
-        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Díaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegría"],
+        "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Díaz", "Mari Carmen", "Mario Sanz", "Lucía León"],
         "D": ["Sonia López", "Toni Millán", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
     },
     "3ª Mixta": {
         "A": [
             "Laura Naya", "Xavi Pérez",
-            "Gemma Morales", "Joaquín Górriz",
-            "Roger Prat", "María Anelo",
-            "Silvia León", "Eric Galán"
+            "Silvia León", "Eric Galán",
+            "Jessica Amores", "Sergio Gautier",
+            "Laia Gómez", "Carlos Lao"
         ],
         "B": [
+            "Roger Prat", "María Anelo",
             "Laura Morgado", "Rodrigo Carvallo",
-            "Jessica Amores", "Sergio Gautier",
             "Verónica Silva", "Pedro Roca",
-            "Laia Gómez", "Carlos Lao"
+            "Gemma Morales", "Joaquín Górriz"
         ]
     }
 };
@@ -5172,19 +5172,15 @@ window.launchTvLiveRaffle = function (prizeId = null) {
 
 function recordAndDownloadRaffleVideoDirect(payload) {
     if (!payload || !payload.winner) return;
-    if (typeof MediaRecorder === 'undefined') {
-        if (typeof showToast === 'function') showToast('Tu navegador no soporta grabación de vídeo WebM', 'error');
-        return;
-    }
     const pool = Array.isArray(payload.participants) && payload.participants.length ? payload.participants : [payload.winner];
     const winner = payload.winner;
     const winnerIdx = Math.max(0, pool.indexOf(winner));
     const prize = payload.prize || 'SORTEO OFICIAL';
 
-    // Canvas Full HD (1080x1350) en el DOM para máxima nitidez en Instagram/WhatsApp
+    // Canvas 16:9 HD (1280x720) idéntico a la pantalla TV (Ruleta + LIVE CAM 2 Plano Detalle)
     const recCanvas = document.createElement('canvas');
-    recCanvas.width = 1080;
-    recCanvas.height = 1350;
+    recCanvas.width = 1280;
+    recCanvas.height = 720;
     recCanvas.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;';
     document.body.appendChild(recCanvas);
     const recCtx = recCanvas.getContext('2d');
@@ -5194,11 +5190,16 @@ function recordAndDownloadRaffleVideoDirect(payload) {
     wheelCanvas.height = 840;
     const wCtx = wheelCanvas.getContext('2d');
 
-    const canDrawImgSafely = location.protocol !== 'file:';
+    const zoomCanvas = document.createElement('canvas');
+    zoomCanvas.width = 460;
+    zoomCanvas.height = 390;
+    const zCtx = zoomCanvas.getContext('2d');
+
+    const canDrawImgSafely = Boolean(window.SOMOSPADEL_LOGO_DATA_URL) || location.protocol !== 'file:';
     const logoImg = new Image();
     if (canDrawImgSafely) {
-        logoImg.crossOrigin = 'anonymous';
-        logoImg.src = 'logo-somospadel-bcn.png';
+        if (!window.SOMOSPADEL_LOGO_DATA_URL) logoImg.crossOrigin = 'anonymous';
+        logoImg.src = window.SOMOSPADEL_LOGO_DATA_URL || 'logo-somospadel-bcn.png';
     }
 
     const palette = [
@@ -5293,104 +5294,580 @@ function recordAndDownloadRaffleVideoDirect(payload) {
         wCtx.restore();
     };
 
-    const drawFrame = (angleRad, ledPhase, currentName, isFinished) => {
+    const drawZoomCam = (angleRad, progressT, isFinished) => {
+        const w = zoomCanvas.width, h = zoomCanvas.height;
+        const n = pool.length;
+        if (!n) return;
+        const slice = (Math.PI * 2) / n;
+        const norm = (((-Math.PI / 2 - angleRad) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const exactPos = norm / slice;
+        const baseIdx = Math.floor(exactPos);
+        const frac = exactPos - baseIdx;
+
+        zCtx.clearRect(0, 0, w, h);
+        zCtx.fillStyle = '#070b14';
+        zCtx.fillRect(0, 0, w, h);
+
+        const slotH = 74;
+        const centerY = h / 2 + 12;
+        for (let offset = -4; offset <= 4; offset++) {
+            const idx = ((baseIdx + offset) % n + n) % n;
+            const dy = (offset - (frac - 0.5)) * slotH;
+            const y = centerY + dy;
+            if (y < -slotH || y > h + slotH) continue;
+
+            const distNorm = Math.min(1, Math.abs(dy) / (h * 0.55));
+            const scale = 1 - distNorm * 0.14;
+            const alpha = Math.max(0.22, 1 - distNorm * 0.72);
+            const boxW = (w - 44) * scale;
+            const boxH = (slotH - 8) * scale;
+            const x = (w - boxW) / 2;
+            const topY = y - boxH / 2;
+            const col = palette[idx % palette.length];
+            const isCenter = Math.abs(dy) < slotH * 0.45;
+
+            zCtx.save();
+            zCtx.globalAlpha = alpha;
+            zCtx.fillStyle = (isFinished && isCenter) ? '#ccff00' : col.bg;
+            zCtx.beginPath();
+            zCtx.roundRect(x, topY, boxW, boxH, 12);
+            zCtx.fill();
+
+            const grad = zCtx.createLinearGradient(0, topY, 0, topY + boxH);
+            grad.addColorStop(0, 'rgba(255,255,255,0.28)');
+            grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+            grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+            zCtx.fillStyle = grad;
+            zCtx.fill();
+
+            zCtx.lineWidth = isCenter ? 3.5 : 1.5;
+            zCtx.strokeStyle = isCenter ? '#ffffff' : 'rgba(255,255,255,0.35)';
+            zCtx.stroke();
+
+            zCtx.fillStyle = (isFinished && isCenter) ? '#0b111d' : col.fg;
+            zCtx.font = `900 ${Math.round(23 * scale)}px system-ui, -apple-system, sans-serif`;
+            zCtx.textAlign = 'left';
+            zCtx.textBaseline = 'middle';
+            const label = String(pool[idx] || '');
+            zCtx.fillText(label.length > 21 ? label.slice(0, 20) + '…' : label, x + 18, y);
+            zCtx.restore();
+        }
+
+        const vig = zCtx.createLinearGradient(0, 0, 0, h);
+        vig.addColorStop(0, 'rgba(7, 11, 20, 0.92)');
+        vig.addColorStop(0.22, 'rgba(7, 11, 20, 0)');
+        vig.addColorStop(0.78, 'rgba(7, 11, 20, 0)');
+        vig.addColorStop(1, 'rgba(7, 11, 20, 0.92)');
+        zCtx.fillStyle = vig;
+        zCtx.fillRect(0, 0, w, h);
+
+        // Bola 3D y triángulo indicador
+        zCtx.save();
+        const speed = Math.max(0, 1 - progressT);
+        const bounceY = isFinished ? 0 : Math.sin(progressT * 95) * (6 * speed);
+        const ballX = w - 48;
+        const ballY = centerY + bounceY;
+        const ballR = isFinished ? 19 : 16;
+
+        zCtx.beginPath();
+        zCtx.arc(ballX + 3, ballY + 5, ballR, 0, Math.PI * 2);
+        zCtx.fillStyle = 'rgba(0,0,0,0.45)';
+        zCtx.fill();
+
+        const ballGrad = zCtx.createRadialGradient(ballX - 5, ballY - 5, 2, ballX, ballY, ballR);
+        if (isFinished) {
+            ballGrad.addColorStop(0, '#ffffff');
+            ballGrad.addColorStop(0.45, '#eaff7b');
+            ballGrad.addColorStop(1, '#a3e635');
+        } else {
+            ballGrad.addColorStop(0, '#ffffff');
+            ballGrad.addColorStop(0.6, '#f1f5f9');
+            ballGrad.addColorStop(1, '#94a3b8');
+        }
+        zCtx.beginPath();
+        zCtx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        zCtx.fillStyle = ballGrad;
+        zCtx.fill();
+        zCtx.lineWidth = 2;
+        zCtx.strokeStyle = isFinished ? '#0b111d' : '#ffffff';
+        zCtx.stroke();
+
+        zCtx.fillStyle = '#ccff00';
+        zCtx.beginPath();
+        zCtx.moveTo(6, centerY - 12);
+        zCtx.lineTo(24, centerY);
+        zCtx.lineTo(6, centerY + 12);
+        zCtx.closePath();
+        zCtx.fill();
+
+        // Etiqueta LIVE CAM 2 · PLANO DETALLE
+        zCtx.fillStyle = 'rgba(11, 17, 29, 0.88)';
+        zCtx.beginPath();
+        zCtx.roundRect(16, 14, 232, 28, 14);
+        zCtx.fill();
+        zCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+        zCtx.lineWidth = 1;
+        zCtx.stroke();
+        zCtx.beginPath();
+        zCtx.arc(31, 28, 5, 0, Math.PI * 2);
+        zCtx.fillStyle = '#ef4444';
+        zCtx.fill();
+        zCtx.fillStyle = '#ffffff';
+        zCtx.font = '800 13px system-ui, sans-serif';
+        zCtx.textAlign = 'left';
+        zCtx.textBaseline = 'middle';
+        zCtx.fillText('LIVE CAM 2 · PLANO DETALLE', 43, 28);
+        zCtx.restore();
+    };
+
+    const drawFrame = (angleRad, ledPhase, currentName, progressT, isFinished) => {
         drawWheel(angleRad, ledPhase, isFinished ? winnerIdx : -1);
-        recCtx.fillStyle = '#ffffff';
-        recCtx.fillRect(0, 0, 1080, 1350);
-        recCtx.fillStyle = '#0b111d';
-        recCtx.font = '900 32px system-ui, sans-serif';
-        recCtx.textAlign = 'center';
-        recCtx.fillText('5º OPEN SOMOSPÁDEL BARCELONA', 540, 78);
-        recCtx.fillStyle = '#0ea5e9';
-        recCtx.font = '900 44px system-ui, sans-serif';
-        const pLabel = String(prize).toUpperCase();
-        recCtx.fillText(pLabel.length > 28 ? pLabel.slice(0, 27) + '…' : pLabel, 540, 144);
-        recCtx.drawImage(wheelCanvas, 120, 215, 840, 840);
+        drawZoomCam(angleRad, progressT, isFinished);
+
+        // Fondo oscuro exterior estilo TV
+        const bgGrad = recCtx.createLinearGradient(0, 0, 1280, 720);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(1, '#1e293b');
+        recCtx.fillStyle = bgGrad;
+        recCtx.fillRect(0, 0, 1280, 720);
+
+        // Tarjeta blanca principal con borde volt (#ccff00)
+        recCtx.save();
         recCtx.beginPath();
-        recCtx.moveTo(514, 198);
-        recCtx.lineTo(566, 198);
-        recCtx.lineTo(540, 248);
+        recCtx.roundRect(68, 28, 1144, 664, 28);
+        recCtx.fillStyle = '#ffffff';
+        recCtx.fill();
+        recCtx.lineWidth = 6;
+        recCtx.strokeStyle = '#ccff00';
+        recCtx.stroke();
+        recCtx.restore();
+
+        // Logo superior centrado
+        recCtx.save();
+        if (canDrawImgSafely && logoImg.complete && logoImg.naturalWidth > 0) {
+            recCtx.beginPath();
+            recCtx.arc(640, 68, 24, 0, Math.PI * 2);
+            recCtx.clip();
+            recCtx.drawImage(logoImg, 616, 44, 48, 48);
+        } else {
+            recCtx.beginPath();
+            recCtx.arc(640, 68, 24, 0, Math.PI * 2);
+            recCtx.fillStyle = '#ccff00';
+            recCtx.fill();
+            recCtx.fillStyle = '#0b111d';
+            recCtx.font = '900 10px system-ui, sans-serif';
+            recCtx.textAlign = 'center';
+            recCtx.textBaseline = 'middle';
+            recCtx.fillText('SP BCN', 640, 68);
+        }
+        recCtx.restore();
+
+        // Pill volt: SORTEO EN DIRECTO / ¡GANADOR/A DEL SORTEO! · PREMIO
+        const pillText = isFinished
+            ? `🎉 ¡GANADOR/A DEL SORTEO! · ${String(prize).toUpperCase()}`
+            : `🎰 SORTEO EN DIRECTO · ${String(prize).toUpperCase()}`;
+        recCtx.save();
+        recCtx.font = '900 17px system-ui, sans-serif';
+        const pillW = Math.min(960, Math.max(460, recCtx.measureText(pillText).width + 52));
+        recCtx.fillStyle = '#ccff00';
+        recCtx.beginPath();
+        recCtx.roundRect(640 - pillW / 2, 102, pillW, 34, 17);
+        recCtx.fill();
+        recCtx.fillStyle = '#0b111d';
+        recCtx.textAlign = 'center';
+        recCtx.textBaseline = 'middle';
+        recCtx.fillText(pillText.length > 72 ? pillText.slice(0, 71) + '…' : pillText, 640, 119);
+        recCtx.restore();
+
+        // Nombre grande en cursiva negrita (idéntico a la TV)
+        recCtx.save();
+        recCtx.fillStyle = '#0b111d';
+        recCtx.font = 'italic 900 52px system-ui, sans-serif';
+        recCtx.textAlign = 'center';
+        recCtx.textBaseline = 'middle';
+        const bigName = String(currentName || '').toUpperCase();
+        recCtx.fillText(bigName.length > 28 ? bigName.slice(0, 27) + '…' : bigName, 640, 178);
+        recCtx.restore();
+
+        // Ruleta a la izquierda con halo volt al ganar
+        recCtx.save();
+        if (isFinished) {
+            recCtx.shadowColor = 'rgba(204, 255, 0, 0.55)';
+            recCtx.shadowBlur = 28;
+        }
+        recCtx.drawImage(wheelCanvas, 165, 224, 410, 410);
+        recCtx.restore();
+        // Puntero volt arriba de la ruleta
+        recCtx.save();
+        recCtx.beginPath();
+        recCtx.moveTo(354, 214);
+        recCtx.lineTo(386, 214);
+        recCtx.lineTo(370, 242);
         recCtx.closePath();
         recCtx.fillStyle = '#ccff00';
         recCtx.fill();
         recCtx.strokeStyle = '#0b111d';
-        recCtx.lineWidth = 4;
+        recCtx.lineWidth = 2.5;
         recCtx.stroke();
-        recCtx.fillStyle = isFinished ? '#16a34a' : '#64748b';
-        recCtx.font = '900 32px system-ui, sans-serif';
-        recCtx.fillText(isFinished ? '🎉 ¡GANADOR / A DEL SORTEO! 🎉' : 'GIRANDO RULETA...', 540, 1135);
-        recCtx.fillStyle = '#0b111d';
-        recCtx.font = `900 ${isFinished ? 60 : 48}px system-ui, sans-serif`;
-        recCtx.fillText(String(currentName || '').toUpperCase(), 540, 1218);
+        recCtx.restore();
+
+        // LIVE CAM 2 · PLANO DETALLE a la derecha con bordes redondeados y halo volt al ganar
+        recCtx.save();
+        recCtx.shadowColor = isFinished ? 'rgba(204, 255, 0, 0.65)' : 'rgba(15, 23, 42, 0.35)';
+        recCtx.shadowBlur = isFinished ? 34 : 24;
+        recCtx.shadowOffsetY = isFinished ? 0 : 10;
+        recCtx.beginPath();
+        recCtx.roundRect(625, 234, 460, 390, 20);
+        recCtx.fillStyle = '#070b14';
+        recCtx.fill();
+        recCtx.restore();
+
+        recCtx.save();
+        recCtx.beginPath();
+        recCtx.roundRect(625, 234, 460, 390, 20);
+        recCtx.clip();
+        recCtx.drawImage(zoomCanvas, 625, 234, 460, 390);
+        recCtx.restore();
+
+        recCtx.save();
+        recCtx.beginPath();
+        recCtx.roundRect(625, 234, 460, 390, 20);
+        recCtx.lineWidth = isFinished ? 4 : 3;
+        recCtx.strokeStyle = isFinished ? '#ccff00' : '#1e293b';
+        recCtx.stroke();
+        recCtx.restore();
+
+        // Pie de tarjeta idéntico a la TV
+        recCtx.save();
+        recCtx.textAlign = 'center';
+        recCtx.textBaseline = 'middle';
         if (isFinished) {
-            recCtx.fillStyle = '#0ea5e9';
-            recCtx.font = '800 30px system-ui, sans-serif';
-            recCtx.fillText('¡ENHORABUENA! · @SOMOSPADELBARCELONA 🏆', 540, 1295);
+            recCtx.fillStyle = '#334155';
+            recCtx.font = '800 23px system-ui, sans-serif';
+            recCtx.fillText('¡Enhorabuena! Acércate a la carpa central a recoger tu premio 🏆', 640, 662);
+        } else {
+            recCtx.fillStyle = '#475569';
+            recCtx.font = '800 23px system-ui, sans-serif';
+            recCtx.fillText(`${pool.length} jugadores/as en el bombo · ¡Mucha suerte!`, 640, 662);
         }
+        recCtx.restore();
     };
 
-    drawFrame(0, 0, 'GIRANDO RULETA...', false);
-    const chunks = [];
-    let recorder;
-    try {
-        const stream = recCanvas.captureStream(30);
-        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-            ? 'video/webm;codecs=vp9'
-            : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm');
-        recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
-    } catch (err) {
-        recCanvas.remove();
-        if (typeof showToast === 'function') showToast('Error preparando vídeo: ' + (err.message || err), 'error', 5000);
-        return;
-    }
-    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
-        recCanvas.remove();
-        if (!chunks.length) {
-            if (typeof showToast === 'function') showToast('No se pudo generar el vídeo', 'error');
+    const runMp4WebCodecsExport = async () => {
+        if (canDrawImgSafely && !logoImg.complete) {
+            await new Promise((res) => {
+                logoImg.onload = res;
+                logoImg.onerror = res;
+                setTimeout(res, 500);
+            });
+        }
+        if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || typeof Mp4Muxer === 'undefined') {
+            recCanvas.remove();
+            if (typeof showToast === 'function') showToast('Tu navegador no soporta exportación MP4 con vista previa. Usa Chrome o Edge actualizado.', 'error', 6000);
             return;
         }
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const safeName = String(prize).toLowerCase().replace(/[^a-z0-9]+/gi, '-').slice(0, 32);
-        a.href = url;
-        a.download = `sorteo-somospadel-${safeName}.webm`;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof showToast === 'function') showToast(`✅ Vídeo descargado: sorteo-somospadel-${safeName}.webm`, 'success', 4000);
-    };
+        const width = 1280, height = 720, fps = 30;
+        const bitrate = 6000000;
+        const codecsToTry = ['avc1.42E028', 'avc1.420028', 'avc1.4d0028', 'avc1.640028'];
+        let chosenCodec = null;
+        for (const codec of codecsToTry) {
+            try {
+                const sup = await VideoEncoder.isConfigSupported({
+                    codec,
+                    width,
+                    height,
+                    bitrate,
+                    framerate: fps,
+                    latencyMode: 'realtime'
+                });
+                if (sup && sup.supported) { chosenCodec = codec; break; }
+            } catch (_) {}
+        }
+        if (!chosenCodec) {
+            recCanvas.remove();
+            if (typeof showToast === 'function') showToast('No se encontró codificador H.264 compatible en este navegador.', 'error', 5000);
+            return;
+        }
 
-    recorder.start(100);
-    if (typeof showToast === 'function') showToast('🎬 Generando vídeo de la ruleta (6 seg)...', 'info', 6000);
+        if (typeof showToast === 'function') showToast('🎬 Generando vídeo MP4 HD con audio y locutor...', 'info', 10000);
 
-    const n = pool.length, slice = (Math.PI * 2) / n;
-    const targetAngle = 6 * Math.PI * 2 + (-Math.PI / 2) - (winnerIdx * slice + slice / 2);
-    const durationMs = 5500;
-    const startTime = performance.now();
-    let lastSliceIdx = -1, ledPhase = 0;
+        const n = pool.length, slice = (Math.PI * 2) / n;
+        const targetAngle = 6 * Math.PI * 2 + (-Math.PI / 2) - (winnerIdx * slice + slice / 2);
+        const spinMs = 5500;
+        let holdMs = 2500;
+        const sampleRate = 48000;
 
-    const stepAnim = (now) => {
-        const t = Math.min(1, (now - startTime) / durationMs);
-        const eased = 1 - Math.pow(1 - t, 4);
-        const curA = targetAngle * eased;
-        const norm = (((-Math.PI / 2 - curA) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const curIdx = Math.floor(norm / slice) % n;
-        if (curIdx !== lastSliceIdx) { lastSliceIdx = curIdx; ledPhase++; }
-        if (t < 1) {
-            drawFrame(curA, ledPhase, pool[curIdx], false);
-            requestAnimationFrame(stepAnim);
-        } else {
-            drawFrame(targetAngle, ledPhase + 1, winner, true);
-            const hold = setInterval(() => drawFrame(targetAngle, ++ledPhase, winner, true), 180);
-            setTimeout(() => {
-                clearInterval(hold);
-                try { recorder.stop(); } catch (_) {}
-            }, 2000);
+        // Obtener la voz del locutor (Piper IA local /api/tts-free o ElevenLabs) para mezclarla en el MP4
+        let voiceAudioBuf = null;
+        try {
+            const tvCfg = typeof getTvDirectorConfig === 'function' ? getTvDirectorConfig() : null;
+            const apiKey = tvCfg && tvCfg.elevenApiKey ? String(tvCfg.elevenApiKey).trim() : '';
+            const rawVid = tvCfg && tvCfg.elevenVoiceId ? String(tvCfg.elevenVoiceId).split(',')[0].trim() : 'w2aoLOMSUpDt3YQislu1';
+            const freeVoice = (tvCfg && tvCfg.freeVoicePref) ? String(tvCfg.freeVoicePref).toLowerCase() : 'alvaro';
+            const voiceRate = (tvCfg && tvCfg.voiceRate) ? Number(tvCfg.voiceRate) : 0.98;
+            const useEleven = Boolean(tvCfg && tvCfg.voiceEngine === 'elevenlabs' && apiKey);
+            const cleanPrizeForSpeech = String(prize || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\(\d+\/\d+\)/g, '').trim();
+            const speech = `Tenemos ganador del sorteo de ${cleanPrizeForSpeech}. Enhorabuena a ${winner}. Por favor, acércate a la carpa central a recoger tu premio.`;
+
+            if (typeof OfflineAudioContext !== 'undefined') {
+                let voiceArrBuf = null;
+                const localBase = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '' : 'http://localhost:8080';
+
+                // 1) Voz local Piper IA (/api/tts-free) si no está forzado ElevenLabs
+                if (!useEleven) {
+                    try {
+                        const rLocal = await fetch(`${localBase}/api/tts-free`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text: speech, voice: freeVoice === 'auto' ? 'alvaro' : freeVoice, rate: voiceRate, silent: true })
+                        });
+                        if (rLocal.ok) voiceArrBuf = await rLocal.arrayBuffer();
+                    } catch (_) {}
+                }
+
+                // 2) ElevenLabs si está configurado (o como respaldo si falló Piper)
+                if (!voiceArrBuf && apiKey) {
+                    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+                        try {
+                            const r = await fetch('/api/tts', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ text: speech, apiKey, voiceId: rawVid })
+                            });
+                            if (r.ok) voiceArrBuf = await r.arrayBuffer();
+                        } catch (_) {}
+                    }
+                    if (!voiceArrBuf) {
+                        const r2 = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(rawVid)}`, {
+                            method: 'POST',
+                            headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
+                            body: JSON.stringify({
+                                text: speech,
+                                model_id: 'eleven_flash_v2_5',
+                                voice_settings: { stability: 0.42, similarity_boost: 0.82, style: 0.55, use_speaker_boost: true }
+                            })
+                        });
+                        if (r2.ok) voiceArrBuf = await r2.arrayBuffer();
+                    }
+                }
+
+                if (voiceArrBuf && voiceArrBuf.byteLength > 256) {
+                    const tmpCtx = new OfflineAudioContext(2, sampleRate, sampleRate);
+                    voiceAudioBuf = await tmpCtx.decodeAudioData(voiceArrBuf.slice(0));
+                    holdMs = Math.max(2500, Math.ceil((1.2 + voiceAudioBuf.duration + 0.7) * 1000));
+                }
+            }
+        } catch (vErr) {
+            console.warn('No se pudo incrustar voz del locutor en MP4:', vErr);
+        }
+
+        const totalSec = (spinMs + holdMs) / 1000;
+        const totalFrames = Math.round(totalSec * fps);
+        const spinFrames = Math.round((spinMs / 1000) * fps);
+        const frameDurUs = Math.round(1000000 / fps);
+
+        // Pre-calcular instantes de tick para sintetizar el audio exacto de la TV (ticks + fanfarria + locutor)
+        let canEncodeAudio = false;
+        if (typeof AudioEncoder !== 'undefined' && typeof AudioData !== 'undefined' && typeof OfflineAudioContext !== 'undefined') {
+            try {
+                const aSup = await AudioEncoder.isConfigSupported({
+                    codec: 'mp4a.40.2',
+                    sampleRate,
+                    numberOfChannels: 2,
+                    bitrate: 128000
+                });
+                canEncodeAudio = Boolean(aSup && aSup.supported);
+            } catch (_) {}
+        }
+
+        const target = new Mp4Muxer.ArrayBufferTarget();
+        const muxerOpts = {
+            target,
+            video: { codec: 'avc', width, height },
+            fastStart: 'in-memory',
+            firstTimestampBehavior: 'offset'
+        };
+        if (canEncodeAudio) {
+            muxerOpts.audio = { codec: 'aac', numberOfChannels: 2, sampleRate };
+        }
+        const muxer = new Mp4Muxer.Muxer(muxerOpts);
+
+        let encodeErr = null;
+        const encoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => { encodeErr = e; }
+        });
+        encoder.configure({
+            codec: chosenCodec,
+            width,
+            height,
+            bitrate,
+            framerate: fps,
+            latencyMode: 'realtime',
+            avc: { format: 'avc' }
+        });
+
+        let lastSliceIdx = -1, ledPhase = 0;
+        const tickTimes = [];
+        let lastTickSec = -1;
+
+        try {
+            for (let i = 0; i < totalFrames; i++) {
+                if (encodeErr) throw encodeErr;
+                if (i < spinFrames) {
+                    const t = i / spinFrames;
+                    const eased = 1 - Math.pow(1 - t, 4);
+                    const curA = targetAngle * eased;
+                    const norm = (((-Math.PI / 2 - curA) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                    const curIdx = Math.floor(norm / slice) % n;
+                    if (curIdx !== lastSliceIdx) {
+                        lastSliceIdx = curIdx;
+                        ledPhase++;
+                        const tSec = i / fps;
+                        if (tSec - lastTickSec >= 0.045) {
+                            tickTimes.push(tSec);
+                            lastTickSec = tSec;
+                        }
+                    }
+                    drawFrame(curA, ledPhase, pool[curIdx], t, false);
+                } else {
+                    const holdStep = Math.floor((i - spinFrames) / Math.round(fps * 0.18));
+                    drawFrame(targetAngle, ledPhase + 1 + holdStep, winner, 1, true);
+                }
+                const vf = new VideoFrame(recCanvas, { timestamp: i * frameDurUs, duration: frameDurUs });
+                encoder.encode(vf, { keyFrame: i % fps === 0 });
+                vf.close();
+                if (encoder.encodeQueueSize > 12 || i % 15 === 0) {
+                    await new Promise(r => setTimeout(r, 0));
+                }
+            }
+            await encoder.flush();
+            encoder.close();
+
+            // Sintetizar y codificar audio AAC (ticks de ruleta + fanfarria ganadora de la TV)
+            if (canEncodeAudio) {
+                const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalSec * sampleRate), sampleRate);
+                // 1) Ticks de ruleta
+                tickTimes.forEach((t0) => {
+                    const osc = offlineCtx.createOscillator();
+                    const g = offlineCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(920, t0);
+                    osc.frequency.exponentialRampToValueAtTime(340, t0 + 0.03);
+                    g.gain.setValueAtTime(0.14, t0);
+                    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.035);
+                    osc.connect(g);
+                    g.connect(offlineCtx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + 0.04);
+                });
+                // 2) Fanfarria ganadora al detenerse
+                const fanfareStart = spinMs / 1000;
+                const master = offlineCtx.createGain();
+                master.gain.value = 0.36;
+                master.connect(offlineCtx.destination);
+                const notes = [
+                    { freq: 523.25, start: 0.00, dur: 0.16, vol: 0.55 },
+                    { freq: 659.25, start: 0.13, dur: 0.16, vol: 0.60 },
+                    { freq: 783.99, start: 0.26, dur: 0.18, vol: 0.65 },
+                    { freq: 1046.50, start: 0.42, dur: 0.95, vol: 0.75 },
+                    { freq: 783.99, start: 0.42, dur: 0.90, vol: 0.38 },
+                    { freq: 659.25, start: 0.42, dur: 0.85, vol: 0.32 },
+                    { freq: 1318.51, start: 0.52, dur: 0.75, vol: 0.28 },
+                    { freq: 1567.98, start: 0.60, dur: 0.65, vol: 0.22 }
+                ];
+                notes.forEach(({ freq, start, dur, vol }) => {
+                    const t0 = fanfareStart + start;
+                    const osc = offlineCtx.createOscillator();
+                    const osc2 = offlineCtx.createOscillator();
+                    const env = offlineCtx.createGain();
+                    const g2 = offlineCtx.createGain();
+                    osc.type = 'triangle';
+                    osc2.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t0);
+                    osc2.frequency.setValueAtTime(freq * 2, t0);
+                    g2.gain.value = 0.22;
+                    env.gain.setValueAtTime(0.001, t0);
+                    env.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+                    env.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                    osc.connect(env);
+                    osc2.connect(g2);
+                    g2.connect(env);
+                    env.connect(master);
+                    osc.start(t0);
+                    osc2.start(t0);
+                    osc.stop(t0 + dur + 0.03);
+                    osc2.stop(t0 + dur + 0.03);
+                });
+
+                // 3) Voz del locutor anunciando al ganador y que acuda a la carpa central
+                if (voiceAudioBuf) {
+                    const vSrc = offlineCtx.createBufferSource();
+                    vSrc.buffer = voiceAudioBuf;
+                    const vGain = offlineCtx.createGain();
+                    vGain.gain.value = 1.0;
+                    vSrc.connect(vGain);
+                    vGain.connect(offlineCtx.destination);
+                    vSrc.start(fanfareStart + 1.2);
+                }
+
+                const audioBuf = await offlineCtx.startRendering();
+                let audioErr = null;
+                const audioEncoder = new AudioEncoder({
+                    output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+                    error: (e) => { audioErr = e; }
+                });
+                audioEncoder.configure({
+                    codec: 'mp4a.40.2',
+                    sampleRate,
+                    numberOfChannels: 2,
+                    bitrate: 128000
+                });
+
+                const ch0 = audioBuf.getChannelData(0);
+                const ch1 = audioBuf.getChannelData(1);
+                const chunkFrames = 4096;
+                for (let offset = 0; offset < audioBuf.length; offset += chunkFrames) {
+                    if (audioErr) throw audioErr;
+                    const frames = Math.min(chunkFrames, audioBuf.length - offset);
+                    const planar = new Float32Array(frames * 2);
+                    planar.set(ch0.subarray(offset, offset + frames), 0);
+                    planar.set(ch1.subarray(offset, offset + frames), frames);
+                    const ad = new AudioData({
+                        format: 'f32-planar',
+                        sampleRate,
+                        numberOfFrames: frames,
+                        numberOfChannels: 2,
+                        timestamp: Math.round((offset / sampleRate) * 1000000),
+                        data: planar
+                    });
+                    audioEncoder.encode(ad);
+                    ad.close();
+                }
+                await audioEncoder.flush();
+                audioEncoder.close();
+            }
+
+            muxer.finalize();
+            recCanvas.remove();
+
+            const blob = new Blob([target.buffer], { type: 'video/mp4' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = String(prize).toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'premio';
+            a.href = url;
+            a.download = `sorteo-somospadel-${safeName}.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+            if (typeof showToast === 'function') showToast(`✅ Vídeo MP4 HD listo: sorteo-somospadel-${safeName}.mp4`, 'success', 4500);
+        } catch (err) {
+            recCanvas.remove();
+            try { encoder.close(); } catch (_) {}
+            if (typeof showToast === 'function') showToast('Error generando MP4: ' + (err.message || err), 'error', 5000);
         }
     };
-    requestAnimationFrame(stepAnim);
+    runMp4WebCodecsExport();
 }
 
 window.replayPrizeTvRaffle = function (prizeId, record = false) {
