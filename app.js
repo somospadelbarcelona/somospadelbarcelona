@@ -7540,6 +7540,7 @@ function renderSchedule(isAdmin = false) {
                                 </div>
                                 <div class="sic-actions-row">
                                     <button type="button" class="sic-status-btn ${stCls}" onclick="toggleMatchStatus('${String(match.id).replace(/'/g, "\\'")}')">${stTxt}</button>
+                                    ${(isLive || isFin) ? `<button type="button" class="sic-move-btn" title="Restablecer partido a Pendiente (0-0)" onclick="resetMatchToPending('${String(match.id).replace(/'/g, "\\'")}')" style="background:rgba(239,68,68,0.18);color:#fecaca;border-color:rgba(248,113,113,0.45);">↺</button>` : ''}
                                     <button type="button" class="sic-move-btn ${isSelectedToMove ? 'is-active' : ''}" title="Mover partido a otra pista u hora" onclick="toggleAdminMoveMatch('${String(match.id).replace(/'/g, "\\'")}')">${isSelectedToMove ? '✕' : '⇄'}</button>
                                 </div>
                             </div>
@@ -10156,6 +10157,34 @@ function toggleMatchStatus(id) {
     renderLiveFeed();
 }
 
+function resetMatchToPending(id) {
+    if (typeof isAdminReadOnly === 'function' && isAdminReadOnly()) {
+        showToast('🔒 Modo Solo Lectura activo. Desbloquea el candado para restablecer partidos.', 'warning', 3000);
+        return;
+    }
+    const match = tournamentData.matches.find(m => String(m.id) === String(id));
+    if (!match) return;
+
+    if (!confirm(`¿Restablecer el partido "${match.teamA} vs ${match.teamB}" a PENDIENTE con marcador 0 - 0?`)) {
+        return;
+    }
+
+    pushUndoSnapshot(match, `Restablecer ${match.teamA} vs ${match.teamB}`);
+    match.status = 'pending';
+    match.scoreA = 0;
+    match.scoreB = 0;
+    delete match.tiebreakWinner;
+    delete match.winner;
+
+    saveMatchAtomic(match.id);
+    if (typeof recordAdminAudit === 'function') {
+        recordAdminAudit('reset', `Restablecido ${match.teamA} vs ${match.teamB} → PENDIENTE (0-0)`);
+    }
+    showToast('↺ Partido restablecido a Pendiente (0 - 0)', 'info', 2600);
+    refreshAdminView();
+    renderLiveFeed();
+}
+
 function simularGrupos() {
     const check = prompt("⚠️ PELIGRO: Esto generará resultados aleatorios para TODOS los partidos de Fase de Grupos.\n(Se guardará un Auto-Backup previo por seguridad)\n\nEscribe SIMULAR para confirmar:");
     if (!check || check.trim().toUpperCase() !== 'SIMULAR') {
@@ -11397,27 +11426,94 @@ function loadCanvasImage(src) {
     });
 }
 
+const ALL_SPONSOR_LOGOS_FALLBACK = [
+    'logos-colaboradores/babolat.webp',
+    'logos-colaboradores/delta-restaurant.webp',
+    'logos-colaboradores/dori-dori-lobrador.png',
+    'logos-colaboradores/electrolit.webp',
+    'logos-colaboradores/impro-show.jpg',
+    'logos-colaboradores/kiromasalva.webp',
+    'logos-colaboradores/la-dormilona-brand.webp',
+    'logos-colaboradores/lensa.jpg',
+    'logos-colaboradores/lit.avif',
+    'logos-colaboradores/padel-barcelona-el-prat.png',
+    'logos-colaboradores/sanytol.png',
+    'logos-colaboradores/sevenkarbon-padel.webp',
+    'logos-colaboradores/somos-padel-barcelona.jpg'
+];
+
+async function drawWhatsAppQrBannerOnCanvas(ctx, width, yTop) {
+    const qrImg = await loadCanvasImage('qr-whatsapp-grupo.png');
+    if (!qrImg) return;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#bbf7d0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(120, yTop, width - 240, 150, 26);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // QR a la izquierda
+    ctx.drawImage(qrImg, 148, yTop + 13, 124, 124);
+
+    // Texto a la derecha
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#15803d';
+    ctx.font = '900 26px Outfit, sans-serif';
+    ctx.fillText('ÚNETE AL GRUPO DE WHATSAPP', 295, yTop + 62);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 23px Outfit, sans-serif';
+    ctx.fillText('Escanea el QR para seguir resultados y próximos', 295, yTop + 98);
+    ctx.fillText('torneos de @somospadelbarcelona_', 295, yTop + 128);
+    ctx.textAlign = 'center';
+}
+
 async function drawSponsorsFooterOnCanvas(ctx, width, yTop) {
-    const activeColabs = typeof getCollaboratorsList === 'function' ? getCollaboratorsList(true) : [];
-    const sponsorFiles = activeColabs.map(c => c.logo);
+    const allColabs = typeof getCollaboratorsList === 'function' ? getCollaboratorsList(false) : [];
+    const fromColabs = allColabs.map(c => c && c.logo).filter(Boolean);
+    const sponsorFiles = [...new Set([...fromColabs, ...ALL_SPONSOR_LOGOS_FALLBACK])];
     const imgs = (await Promise.all(sponsorFiles.map(loadCanvasImage))).filter(Boolean);
     if (!imgs.length) return;
 
-    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    const boxH = imgs.length > 7 ? 200 : 120;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(60, yTop, width - 120, 150, 24);
+    ctx.roundRect(50, yTop, width - 100, boxH, 24);
     ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
-    const slotW = (width - 160) / imgs.length;
-    imgs.forEach((img, idx) => {
-        const maxW = slotW - 20;
-        const maxH = 95;
-        const ratio = Math.min(maxW / img.width, maxH / img.height);
-        const drawW = img.width * ratio;
-        const drawH = img.height * ratio;
-        const x = 80 + idx * slotW + (slotW - drawW) / 2;
-        const y = yTop + (150 - drawH) / 2;
-        ctx.drawImage(img, x, y, drawW, drawH);
+    const rows = imgs.length > 7
+        ? [imgs.slice(0, Math.ceil(imgs.length / 2)), imgs.slice(Math.ceil(imgs.length / 2))]
+        : [imgs];
+
+    const rowH = boxH / rows.length;
+    rows.forEach((rowImgs, rIdx) => {
+        const innerW = width - 140;
+        const slotW = innerW / rowImgs.length;
+        rowImgs.forEach((img, idx) => {
+            const maxW = slotW - 18;
+            const maxH = rowH - 22;
+            const ratio = Math.min(maxW / img.width, maxH / img.height);
+            const drawW = img.width * ratio;
+            const drawH = img.height * ratio;
+            const x = 70 + idx * slotW + (slotW - drawW) / 2;
+            const y = yTop + rIdx * rowH + (rowH - drawH) / 2;
+            ctx.drawImage(img, x, y, drawW, drawH);
+        });
     });
 }
 
@@ -11449,52 +11545,90 @@ async function shareMatchCard(matchId) {
         canvas.height = 1920;
         const ctx = canvas.getContext('2d');
 
-        const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-        grad.addColorStop(0, '#09090b');
-        grad.addColorStop(0.55, '#111827');
-        grad.addColorStop(1, '#052e16');
+        // Fondo blanco editorial PRO
+        const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.65, '#f8fafc');
+        grad.addColorStop(1, '#f1f5f9');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1080, 1920);
 
+        // Cabecera superior de marca (bicolor pro)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 1080, 18);
         ctx.fillStyle = '#ccff00';
-        ctx.fillRect(0, 0, 1080, 22);
+        ctx.fillRect(0, 18, 1080, 10);
 
-        // Logo oficial
+        // Logo oficial con sombra suave
         const logo = await loadCanvasImage('logo-somospadel-bcn.png');
         if (logo) {
             ctx.save();
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+            ctx.shadowBlur = 24;
+            ctx.shadowOffsetY = 8;
             ctx.beginPath();
-            ctx.arc(540, 190, 92, 0, Math.PI * 2);
+            ctx.arc(540, 175, 88, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(540, 175, 84, 0, Math.PI * 2);
             ctx.closePath();
             ctx.clip();
-            ctx.drawImage(logo, 448, 98, 184, 184);
+            ctx.drawImage(logo, 456, 91, 168, 168);
             ctx.restore();
-            ctx.strokeStyle = '#ccff00';
-            ctx.lineWidth = 6;
+
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 5;
             ctx.beginPath();
-            ctx.arc(540, 190, 92, 0, Math.PI * 2);
+            ctx.arc(540, 175, 86, 0, Math.PI * 2);
             ctx.stroke();
         }
 
-        ctx.fillStyle = '#ccff00';
-        ctx.font = '900 54px Outfit, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 48px Outfit, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('SOMOSPADEL BARCELONA', 540, 360);
+        ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 540, 335);
 
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 36px Outfit, sans-serif';
+        // Pill de categoría y fase
         const stageTxt = match.stage && match.stage !== 'group'
             ? (match.matchName || match.stage.toUpperCase())
             : `GRUPO ${match.group || ''}`;
-        ctx.fillText(`${match.category.toUpperCase()}  ·  ${stageTxt}`, 540, 425);
-
-        // Tarjeta central del marcador
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.strokeStyle = 'rgba(204,255,0,0.55)';
-        ctx.lineWidth = 4;
+        const catLabel = `${match.category.toUpperCase()}  ·  ${stageTxt}`;
+        ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.roundRect(70, 520, 940, 680, 38);
+        ctx.roundRect(190, 370, 700, 68, 34);
         ctx.fill();
+        ctx.fillStyle = '#ccff00';
+        ctx.font = '800 30px Outfit, sans-serif';
+        ctx.fillText(catLabel, 540, 415);
+
+        // Tarjeta central blanca con sombra elegante
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
+        ctx.shadowBlur = 36;
+        ctx.shadowOffsetY = 14;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(70, 495, 940, 690, 36);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Barra superior de la tarjeta
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(72, 497, 936, 86, [34, 34, 0, 0]);
+        ctx.fill();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(72, 583);
+        ctx.lineTo(1008, 583);
         ctx.stroke();
 
         const sA = parseInt(match.scoreA) || 0;
@@ -11503,51 +11637,58 @@ async function shareMatchCard(matchId) {
         const winB = sB > sA;
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '800 28px Outfit, sans-serif';
-        ctx.fillText('RESULTADO OFICIAL', 540, 595);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '800 26px Outfit, sans-serif';
+        ctx.fillText('RESULTADO OFICIAL', 540, 550);
 
+        // Equipo A
         ctx.textAlign = 'left';
-        ctx.fillStyle = winA ? '#ccff00' : '#ffffff';
-        ctx.font = '800 46px Outfit, sans-serif';
-        ctx.fillText((winA ? '🏆 ' : '') + match.teamA.slice(0, 26), 120, 760);
+        ctx.fillStyle = winA ? '#0f172a' : '#475569';
+        ctx.font = (winA ? '900 ' : '700 ') + '44px Outfit, sans-serif';
+        ctx.fillText((winA ? '🏆 ' : '') + match.teamA.slice(0, 25), 120, 745);
 
         ctx.textAlign = 'right';
-        ctx.font = '900 130px Outfit, sans-serif';
-        ctx.fillStyle = winA ? '#ccff00' : '#94a3b8';
-        ctx.fillText(String(sA), 955, 785);
+        ctx.font = '900 128px Outfit, sans-serif';
+        ctx.fillStyle = winA ? '#0f172a' : '#94a3b8';
+        ctx.fillText(String(sA), 955, 775);
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        // Separador fino
+        ctx.strokeStyle = '#e2e8f0';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(120, 880);
-        ctx.lineTo(960, 880);
+        ctx.moveTo(120, 865);
+        ctx.lineTo(960, 865);
         ctx.stroke();
 
+        // Equipo B
         ctx.textAlign = 'left';
-        ctx.fillStyle = winB ? '#ccff00' : '#ffffff';
-        ctx.font = '800 46px Outfit, sans-serif';
-        ctx.fillText((winB ? '🏆 ' : '') + match.teamB.slice(0, 26), 120, 1045);
+        ctx.fillStyle = winB ? '#0f172a' : '#475569';
+        ctx.font = (winB ? '900 ' : '700 ') + '44px Outfit, sans-serif';
+        ctx.fillText((winB ? '🏆 ' : '') + match.teamB.slice(0, 25), 120, 1030);
 
         ctx.textAlign = 'right';
-        ctx.font = '900 130px Outfit, sans-serif';
-        ctx.fillStyle = winB ? '#ccff00' : '#94a3b8';
-        ctx.fillText(String(sB), 955, 1070);
+        ctx.font = '900 128px Outfit, sans-serif';
+        ctx.fillStyle = winB ? '#0f172a' : '#94a3b8';
+        ctx.fillText(String(sB), 955, 1060);
 
+        // Info pista y hora
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '700 36px Outfit, sans-serif';
-        ctx.fillText(`📍 ${match.court || 'Pista'}   ·   🕒 ${match.time || ''}`, 540, 1315);
+        ctx.fillStyle = '#334155';
+        ctx.font = '800 32px Outfit, sans-serif';
+        ctx.fillText(`📍 ${match.court || 'Pista'}   ·   🕒 ${match.time || ''}`, 540, 1265);
 
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = '#64748b';
         ctx.font = '700 28px Outfit, sans-serif';
-        ctx.fillText('@somospadelbarcelona  ·  #SomosPadelBCN', 540, 1410);
+        ctx.fillText('@somospadelbarcelona_  ·  #SomosPadelBCN', 540, 1325);
+
+        // QR Grupo de WhatsApp
+        await drawWhatsAppQrBannerOnCanvas(ctx, 1080, 1370);
 
         // Franja de patrocinadores en la parte inferior
         ctx.fillStyle = '#64748b';
-        ctx.font = '700 22px Outfit, sans-serif';
-        ctx.fillText('PATROCINADORES OFICIALES', 540, 1595);
-        await drawSponsorsFooterOnCanvas(ctx, 1080, 1625);
+        ctx.font = '800 22px Outfit, sans-serif';
+        ctx.fillText('COLABORADORES Y PATROCINADORES OFICIALES', 540, 1575);
+        await drawSponsorsFooterOnCanvas(ctx, 1080, 1600);
 
         await shareOrDownloadCanvas(
             canvas,
@@ -11585,93 +11726,140 @@ async function shareChampionCard(category) {
         canvas.height = 1920;
         const ctx = canvas.getContext('2d');
 
-        const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-        grad.addColorStop(0, '#09090b');
-        grad.addColorStop(0.5, '#1c1917');
-        grad.addColorStop(1, '#422006');
+        // Fondo blanco editorial PRO para Campeones
+        const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.65, '#f8fafc');
+        grad.addColorStop(1, '#f1f5f9');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1080, 1920);
 
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(0, 0, 1080, 26);
+        // Doble franja superior de marca (negro + dorado)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 1080, 18);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(0, 18, 1080, 10);
 
         const logo = await loadCanvasImage('logo-somospadel-bcn.png');
         if (logo) {
             ctx.save();
+            ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+            ctx.shadowBlur = 24;
+            ctx.shadowOffsetY = 8;
             ctx.beginPath();
-            ctx.arc(540, 190, 90, 0, Math.PI * 2);
+            ctx.arc(540, 175, 88, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(540, 175, 84, 0, Math.PI * 2);
             ctx.closePath();
             ctx.clip();
-            ctx.drawImage(logo, 450, 100, 180, 180);
+            ctx.drawImage(logo, 456, 91, 168, 168);
             ctx.restore();
-            ctx.strokeStyle = '#facc15';
+
+            ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 6;
             ctx.beginPath();
-            ctx.arc(540, 190, 90, 0, Math.PI * 2);
+            ctx.arc(540, 175, 86, 0, Math.PI * 2);
             ctx.stroke();
         }
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#facc15';
-        ctx.font = '900 44px Outfit, sans-serif';
-        ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 540, 355);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '800 32px Outfit, sans-serif';
+        ctx.fillText('5º OPEN SOMOSPÁDEL BCN', 540, 325);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 120px Outfit, sans-serif';
-        ctx.fillText('🏆', 540, 510);
+        // Trofeo
+        ctx.font = '900 116px Outfit, sans-serif';
+        ctx.fillText('🏆', 540, 475);
 
-        ctx.fillStyle = '#ccff00';
-        ctx.font = '900 76px Outfit, sans-serif';
-        ctx.fillText('¡CAMPEONES!', 540, 625);
-
-        ctx.fillStyle = '#e5e7eb';
-        ctx.font = '800 42px Outfit, sans-serif';
-        ctx.fillText(category.toUpperCase(), 540, 695);
-
-        // Caja Campeones
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(70, 770, 940, 260, 34);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#facc15';
-        ctx.font = '800 28px Outfit, sans-serif';
-        ctx.fillText('PAREJA CAMPEONA', 540, 845);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 54px Outfit, sans-serif';
-        ctx.fillText(champion.slice(0, 28), 540, 940);
-
-        // Marcador Final
-        ctx.fillStyle = '#ccff00';
+        // Título ¡CAMPEONES!
+        ctx.fillStyle = '#0f172a';
         ctx.font = '900 84px Outfit, sans-serif';
-        ctx.fillText(scoreText, 540, 1165);
+        ctx.fillText('¡CAMPEONES!', 540, 585);
 
-        // Subcampeones
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-        ctx.lineWidth = 2;
+        // Pill Categoría
+        ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.roundRect(120, 1230, 840, 175, 26);
+        ctx.roundRect(290, 620, 500, 68, 34);
+        ctx.fill();
+        ctx.fillStyle = '#ccff00';
+        ctx.font = '900 34px Outfit, sans-serif';
+        ctx.fillText(category.toUpperCase(), 540, 666);
+
+        // Tarjeta Campeones (blanca con borde dorado y sombra)
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.18)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(70, 745, 940, 260, 34);
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
 
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '800 26px Outfit, sans-serif';
-        ctx.fillText('SUBCAMPEONES', 540, 1290);
+        ctx.fillStyle = '#b45309';
+        ctx.font = '800 28px Outfit, sans-serif';
+        ctx.fillText('PAREJA CAMPEONA', 540, 825);
 
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 54px Outfit, sans-serif';
+        ctx.fillText(champion.slice(0, 28), 540, 920);
+
+        // Marcador Final en píldora pro
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(355, 1055, 370, 112, 56);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#ccff00';
+        ctx.font = '900 72px Outfit, sans-serif';
+        ctx.fillText(scoreText, 540, 1136);
+
+        // Tarjeta Subcampeones
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(120, 1220, 840, 175, 28);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '800 24px Outfit, sans-serif';
+        ctx.fillText('SUBCAMPEONES', 540, 1280);
+
+        ctx.fillStyle = '#1e293b';
         ctx.font = '800 40px Outfit, sans-serif';
-        ctx.fillText(runnerUp.slice(0, 30), 540, 1360);
+        ctx.fillText(runnerUp.slice(0, 30), 540, 1348);
 
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = '#64748b';
         ctx.font = '700 28px Outfit, sans-serif';
-        ctx.fillText('@somospadelbarcelona  ·  #SomosPadelBCN', 540, 1500);
+        ctx.fillText('@somospadelbarcelona_  ·  #SomosPadelBCN', 540, 1440);
 
-        await drawSponsorsFooterOnCanvas(ctx, 1080, 1620);
+        // QR Grupo de WhatsApp
+        await drawWhatsAppQrBannerOnCanvas(ctx, 1080, 1475);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '800 22px Outfit, sans-serif';
+        ctx.fillText('COLABORADORES Y PATROCINADORES OFICIALES', 540, 1665);
+        await drawSponsorsFooterOnCanvas(ctx, 1080, 1690);
 
         await shareOrDownloadCanvas(
             canvas,
