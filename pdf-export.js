@@ -86,8 +86,8 @@
             title: 'PREMIOS Y EVENTO',
             items: [
                 ['Welcome Pack', 'Pack de bienvenida sorpresa para todos los participantes inscritos en el torneo.'],
-                ['Campeones', 'Paletilla de jamón para los grandes campeones del torneo y premios para finalistas.'],
-                ['Sorteos y Consolación', 'Premios especiales en la Americana de Consolación y sorteos de patrocinadores durante la entrega de trofeos.']
+                ['Campeones y Subcampeones', 'Paletilla de jamón para los campeones. Subcampeones: bolsa con productos cosméticos de Laboratorios Lensa y protectores de pala de SevenKarbon.'],
+                ['Sorteos y Consolación', 'Americana de Consolación: bolsa con productos cosméticos de Laboratorios Lensa + camiseta Almezheir. Además, gran sorteo de patrocinadores durante la entrega de trofeos.']
             ]
         }
     ];

@@ -297,7 +297,8 @@ class PadelBot {
                             <div class="bgs-card-hdr"><span class="bgs-ico">🍖</span> <strong>Premios y Sorteo Final</strong></div>
                             <ul>
                                 <li><strong>Campeones</strong>: Paletilla de Jamón (x2).</li>
-                                <li><strong>Subcampeones</strong>: Pack Cookies Luvidocookies (x2).</li>
+                                <li><strong>Subcampeones</strong>: Bolsa con productos cosméticos de Laboratorios Lensa + protectores de pala SevenKarbon.</li>
+                                <li><strong>Americana Consolación</strong>: Bolsa con productos cosméticos de Laboratorios Lensa + camiseta Almezheir.</li>
                                 <li><strong>Sorteo Final</strong> para todos los asistentes (Paletilla, ropa, bravas y mucho más).</li>
                             </ul>
                             <button type="button" class="bgs-ask-btn" data-bot-query="Premios y Jamón">Ver lista completa de premios →</button>
@@ -863,9 +864,9 @@ class PadelBot {
         }
 
         // 13. PREMIOS Y SORTEO
-        if (q.includes("premio") || q.includes("ganar") || q.includes("jamon") || q.includes("regalo") || q.includes("sorteo") || q.includes("cookies")) {
+        if (q.includes("premio") || q.includes("ganar") || q.includes("jamon") || q.includes("regalo") || q.includes("sorteo") || q.includes("cookies") || q.includes("lensa") || q.includes("sevenkarbon") || q.includes("consolacion")) {
             return {
-                text: `¡Premios Espectaculares y Sorteo de Lujo! 🎁✨\n\n🏆 **PREMIOS TORNEO:**\n• **Campeones:** Paletilla de Jamón (x2)\n• **Subcampeones:** Pack Cookies Luvidocookies (x2)\n\n👇 **SORTEO FINAL (Para todos los asistentes):**\n1. 🍖 **Paletilla de Jamón**\n2. 🏥 Exploración biomecánica\n3. 🧢 2x Gorras Dormilona\n4. 🧥 Sudadera + 👕 Camiseta Dormilona\n5. 🧥 Sudadera + 👕 Camiseta + 🎽 Prenda Shot to Kill\n6. 🍻 Dos bebidas + Bravas\n7. 🧦 4x Packs de Calcetines Cromos`,
+                text: `¡Premios Espectaculares y Sorteo de Lujo! 🎁✨\n\n🏆 **PREMIOS TORNEO:**\n• **Campeones:** Paletilla de Jamón (x2)\n• **Subcampeones:** Bolsa con productos cosméticos de Laboratorios Lensa + protectores de pala SevenKarbon\n• **Americana Consolación:** Bolsa con productos cosméticos de Laboratorios Lensa + camiseta Almezheir\n\n👇 **SORTEO FINAL (Para todos los asistentes):**\n1. 🍖 **Paletilla de Jamón** (Premio Top Final)\n2. 🎾 2x Paleteros\n3. 🍟 2x Bravas + 2 refrescos\n4. 🎾 4x Toallas Babolat\n5. 🎭 Entradas teatro Impro Show (Entrada doble)\n6. 🏆 2x Americana Somos Pádel BCN gratis\n7. 🎾 2x Botes de pelotas Adidas\n8. 👕 10x Camisetas Almezheir\n9. 🍝 Caja de pasta Dori Dori\n10. 💆 2x Masajes de 30 minutos`,
                 followUps: ["🏆 Horario eliminatorias", "👑 Líderes del torneo", "🔮 ¿Paso a eliminatorias?", "🏆 Mi próximo partido"]
             };
         }

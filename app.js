@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.21-NAVIDAD-2026";
+const APP_VERSION = "4.2.22-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -448,11 +448,11 @@ const RAW_TEAMS = {
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Óscar Coscolín", "Ernesto Rodera", "Javier González", "Jose García"]
     },
     "3ª Masculina": {
-        "A": ["Álex Espinosa", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Héctor López", "Aitor Davalillo", "Izak Davalillo"],
+        "A": ["Álex Espinosa", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Néstor López", "Aitor Davalillo", "Izak Davalillo"],
         "B": ["Iberio Pérez", "Pablo Brun", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otín", "Xavi Perea", "Edgar Rodríguez"]
     },
     "4ª Mixta": {
-        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Sobrina Sonia"],
+        "A": ["Álex Cuadra", "Pili Jorques", "Julio Jiménez", "Sonja Nijhof", "Natalia Guash", "Javier Frauca", "Mario Sanz", "Lucía León"],
         "B": ["Cristina López", "Javi León", "Lola Caro", "Antonio Navajas", "Ángel Naranjo", "Anna Soler", "Teresa Gómez", "Roberto Sanchís"],
         "C": ["Sergio Albert", "Gemma Saveedra", "Esther Carrillo", "David Messeger", "Jordi Díaz", "Mari Carmen", "Natalia Madrigal", "Miguel Alegría"],
         "D": ["Sonia López", "Toni Millán", "Carlota Calabuig", "Jordi Seuba", "Jessica Arteaga", "Fernando Alvarado", "Maria Lluisa", "Enrique Fontoba"]
@@ -750,6 +750,77 @@ window.tournamentData = (function () {
     } catch (e) { return null; }
 })();
 
+// Parche oficial automático (idempotente): corrige nombres y migra 4ª Femenina a Grupo Único de 6 parejas
+function applyOfficialTournamentPatches(data) {
+    if (!data || !Array.isArray(data.matches)) return false;
+    let changed = false;
+
+    const NAME_REPLACEMENTS = [
+        ['Sobrina Sonia', 'Lucía León'],
+        ['sobrina sonia', 'Lucía León'],
+        ['Héctor López', 'Néstor López'],
+        ['Hector Lopez', 'Néstor López'],
+        ['Héctor Lopez', 'Néstor López'],
+        ['Hector López', 'Néstor López']
+    ];
+
+    const fixName = (str) => {
+        if (typeof str !== 'string') return str;
+        let out = str;
+        for (const [from, to] of NAME_REPLACEMENTS) {
+            if (out.includes(from)) out = out.split(from).join(to);
+        }
+        return out;
+    };
+
+    // 1. Corregir nombres en todos los partidos
+    data.matches.forEach(m => {
+        if (typeof m.teamA === 'string') {
+            const nextA = fixName(m.teamA);
+            if (nextA !== m.teamA) { m.teamA = nextA; changed = true; }
+        }
+        if (typeof m.teamB === 'string') {
+            const nextB = fixName(m.teamB);
+            if (nextB !== m.teamB) { m.teamB = nextB; changed = true; }
+        }
+    });
+
+    // Corregir también si el usuario tenía guardado uno de estos nombres como su pareja favorita
+    try {
+        const fav = localStorage.getItem('somospadel_my_team');
+        if (fav) {
+            const nextFav = fixName(fav);
+            if (nextFav !== fav) localStorage.setItem('somospadel_my_team', nextFav);
+        }
+    } catch (_) {}
+
+    // 2. Migrar 4ª Femenina a Grupo Único de 6 parejas (9 partidos = 3 por pareja de 30 min) si aún está en 2 grupos (A y B)
+    const femGroupMatches = data.matches.filter(m =>
+        m.category === '4ª Femenina' && (!m.stage || m.stage === 'group')
+    );
+    const hasFemGroupB = femGroupMatches.some(m => String(m.group || '').toUpperCase() === 'B');
+    const femHasScores = femGroupMatches.some(m =>
+        m.status === 'finished' || m.status === 'live' ||
+        (m.scoreA !== null && m.scoreA !== undefined && m.scoreA !== '' && Number(m.scoreA) > 0) ||
+        (m.scoreB !== null && m.scoreB !== undefined && m.scoreB !== '' && Number(m.scoreB) > 0)
+    );
+
+    if ((hasFemGroupB || femGroupMatches.length !== 9) && !femHasScores) {
+        const fresh = generateInitialData();
+        const freshFemMatches = fresh.matches.filter(m => m.category === '4ª Femenina');
+        if (freshFemMatches.length > 0) {
+            data.matches = [
+                ...data.matches.filter(m => m.category !== '4ª Femenina'),
+                ...freshFemMatches
+            ];
+            changed = true;
+            console.log('✅ Migración automática aplicada: 4ª Femenina -> Grupo Único de 6 parejas (9 partidos).');
+        }
+    }
+
+    return changed;
+}
+
 // Force initial setup if data is corrupt or missing
 function validateAndRepairData() {
     try {
@@ -759,6 +830,8 @@ function validateAndRepairData() {
             if (typeof updatePlayoffCalculations === 'function') updatePlayoffCalculations();
             // YA NO GUARDAMOS AQUÍ. Esperamos a que Firebase nos diga si hay algo en la nube.
         }
+
+        applyOfficialTournamentPatches(tournamentData);
 
         // DE-DUPLICATE CATEGORIES (Fix for duplicates issue)
         if (tournamentData.categories) {
@@ -1509,6 +1582,7 @@ function syncWithFirebase() {
                 });
             }
 
+            const patchedCloud = applyOfficialTournamentPatches(cloudData);
             tournamentData = cloudData;
             // Recalcular SIEMPRE con el motor Reloj Suizo al recibir datos en vivo
             if (typeof updatePlayoffCalculations === 'function') {
@@ -1517,6 +1591,16 @@ function syncWithFirebase() {
             window.__lastRealtimeSyncAt = new Date();
 
             localStorage.setItem('tournamentData', JSON.stringify(tournamentData));
+
+            // Si el panel Admin detectó datos antiguos en la nube (ej. 4ª Fem en 2 grupos o nombres viejos), persistir el parche en Firebase
+            if (patchedCloud && isAdminPage && !window.__officialPatchSyncedToCloud) {
+                window.__officialPatchSyncedToCloud = true;
+                setTimeout(() => {
+                    if (typeof saveState === 'function') {
+                        saveState().catch(() => {});
+                    }
+                }, 400);
+            }
 
             // Actualizar indicador de estado
             if (inFlightMatchIds.size > 0) {
@@ -4662,9 +4746,8 @@ const DEFAULT_TV_RAFFLE_PRIZES = [
     { id: 'pr-stat-favor', name: '🔥 PAREJA CON MÁS JUEGOS A FAVOR · 2 camisetas Almezheir', winner: '', statType: 'mas-favor' },
     { id: 'pr-stat-contra', name: '💪 PAREJA CON MENOS JUEGOS EN CONTRA · 2 camisetas Almezheir', winner: '', statType: 'menos-contra' },
     { id: 'pr-stat-partido', name: '💪 PAREJA CON MÁS JUEGOS EN UN PARTIDO · 2 camisetas Almezheir', winner: '', statType: 'mas-partido' },
-    { id: 'pr-paletero-1', name: '🎾 Paletero (1/3)', winner: '' },
-    { id: 'pr-paletero-2', name: '🎾 Paletero (2/3)', winner: '' },
-    { id: 'pr-paletero-3', name: '🎾 Paletero (3/3)', winner: '' },
+    { id: 'pr-paletero-1', name: '🎾 Paletero (1/2)', winner: '' },
+    { id: 'pr-paletero-2', name: '🎾 Paletero (2/2)', winner: '' },
     { id: 'pr-bravas-1', name: '🍟 Bravas + 2 refrescos (1/2)', winner: '' },
     { id: 'pr-bravas-2', name: '🍟 Bravas + 2 refrescos (2/2)', winner: '' },
     { id: 'pr-toalla-1', name: '🎾 Toalla Babolat (1/4)', winner: '' },
@@ -11340,8 +11423,11 @@ const CA_PHRASE_REPLACEMENTS = [
     ['Acceso a vestuarios, lavabos y zonas comunes del club junto a las pistas.', 'Accés a vestidors, lavabos i zones comunes del club al costat de les pistes.'],
     ['Pack de bienvenida sorpresa para todos los participantes inscritos en el torneo.', 'Pack de benvinguda sorpresa per a tots els participants inscrits al torneig.'],
     ['Paletilla de jamón', 'Espatlla de pernil'],
-    ['para los grandes campeones del torneo y premios para finalistas!', 'per als grans campions del torneig i premis per a finalistes!'],
-    ['Premios especiales en la Americana de Consolación y sorteos de patrocinadores durante la entrega de trofeos.', 'Premis especials a l\'Americana de Consolació i sorteigs de patrocinadors durant l\'entrega de trofeus.'],
+    ['para los campeones! Subcampeones: bolsa con productos cosméticos de', 'per als campions! Subcampions: bossa amb productes cosmètics de'],
+    ['y protectores de pala de', 'i protectors de pala de'],
+    ['Americana de Consolación: bolsa con productos cosméticos de', 'Americana de Consolació: bossa amb productes cosmètics de'],
+    ['+ camiseta', '+ samarreta'],
+    ['Además, gran sorteo de patrocinadores durante la entrega de trofeos.', 'A més, gran sorteig de patrocinadors durant l\'entrega de trofeus.'],
     ['Si hay empate a juegos (ej. 2-2), el tanto del juego inacabado servirá para desempatar el partido.', 'Si hi ha empat a jocs (ex. 2-2), el punt del joc inacabat servirà per desempatar el partit.'],
     ['Todos los juegos se deciden con punto de oro en 40-40.', "Tots els jocs es decideixen amb punt d'or a 40-40."],
     ['Ante cualquier desacuerdo en una bola, se repite el punto.', 'Davant qualsevol desacord en una pilota, es repeteix el punt.'],
