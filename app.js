@@ -3586,6 +3586,15 @@ const DEFAULT_COLLABORATORS = [
         tier: 'colaborador',
         active: true,
         fixed: true
+    },
+    {
+        id: 'fixed_lensa',
+        name: 'Lensa',
+        logo: 'logos-colaboradores/lensa.jpg',
+        url: '',
+        tier: 'colaborador',
+        active: true,
+        fixed: true
     }
 ];
 
@@ -3806,9 +3815,14 @@ async function handleCollaboratorFilesUpload(fileList) {
     }
 
     if (addedCount > 0) {
-        await saveState();
+        try {
+            await saveState();
+        } catch (err) {
+            console.warn('Colaborador guardado en local (Firebase pendiente):', err);
+        }
         renderAdminCollaboratorsView();
-        showToast(addedCount === 1 ? 'Logo de colaborador añadido y sincronizado.' : `${addedCount} logos añadidos y sincronizados.`, 'success');
+        if (typeof renderPublicCollaborators === 'function') renderPublicCollaborators();
+        showToast(addedCount === 1 ? 'Logo de colaborador añadido y guardado.' : `${addedCount} logos añadidos y guardados.`, 'success');
     }
 }
 window.handleCollaboratorFilesUpload = handleCollaboratorFilesUpload;
@@ -3834,9 +3848,17 @@ async function addCollaboratorByUrl() {
         active: true
     });
 
-    await saveState();
+    try {
+        await saveState();
+    } catch (err) {
+        console.warn('Colaborador guardado en local (Firebase pendiente):', err);
+    }
+    if (nameInput) nameInput.value = '';
+    if (logoInput) logoInput.value = '';
+    if (urlInput) urlInput.value = '';
     renderAdminCollaboratorsView();
-    showToast(`Colaborador "${name}" añadido.`, 'success');
+    if (typeof renderPublicCollaborators === 'function') renderPublicCollaborators();
+    showToast(`Colaborador "${name}" añadido y guardado.`, 'success');
 }
 window.addCollaboratorByUrl = addCollaboratorByUrl;
 
@@ -4828,7 +4850,7 @@ function getAlreadyAwardedTeams(prizesList, excludePrizeId = null) {
     (prizesList || []).forEach(p => {
         if (!p || !p.winner || (excludePrizeId && p.id === excludePrizeId)) return;
         const rawTeam = String(p.winner).split('(')[0].trim();
-        if (rawTeam) awarded.add(rawTeam.toLowerCase());
+        if (rawTeam) awarded.add(normalizeRafflePlayerKey(rawTeam));
     });
     return awarded;
 }
@@ -4893,8 +4915,8 @@ function computeSpecialAwardWinner(statType, excludeTeams = new Set(), excludePl
 
     // Excluir parejas que ya han ganado cualquier otro premio (estadístico o de sorteo)
     const eligible = allList.filter(t => {
-        if (excludeTeams.has(t.name.toLowerCase())) return false;
-        const members = t.name.split('/').map(s => s.trim().toLowerCase()).filter(Boolean);
+        if (excludeTeams.has(normalizeRafflePlayerKey(t.name))) return false;
+        const members = t.name.split('/').map(s => normalizeRafflePlayerKey(s)).filter(Boolean);
         if (members.some(m => excludePlayers.has(m))) return false;
         return true;
     });
@@ -4935,7 +4957,7 @@ window.launchStatAwardPrize = function (prizeId) {
     const item = list.find(x => x.id === prizeId);
     if (!item || !item.statType) return;
     const excludeTeams = getAlreadyAwardedTeams(list, prizeId);
-    const excludePlayers = new Set(Array.from(getAlreadyAwardedPlayers(list, prizeId)).map(s => s.toLowerCase()));
+    const excludePlayers = new Set(Array.from(getAlreadyAwardedPlayers(list, prizeId)).map(s => normalizeRafflePlayerKey(s)));
     const calc = computeSpecialAwardWinner(item.statType, excludeTeams, excludePlayers);
     if (!calc) {
         if (typeof showToast === 'function') showToast('Aún no hay partidos finalizados para calcular esta estadística', 'error');
@@ -4958,11 +4980,14 @@ window.launchStatAwardPrize = function (prizeId) {
 };
 
 window.loadOfficialTvRafflePrizes = function () {
-    if (!confirm('¿Cargar la lista oficial completa de los 33 premios (5 estadísticos + 28 de sorteo con la Paletilla de Jamón al final)?')) return;
+    const total = DEFAULT_TV_RAFFLE_PRIZES.length;
+    const statCount = DEFAULT_TV_RAFFLE_PRIZES.filter(p => p.statType).length;
+    const raffleCount = total - statCount;
+    if (!confirm(`¿Cargar la lista oficial completa de los ${total} premios (${statCount} estadísticos + ${raffleCount} de sorteo con la Paletilla de Jamón al final)?`)) return;
     const list = DEFAULT_TV_RAFFLE_PRIZES.map(p => ({ ...p }));
     saveTvRafflePrizes(list);
     renderTvRafflePrizesList();
-    if (typeof showToast === 'function') showToast('🎰 Lista oficial de 33 premios cargada', 'success');
+    if (typeof showToast === 'function') showToast(`🎰 Lista oficial de ${total} premios cargada (${statCount} estadísticos + ${raffleCount} de sorteo)`, 'success');
 };
 
 function getTvRafflePrizes() {
@@ -5056,7 +5081,10 @@ function renderTvRafflePrizesList() {
     const eligibleCount = allPlayers.filter(p => !alreadyWonLower.has(normalizeRafflePlayerKey(p))).length;
 
     if (countEl) {
-        countEl.textContent = `👥 ${eligibleCount} de ${allPlayers.length} jugadores/as en el bombo`;
+        const statCount = prizes.filter(p => p.statType).length;
+        const raffleCount = prizes.length - statCount;
+        const awardedCount = prizes.filter(p => p.winner).length;
+        countEl.textContent = `🎁 ${prizes.length} premios (${statCount} estadísticos + ${raffleCount} de sorteo) · ${awardedCount}/${prizes.length} entregados · 👥 ${eligibleCount} de ${allPlayers.length} jugadores/as en el bombo`;
     }
     if (!container) return;
     if (!prizes.length) {
@@ -5067,7 +5095,7 @@ function renderTvRafflePrizesList() {
         const safeId = safeHtml(p.id).replace(/'/g, "\\'");
         const isTop = !!(p.isTop || /paletilla|jam[oó]n/i.test(p.name));
         const isStat = !!p.statType;
-        const excludePlayersLower = new Set(Array.from(getAlreadyAwardedPlayers(prizes, p.id)).map(s => s.toLowerCase()));
+        const excludePlayersLower = new Set(Array.from(getAlreadyAwardedPlayers(prizes, p.id)).map(s => normalizeRafflePlayerKey(s)));
         const autoPreview = isStat && !p.winner ? computeSpecialAwardWinner(p.statType, getAlreadyAwardedTeams(prizes, p.id), excludePlayersLower) : null;
         const borderCol = p.winner ? 'rgba(34,197,94,0.45)' : (isTop ? 'rgba(250,204,21,0.75)' : (isStat ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.14)'));
         const bgCol = p.winner ? 'rgba(22,163,74,0.16)' : (isTop ? 'rgba(250,204,21,0.14)' : (isStat ? 'rgba(56,189,248,0.08)' : 'rgba(255,255,255,0.06)'));
@@ -5177,7 +5205,10 @@ window.shareTvRafflePrizesWhatsApp = function () {
 };
 
 window.resetTvRaffleWinners = function () {
-    const list = getTvRafflePrizes().map(p => ({ ...p, winner: '' }));
+    const current = getTvRafflePrizes();
+    const awardedCount = current.filter(p => p.winner).length;
+    if (awardedCount > 0 && !confirm(`¿Reiniciar el bombo y borrar los ${awardedCount} ganador(es) ya sorteados?`)) return;
+    const list = current.map(p => ({ ...p, winner: '' }));
     saveTvRafflePrizes(list);
     renderTvRafflePrizesList();
     if (typeof showToast === 'function') showToast('Bombo reiniciado: todos los jugadores vuelven a entrar', 'info');
@@ -6365,7 +6396,7 @@ function renderAdminTvControlView() {
                             </div>
                             <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
                                 <button type="button" onclick="shareTvRafflePrizesWhatsApp()" title="Compartir la lista completa de premios por WhatsApp" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(37,211,102,0.6);background:rgba(37,211,102,0.18);color:#4ade80;font-weight:900;font-size:0.7rem;cursor:pointer;">📲 Compartir por WhatsApp</button>
-                                <button type="button" onclick="loadOfficialTvRafflePrizes()" title="Cargar la lista oficial real de 33 premios" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);color:#fde047;font-weight:900;font-size:0.7rem;cursor:pointer;">📋 Cargar Sorteo Real (33)</button>
+                                <button type="button" onclick="loadOfficialTvRafflePrizes()" title="Cargar la lista oficial real de ${DEFAULT_TV_RAFFLE_PRIZES.length} premios" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);color:#fde047;font-weight:900;font-size:0.7rem;cursor:pointer;">📋 Cargar Sorteo Real (${DEFAULT_TV_RAFFLE_PRIZES.length})</button>
                                 <button type="button" onclick="replayLastTvRaffle(false)" title="Volver a lanzar la animación del último sorteo" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(204,255,0,0.45);background:rgba(204,255,0,0.14);color:#ccff00;font-weight:800;font-size:0.7rem;cursor:pointer;">🔁 Repetir Animación</button>
                                 <button type="button" onclick="replayLastTvRaffle(true)" title="Grabar y descargar vídeo de la ruleta en la TV" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.15);color:#7dd3fc;font-weight:800;font-size:0.7rem;cursor:pointer;">📥 Descargar Vídeo</button>
                                 <button type="button" onclick="resetTvRaffleWinners()" style="padding:0.32rem 0.6rem;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:800;font-size:0.7rem;cursor:pointer;">↺ Reiniciar Bombo</button>
@@ -11776,10 +11807,14 @@ async function shareChampionCard(category) {
         ctx.font = '900 116px Outfit, sans-serif';
         ctx.fillText('🏆', 540, 475);
 
-        // Título ¡CAMPEONES!
+        const isFemenina = /fem/i.test(category || '');
+        const champTitle = isFemenina ? '¡CAMPEONAS!' : '¡CAMPEONES!';
+        const runnerUpLabel = isFemenina ? 'SUBCAMPEONAS' : 'SUBCAMPEONES';
+
+        // Título ¡CAMPEONES! / ¡CAMPEONAS!
         ctx.fillStyle = '#0f172a';
         ctx.font = '900 84px Outfit, sans-serif';
-        ctx.fillText('¡CAMPEONES!', 540, 585);
+        ctx.fillText(champTitle, 540, 585);
 
         // Pill Categoría
         ctx.fillStyle = '#0f172a';
@@ -11843,7 +11878,7 @@ async function shareChampionCard(category) {
 
         ctx.fillStyle = '#64748b';
         ctx.font = '800 24px Outfit, sans-serif';
-        ctx.fillText('SUBCAMPEONES', 540, 1280);
+        ctx.fillText(runnerUpLabel, 540, 1280);
 
         ctx.fillStyle = '#1e293b';
         ctx.font = '800 40px Outfit, sans-serif';
@@ -11863,10 +11898,10 @@ async function shareChampionCard(category) {
 
         await shareOrDownloadCanvas(
             canvas,
-            `somospadel_campeones_${category.replace(/\s+/g, '_')}.png`,
-            `¡Campeones ${category} - 5º OPEN SOMOSPÁDEL BCN!`,
-            `🏆 Campeones ${category}: ${champion} (${scoreText} vs ${runnerUp})`,
-            'Tarjeta de Campeones 9:16 descargada'
+            `somospadel_${isFemenina ? 'campeonas' : 'campeones'}_${category.replace(/\s+/g, '_')}.png`,
+            `${isFemenina ? '¡Campeonas' : '¡Campeones'} ${category} - 5º OPEN SOMOSPÁDEL BCN!`,
+            `🏆 ${isFemenina ? 'Campeonas' : 'Campeones'} ${category}: ${champion} (${scoreText} vs ${runnerUp})`,
+            `Tarjeta de ${isFemenina ? 'Campeonas' : 'Campeones'} 9:16 descargada`
         );
     } catch (err) {
         if (err && err.name !== 'AbortError') {
