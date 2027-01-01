@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.22-NAVIDAD-2026";
+const APP_VERSION = "4.2.24-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -479,7 +479,7 @@ const SCHEDULE_CONFIG = {
         { cat: "3ª Masculina", groups: ["B"], courts: ["Pista 7", "Pista 10"] },
         { cat: "4ª Masculina", groups: ["B"], courts: ["Pista 5", "Pista 6"] },
         { cat: "4ª Mixta", groups: ["A"], courts: ["Pista 2", "Pista 3"] },
-        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 11", "Pista 13"] }
+        { cat: "4ª Mixta", groups: ["B"], courts: ["Pista 8", "Pista 9"] }
     ],
     "14:40": [
         { cat: "4ª Femenina", groups: ["A"], courts: ["Pista 1", "Pista 4", "Pista 7"] },
@@ -816,6 +816,23 @@ function applyOfficialTournamentPatches(data) {
             changed = true;
             console.log('✅ Migración automática aplicada: 4ª Femenina -> Grupo Único de 6 parejas (9 partidos).');
         }
+    }
+
+    // 3. Si los datos de la nube son de una versión anterior y aún no se ha jugado ningún partido,
+    // regenerar todos los grupos desde RAW_TEAMS para que cuadren los cambios oficiales de grupos/parejas.
+    const anyPlayed = data.matches.some(m =>
+        m.status === 'finished' || m.status === 'live' ||
+        (m.scoreA !== null && m.scoreA !== undefined && m.scoreA !== '' && Number(m.scoreA) > 0) ||
+        (m.scoreB !== null && m.scoreB !== undefined && m.scoreB !== '' && Number(m.scoreB) > 0)
+    );
+    if (data.editionVersion !== APP_VERSION && !anyPlayed) {
+        const fresh = generateInitialData();
+        data.matches = fresh.matches;
+        data.groups = fresh.groups;
+        data.categories = fresh.categories;
+        data.editionVersion = APP_VERSION;
+        changed = true;
+        console.log(`✅ Grupos actualizados automáticamente a la versión ${APP_VERSION}.`);
     }
 
     return changed;
