@@ -448,7 +448,7 @@ const RAW_TEAMS = {
         "B": ["Miguel Muñoz", "Alberto Muñoz", "Bernat Pecharoman", "Pol Tregon", "Óscar Coscolín", "Ernesto Rodera", "Javier González", "Jose García"]
     },
     "3ª Masculina": {
-        "A": ["Álex Espinosa", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Néstor López", "Iberio Pérez", "Pablo Brun"],
+        "A": ["Eloy Arrabal", "Vlady Starciuc", "Pablo Kellerman", "Pau Mena", "Octavi Navarro", "Néstor López", "Iberio Pérez", "Pablo Brun"],
         "B": ["Aitor Davalillo", "Izak Davalillo", "Luis Pino", "Pol Berenguer", "Izan Tinoco", "David Otín", "Xavi Perea", "Edgar Rodríguez"]
     },
     "4ª Mixta": {
@@ -459,16 +459,16 @@ const RAW_TEAMS = {
     },
     "3ª Mixta": {
         "A": [
-            "Laura Morgado", "Rodrigo Carvallo",
+            "Laura Naya", "Xavi Pérez",
             "Silvia León", "Eric Galán",
-            "Gemma Morales", "Joaquín Górriz",
+            "Jessica Amores", "Sergio Gautier",
             "Laia Gómez", "Carlos Lao"
         ],
         "B": [
-            "Laura Naya", "Xavi Pérez",
+            "Roger Prat", "María Anelo",
+            "Laura Morgado", "Rodrigo Carvallo",
             "Verónica Silva", "Pedro Roca",
-            "Jessica Amores", "Sergio Gautier",
-            "Roger Prat", "María Anelo"
+            "Gemma Morales", "Joaquín Górriz"
         ]
     }
 };
