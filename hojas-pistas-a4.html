@@ -445,13 +445,13 @@
                 "A": [
                     "Laura Naya", "Xavi Pérez",
                     "Silvia León", "Eric Galán",
-                    "Jessica Amores", "Sergio Gautier",
-                    "Laia Gómez", "Carlos Lao"
+                    "Roger Prat", "María Anelo",
+                    "Verónica Silva", "Pedro Roca"
                 ],
                 "B": [
-                    "Roger Prat", "María Anelo",
+                    "Jessica Amores", "Sergio Gautier",
+                    "Laia Gómez", "Carlos Lao",
                     "Laura Morgado", "Rodrigo Carvallo",
-                    "Verónica Silva", "Pedro Roca",
                     "Gemma Morales", "Joaquín Górriz"
                 ]
             }
@@ -470,7 +470,8 @@
                 { cat: "4ª Masculina", groups: ["A"], courts: ["Pista 8", "Pista 9"] },
                 { cat: "4ª Mixta", groups: ["C"], courts: ["Pista 2", "Pista 3"] },
                 { cat: "4ª Mixta", groups: ["D"], courts: ["Pista 5", "Pista 6"] },
-                { cat: "3ª Mixta", groups: ["A", "B"], courts: ["Pista 10", "Pista 11", "Pista 12", "Pista 13"] }
+                { cat: "3ª Mixta", groups: ["A"], courts: ["Pista 11", "Pista 12"] },
+                { cat: "3ª Mixta", groups: ["B"], courts: ["Pista 13", "Pista 14"] }
             ]
         };
 
@@ -699,11 +700,11 @@
                             ? state.matches
                             : Object.values(state.matches);
                         let liveMatches = rawList.filter(Boolean).map(mapFirebaseMatch);
-                        // Si Firebase aún tiene los grupos antiguos de 3ª Mixta (Laura Morgado en Grupo A),
-                        // usar los partidos actualizados del Excel oficial para fase de grupos de 3ª Mixta
+                        // Si Firebase aún tiene los grupos antiguos de 3ª Mixta (Laura Morgado, Jessica Amores o Laia Gómez en Grupo A),
+                        // usar los partidos actualizados para fase de grupos de 3ª Mixta
                         const hasOld3Mix = liveMatches.some(m =>
                             m.category === '3ª Mixta' && !m.isPlayoff && m.stageLabel === 'Grupo A' &&
-                            (/Laura\s+Morgado/i.test(m.teamA) || /Laura\s+Morgado/i.test(m.teamB))
+                            (/(Laura\s+Morgado|Jessica\s+Amores|Laia\s+G[oó]mez)/i.test(m.teamA) || /(Laura\s+Morgado|Jessica\s+Amores|Laia\s+G[oó]mez)/i.test(m.teamB))
                         );
                         if (hasOld3Mix) {
                             const fresh3Mix = buildMatches().filter(m => m.category === '3ª Mixta' && !m.isPlayoff);
