@@ -445,14 +445,14 @@
                 "A": [
                     "Laura Naya", "Xavi Pérez",
                     "Silvia León", "Eric Galán",
-                    "Roger Prat", "María Anelo",
+                    "Gemma Morales", "Joaquín Górriz",
                     "Verónica Silva", "Pedro Roca"
                 ],
                 "B": [
-                    "Jessica Amores", "Sergio Gautier",
                     "Laia Gómez", "Carlos Lao",
-                    "Laura Morgado", "Rodrigo Carvallo",
-                    "Gemma Morales", "Joaquín Górriz"
+                    "Jessica Amores", "Sergio Gautier",
+                    "Roger Prat", "María Anelo",
+                    "Laura Morgado", "Rodrigo Carvallo"
                 ]
             }
         };
@@ -700,11 +700,11 @@
                             ? state.matches
                             : Object.values(state.matches);
                         let liveMatches = rawList.filter(Boolean).map(mapFirebaseMatch);
-                        // Si Firebase aún tiene los grupos antiguos de 3ª Mixta (Laura Morgado, Jessica Amores o Laia Gómez en Grupo A),
+                        // Si Firebase aún tiene los grupos antiguos de 3ª Mixta (Roger Prat, Laura Morgado, Jessica Amores o Laia Gómez en Grupo A),
                         // usar los partidos actualizados para fase de grupos de 3ª Mixta
                         const hasOld3Mix = liveMatches.some(m =>
                             m.category === '3ª Mixta' && !m.isPlayoff && m.stageLabel === 'Grupo A' &&
-                            (/(Laura\s+Morgado|Jessica\s+Amores|Laia\s+G[oó]mez)/i.test(m.teamA) || /(Laura\s+Morgado|Jessica\s+Amores|Laia\s+G[oó]mez)/i.test(m.teamB))
+                            (/(Roger\s+Prat|Laura\s+Morgado|Jessica\s+Amores|Laia\s+G[oó]mez)/i.test(m.teamA) || /(Roger\s+Prat|Laura\s+Morgado|Jessica\s+Amores|Laia\s+G[oó]mez)/i.test(m.teamB))
                         );
                         if (hasOld3Mix) {
                             const fresh3Mix = buildMatches().filter(m => m.category === '3ª Mixta' && !m.isPlayoff);

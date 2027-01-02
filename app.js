@@ -52,7 +52,7 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-const APP_VERSION = "4.2.26-NAVIDAD-2026";
+const APP_VERSION = "4.2.27-NAVIDAD-2026";
 const FIREBASE_STATE_ROOT = "presence/online/__torneo_navidad_2026";
 const FIREBASE_STATE_PATH = `${FIREBASE_STATE_ROOT}/state`;
 const FIREBASE_EVENT_ROOT = "presence/online/__evento_navidad_2026";
@@ -461,14 +461,14 @@ const RAW_TEAMS = {
         "A": [
             "Laura Naya", "Xavi Pérez",
             "Silvia León", "Eric Galán",
-            "Roger Prat", "María Anelo",
+            "Gemma Morales", "Joaquín Górriz",
             "Verónica Silva", "Pedro Roca"
         ],
         "B": [
-            "Jessica Amores", "Sergio Gautier",
             "Laia Gómez", "Carlos Lao",
-            "Laura Morgado", "Rodrigo Carvallo",
-            "Gemma Morales", "Joaquín Górriz"
+            "Jessica Amores", "Sergio Gautier",
+            "Roger Prat", "María Anelo",
+            "Laura Morgado", "Rodrigo Carvallo"
         ]
     }
 };
@@ -835,29 +835,38 @@ function applyOfficialTournamentPatches(data) {
         console.log(`✅ Grupos actualizados automáticamente a la versión ${APP_VERSION}.`);
     }
 
-    // 4. Migración automática de grupos y pistas de 3ª Mixta si aún no se han jugado partidos de 3ª Mixta
+    // 4. Migración automática de grupos, pistas y resultados reales R1 de 3ª Mixta
     const mix3GroupMatches = data.matches.filter(m => m.category === '3ª Mixta' && m.stage === 'group');
-    const any3MixPlayed = mix3GroupMatches.some(m =>
-        m.status === 'finished' || m.status === 'live' ||
-        (m.scoreA !== null && m.scoreA !== undefined && m.scoreA !== '' && Number(m.scoreA) > 0) ||
-        (m.scoreB !== null && m.scoreB !== undefined && m.scoreB !== '' && Number(m.scoreB) > 0)
-    );
     const hasOld3MixGroups = mix3GroupMatches.some(m =>
         m.group === 'A' && (
-            /(Jessica\s+Amores|Laia\s+G[oó]mez|Laura\s+Morgado)/i.test(m.teamA || '') ||
-            /(Jessica\s+Amores|Laia\s+G[oó]mez|Laura\s+Morgado)/i.test(m.teamB || '')
+            /(Roger\s+Prat|Jessica\s+Amores|Laia\s+G[oó]mez|Laura\s+Morgado)/i.test(m.teamA || '') ||
+            /(Roger\s+Prat|Jessica\s+Amores|Laia\s+G[oó]mez|Laura\s+Morgado)/i.test(m.teamB || '')
         )
     );
-    if (!any3MixPlayed && hasOld3MixGroups) {
+    if (hasOld3MixGroups) {
         const fresh = generateInitialData();
-        const fresh3MixGroupMatches = fresh.matches.filter(m => m.category === '3ª Mixta' && m.stage === 'group');
+        const fresh3MixGroupMatches = fresh.matches
+            .filter(m => m.category === '3ª Mixta' && m.stage === 'group')
+            .map(m => {
+                // Precargar resultados reales ya jugados de Ronda 1
+                if (/Laura\s+Naya/i.test(m.teamA) && /Silvia\s+Le[oó]n/i.test(m.teamB)) {
+                    return { ...m, scoreA: 7, scoreB: 5, status: 'finished' };
+                }
+                if (/Gemma\s+Morales/i.test(m.teamA) && /Ver[oó]nica\s+Silva/i.test(m.teamB)) {
+                    return { ...m, scoreA: 8, scoreB: 1, status: 'finished' };
+                }
+                if (/Laia\s+G[oó]mez/i.test(m.teamA) && /Jessica\s+Amores/i.test(m.teamB)) {
+                    return { ...m, scoreA: 7, scoreB: 4, status: 'finished' };
+                }
+                if (/Roger\s+Prat/i.test(m.teamA) && /Laura\s+Morgado/i.test(m.teamB)) {
+                    return { ...m, scoreA: 5, scoreB: 6, status: 'finished' };
+                }
+                return m;
+            });
         const otherMatches = data.matches.filter(m => !(m.category === '3ª Mixta' && m.stage === 'group'));
         data.matches = [...otherMatches, ...fresh3MixGroupMatches];
-        if (data.groups && fresh.groups && fresh.groups['3ª Mixta']) {
-            data.groups['3ª Mixta'] = fresh.groups['3ª Mixta'];
-        }
         changed = true;
-        console.log('✅ Migración automática aplicada: nuevos grupos y pistas de 3ª Mixta (P11-P12 / P13-P14).');
+        console.log('✅ Migración automática aplicada: grupos reales de 3ª Mixta + resultados R1 (7-5, 8-1, 7-4, 5-6).');
     }
 
     return changed;
